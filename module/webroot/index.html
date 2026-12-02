@@ -1098,6 +1098,12 @@ details.sect > summary:active { background: var(--input); }
 <details class="sect" data-fold="ownserver" id="ownServer" hidden>
 <summary><div class="sx"><h2>Свой сервер</h2><div class="sv" data-sv="ownserver"></div></div></summary>
 <div class="card" id="ownSettings">
+  <!-- 03.12: каскад выключается и включается здесь, сразу, без «Применить»; раздел виден, пока есть свои серверы -->
+  <div class="row" id="chainRow">
+    <div class="txt"><div class="t">Каскад через свой сервер</div>
+      <div class="s" id="chainSub"></div></div>
+    <label class="sw"><input type="checkbox" id="chainSw" aria-label="Каскад через свой сервер"><span></span></label>
+  </div>
   <div id="activeOwnConfigs"></div>
   <div class="row col" data-dep="WARP_ENABLE" id="wcsRow">
     <div class="txt"><div class="t">Через WARP без своего сервера</div>
@@ -2148,12 +2154,7 @@ function renderDeps() {
   // data-dep2 — вторая нужная настройка (обе включены — строка действует)
   $$('[data-dep]').forEach((row) => { row.classList.toggle('off', CUR[row.dataset.dep] !== '1' || (!!row.dataset.dep2 && CUR[row.dataset.dep2] !== '1') || (!!row.dataset.depoff && CUR[row.dataset.depoff] === '1')); });
   renderFakeSni();
-  const ownActive = CUR.WARP_ENABLE === '1' && !!CUR.WARP_CHAIN;
-  $('#ownServer').hidden = !ownActive;
-  const configs = $('#ownConfigs'), configsSlot = $(ownActive ? '#activeOwnConfigs' : '#availableOwnConfigs');
-  if (configs.parentNode !== configsSlot) configsSlot.appendChild(configs);
-  const failRule = $('#warpFailRule'), failSlot = $(ownActive ? '#ownSettings' : '#warpFailSlot');
-  if (failRule.parentNode !== failSlot) failSlot.appendChild(failRule);
+  renderOwn();
   // «Мимо туннеля» — только когда включён «весь трафик телефона» (WARP или Opera)
   $('#waxRow').hidden = !((CUR.WARP_ENABLE === '1' && CUR.WARP_ALL_PHONE === '1') || (CUR.OPERA_ENABLE === '1' && CUR.OPERA_ALL_PHONE === '1'));
   // MASQUE: своё имя и HTTP/2; I1 у него нет — строку I1 прячем
@@ -2276,6 +2277,32 @@ const sumJoin = (a) => a.filter(Boolean).join(' · ');
 const QUIC_SUM = { off: 'как есть', block: 'закрыт', fake: 'пробивать' };
 const routeSum = (g) => (CUR['WARP_' + g] === '1' ? 'WARP' : CUR['OPERA_' + g] === '1' ? 'Opera' : 'прямо');
 let AI_LAST = '';
+// «Свой сервер»: раздел виден, пока WARP включён и есть свои серверы (OWN_N — из loadWarp) или каскад включён;
+// выключенный каскад — WARP_CHAIN пусто, последний сервер помнит WebUI (localStorage vtChainLast), настройки
+// каскада остаются в конфиге и серыми в разделе
+var OWN_N = 0, OWN_NAMES = [];   // var: renderDeps может прийти раньше этой строки
+function chainLast() {
+  let n = ''; try { n = localStorage.getItem('vtChainLast') || ''; } catch (e) { /* нет хранилища */ }
+  const names = OWN_NAMES || [];
+  return names.includes(n) ? n : names.length === 1 ? names[0] : '';
+}
+function renderOwn() {
+  const warpOn = CUR.WARP_ENABLE === '1', ch = CUR.WARP_CHAIN || '';
+  const ownActive = warpOn && !!ch, ownShow = warpOn && (!!ch || OWN_N > 0);
+  if (ch) { try { localStorage.setItem('vtChainLast', ch); } catch (e) { /* не запомнится */ } }
+  $('#ownServer').hidden = !ownShow;
+  const configs = $('#ownConfigs'), configsSlot = $(ownShow ? '#activeOwnConfigs' : '#availableOwnConfigs');
+  if (configs.parentNode !== configsSlot) configsSlot.appendChild(configs);
+  const failRule = $('#warpFailRule'), failSlot = $(ownActive ? '#ownSettings' : '#warpFailSlot');
+  if (failRule.parentNode !== failSlot) failSlot.appendChild(failRule);
+  $('#chainSw').checked = !!ch;
+  const last = chainLast();
+  $('#chainSub').textContent = ch ? 'WARP → ' + ch + ' → сайт. Выключить — то, что идёт в WARP, пойдёт обычным WARP; настройки ниже сохранятся.'
+    : 'Выключен: всё, что идёт в WARP, — обычным WARP. ' + (last ? 'Включить — снова через ' + last + '.' : 'Включить — кнопкой «После WARP» у нужного сервера ниже.');
+  // настройки каскада без каскада не действуют: серые, но видны (как data-dep)
+  $('#wcsRow').classList.toggle('off', !ownActive);
+  $('#wcsTgRow').classList.toggle('off', !ownActive || CUR.WARP_TELEGRAM !== '1');
+}
 let CL_SUM = '';   // итог «Устройств в раздаче» (loadClients): «в сети: 2 · заблокировано: 1»
 let SC_SUM = '';   // подбор идёт — его ход в итоге свёрнутого «Подбора стратегии» (scRefresh)   // итог последней проверки сервисов через DNS модуля: «работают 7 из 8»
 const SUMS = {
@@ -2314,7 +2341,7 @@ const SUMS = {
     const scopes = [isOn(engine + '_ALL_PHONE') && 'телефон', isOn(engine + '_ALL_TETHER') && 'раздача'].filter(Boolean);
     return scopes.length ? (engine === 'WARP' ? 'WARP' : 'Opera') + ' — ' + scopes.join(' и ') : '';
   })) || 'выключено',
-  ownserver: () => CUR.WARP_CHAIN,
+  ownserver: () => (CUR.WARP_CHAIN ? 'каскад: WARP → ' + CUR.WARP_CHAIN : 'каскад выключен — обычный WARP'),
   warpc: () => !isOn('WARP_ENABLE') ? 'выключен' : CUR.WARP_ENGINE === 'masque'
     ? sumJoin(['MASQUE', (isOn('WARP_MASQUE_H2') ? 'TCP ' : 'UDP ') + (CUR.WARP_MASQUE_PORT || '4443'), CUR.WARP_MASQUE_SNI || 'имя Cloudflare'])
     : sumJoin(['AmneziaWG', 'I1: ' + optText('WARP_I1').replace(/ \(.*\)$/, '').replace(/^Как /, 'как '), isOn('WARP_STICK') ? 'не менять сервер' : '']),
@@ -2989,10 +3016,11 @@ async function loadWarp() {
       ? '<button class="btn small" data-wre="' + esc(n) + '" aria-label="Переподключить ' + esc(n) + '">Переподключить</button>'
       : '<button class="btn small" data-wmain="' + esc(n) + '" aria-label="Подключить ' + esc(n) + '">Подключить</button>') +
     (ownSrv(ep) || n === chain ? '<button class="btn small" data-wchain="' + esc(n) + '" aria-label="' + (n === chain ? 'Убрать ' + esc(n) + ' из цепочки' : 'Поставить ' + esc(n) + ' после WARP') + '">' +
-      (n === chain ? 'Не после WARP' : 'После WARP') + '</button>' : '') +
+      (n === chain ? 'Выключить каскад' : 'После WARP') + '</button>' : '') +
     '<button class="btn small" data-wsave="' + esc(n) + '" aria-label="Сохранить ' + esc(n) + ' в Загрузки">Сохранить</button>' +
     '<button class="btn small" data-wdel="' + esc(n) + '" aria-label="Удалить ' + esc(n) + '">Удалить</button></div></div>';
   const own = (row) => row[0] === chain || ownSrv(row[1]);
+  OWN_NAMES = rows.filter(own).map((row) => row[0]); OWN_N = OWN_NAMES.length; renderOwn();
   for (const [id, configs, empty] of [
     ['#warpList', rows.filter(row => !own(row)), 'Конфигов WARP пока нет.'],
     ['#ownList', rows.filter(own), 'Серверов пока нет. Добавьте .conf в разделе «Импорт и копия всех конфигов».']
@@ -3002,19 +3030,30 @@ async function loadWarp() {
   }
   const rs = $('#warpRunStats'); if (rs) rs.textContent = WARP_RUN_TXT;
 }
+// свой сервер после WARP (каскад): сразу, без «Применить» — как «Подключить»; n пусто — выключить
+async function chainSet(n) {
+  const was = CUR.WARP_CHAIN || '';
+  if (busy) { toast('Подождите — применяются настройки'); renderOwn(); return; }
+  const r = await ctl(n ? 'set WARP_CHAIN ' + q(n) : 'unset WARP_CHAIN');
+  if (!isOk(r)) { toast(errText(r, 'Не получилось')); renderOwn(); return; }
+  if (!n) { delete USR.WARP_CHAIN; setCur('WARP_CHAIN', ''); } else { USR.WARP_CHAIN = n; setCur('WARP_CHAIN', n); }
+  const a = await ctl('apply');
+  toast(!isOk(a) ? 'Сохранено, применится после перезагрузки (' + errText(a, 'модуль не ответил') + ')'
+    : !n ? 'Каскад выключен: ' + was + ' больше не после WARP, дальше — обычный WARP'
+    : n + ' — после WARP: к нему через Cloudflare, напрямую ни пакета. Поднимется за несколько секунд');
+  loadWarp();
+}
+$('#chainSw').addEventListener('change', (e) => {
+  if (!e.target.checked) { chainSet(''); return; }
+  const n = chainLast();
+  if (!n) { e.target.checked = false; toast('Выберите сервер: «После WARP» у нужного в списке ниже'); return; }
+  chainSet(n);
+});
 async function onConfigClick(e) {
   const b = e.target.closest && e.target.closest('button'); if (!b) return;
   if (b.dataset.wchain) {
-    // свой сервер после WARP: сразу, без «Применить» — как «Подключить»
-    const n = b.dataset.wchain, off = (CUR.WARP_CHAIN || '') === n;
-    if (busy) { toast('Подождите — применяются настройки'); return; }
-    const r = await ctl(off ? 'unset WARP_CHAIN' : 'set WARP_CHAIN ' + q(n));
-    if (!isOk(r)) { toast(errText(r, 'Не получилось')); return; }
-    if (off) { delete USR.WARP_CHAIN; setCur('WARP_CHAIN', ''); } else { USR.WARP_CHAIN = n; setCur('WARP_CHAIN', n); }
-    const a = await ctl('apply');
-    toast(!isOk(a) ? 'Сохранено, применится после перезагрузки (' + errText(a, 'модуль не ответил') + ')'
-      : off ? 'Готово: ' + n + ' больше не после WARP' : n + ' — после WARP: к нему через Cloudflare, напрямую ни пакета. Поднимется за несколько секунд');
-    loadWarp();
+    const n = b.dataset.wchain;
+    await chainSet((CUR.WARP_CHAIN || '') === n ? '' : n);
     return;
   }
   if (b.dataset.wmain) {
