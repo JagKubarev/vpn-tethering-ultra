@@ -143,6 +143,24 @@ signal_daemon() {
     echo "OK $token"
 }
 
+# sitetest и ytspeed — с группой подбора (zapret/scan.sh, SCAN_GID): правила проверки берут только свои
+# соединения, а не весь root (02.12 у подбора под «root, кроме dnsproxy» попадали соединения AdGuard).
+# Одновременно они не идут (zscan_busy). vtgid не запустился — как раньше: CHK_OWN — метка, CHK_ALL — мимо AdGuard
+CHK_GID=3986
+CHK_OWN="--uid-owner 0 ! --gid-owner 3999"; CHK_ALL="--uid-owner 0"
+case "$1" in sitetest|ytspeed)
+    if grep -q "^Gid:[[:space:]]*$CHK_GID[[:space:]]" /proc/self/status; then
+        CHK_OWN="--uid-owner 0 --gid-owner $CHK_GID"; CHK_ALL=$CHK_OWN
+    elif [ -z "$VT_CHK_REEXEC" ]; then
+        case "$(uname -m)" in aarch64|arm64) vg="$MODDIR/bin/vtgid-arm64" ;; *) vg="$MODDIR/bin/vtgid-arm" ;; esac
+        if [ -x "$vg" ] && "$vg" $CHK_GID -c true 2>/dev/null; then
+            VT_CHK_REEXEC=1 VT_CHK_SELF="$MODDIR/webctl.sh" VT_CHK_CMD=$1 VT_CHK_ARG=$2
+            export VT_CHK_REEXEC VT_CHK_SELF VT_CHK_CMD VT_CHK_ARG
+            exec "$vg" $CHK_GID -c 'exec /system/bin/sh "$VT_CHK_SELF" "$VT_CHK_CMD" "$VT_CHK_ARG"'
+        fi
+    fi ;;
+esac
+
 case "$1" in
     status)
         if [ -n "$(daemon_pid)" ]; then echo "daemon=1"; else echo "daemon=0"; fi
@@ -695,7 +713,7 @@ case "$1" in
         RULE_IN=""
         # свои соединения (root, кроме dnsproxy) — по биту connmark из OUTPUT, как у scan.sh: владелец в POSTROUTING
         # на части ядер совпадает со всеми пакетами (17.11 MT6580, ядро 3.18) — забрали бы весь трафик
-        RULE_MK="-o $wan -m owner --uid-owner 0 ! --gid-owner 3999 -j CONNMARK --set-xmark 0x08000000/0x08000000"
+        RULE_MK="-o $wan -m owner $CHK_OWN -j CONNMARK --set-xmark 0x08000000/0x08000000"
         RULE_NFQ="-o $wan -m connmark --mark 0x08000000/0x08000000 -p tcp --dport 443 $CB_OUT -m mark ! --mark 0x40000000/0x40000000 -j NFQUEUE --queue-num $Q --queue-bypass"
         st_cleanup() {
             [ -n "$nqpid" ] && kill "$nqpid" 2>/dev/null
@@ -703,14 +721,14 @@ case "$1" in
             [ -n "$RULE_IN" ] && iptables -w 2 -t mangle -D PREROUTING $RULE_IN 2>/dev/null
             iptables -w 2 -t mangle -D VPN_ZAPRET -m connmark --mark 0x08000000/0x08000000 -j RETURN 2>/dev/null
             iptables -w 2 -t mangle -D OUTPUT $RULE_MK 2>/dev/null
-            iptables -w 2 -t nat -D OUTPUT -m owner --uid-owner 0 -p tcp -j RETURN 2>/dev/null
+            iptables -w 2 -t nat -D OUTPUT -m owner $CHK_ALL -p tcp -j RETURN 2>/dev/null
         }
         # по сигналу — выход (снимет EXIT): обработчик без exit продолжал
         # проверку, и правила снимались второй раз — чужие (scan.sh) тоже
         trap st_cleanup EXIT
         trap 'exit 1' INT TERM HUP
         # мимо AdGuard (его прокси подменяет сертификаты) и мимо основного zapret
-        iptables -w 2 -t nat -I OUTPUT 1 -m owner --uid-owner 0 -p tcp -j RETURN
+        iptables -w 2 -t nat -I OUTPUT 1 -m owner $CHK_ALL -p tcp -j RETURN
         iptables -w 2 -t mangle -I OUTPUT 1 $RULE_MK 2>/dev/null
         iptables -w 2 -t mangle -I VPN_ZAPRET 1 -m connmark --mark 0x08000000/0x08000000 -j RETURN 2>/dev/null
         # адрес — через DoH (обычный DNS мимо VPN оператор может подменить)
@@ -800,7 +818,7 @@ case "$1" in
         Q=202
         # свои соединения (root, кроме dnsproxy) — по биту connmark из OUTPUT, как у scan.sh: владелец в POSTROUTING
         # на части ядер совпадает со всеми пакетами (17.11 MT6580, ядро 3.18) — забрали бы весь трафик
-        RULE_MK="-o $wan -m owner --uid-owner 0 ! --gid-owner 3999 -j CONNMARK --set-xmark 0x08000000/0x08000000"
+        RULE_MK="-o $wan -m owner $CHK_OWN -j CONNMARK --set-xmark 0x08000000/0x08000000"
         RULE_NFQ="-o $wan -m connmark --mark 0x08000000/0x08000000 -p tcp --dport 443 $CB_OUT -m mark ! --mark 0x40000000/0x40000000 -j NFQUEUE --queue-num $Q --queue-bypass"
         RULE_IN=""
         yt_cleanup() {
@@ -809,13 +827,13 @@ case "$1" in
             [ -n "$RULE_IN" ] && iptables -w 2 -t mangle -D PREROUTING $RULE_IN 2>/dev/null
             iptables -w 2 -t mangle -D VPN_ZAPRET -m connmark --mark 0x08000000/0x08000000 -j RETURN 2>/dev/null
             iptables -w 2 -t mangle -D OUTPUT $RULE_MK 2>/dev/null
-            iptables -w 2 -t nat -D OUTPUT -m owner --uid-owner 0 -p tcp -j RETURN 2>/dev/null
+            iptables -w 2 -t nat -D OUTPUT -m owner $CHK_ALL -p tcp -j RETURN 2>/dev/null
         }
         # по сигналу — выход (снимет EXIT): обработчик без exit продолжал
         # проверку, и правила снимались второй раз — чужие (scan.sh) тоже
         trap yt_cleanup EXIT
         trap 'exit 1' INT TERM HUP
-        iptables -w 2 -t nat -I OUTPUT 1 -m owner --uid-owner 0 -p tcp -j RETURN
+        iptables -w 2 -t nat -I OUTPUT 1 -m owner $CHK_ALL -p tcp -j RETURN
         iptables -w 2 -t mangle -I OUTPUT 1 $RULE_MK 2>/dev/null
         iptables -w 2 -t mangle -I VPN_ZAPRET 1 -m connmark --mark 0x08000000/0x08000000 -j RETURN 2>/dev/null
         ip=$(doh_ip dl.google.com 6)

@@ -26,6 +26,21 @@
 # ============================================================================
 MODDIR="${0%/*}/.."
 [ -f "$MODDIR/service.sh" ] || MODDIR=/data/adb/modules/vpn-to-hotspot-usb
+# Дочерние запросы сканера получают отдельную группу. UID остаётся root для --interface.
+# По ней правила ниже берут только соединения сканера (02.12: по «root, кроме dnsproxy» в очередь кандидата
+# попадали соединения AdGuard к видеосерверам, их рвал сторож YouTube). SCAN_OWN — метка и очередь,
+# SCAN_ALL — мимо AdGuard и QUIC; vtgid не запустился — как до 02.12 (ревью 03.12: exec без проверки ронял подбор)
+SCAN_GID=3986
+SCAN_OWN="--uid-owner 0 --gid-owner $SCAN_GID"; SCAN_ALL=$SCAN_OWN
+if ! grep -q "^Gid:[[:space:]]*$SCAN_GID[[:space:]]" /proc/self/status; then
+    case "$(uname -m)" in aarch64|arm64) vg=vtgid-arm64 ;; *) vg=vtgid-arm ;; esac
+    if [ -z "$SCAN_REEXEC" ] && [ -x "$MODDIR/bin/$vg" ] && "$MODDIR/bin/$vg" "$SCAN_GID" -c true 2>/dev/null; then
+        SCAN_REEXEC=1 SCAN_SCRIPT=$0 SCAN_MODE=${1:-quick} SCAN_SITES=$2
+        export SCAN_REEXEC SCAN_SCRIPT SCAN_MODE SCAN_SITES
+        exec "$MODDIR/bin/$vg" "$SCAN_GID" -c 'exec /system/bin/sh "$SCAN_SCRIPT" "$SCAN_MODE" "$SCAN_SITES"'
+    fi
+    SCAN_OWN="--uid-owner 0 ! --gid-owner 3999"; SCAN_ALL="--uid-owner 0"
+fi
 PATH="$PATH:$MODDIR/bin"; export PATH   # curl: нет системного — свой из модуля
 BB=/data/adb/ksu/bin/busybox
 [ -x "$BB" ] || BB=/data/adb/magisk/busybox
@@ -147,7 +162,7 @@ quic_rules() { # quic_rules -I|-D
     [ "$a" = -I ] && a="-I POSTROUTING 1" || a="-D POSTROUTING"
     $IPT -t mangle $a -o "$WAN" -m connmark --mark $SCMARK/$SCMARK -p udp --dport 443 $CB_OUT -m mark ! --mark 0x40000000/0x40000000 -j NFQUEUE --queue-num $Q --queue-bypass 2>/dev/null
     [ "$1" = -I ] && a="-I OUTPUT 1" || a="-D OUTPUT"
-    $IPT $a -o "$WAN" -m owner --uid-owner 0 -p udp --dport 443 -j ACCEPT 2>/dev/null
+    $IPT $a -o "$WAN" -m owner $SCAN_ALL -p udp --dport 443 -j ACCEPT 2>/dev/null
 }
 quic_save() { # quic_save 1|0
     {
@@ -275,25 +290,23 @@ event() {
     chmod 600 "$EVENTS" 2>/dev/null
 }
 
-# ! --gid-owner 3999: DoH dnsproxy (root, группа 3999) тестовые стратегии не
-# трогают — иначе его новые соединения во время подбора резались/ломались
 # ядро без connbytes (zapret_caps демона): в очередь — все пакеты сканера,
 # ответы — тоже все, но только его соединений (connmark), трафика мало
 CB_OUT="-m connbytes --connbytes-dir=original --connbytes-mode=packets --connbytes 1:40"   # как у демона (ZAPRET_CB_OUT)
 CB_IN="-m connbytes --connbytes-dir=reply --connbytes-mode=packets --connbytes 1:3"
 grep -q '^cb=0' /data/local/tmp/vpn_tether_zcaps 2>/dev/null && { CB_OUT=""; CB_IN=""; }
-# Соединения сканера — по биту connmark: его ставит RULE_MK в OUTPUT по владельцу (root, кроме dnsproxy), а
+# Соединения сканера — по биту connmark: его ставит RULE_MK в OUTPUT по владельцу (root и группа сканера), а
 # в POSTROUTING и в цепочке обхода демона — только по этому биту. Владелец в POSTROUTING на части ядер
 # совпадает со ВСЕМИ пакетами (17.11 MT6580, ядро 3.18: правило для uid 9999 — 2 из 2 пакетов, в OUTPUT — 0;
 # демон это знает — zapret_caps own=0): правила сканера по uid 0 забирали на время проверки весь трафик
 # телефона и раздачи — в очередь кандидата, а «мимо основного обхода» снимало обход со всех.
 # Первые ответы сервера на запросы сканера — тоже в nfqws: без них не работают --wssize и autottl (3.6)
 SCMARK=0x08000000
-RULE_MK="-o $WAN -m owner --uid-owner 0 ! --gid-owner 3999 -j CONNMARK --set-xmark $SCMARK/$SCMARK"
+RULE_MK="-o $WAN -m owner $SCAN_OWN -j CONNMARK --set-xmark $SCMARK/$SCMARK"
 RULE="-o $WAN -m connmark --mark $SCMARK/$SCMARK -p tcp --dport 443 $CB_OUT -m mark ! --mark 0x40000000/0x40000000 -j NFQUEUE --queue-num $Q --queue-bypass"
 RULE_IN="-i $WAN -p tcp --sport 443 -m connmark --mark $SCMARK/$SCMARK $CB_IN -j NFQUEUE --queue-num $Q --queue-bypass"
 NQPID=""
-BYPASS=0    # 1 = исключения uid 0 (nat OUTPUT, VPN_ZAPRET) поставлены нами
+BYPASS=0    # 1 = исключения сканера (nat OUTPUT, VPN_ZAPRET) поставлены нами
 cleanup() {
     [ -n "$NQPID" ] && kill "$NQPID" 2>/dev/null
     $IPT -t mangle -D POSTROUTING $RULE 2>/dev/null
@@ -304,7 +317,7 @@ cleanup() {
     # установки своих не должен снимать чужие
     if [ "$BYPASS" = 1 ]; then
         $IPT -t mangle -D VPN_ZAPRET -m connmark --mark $SCMARK/$SCMARK -j RETURN 2>/dev/null
-        $IPT -t nat -D OUTPUT -m owner --uid-owner 0 -p tcp -j RETURN 2>/dev/null
+        $IPT -t nat -D OUTPUT -m owner $SCAN_ALL -p tcp -j RETURN 2>/dev/null
     fi
     rm -rf "$TMP"
     rm -f "$OUTB.pid"
@@ -409,7 +422,7 @@ fi
 
 # мимо AdGuard; основной zapret не трогает запросы сканера (по биту connmark — его ставит RULE_MK, с этого места)
 BYPASS=1
-$IPT -t nat -I OUTPUT 1 -m owner --uid-owner 0 -p tcp -j RETURN
+$IPT -t nat -I OUTPUT 1 -m owner $SCAN_ALL -p tcp -j RETURN
 $IPT -t mangle -I OUTPUT 1 $RULE_MK 2>/dev/null
 $IPT -t mangle -I VPN_ZAPRET 1 -m connmark --mark $SCMARK/$SCMARK -j RETURN 2>/dev/null
 
@@ -562,7 +575,7 @@ wl_closed() {
 }
 
 # Волна посреди проверки или подбора: после прогона, где что-то не открылось, — Google напрямую
-# (nfqws сканера уже остановлен, исключения uid 0 стоят). HTTPS молчит, HTTP отвечает — волна ТСПУ:
+# (nfqws сканера уже остановлен, исключения сканера стоят). HTTPS молчит, HTTP отвечает — волна ТСПУ:
 # дальше каждый кандидат — снова закрытые имена в открытом виде (волну их залп и запускает: 06.11
 # прямые запросы 3 из 3; 16.11 Дом.ру — волна сразу после быстрого подбора, YOTA — после прямых
 # запросов 1 из 2, после того же через обход 0 из 3), а итог в волну — мусор (16.11 15:38 «своя
