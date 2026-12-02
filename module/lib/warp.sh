@@ -209,7 +209,9 @@ warp_pick() {   # первый конфиг не из «плохих»; нет �
 # I2–I5 конфига (AmneziaWG 1.5 шлёт их следом, у импортированных — со своими именами) — не шлём: иначе
 # имя, по которому режут, уходило бы и после смены. У созданных модулем их нет, рукопожатию не нужны
 warp_wg_file() {   # конфиг [адрес] [I1]
-    (umask 077; awk -v ep="$2" -v i1="$3" '/^[ \t]*(#|(Address|DNS|MTU|AllowedIPs|J[1-3]|Itime)[ \t]*=)/ { next }
+    (umask 077; awk -v ep="$2" -v i1="$3" -v sip="$MODULE_DIR/warp/sip-pair.txt" '/^[ \t]*(#|(Address|DNS|MTU|AllowedIPs|J[1-3]|Itime)[ \t]*=)/ { next }
+        i1 == "sip_pair" && /^[ \t]*\[Interface\]/ { print; while ((getline line < sip) > 0) print line; close(sip); next }
+        i1 == "sip_pair" && /^[ \t]*I[1-5][ \t]*=/ { next }
         ep != "" && /^[ \t]*Endpoint[ \t]*=/ { print "Endpoint = " ep; next }
         i1 != "" && /^[ \t]*I1[ \t]*=/ { print "I1 = " i1; next }
         i1 != "" && /^[ \t]*I[2-5][ \t]*=/ { next }
@@ -232,6 +234,10 @@ WARP_I1_RUN=""           # свежий I1 этого подъёма тунне�
 warp_i1() {
     local v f
     [ "$WARP_CF" = 1 ] && [ -n "$WARP_I1" ] || return 0
+    if [ "$WARP_I1" = sip_pair ]; then
+        [ -s "$MODULE_DIR/warp/sip-pair.txt" ] && echo sip_pair
+        return 0
+    fi
     [ -n "$WARP_I1_RUN" ] && { echo "$WARP_I1_RUN"; return 0; }
     for f in "$WARP_DIR/i1/$WARP_I1.txt" "$MODULE_DIR/warp/i1/$WARP_I1.txt"; do   # свой испорчен — готовый
         v=$(head -1 "$f" 2>/dev/null | tr -d '\r')
@@ -251,7 +257,7 @@ warp_i1_fresh() {
     local src o r e now
     now=$(date +%s)
     [ "$WARP_CF" = 1 ] && [ -n "$WARP_I1" ] && [ -n "$NFQWS2_BIN" ] && [ -f "$MODULE_DIR/warp/i1gen.lua" ] || { WARP_I1_RUN=""; return 0; }
-    case "$WARP_I1" in dns_*) WARP_I1_RUN=""; return 0 ;; esac
+    case "$WARP_I1" in dns_*|sip_pair) WARP_I1_RUN=""; return 0 ;; esac
     [ -n "$WARP_I1_RUN" ] && [ "$WARP_I1_RUN_NAME" = "$WARP_I1" ] && [ $((now - WARP_I1_RUN_TS)) -lt 60 ] && return 0
     WARP_I1_RUN=""
     src=$(warp_i1)
@@ -273,7 +279,7 @@ warp_i1_fresh() {
     return 0
 }
 # Для журнала и WebUI: «dns_ya.ru» — DNS-запрос, иначе имя в поддельном QUIC
-warp_i1_label() { case "$1" in dns_*) echo "DNS-запрос ${1#dns_}" ;; *) echo "с именем $1" ;; esac; }
+warp_i1_label() { case "$1" in sip_pair) echo "SIP (I1 + I2)" ;; dns_*) echo "DNS-запрос ${1#dns_}" ;; *) echo "с именем $1" ;; esac; }
 
 # Адреса Cloudflare по порядку: рабочий для этой сети, из конфига, пул
 # (warp/endpoints.txt). После двух конфигов без хендшейка за круг — без пула:

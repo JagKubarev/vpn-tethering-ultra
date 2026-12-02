@@ -1197,7 +1197,9 @@ _conf_set() {   # _conf_set KEY VALUE  (KEY уже из белого списк�
         WARP_MASQUE_SNI) case "$val" in *[!a-z0-9.-]*|.*|*.) ok=0 ;; esac
             [ ${#val} -le 100 ] || ok=0 ;;
         WARP_I1) # имя готового I1, файл — warp/i1; «dns_имя» — DNS-запрос (подчёркивания в именах сайтов нет)
-            case "${val#dns_}" in *[!a-z0-9.-]*|[.-]*|*[.-]) ok=0 ;; esac
+            case "$val" in sip_pair) ;; *)
+                case "${val#dns_}" in *[!a-z0-9.-]*|[.-]*|*[.-]) ok=0 ;; esac ;;
+            esac
             [ "$val" != dns_ ] || ok=0
             [ ${#val} -le 100 ] || ok=0 ;;
         WARP_CONF|WARP_CHAIN)  # имя конфига, как в warp/warp.sh; пусто — по порядку / выкл
