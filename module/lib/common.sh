@@ -120,6 +120,7 @@ update_status() {
         echo "zwd=$ZAPRET_WATCHDOG"
         echo "stealth=$([ "$STEALTH_STATE" = on ] && echo on || echo off)"
         echo "stealth_strict=$TETHER_TTL_STRICT"
+        echo "stealth_ttlfix=$TTLFIX_ON"
         echo "ttl_foreign=$(stealth_foreign)"
         echo "stealth_rivals=$STEALTH_RIVALS"
         echo "nfq_rivals=$NFQ_RIVALS"

@@ -73,3 +73,24 @@ function vt_wssize_ramp(ctx, desync)
 	tcp.th_win = w
 	return VERDICT_MODIFY
 end
+
+-- vt_ttl (TETHER_TTL_FIX): TTL / hop limit пакета раздачи -> ttl= (64); при пересылке ядро сделает 63, как у
+-- телефона. Ядро Android обычно без iptables-цели TTL (13T, 6.6 GKI — нет), поэтому через очередь, как nfqttl, но:
+-- в очередь идут только пакеты раздачи с TTL не 64 (Windows — 128), из raw PREROUTING последним правилом — пакет
+-- после очереди идёт дальше по mangle/nat/filter, правила обхода, WARP и Opera его видят (03.12)
+-- Нужны пакеты обоих направлений nfqws2 (из PREROUTING он считает их входящими): --in-range=a --out-range=a --payload=all
+-- arg: ttl=N (64)
+function vt_ttl(ctx, desync)
+	local t = tonumber(desync.arg.ttl) or 64
+	local d = desync.dis
+	if d.ip then
+		if d.ip.ip_ttl == t then return end
+		d.ip.ip_ttl = t
+		return VERDICT_MODIFY
+	end
+	if d.ip6 then
+		if d.ip6.ip6_hlim == t then return end
+		d.ip6.ip6_hlim = t
+		return VERDICT_MODIFY
+	end
+end

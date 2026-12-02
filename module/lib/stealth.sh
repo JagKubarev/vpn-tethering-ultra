@@ -17,6 +17,15 @@ for _r in /data/adb/ksu/bin/resetprop /data/adb/magisk/resetprop /data/adb/ap/bi
 done
 [ -z "$RESETPROP" ] && command -v resetprop >/dev/null 2>&1 && RESETPROP=resetprop
 STEALTH_RIVALS=""           # другие включённые модули, которые трогают TTL/раздачу
+# TETHER_TTL_FIX (03.12): TTL раздачи не 64 (Windows — 128) переписывает свой nfqws2 (Lua vt_ttl): iptables-цели TTL в
+# ядре Android обычно нет (13T, 6.6 GKI). В отличие от nfqttl — только такие пакеты и из raw PREROUTING последним
+# правилом: после очереди пакет идёт дальше по mangle/nat/filter, обход, WARP и Opera его видят как обычно
+CHAIN_TTLFIX="VPN_TETHER_TTLFIX"   # raw PREROUTING -i <раздача>
+TTLFIX_QNUM=205                    # наши очереди: 200 nfqws, 202–204 проверки, 205 TTL
+TTLFIX_PID_FILE=/data/local/tmp/vpn_tether_ttlfix.pid
+TTLFIX_LOG=/data/local/tmp/vpn_tether_ttlfix.log
+TTLFIX_ON=0                        # 1 — nfqws2 TTL запущен и правила стоят
+TTLFIX_IFS=""                      # интерфейсы раздачи, на которых стоит хук
 STEALTH_RIVAL_RULES=0       # чужие правила TTL в iptables (вне нашей цепочки)
 STEALTH_RIVALS_LOGGED="-"
 
@@ -51,6 +60,88 @@ stealth_find_rivals() {
         elif [ "$STEALTH_RIVAL_RULES" -gt 0 ]; then
             log "WARNING: в iptables чужие правила TTL ($STEALTH_RIVAL_RULES) — их ставит другой модуль или приложение"
         fi
+    fi
+}
+
+# --- TETHER_TTL_FIX -----------------------------------------------------------
+ttlfix_pid() {
+    local p
+    p=$(cat "$TTLFIX_PID_FILE" 2>/dev/null)
+    [ -n "$p" ] && kill -0 "$p" 2>/dev/null || return 1
+    case "$(tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null)" in *"--qnum=$TTLFIX_QNUM "*) echo "$p" ;; *) return 1 ;; esac
+}
+ttlfix_kill() {
+    local p
+    p=$(ttlfix_pid) && kill "$p" 2>/dev/null
+    rm -f "$TTLFIX_PID_FILE"
+}
+ttlfix_start() {
+    local p
+    ttlfix_kill
+    : > "$TTLFIX_LOG"
+    "$NFQWS2_BIN" --qnum=$TTLFIX_QNUM --uid=0:3998 --lua-init=@"$ZAPRET2_DIR/lua/zapret-lib.lua" \
+        --lua-init=@"$ZAPRET2_DIR/lua/vpn-tether.lua" --in-range=a --out-range=a --payload=all \
+        --lua-desync=vt_ttl:ttl=64 >> "$TTLFIX_LOG" 2>&1 &
+    p=$!
+    sleep 0.5
+    kill -0 "$p" 2>/dev/null || { log "WARNING: скрытие раздачи: nfqws2 для TTL не запустился: $(tail -n 2 "$TTLFIX_LOG" 2>/dev/null | tr '\n' ' ' | cut -c1-160)"; return 1; }
+    echo "$p" > "$TTLFIX_PID_FILE"
+}
+# хуки — последним правилом raw PREROUTING на интерфейсах раздачи (LAST_TETHER_IFACES); TCP и UDP, не к самому телефону
+ttlfix_hooks() {
+    local t i x n
+    for t in "$iptables" "$ip6tables"; do
+        [ "$t" = "$ip6tables" ] && x="-m hl --hl-eq 64" || x="-m ttl --ttl-eq 64"
+        $t -t raw -N "$CHAIN_TTLFIX" 2>/dev/null
+        $t -t raw -F "$CHAIN_TTLFIX" 2>/dev/null
+        $t -t raw -A "$CHAIN_TTLFIX" $x -j RETURN 2>/dev/null
+        $t -t raw -A "$CHAIN_TTLFIX" -m addrtype --dst-type LOCAL -j RETURN 2>/dev/null
+        $t -t raw -A "$CHAIN_TTLFIX" -p tcp -j NFQUEUE --queue-num $TTLFIX_QNUM --queue-bypass 2>/dev/null
+        $t -t raw -A "$CHAIN_TTLFIX" -p udp -j NFQUEUE --queue-num $TTLFIX_QNUM --queue-bypass 2>/dev/null
+        for i in $TTLFIX_IFS; do
+            n=0; while [ $n -lt 8 ] && $t -t raw -D PREROUTING -i "$i" -j "$CHAIN_TTLFIX" 2>/dev/null; do n=$((n + 1)); done
+        done
+        for i in $LAST_TETHER_IFACES; do
+            $t -t raw -A PREROUTING -i "$i" -j "$CHAIN_TTLFIX" 2>/dev/null
+        done
+    done
+    TTLFIX_IFS="$LAST_TETHER_IFACES"
+}
+ttlfix_off() {
+    local t r
+    for t in "$iptables" "$ip6tables"; do
+        # все хуки, и от убитого демона: интерфейсы раздачи могли смениться
+        $t -t raw -S PREROUTING 2>/dev/null | grep -- "-j $CHAIN_TTLFIX\$" | sed 's/^-A /-D /' | while read -r r; do
+            # shellcheck disable=SC2086
+            $t -t raw $r 2>/dev/null
+        done
+        $t -t raw -F "$CHAIN_TTLFIX" 2>/dev/null; $t -t raw -X "$CHAIN_TTLFIX" 2>/dev/null
+    done
+    ttlfix_kill
+    [ "$TTLFIX_ON" = 1 ] && log "Скрытие раздачи: TTL раздачи больше не переписываю"
+    TTLFIX_ON=0; TTLFIX_IFS=""
+}
+ttlfix_on() {
+    if [ -z "$NFQWS2_BIN" ] || [ ! -f "$ZAPRET2_DIR/lua/vpn-tether.lua" ]; then
+        [ "$TTLFIX_ON" = 1 ] || log "WARNING: скрытие раздачи: переписать TTL раздачи нечем — нет nfqws2"
+        return 1
+    fi
+    ttlfix_pid >/dev/null || ttlfix_start || { TTLFIX_ON=0; return 1; }
+    ttlfix_hooks
+    [ "$TTLFIX_ON" = 1 ] || log "Скрытие раздачи: TTL раздачи не 64 (Windows) переписываю в 64 (nfqws2, очередь $TTLFIX_QNUM; раздача: ${LAST_TETHER_IFACES:-пока нет})"
+    TTLFIX_ON=1
+}
+# из цикла и после смены раздачи: процесс жив, хуки на текущих интерфейсах
+ttlfix_reconcile() {
+    [ "$TTLFIX_ON" = 1 ] || return 0
+    if ! ttlfix_pid >/dev/null; then
+        log "WATCHDOG: скрытие раздачи: nfqws2 для TTL пропал, запускаю заново"
+        ttlfix_start || return 0
+    fi
+    if [ "$TTLFIX_IFS" != "$LAST_TETHER_IFACES" ]; then
+        ttlfix_hooks
+    elif [ -n "$TTLFIX_IFS" ] && ! $iptables -t raw -C PREROUTING -i "${TTLFIX_IFS%% *}" -j "$CHAIN_TTLFIX" 2>/dev/null; then
+        log "WATCHDOG: скрытие раздачи: хук TTL пропал, ставлю заново"; ttlfix_hooks
     fi
 }
 
@@ -96,6 +187,7 @@ stealth_apply() {
             log "Скрытие раздачи: TTL телефона 63, проверка раздачи у оператора отключена$([ -n "$RESETPROP" ] || echo ' (НЕТ resetprop — проверка не отключена)'), чужой TTL раздачи: $([ "$TETHER_TTL_STRICT" = 1 ] && echo отбиваю || echo считаю)"
         fi
         stealth_rules_on
+        if [ "$TETHER_TTL_FIX" = 1 ]; then ttlfix_on; else ttlfix_off; fi
         STEALTH_STATE="on"
         stealth_find_rivals
     elif [ "$STEALTH_STATE" = "on" ]; then
@@ -105,11 +197,13 @@ stealth_apply() {
         # хуки от убитого (kill -9) демона: при TETHER_TTL_STRICT=1 это REJECT
         # всей раздачи с чужим TTL до перезагрузки
         stealth_rules_off
+        ttlfix_off
     fi
 }
 
 stealth_off() {
     stealth_rules_off
+    ttlfix_off
     [ "$STEALTH_STATE" = "on" ] || return 0
     STEALTH_STATE=""
     # то же делает другой модуль — пока он включён, его настройки не трогаем
@@ -127,6 +221,7 @@ stealth_reconcile() {
     local n
     [ "$STEALTH_STATE" = "on" ] || return 0
     $iptables -C FORWARD -o rmnet+ -j "$CHAIN_TTL" 2>/dev/null || { log "WATCHDOG: скрытие раздачи: хук пропал, ставлю заново"; stealth_rules_on; }
+    ttlfix_reconcile
     # модули стартуют параллельно с нами — чужие ищем ещё и раз в ~5 мин
     STEALTH_TICK=$((STEALTH_TICK + 1))
     if [ "$STEALTH_TICK" -ge 10 ]; then
@@ -138,7 +233,7 @@ stealth_reconcile() {
     n=$(stealth_foreign)
     if [ "$n" -gt $((STEALTH_FOREIGN_LOGGED + 100)) ]; then
         [ "$STEALTH_FOREIGN_LOGGED" = 0 ] && \
-            log "WARNING: раздача: устройство выходит в мобильную сеть с TTL не 64 (Windows?) — оператор может заметить раздачу. На нём: Set-NetIPv4Protocol -DefaultHopLimit 64$([ "$TETHER_TTL_STRICT" = 1 ] && echo ' (сейчас такие пакеты отбиваются)')"
+            log "WARNING: раздача: устройство выходит в мобильную сеть с TTL не 64 (Windows?) — оператор может заметить раздачу. $([ "$TTLFIX_ON" = 1 ] && echo 'TTL переписывается, но часть пакетов прошла с чужим (nfqws2 для TTL не успел или упал?)' || echo 'Включите «Исправлять TTL раздачи» или на нём: Set-NetIPv4Protocol -DefaultHopLimit 64')$([ "$TETHER_TTL_STRICT" = 1 ] && echo ' (сейчас такие пакеты отбиваются)')"
         STEALTH_FOREIGN_LOGGED=$n
         phone_status_refresh
     fi
