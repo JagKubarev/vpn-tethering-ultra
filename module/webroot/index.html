@@ -267,18 +267,18 @@ details.res > summary { padding: 12px 0 0; min-height: 36px; font-size: 14px; co
 details.res .kv { border-top: 0; margin-top: 10px; padding-top: 0; }
 .card > details > summary { color: var(--accent); }
 details > summary::after { border-color: currentColor; }
-/* Раздел вкладки (29.11): свёрнут — строка-карточка «название / итог / шеврон», раскрыт — заголовок над карточкой,
-   как прежний h2. Итог (.sv) — в renderSums; что раскрыто — localStorage vtFold */
-details.sect > summary { margin: 22px 0 0; padding: 12px 16px; min-height: 56px; background: var(--card); border-radius: 16px; color: var(--text); }
-details.sect:not([open]) + details.sect:not([open]) > summary { margin-top: 8px; }
+/* Вся шапка остаётся кнопкой в обоих состояниях. */
+details.sect { margin-top: 18px; }
+details.sect + details.sect { margin-top: 8px; }
+details.sect > summary { padding: 12px 16px; min-height: 56px; gap: 8px; background: var(--card); border-radius: 16px; color: var(--text); }
 details.sect > summary .sx { min-width: 0; flex: 1 1 auto; }
 details.sect > summary h2 { margin: 0; font-size: 16px; }
 details.sect > summary .sv { font-size: 13px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 details.sect > summary .sv:empty { display: none; }
-details.sect > summary::after { color: var(--muted); }
-details.sect[open] > summary { margin: 28px 0 10px; padding: 0 4px; min-height: 0; background: none; border-radius: 0; }
-details.sect[open] > summary h2 { font-size: 17px; }
-details.sect[open] > summary .sv { display: none; }
+details.sect > summary::after { width: 9px; height: 9px; color: var(--accent); transition: none; }
+details.sect[open] > summary { border-radius: 16px 16px 0 0; }
+details.sect[open] > summary + .card { border-top-left-radius: 0; border-top-right-radius: 0; }
+details.sect > summary:active { background: var(--input); }
 #aiAll .row.item { padding-left: 0; padding-right: 0; }
 #aiAll .t { display: flex; align-items: center; gap: 8px; }
 #aiAll .best { font-size: 12px; color: var(--green); font-weight: 600; }
@@ -335,7 +335,7 @@ details.sect[open] > summary .sv { display: none; }
 .s[hidden] { display: none; }
 
 /* ---- Выходы: плитки и списки ---- */
-.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+.tiles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 4px; }
 .tile { background: var(--card); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .tile .hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .tile .nm { font-weight: 650; font-size: 16px; }
@@ -358,7 +358,6 @@ details.sect[open] > summary .sv { display: none; }
 .links .go { color: var(--muted); flex: none; }
 .foot { text-align: center; color: var(--muted); font-size: 12.5px; margin: 24px 0 0; }
 @media (max-width: 360px) {
-  .tiles { grid-template-columns: 1fr; }
   .node { width: 54px; }
 }
 @media (prefers-reduced-motion: reduce) { #statusCard { transition: none; } }
@@ -562,6 +561,8 @@ details.sect[open] > summary .sv { display: none; }
       <optgroup label="Kubarev">
         <option value="vt_soft_crck">vt_soft_crck, по умолчанию</option>
         <option value="vt_soft_crck_clone">vt_soft_crck_clone</option>
+        <option value="vt_soft_crck_rnd">vt_soft_crck_rnd</option>
+        <option value="rnd_alt_fake_rep2">rnd_alt_fake_rep2</option>
       </optgroup>
       <optgroup label="Flowseal">
         <option value="alt">alt</option>
@@ -1089,9 +1090,69 @@ details.sect[open] > summary .sv { display: none; }
 </details>
 
 <details class="sect" data-fold="rapps">
-<summary><div class="sx"><h2>Отдельные приложения</h2><div class="sv" data-sv="rapps"></div></div></summary>
+<summary><div class="sx"><h2>Приложения телефона</h2><div class="sv" data-sv="rapps"></div></div></summary>
 <div class="card" id="routeApps"></div>
 <div class="hint">Всё, чего нет здесь, идёт как выбрано на Главной: через VPN телефона или напрямую с обходом.</div>
+</details>
+
+<details class="sect" data-fold="ownserver" id="ownServer" hidden>
+<summary><div class="sx"><h2>Свой сервер</h2><div class="sv" data-sv="ownserver"></div></div></summary>
+<div class="card" id="ownSettings">
+  <div id="activeOwnConfigs"></div>
+  <div class="row col" data-dep="WARP_ENABLE" id="wcsRow">
+    <div class="txt"><div class="t">Через WARP без своего сервера</div>
+      <div class="s">Только приложения телефона. Выберите, чей трафик внутри WARP пропустит последний узел цепочки.</div></div>
+    <div class="chips" id="wcsChips"></div>
+    <div class="s mt8" id="wcsNote" hidden></div>
+    <div class="mt8"><button class="btn small" id="wcsAdd">Выбрать приложения</button></div>
+  </div>
+  <div class="row" data-dep="WARP_ENABLE" data-dep2="WARP_TELEGRAM" id="wcsTgRow">
+    <div class="txt"><div class="t">Сети Telegram без своего сервера</div>
+      <div class="s">Сети Telegram — в обычный WARP, и у раздачи: в браузере на ноутбуке и в клиентах там. Быстрее и короче путь. Запасные узлы Telegram (не его сети) у приложений телефона — как выбрано выше.</div></div>
+    <label class="sw"><input type="checkbox" data-key="WARP_CHAIN_SKIP_TG"><span></span></label>
+  </div>
+  <div class="row col" data-dep="WARP_ENABLE" id="warpFailRule">
+    <div class="txt"><div class="t">Если выход не работает</div>
+      <div class="s">Что делать с тем, что идёт в WARP, когда свой сервер или сам WARP не отвечает. Блок — приложение увидит «нет сети», а не пойдёт через оператора.</div></div>
+    <select data-key="WARP_STRICT">
+      <option value="0">Запасной путь: свой сервер → WARP → напрямую</option>
+      <option value="1">Не напрямую: WARP упал — блок</option>
+      <option value="2">Только свой сервер: он не отвечает — блок</option>
+    </select>
+  </div>
+</div>
+</details>
+
+<details class="sect" data-fold="alltraffic">
+<summary><div class="sx"><h2>Весь трафик</h2><div class="sv" data-sv="alltraffic"></div></div></summary>
+<div class="card">
+  <div class="row" data-dep="WARP_ENABLE">
+    <div class="txt"><div class="t">Весь трафик телефона через WARP</div>
+      <div class="s">Как VPN: все приложения, а не только выбранное в «Что куда идёт». Мимо — система, VPN-клиенты, «Мимо обхода» и список ниже. Банки и Госуслуги увидят зарубежный адрес — добавьте их ниже. Обход для этого трафика не нужен.</div></div>
+    <label class="sw"><input type="checkbox" data-key="WARP_ALL_PHONE"><span></span></label>
+  </div>
+  <div class="row" data-dep="WARP_ENABLE">
+    <div class="txt"><div class="t">Весь трафик раздачи через WARP</div>
+      <div class="s">Всё с ноутбука и других устройств, кроме локальной сети. Исключить сайты здесь нельзя: российские сервисы увидят зарубежный адрес.</div></div>
+    <label class="sw"><input type="checkbox" data-key="WARP_ALL_TETHER"><span></span></label>
+  </div>
+  <div class="row" data-dep="OPERA_ENABLE">
+    <div class="txt"><div class="t">Весь трафик телефона через Opera</div>
+      <div class="s">Только TCP: QUIC отбивается (приложения перейдут на TCP), звонки и прочий UDP — напрямую. Мимо — как у WARP, список «Мимо туннеля». Включён и «весь трафик» WARP — главнее WARP; пока он не поднят, подхватит Opera, если в «Если выход не работает» не выбран блок.</div></div>
+    <label class="sw"><input type="checkbox" data-key="OPERA_ALL_PHONE"><span></span></label>
+  </div>
+  <div class="row" data-dep="OPERA_ENABLE">
+    <div class="txt"><div class="t">Весь трафик раздачи через Opera</div>
+      <div class="s">Весь TCP с устройств раздачи, кроме локальной сети; QUIC — отбить, прочий UDP — напрямую.</div></div>
+    <label class="sw"><input type="checkbox" data-key="OPERA_ALL_TETHER"><span></span></label>
+  </div>
+  <div class="row col" id="waxRow" hidden>
+    <div class="txt"><div class="t">Мимо туннеля</div>
+      <div class="s">Приложения телефона, которые при «весь трафик» (WARP или Opera) идут напрямую. Выбранное в «Что куда идёт» (Telegram и др.) у них по-прежнему через туннель. Если приложение фильтрует AdGuard, исключите его и там: в сеть за него ходит AdGuard.</div></div>
+    <div class="chips" id="waxChips"></div>
+    <div class="mt8"><button class="btn small" id="waxAdd">Добавить приложение</button></div>
+  </div>
+</div>
 </details>
 
 <details class="sect" data-fold="warp">
@@ -1107,43 +1168,8 @@ details.sect[open] > summary .sv { display: none; }
       <div class="s">Выключено — устройства раздачи ходят без WARP.</div></div>
     <label class="sw"><input type="checkbox" data-key="WARP_TETHER"><span></span></label>
   </div>
-  <div class="row" data-dep="WARP_ENABLE">
-    <div class="txt"><div class="t">Весь трафик телефона через WARP</div>
-      <div class="s">Как VPN: все приложения, а не только выбранное в «Что куда идёт». Мимо — система, VPN-клиенты, «Мимо обхода» и список ниже. Банки и Госуслуги увидят зарубежный адрес — добавьте их ниже. Обход для этого трафика не нужен.</div></div>
-    <label class="sw"><input type="checkbox" data-key="WARP_ALL_PHONE"><span></span></label>
-  </div>
-  <div class="row" data-dep="WARP_ENABLE">
-    <div class="txt"><div class="t">Весь трафик раздачи через WARP</div>
-      <div class="s">Всё с ноутбука и других устройств, кроме локальной сети. Исключить сайты здесь нельзя: российские сервисы увидят зарубежный адрес.</div></div>
-    <label class="sw"><input type="checkbox" data-key="WARP_ALL_TETHER"><span></span></label>
-  </div>
-  <div class="row col" id="waxRow" hidden>
-    <div class="txt"><div class="t">Мимо туннеля</div>
-      <div class="s">Приложения телефона, которые при «весь трафик» (WARP или Opera) идут напрямую. Выбранное в «Что куда идёт» (Telegram и др.) у них по-прежнему через туннель. Если приложение фильтрует AdGuard, исключите его и там: в сеть за него ходит AdGuard.</div></div>
-    <div class="chips" id="waxChips"></div>
-    <div class="mt8"><button class="btn small" id="waxAdd">Добавить приложение</button></div>
-  </div>
-  <div class="row col" data-dep="WARP_ENABLE" id="wcsRow" hidden>
-    <div class="txt"><div class="t">Мимо своего сервера</div>
-      <div class="s">У этих приложений то, что идёт в WARP, идёт в обычный WARP, без своего сервера: короче путь и задержка (Telegram, звонки, игры). Остальное — через свой сервер. Только приложения телефона: раздача — через свой сервер.</div></div>
-    <div class="chips" id="wcsChips"></div>
-    <div class="s mt8" id="wcsNote" hidden></div>
-    <div class="mt8"><button class="btn small" id="wcsAdd">Добавить приложение</button></div>
-  </div>
-  <div class="row" data-dep="WARP_ENABLE" data-dep2="WARP_TELEGRAM" id="wcsTgRow" hidden>
-    <div class="txt"><div class="t">Telegram мимо своего сервера</div>
-      <div class="s">Сети Telegram — в обычный WARP, и у раздачи: в браузере на ноутбуке и в клиентах там. Быстрее и короче путь. Запасные узлы Telegram (не его сети) у приложений телефона — как выбрано выше.</div></div>
-    <label class="sw"><input type="checkbox" data-key="WARP_CHAIN_SKIP_TG"><span></span></label>
-  </div>
-  <div class="row col" data-dep="WARP_ENABLE">
-    <div class="txt"><div class="t">Если выход не работает</div>
-      <div class="s">Что делать с тем, что идёт в WARP, когда свой сервер или сам WARP не отвечает. Блок — приложение увидит «нет сети», а не пойдёт через оператора.</div></div>
-    <select data-key="WARP_STRICT">
-      <option value="0">Запасной путь: свой сервер → WARP → напрямую</option>
-      <option value="1">Не напрямую: WARP упал — блок</option>
-      <option value="2">Только свой сервер: он не отвечает — блок</option>
-    </select>
-  </div>
+  <div id="warpFailSlot"></div>
+
 </div>
 </details>
 
@@ -1161,16 +1187,17 @@ details.sect[open] > summary .sv { display: none; }
   <div class="row col" data-dep="WARP_ENABLE" id="warpMqSniRow" hidden>
     <div class="txt"><div class="t">Имя для MASQUE</div>
       <div class="s">Имя сайта в первом пакете подключения: по нему оператор может узнать туннель. Не подключается — попробуйте другое; пусто — имя Cloudflare. По HTTP/2 — всегда имя Cloudflare.</div></div>
-    <input type="text" data-key="WARP_MASQUE_SNI" list="mqSniList" placeholder="пусто — consumer-masque.cloudflareclient.com" aria-label="Имя для MASQUE" autocapitalize="off" autocorrect="off" spellcheck="false">
-    <!-- с ними MASQUE поднимался на YOTA 11–13.11 (QUIC; скорость от имени не зависела — от порта); в подписях оператора не называем (29.11) -->
-    <datalist id="mqSniList">
-      <option value="apteka.ru">
-      <option value="max.ru">
-      <option value="ya.ru">
-      <option value="fd.oneme.ru">
-      <option value="www.google.com">
-    </datalist>
-    <div class="s mt8">В подсказках — проверенные имена; можно вписать своё.</div>
+    <input type="text" data-key="WARP_MASQUE_SNI" placeholder="пусто — consumer-masque.cloudflareclient.com" aria-label="Имя для MASQUE" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <details id="mqNames"><summary>Выбрать имя сайта</summary>
+      <div class="btn-row wrap">
+        <button class="btn small" data-sni="">Имя Cloudflare</button>
+        <button class="btn small" data-sni="apteka.ru">apteka.ru</button>
+        <button class="btn small" data-sni="max.ru">max.ru</button>
+        <button class="btn small" data-sni="ya.ru">ya.ru</button>
+        <button class="btn small" data-sni="fd.oneme.ru">fd.oneme.ru</button>
+        <button class="btn small" data-sni="www.google.com">www.google.com</button>
+      </div>
+    </details>
     <div class="s mt8">Аккаунт Cloudflare для MASQUE модуль создал сам. Перестал подключаться совсем — создайте новый.</div>
     <div class="mt8"><button class="btn small" id="warpMqReset">Новый аккаунт MASQUE</button></div>
   </div>
@@ -1193,10 +1220,11 @@ details.sect[open] > summary .sv { display: none; }
     <label class="sw"><input type="checkbox" data-key="WARP_MASQUE_H2"><span></span></label>
   </div>
   <div class="row col" data-dep="WARP_ENABLE" id="warpI1Row">
-    <div class="txt"><div class="t">Имя в I1</div>
-      <div class="s">I1 — поддельный QUIC-пакет перед подключением: по имени в нём оператор узнаёт туннель. Если WARP подключается, но работает медленно, — попробуйте другое имя. Меняется только у конфигов Cloudflare, сам конфиг не трогаю.</div></div>
-    <select data-key="WARP_I1">
+    <div class="txt"><div class="t">Профиль подключения AmneziaWG</div>
+      <div class="s">Первые пакеты перед рукопожатием с Cloudflare. Можно выбрать QUIC с именем сайта, DNS-запрос или пару пакетов SIP.</div></div>
+    <select data-key="WARP_I1" aria-label="Профиль подключения AmneziaWG">
       <option value="">Как в конфиге (у созданных — apteka.ru)</option>
+      <option value="sip_pair">SIP (I1 + I2)</option>
       <option value="apteka.ru">apteka.ru</option>
       <option value="max.ru">max.ru</option>
       <option value="web.max.ru">web.max.ru</option>
@@ -1209,10 +1237,16 @@ details.sect[open] > summary .sv { display: none; }
     <div class="inline"><input type="text" id="i1In" placeholder="например ozon.ru" aria-label="Своё имя в I1" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn" id="i1Gen">Собрать</button><button class="btn" id="i1Dns">DNS-запрос</button></div>
   </div>
   <details id="warpCfg">
-    <summary>Конфиги</summary>
+    <summary>Конфиги WARP · AmneziaWG</summary>
   <div id="warpList"><div class="row"><div class="txt"><div class="s">Загрузка…</div></div></div></div>
+  <div class="row"><button class="btn small" id="warpGen">Создать конфиг WARP</button></div>
+  </details>
+  <div id="availableOwnConfigs">
+    <details id="ownConfigs"><summary>Конфиги своих серверов</summary><div id="ownList"></div></details>
+  </div>
+  <div id="awgImportSlot"></div>
+  <details id="configImport"><summary>Импорт и копия всех конфигов</summary>
   <div class="row btn-row eq">
-    <button class="btn small" id="warpGen">Создать</button>
     <button class="btn small" id="warpImp">Из файла</button>
     <button class="btn small" id="warpPaste" aria-expanded="false" aria-controls="warpPasteBox">Вставить</button>
     <button class="btn small" id="warpSaveAll">Сохранить все (zip)</button>
@@ -1223,7 +1257,7 @@ details.sect[open] > summary .sv { display: none; }
   </div>
   <!-- без accept: у .conf на Android нет MIME, выбор файлов делал их серыми (только txt/zip); содержимое проверяет warpImport -->
   <input type="file" id="warpFile" multiple style="display:none">
-<div class="s" style="padding:0 16px 12px">«Создать» регистрирует конфиг в Cloudflare с телефона; «Из файла» и «Вставить» — .conf из AmneziaVPN или WireGuard (и zip). «Подключить» — сделать основным; замолчит — модуль возьмёт следующий. «Переподключить» — новая сессия.</div>
+<div class="s" style="padding:0 16px 12px">Можно импортировать .conf из AmneziaVPN или WireGuard и архивы zip. В резервную копию входят все сохранённые конфиги WARP и своих серверов.</div>
 <div class="s" style="padding:0 16px 12px">«Сохранить» кладёт конфиг в «Загрузки». В файле закрытый ключ: не публикуйте и удалите после переноса.</div>
   </details>
   <div class="row" data-dep="WARP_ENABLE" id="warpStickRow">
@@ -1250,16 +1284,6 @@ details.sect[open] > summary .sv { display: none; }
     <div class="txt"><div class="t">Для раздачи</div></div>
     <label class="sw"><input type="checkbox" data-key="OPERA_TETHER"><span></span></label>
   </div>
-  <div class="row" data-dep="OPERA_ENABLE">
-    <div class="txt"><div class="t">Весь трафик телефона через Opera</div>
-      <div class="s">Только TCP: QUIC отбивается (приложения перейдут на TCP), звонки и прочий UDP — напрямую. Мимо — как у WARP, список «Мимо туннеля». Включён и «весь трафик» WARP — главнее WARP; пока он не поднят, подхватит Opera, если в «Если выход не работает» не выбран блок.</div></div>
-    <label class="sw"><input type="checkbox" data-key="OPERA_ALL_PHONE"><span></span></label>
-  </div>
-  <div class="row" data-dep="OPERA_ENABLE">
-    <div class="txt"><div class="t">Весь трафик раздачи через Opera</div>
-      <div class="s">Весь TCP с устройств раздачи, кроме локальной сети; QUIC — отбить, прочий UDP — напрямую.</div></div>
-    <label class="sw"><input type="checkbox" data-key="OPERA_ALL_TETHER"><span></span></label>
-  </div>
   <details data-dep="OPERA_ENABLE">
     <summary>Свой прокси для регистрации</summary>
     <div class="row col" style="border-top:0;padding-top:0">
@@ -1274,7 +1298,7 @@ details.sect[open] > summary .sv { display: none; }
 <div class="card" style="margin-top:16px">
   <div class="row wrap">
     <div class="txt"><div class="t">Сбросить настройки вкладки</div>
-      <div class="s">Вернёт умолчания «Выходы» после «Применить»: что идёт в WARP и Opera, их настройки. Выключатели WARP и Opera и конфиги WARP не трогаются.</div></div>
+      <div class="s">Вернёт умолчания «Маршруты» после «Применить»: что идёт в WARP и Opera, их настройки. Выключатели WARP и Opera и конфиги WARP не трогаются.</div></div>
     <button class="btn small bad" data-tabreset="warp">Сбросить</button>
   </div>
 </div>
@@ -1354,7 +1378,7 @@ details.sect[open] > summary .sv { display: none; }
 <div class="card">
   <div class="row wrap">
     <div class="txt"><div class="t">Экспорт настроек</div>
-      <div class="s" id="cfgExpRes">Настройки и свой список сайтов — файлом в «Загрузки». Конфиги WARP — на вкладке «Выходы».</div></div>
+      <div class="s" id="cfgExpRes">Настройки и свой список сайтов — файлом в «Загрузки». Конфиги WARP — на вкладке «Маршруты».</div></div>
     <button class="btn small" id="cfgExp">Сохранить в файл</button>
   </div>
   <div class="row wrap">
@@ -1407,7 +1431,7 @@ details.sect[open] > summary .sv { display: none; }
 <nav class="tabbar" id="tabbar"><div class="in">
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Главная</span></button>
   <button data-tab="bypass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11l-3-3"/><path d="M20 17H9l3 3"/></svg><span>Обход</span></button>
-  <button data-tab="warp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h6"/><path d="M10 12c3 0 4-6 8-6"/><path d="M10 12c3 0 4 6 8 6"/><circle cx="19" cy="6" r="1.5"/><circle cx="19" cy="18" r="1.5"/></svg><span>Выходы</span></button>
+  <button data-tab="warp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h6"/><path d="M10 12c3 0 4-6 8-6"/><path d="M10 12c3 0 4 6 8 6"/><circle cx="19" cy="6" r="1.5"/><circle cx="19" cy="18" r="1.5"/></svg><span>Маршруты</span></button>
   <button data-tab="net"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span>DNS</span></button>
   <button data-tab="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span>Сервис</span></button>
 </div></nav>
@@ -1424,6 +1448,7 @@ details.sect[open] > summary .sv { display: none; }
     <div style="display:flex;justify-content:space-between;align-items:center">
       <b id="sheetTitle">Выберите приложения</b><button class="btn small" id="sheetDone">Готово</button>
     </div>
+    <div class="s mt8" id="chainPickHint" hidden>Обычный путь: WARP → свой сервер. Для отмеченных приложений: WARP → сайт. Правило касается только трафика телефона, который уже направлен в WARP. Сохранение — кнопкой «Применить».</div>
     <input type="search" id="appSearch" placeholder="Поиск" aria-label="Поиск приложения">
   </div>
   <div class="list" id="appList"></div>
@@ -1860,11 +1885,10 @@ function chainNotes() {
   const ch = CUR.WARP_ENABLE === '1' ? CUR.WARP_CHAIN || '' : '', skip = appKeyList('WARP_CHAIN_SKIP');
   const via = 'WARP → свой сервер ' + ch;
   const ph = CUR.WARP_PHONE === '1', te = CUR.WARP_TETHER === '1';
-  const tg = ph && skip.some((p) => TG_PKGS.includes(appBase(p)));
   return {
     // группа Telegram: клиенты на телефоне в списке — телефон мимо, раздача (если идёт в WARP) — через свой сервер
     grp: (k) => !ch ? '' : k === 'TELEGRAM' && CUR.WARP_CHAIN_SKIP_TG === '1' ? 'WARP, мимо своего сервера' + (te ? ' — и у раздачи' : '')
-      : k === 'TELEGRAM' && tg ? 'Телефон — мимо своего сервера' + (te ? ', раздача — через свой сервер ' + ch : '') : via,
+      : via + (skip.length ? ' · кроме выбранных приложений телефона' : ''),
     // у приложений и сайтов строка узкая (рядом выбор выхода) — коротко
     app: (p) => !ch ? '' : skip.includes(p) ? 'мимо своего сервера' : 'через свой сервер',
     site: () => !ch ? '' : skip.length && ph ? 'через свой сервер, кроме приложений из списка' : 'через свой сервер' };
@@ -1875,7 +1899,7 @@ const segHtml = (attr, opts, cur, dis) => '<div class="seg" role="radiogroup">' 
 let ROUTE_HTML = '';
 function renderRoutes() {
   const w = CUR.WARP_ENABLE === '1', o = CUR.OPERA_ENABLE === '1', dis = { warp: !w, opera: !o };
-  const goneTxt = (r) => (r === 'warp' ? 'WARP выключен' : 'Opera выключена') + ', идёт напрямую';
+  const goneTxt = (r) => (r === 'warp' ? 'WARP выключен' : 'Opera выключена') + ', назначение не действует';
   const gone = (r) => (r === 'warp' && !w) || (r === 'opera' && !o);
   const cn = chainNotes(), cs = (r, t) => r === 'warp' && t ? '<div class="s">' + esc(t) + '</div>' : '';
   const g = GROUPS.map(([k, t, sub]) => {
@@ -2124,18 +2148,25 @@ function renderDeps() {
   // data-dep2 — вторая нужная настройка (обе включены — строка действует)
   $$('[data-dep]').forEach((row) => { row.classList.toggle('off', CUR[row.dataset.dep] !== '1' || (!!row.dataset.dep2 && CUR[row.dataset.dep2] !== '1') || (!!row.dataset.depoff && CUR[row.dataset.depoff] === '1')); });
   renderFakeSni();
-  $('#wcsRow').hidden = !CUR.WARP_CHAIN;   // без своего сервера после WARP мимо него идти нечему
-  $('#wcsTgRow').hidden = !CUR.WARP_CHAIN;
+  const ownActive = CUR.WARP_ENABLE === '1' && !!CUR.WARP_CHAIN;
+  $('#ownServer').hidden = !ownActive;
+  const configs = $('#ownConfigs'), configsSlot = $(ownActive ? '#activeOwnConfigs' : '#availableOwnConfigs');
+  if (configs.parentNode !== configsSlot) configsSlot.appendChild(configs);
+  const failRule = $('#warpFailRule'), failSlot = $(ownActive ? '#ownSettings' : '#warpFailSlot');
+  if (failRule.parentNode !== failSlot) failSlot.appendChild(failRule);
   // «Мимо туннеля» — только когда включён «весь трафик телефона» (WARP или Opera)
   $('#waxRow').hidden = !((CUR.WARP_ENABLE === '1' && CUR.WARP_ALL_PHONE === '1') || (CUR.OPERA_ENABLE === '1' && CUR.OPERA_ALL_PHONE === '1'));
   // MASQUE: своё имя и HTTP/2; I1 у него нет — строку I1 прячем
   const mq = CUR.WARP_ENGINE === 'masque';
   $('#warpMqSniRow').hidden = !mq; $('#warpMqH2Row').hidden = !mq; $('#warpMqPortRow').hidden = !mq; $('#warpI1Row').hidden = mq;
-  $('#warpStickRow').hidden = mq;
+  const importBox = $('#configImport'), importSlot = $(mq ? '#ownConfigs' : '#awgImportSlot');
+  if (importBox.parentNode !== importSlot) importSlot.appendChild(importBox);
+  $('#warpStickRow').hidden = mq; $('#warpCfg').hidden = mq;
   warpMqOpt();
   // мимо своего сервера уходит только то, что у приложения идёт в WARP: целиком (WARP_APPS, клиенты Telegram) или по
   // группам и сайтам (WARP_PHONE); без WARP_PHONE и не целиком — правило не действует
   const wcsIdle = appKeyList('WARP_CHAIN_SKIP').filter((p) => !appKeyList('WARP_APPS').includes(p) &&
+    !(CUR.WARP_ALL_PHONE === '1' && !appKeyList('WARP_ALL_EXCL').includes(p)) &&
     !(CUR.WARP_TELEGRAM === '1' && CUR.WARP_PHONE === '1' && TG_PKGS.includes(appBase(p))));
   $('#wcsNote').hidden = !wcsIdle.length;
   $('#wcsNote').textContent = !wcsIdle.length ? '' : wcsIdle.map(label).join(', ') + (CUR.WARP_PHONE === '1'
@@ -2278,6 +2309,12 @@ const SUMS = {
     isOn('WARP_ALL_PHONE') ? 'весь трафик телефона' : isOn('WARP_PHONE') ? 'телефон' : '',
     isOn('WARP_ALL_TETHER') ? 'весь трафик раздачи' : isOn('WARP_TETHER') ? 'раздача' : '',
     ['запасной путь', 'без WARP — блок', 'только свой сервер'][+CUR.WARP_STRICT || 0]]),
+  alltraffic: () => sumJoin(['WARP', 'OPERA'].map(engine => {
+    if (!isOn(engine + '_ENABLE')) return '';
+    const scopes = [isOn(engine + '_ALL_PHONE') && 'телефон', isOn(engine + '_ALL_TETHER') && 'раздача'].filter(Boolean);
+    return scopes.length ? (engine === 'WARP' ? 'WARP' : 'Opera') + ' — ' + scopes.join(' и ') : '';
+  })) || 'выключено',
+  ownserver: () => CUR.WARP_CHAIN,
   warpc: () => !isOn('WARP_ENABLE') ? 'выключен' : CUR.WARP_ENGINE === 'masque'
     ? sumJoin(['MASQUE', (isOn('WARP_MASQUE_H2') ? 'TCP ' : 'UDP ') + (CUR.WARP_MASQUE_PORT || '4443'), CUR.WARP_MASQUE_SNI || 'имя Cloudflare'])
     : sumJoin(['AmneziaWG', 'I1: ' + optText('WARP_I1').replace(/ \(.*\)$/, '').replace(/^Как /, 'как '), isOn('WARP_STICK') ? 'не менять сервер' : '']),
@@ -2455,7 +2492,7 @@ const appKeyList = (k) => (CUR[k] || '').split(/\s+/).filter(Boolean);
 const quicList = () => appKeyList(SHEET_KEY);
 const CHIPS = { QUIC_BLOCK_APPS: ['#quicChips', 'Нет приложений — QUIC ни у кого не закрыт.'],
   ZAPRET_EXCL_APPS: ['#zexChips', 'Нет — обход для всех приложений телефона.'],
-  WARP_CHAIN_SKIP: ['#wcsChips', 'Нет — всё, что идёт в WARP, идёт через свой сервер.'],
+  WARP_CHAIN_SKIP: ['#wcsChips', 'Приложения не выбраны.'],
   WARP_ALL_EXCL: ['#waxChips', 'Нет — весь трафик приложений идёт в туннель.'] };
 
 function renderChips() {
@@ -2512,7 +2549,8 @@ function renderAppList() {
   $('#appList').innerHTML = items.map((a) =>
     '<div class="app' + (sel.includes(a.pkg) ? ' sel' : '') + '" data-pkg="' + esc(a.pkg) + '">' +
     (HAS_KSU ? '<img src="ksu://icon/' + esc(appBase(a.pkg)) + '" alt="" onerror="this.outerHTML=\'<span class=ph></span>\'">' : '<span class="ph"></span>') +
-    '<div><div class="n">' + esc(a.label) + '</div>' + (a.label !== a.pkg ? '<div class="p">' + esc(a.pkg) + '</div>' : '') + '</div></div>').join('') ||
+    '<div><div class="n">' + esc(a.label) + '</div>' + (a.label !== a.pkg ? '<div class="p">' + esc(a.pkg) + '</div>' : '') +
+    (SHEET_KEY === 'WARP_CHAIN_SKIP' ? '<div class="p">' + (sel.includes(a.pkg) ? 'Выбрано · WARP без своего сервера' : 'Выбрать → через WARP без своего сервера') + '</div>' : '') + '</div></div>').join('') ||
     '<div class="empty" style="padding:0 16px">Ничего не найдено</div>';
 }
 $('#appList').addEventListener('click', (e) => {
@@ -2523,6 +2561,7 @@ $('#appList').addEventListener('click', (e) => {
   const other = { WARP_APPS: 'OPERA_APPS', OPERA_APPS: 'WARP_APPS' }[SHEET_KEY];
   if (other && !list.includes(p) && appKeyList(other).includes(p)) setCur(other, appKeyList(other).filter((x) => x !== p).join(' '));
   row.classList.toggle('sel');
+  if (SHEET_KEY === 'WARP_CHAIN_SKIP') renderAppList();
   renderChips();
 });
 function openSheet(on) {
@@ -2533,7 +2572,8 @@ $('#wcsAdd').addEventListener('click', () => { SHEET_KEY = 'WARP_CHAIN_SKIP'; $(
 $('#waxAdd').addEventListener('click', () => { SHEET_KEY = 'WARP_ALL_EXCL'; $('#quicAdd').click(); });
 $('#quicAdd').addEventListener('click', async (e) => {
   if (e.isTrusted) SHEET_KEY = 'QUIC_BLOCK_APPS';
-  $('#sheetTitle').textContent = { WARP_APPS: 'Приложения через WARP', OPERA_APPS: 'Приложения через Opera', ZAPRET_EXCL_APPS: 'Исключения из обхода', WARP_CHAIN_SKIP: 'Мимо своего сервера', WARP_ALL_EXCL: 'Мимо туннеля' }[SHEET_KEY] || 'Приложения без QUIC';
+  $('#chainPickHint').hidden = SHEET_KEY !== 'WARP_CHAIN_SKIP';
+  $('#sheetTitle').textContent = { WARP_APPS: 'Приложения через WARP', OPERA_APPS: 'Приложения через Opera', ZAPRET_EXCL_APPS: 'Исключения из обхода', WARP_CHAIN_SKIP: 'Через WARP без своего сервера', WARP_ALL_EXCL: 'Мимо туннеля' }[SHEET_KEY] || 'Приложения без QUIC';
   $('#appSearch').value = ''; $('#appList').innerHTML = '<div class="empty" style="padding:0 16px">Загружаю список…</div>';
   openSheet(true);
   await loadApps(); renderAppList(); renderChips();
@@ -2574,7 +2614,7 @@ async function waitAck(token, sec) {
 // ошибка сохранения — с названием настройки со страницы, а не с ключом конфига
 const KEY_TITLE = { WARP_TELEGRAM: 'Telegram через WARP', OPERA_TELEGRAM: 'Telegram через Opera', WARP_GOOGLE: 'Google через WARP',
   OPERA_GOOGLE: 'Google через Opera', WARP_DOMAINS: 'Сайты через WARP', OPERA_DOMAINS: 'Сайты через Opera',
-  WARP_APPS: 'Приложения через WARP', OPERA_APPS: 'Приложения через Opera', OPERA_COUNTRY: 'Регион Opera', WARP_CHAIN_SKIP: 'Мимо своего сервера', WARP_CHAIN_SKIP_TG: 'Telegram мимо своего сервера',
+  WARP_APPS: 'Приложения через WARP', OPERA_APPS: 'Приложения через Opera', OPERA_COUNTRY: 'Регион Opera', WARP_CHAIN_SKIP: 'Через WARP без своего сервера', WARP_CHAIN_SKIP_TG: 'Telegram мимо своего сервера',
   WARP_ENGINE: 'Как подключаться', WARP_MASQUE_SNI: 'Имя для MASQUE', WARP_MASQUE_PORT: 'Порт MASQUE', WARP_MASQUE_H2: 'MASQUE по TCP (HTTP/2)',
   WARP_ALL_PHONE: 'Весь трафик телефона через WARP', WARP_ALL_TETHER: 'Весь трафик раздачи через WARP', WARP_ALL_EXCL: 'Мимо туннеля',
   OPERA_ALL_PHONE: 'Весь трафик телефона через Opera', OPERA_ALL_TETHER: 'Весь трафик раздачи через Opera' };
@@ -2626,7 +2666,7 @@ $('#revertBtn').addEventListener('click', () => {
 const TAB_KEYS_EXTRA = { net: ['DNS_DIRECT', 'DNS_UPSTREAMS', 'DNS_FALLBACKS', 'DNS_GEO_UPSTREAMS'],
   bypass: ['QUIC_BLOCK_APPS', 'ZAPRET2_FAKE_SNI', 'ZAPRET_EXCL_APPS', 'ZAPRET_WATCHDOG_MIN', 'ZAPRET_ALT_MIN'],
   warp: ['WARP_CONF', 'WARP_CHAIN', 'WARP_CHAIN_SKIP', 'WARP_ALL_EXCL', 'WARP_GOOGLE', 'WARP_TELEGRAM', 'WARP_APPS', 'WARP_DOMAINS', 'OPERA_DOMAINS', 'OPERA_TELEGRAM', 'OPERA_GOOGLE', 'OPERA_APPS'] };
-const TAB_NAMES = { net: 'DNS', bypass: 'Обход', warp: 'Выходы' };
+const TAB_NAMES = { net: 'DNS', bypass: 'Обход', warp: 'Маршруты' };
 $$('[data-tabreset]').forEach((b) => b.addEventListener('click', () => {
   if (busy) { toast('Подождите — применяются настройки'); return; }
   const t = b.dataset.tabreset, sec = $('.tab[data-tab="' + t + '"]');
@@ -2645,7 +2685,7 @@ $('#resetAll').addEventListener('click', () => {
   // операторах закрыты Telegram и 4PDA (19.11, Kubarev: нужно предупреждение)
   const on = [CUR.WARP_ENABLE === '1' && DEF.WARP_ENABLE !== '1' ? 'WARP' : '', CUR.OPERA_ENABLE === '1' && DEF.OPERA_ENABLE !== '1' ? 'Opera' : ''].filter(Boolean);
   if (!confirm('Вернуть все настройки к значениям по умолчанию?' + (on.length ? '\n\n' + on.join(' и ') + (on.length > 1 ? ' выключатся' : ' выключится') +
-    ' — то, что через ' + (on.length > 1 ? 'них' : 'него') + ' шло (Telegram, 4PDA и др.), может перестать открываться. Включить обратно — во вкладке «Выходы».' : '') +
+    ' — то, что через ' + (on.length > 1 ? 'них' : 'него') + ' шло (Telegram, 4PDA и др.), может перестать открываться. Включить обратно — во вкладке «Маршруты».' : '') +
     '\n\nСвой список сайтов, конфиги WARP и стратегии сетей останутся.')) return;
   KEYS.forEach((k) => { CUR[k] = DEF[k] || ''; }); fakeOwnPick = false; renderForm(); loadWarp();
 });
@@ -2813,7 +2853,7 @@ function operaWhere(s) {
   }
   return { EU: 'Европа', AS: 'Азия', AM: 'Америка' }[s.opera_country] || '';
 }
-// [цвет, заголовок, подпись]: плитка на вкладке «Выходы» и строка на Главной
+// [цвет, заголовок, подпись]: плитка на вкладке «Маршруты» и строка на Главной
 function operaState(s) {
   const a = (s.opera_endpoint || '').replace(/:\d+$/, '');
   const pause = s.vpn_up === '1', none = s.opera_ips === '0';
@@ -2867,7 +2907,7 @@ async function loadWarpStats() {
 }
 
 // "имя|endpoint|gen/import|дата" (webctl warp-list)
-let WARP_N = 0, WARP_HTML = '';
+const configListHtml = new Map();
 // свои I1 (собраны на этом телефоне: warp.sh i1gen) — в выбор «Имя в I1»; готовое с тем же именем — «(своё)».
 // Один раз (и после сборки), в фоне: loadWarp зовут раз в 10 с, а синхронный exec морозил страницу на MT6580
 let I1_LOADED = false;
@@ -2904,6 +2944,14 @@ $('#i1Gen').addEventListener('click', () => i1Build(false));
 // касание — без рамки фокуса, Tab — с ней
 document.addEventListener('pointerdown', () => document.documentElement.classList.add('ptr'), true);
 document.addEventListener('keydown', (e) => { if (e.key === 'Tab') document.documentElement.classList.remove('ptr'); }, true);
+$('#mqNames').addEventListener('click', e => {
+  const b = e.target.closest('button[data-sni]');
+  if (!b) return;
+  $('[data-key="WARP_MASQUE_SNI"]').value = b.dataset.sni;
+  setCur('WARP_MASQUE_SNI', b.dataset.sni);
+  $('#mqNames').open = false;
+  $('#mqNames summary').focus();
+});
 $('#warpMqReset').addEventListener('click', async () => {
   if (!confirm('Удалить аккаунт MASQUE и создать новый? WARP переподключится.')) return;
   const b = $('#warpMqReset'); b.disabled = true;
@@ -2918,7 +2966,6 @@ async function loadWarp() {
   if (!I1_LOADED) loadI1();
   const r = await ctl('warp-list');
   const rows = (r.out || '').split('\n').filter((l) => l.split('|').length >= 4).map((l) => l.split('|'));
-  WARP_N = rows.length;
   const main = CUR.WARP_CONF || '', run = ST.warp === 'up' || ST.warp === 'starting' ? ST.warp_conf : '';
   const chain = CUR.WARP_CHAIN || '';
   // свой сервер (не Cloudflare) можно поставить после WARP: к нему — внутри туннеля Cloudflare (lib/warp.sh, WARP_CHAIN)
@@ -2929,7 +2976,7 @@ async function loadWarp() {
     if (ST.warp_chain === 'fail') return ' · после WARP: ' + esc(ST.warp_chain_note || 'не поднялся') + (ST.warp_block === '2' ? ' — пока заблокировано' : ' — пока всё через WARP');
     return ' · после WARP: ждёт WARP';
   };
-  const html = rows.length ? rows.map(([n, ep, src, dt]) =>
+  const configRow = ([n, ep, src, dt]) =>
     // кнопки — под текстом: на телефоне три в ряд с текстом не помещаются
     '<div class="row col"><div class="head" style="gap:8px"><span class="dot ' + (n === run || (n === chain && ST.warp_chain === 'up') ? 'green' : '') + '"></span>' +
     '<div class="txt"><div class="t">' + esc(n) + (n === main && n !== chain ? '<span class="badge">основной</span>' : '') +
@@ -2938,19 +2985,24 @@ async function loadWarp() {
     // блок статистики — пустым, текст ниже: счётчики меняются каждый раз, и сравнение html перерисовывало бы список
     (n === run ? '<div class="s" id="warpRunStats" style="white-space:pre-line;margin-top:6px"></div>' : '') + '</div></div>' +
     // как в WG Tunnel: переключение нажатием, в работе — тот же заново (новая сессия)
-    '<div class="btn-row fill mt8">' + (n === chain ? '' : n === run
+    '<div class="btn-row fill mt8">' + (n === chain || CUR.WARP_ENGINE === 'masque' ? '' : n === run
       ? '<button class="btn small" data-wre="' + esc(n) + '" aria-label="Переподключить ' + esc(n) + '">Переподключить</button>'
       : '<button class="btn small" data-wmain="' + esc(n) + '" aria-label="Подключить ' + esc(n) + '">Подключить</button>') +
-    (ownSrv(ep) ? '<button class="btn small" data-wchain="' + esc(n) + '" aria-label="' + (n === chain ? 'Убрать ' + esc(n) + ' из цепочки' : 'Поставить ' + esc(n) + ' после WARP') + '">' +
+    (ownSrv(ep) || n === chain ? '<button class="btn small" data-wchain="' + esc(n) + '" aria-label="' + (n === chain ? 'Убрать ' + esc(n) + ' из цепочки' : 'Поставить ' + esc(n) + ' после WARP') + '">' +
       (n === chain ? 'Не после WARP' : 'После WARP') + '</button>' : '') +
     '<button class="btn small" data-wsave="' + esc(n) + '" aria-label="Сохранить ' + esc(n) + ' в Загрузки">Сохранить</button>' +
-    '<button class="btn small" data-wdel="' + esc(n) + '" aria-label="Удалить ' + esc(n) + '">Удалить</button></div></div>').join('')
-    : '<div class="row"><div class="txt"><div class="s">Конфигов нет. Нажмите «Создать» или импортируйте свой.</div></div></div>';
-  // перерисовка без изменений сбивала фокус и съедала нажатие в момент обновления
-  if (html !== WARP_HTML) { WARP_HTML = html; $('#warpList').innerHTML = html; }
+    '<button class="btn small" data-wdel="' + esc(n) + '" aria-label="Удалить ' + esc(n) + '">Удалить</button></div></div>';
+  const own = (row) => row[0] === chain || ownSrv(row[1]);
+  for (const [id, configs, empty] of [
+    ['#warpList', rows.filter(row => !own(row)), 'Конфигов WARP пока нет.'],
+    ['#ownList', rows.filter(own), 'Серверов пока нет. Добавьте .conf в разделе «Импорт и копия всех конфигов».']
+  ]) {
+    const html = configs.map(configRow).join('') || '<div class="row"><div class="s">' + empty + '</div></div>';
+    if (configListHtml.get(id) !== html) { $(id).innerHTML = html; configListHtml.set(id, html); }
+  }
   const rs = $('#warpRunStats'); if (rs) rs.textContent = WARP_RUN_TXT;
 }
-$('#warpList').addEventListener('click', async (e) => {
+async function onConfigClick(e) {
   const b = e.target.closest && e.target.closest('button'); if (!b) return;
   if (b.dataset.wchain) {
     // свой сервер после WARP: сразу, без «Применить» — как «Подключить»
@@ -3008,14 +3060,16 @@ $('#warpList').addEventListener('click', async (e) => {
     toast('Удалено' + (ST.warp_conf === n ? ' — модуль перейдёт на другой, когда этот перестанет отвечать' : ''));
     loadWarp();
   }
-});
+}
+$('#warpList').addEventListener('click', onConfigClick);
+$('#ownList').addEventListener('click', onConfigClick);
 $('#warpGen').addEventListener('click', async () => {
   const b = $('#warpGen'); b.disabled = true; b.textContent = 'Регистрирую…';
   try {
     const r = await ctlBg('warp-gen 1');
     toast(isOk(r) ? 'Создан: ' + r.out.trim().slice(3) : 'Не получилось: ' + errText(r, 'нет ответа'));
     loadWarp();
-  } finally { b.disabled = false; b.textContent = 'Создать'; }
+  } finally { b.disabled = false; b.textContent = 'Создать конфиг WARP'; }
 });
 
 // имя файла -> имя конфига: латиница, цифры, _ . - (как в warp.sh)
@@ -3971,7 +4025,13 @@ function mockExec(cmd) {
   if (a === 'warp-list') return { errno: 0, out: (M.warp || (M.warp = ['warp|engage.cloudflareclient.com:4500|gen|2026-10-26 23:41',
     'warp-2|engage.cloudflareclient.com:4500|gen|2026-10-26 23:41', 'WARP_STR1693|engage.cloudflareclient.com:4500|import|2026-10-27 00:10'])).join('\n') + '\n' };
   if (/^warp-gen/.test(a)) { M.warp.push('warp-' + (M.warp.length + 1) + '|engage.cloudflareclient.com:4500|gen|2026-10-27 00:20'); return { errno: 0, out: 'OK warp-' + M.warp.length }; }
-  if (/^warp-import /.test(a)) { const n = /^warp-import '([^']+)'/.exec(a)[1]; M.warp.push(n + '|engage.cloudflareclient.com:4500|import|2026-10-27 00:21'); return { errno: 0, out: 'OK ' + n }; }
+  if (/^warp-import /.test(a)) {
+    const [, name, data] = /^warp-import '([^']+)' '([^']+)'/.exec(a);
+    const endpoint = /^\s*Endpoint\s*=\s*(\S+)/im.exec(atob(data));
+    if (!endpoint) return { errno: 1, out: 'Нет Endpoint' };
+    M.warp.push(name + '|' + endpoint[1] + '|import|2026-10-27 00:21');
+    return { errno: 0, out: 'OK ' + name };
+  }
   if (/^warp-del /.test(a)) { const n = a.slice(10).replace(/'/g, ''); M.warp = M.warp.filter((l) => l.split('|')[0] !== n); return { errno: 0, out: 'OK' }; }
   if (/^warp-save /.test(a)) return { errno: 0, out: 'OK /storage/emulated/0/Download/x.conf' };
   if (a === 'conf-export') return { errno: 0, out: 'OK /storage/emulated/0/Download/vpn_tether_settings_20261102_1930.conf' };
