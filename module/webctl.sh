@@ -1145,8 +1145,6 @@ case "$1" in
             [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null || { echo "ERR зашифрованный DNS модуля не запущен"; exit 1; }
         fi
         [ -x "$BB" ] || { echo "ERR нет busybox"; exit 1; }
-        # curl от root попал бы в очередь подбора со своей стратегией (и испортил бы его вердикт)
-        zscan_busy && { echo "ERR идёт подбор или проверка обхода — повторите, когда закончится"; exit 1; }
         warpgen_busy && { echo "ERR идёт создание конфига WARP — повторите через минуту"; exit 1; }
         CA=/apex/com.android.conscrypt/cacerts
         [ -d "$CA" ] || CA=/system/etc/security/cacerts
@@ -1154,7 +1152,13 @@ case "$1" in
         G=3999; VG="$MODDIR/bin/vtgid-arm"; case "$(uname -m)" in aarch64|arm64) VG="$MODDIR/bin/vtgid-arm64" ;; esac
         if su 0 -g $G -c true 2>/dev/null; then asg() { su 0 -g $G -c "$1" 2>/dev/null; }
         elif [ -x "$VG" ] && "$VG" $G -c true 2>/dev/null; then asg() { "$VG" $G -c "$1" 2>/dev/null; }
-        else asg() { sh -c "$1" 2>/dev/null; }; echo "R gid|warn|Проверка|без группы dnsproxy: AdGuard может исказить ответы"; fi
+        else
+            # без группы curl от root попал бы в очередь подбора со своей стратегией (и испортил бы его вердикт). С группой
+            # 3999 — нет: правила подбора ловят только свою группу 3986, а без неё — root, кроме 3999 (scan.sh, SCAN_OWN).
+            # Раньше отказ был всегда: 03.12 сторож на новой сети держал проверку сервисов 2 мин («идёт подбор»)
+            zscan_busy && { echo "ERR идёт подбор или проверка обхода — повторите, когда закончится"; exit 1; }
+            asg() { sh -c "$1" 2>/dev/null; }; echo "R gid|warn|Проверка|без группы dnsproxy: AdGuard может исказить ответы"
+        fi
         CURL=$(command -v curl) || { echo "ERR нет curl"; exit 1; }
         T=/data/local/tmp/vpn_tether_geochk.$$
         QP="$DNSPROXY_PORT"; QW=50

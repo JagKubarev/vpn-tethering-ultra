@@ -528,8 +528,11 @@ vpn_up_now() {
 # Каким путём сейчас ходит трафик root (а значит, DoH-соединение dnsproxy):
 # "vpn" — через tun; "wan:<ифейс>" — напрямую. При VPN смена WAN dnsproxy не
 # касается (это забота VPN-клиента), без VPN — касается (Wi-Fi <-> мобилка).
+# Без VPN — интерфейс и адрес на нём: другая точка на той же wlan0 — тоже новый путь. 03.12 20:23 DOM.ru -> Altai
+# (wlan0 -> wlan0) dnsproxy не перезапустился, проверка шла по соединению прошлой сети, 10 с молчала — и основной
+# DoH ушёл на запасной на 25 мин
 route_id() {
-    if vpn_up_now; then echo vpn; else echo "wan:$LAST_WAN_IFACE"; fi
+    if vpn_up_now; then echo vpn; else echo "wan:$LAST_WAN_IFACE${LAST_WAN_IP:+@$LAST_WAN_IP}"; fi
 }
 
 # Трафик root (dnsproxy) идёт в tun? Если VPN-приложение в per-app режиме
@@ -749,7 +752,9 @@ dns_degrade() {
         # новый путь может заработать не сразу. На обычный DNS всё равно
         # уходим (это безопасно), но перепроверяем через INTERVAL, а не через
         # RECOVER и без условия "нужна активность" — иначе 30с без DoH зря.
-        if [ $(( $(date +%s) - DNS_ROUTE_CHANGED_TS )) -lt 15 ]; then
+        # Окно — минута: проверка основного и запасного при настройке сама идёт ~18 с (03.12 20:18:30–20:18:48),
+        # и с прежними 15 с откат после смены сети всегда ждал 30 с
+        if [ $(( $(date +%s) - DNS_ROUTE_CHANGED_TS )) -lt 60 ]; then
             DNS_FAST_RECHECK=1
             log "WARNING: DoH не ответил сразу после смены маршрута ($1) — DNS временно обычный, перепроверю через ${DNS_HEALTH_INTERVAL}с"
         else
@@ -852,6 +857,11 @@ dns_route_changed() {
     DNS_ROUTE_CHANGED_TS=$(date +%s)
     # прокси, молчащий с одной сети, бывает жив с другой: «плохие для ИИ» — заново, и проверка ИИ — сразу (ревью 17.11)
     DNS_GEO_BAD=""; DNS_GEO_AI_LAST=0; [ -n "$DNS_GEO_ACT" ] && dns_geo_save
+    # и на запасном гео — не ждать 30 мин до пробы первого: его увели с прошлой сети (03.12: bezmezhau «ИИ не
+    # открываются» на YOTA в 21:37, на Wi-Fi в 21:47 метку сняли, а гео держался запасного до 22:07). Проба — через
+    # минуту (dns_geo_check), первый ещё и проверят на ИИ сразу после возврата
+    set -- $DNS_GEO_UPSTREAMS
+    [ -n "$DNS_GEO_ACT" ] && [ "$DNS_GEO_ACT" != "$1" ] && DNS_GEO_SINCE=$((DNS_ROUTE_CHANGED_TS - 1800))
     [ "$DNS_DEGRADED" = "1" ] && DNS_FAST_RECHECK=1
 }
 
@@ -1021,15 +1031,18 @@ dns_try_alt() {     # 0 = перешли на запасной DoH и он от�
             if [ "$DNS_VIA_ZAPRET" = 1 ] && [ "$ZAPRET_ENABLE" = 1 ]; then
                 case "$ZAPRET_STATE" in off|starting) early=1 ;; esac
             fi
+            # сеть сменилась меньше минуты назад — новая точка первые секунды почти не возит (03.12 Wi-Fi Altai: основной
+            # молчал 10 с, MASQUE поднимался 34 с, и DNS на 30 мин уходил на запасной): основной не виноват — так же
+            [ "$early" = 0 ] && [ $((now - DNS_ROUTE_CHANGED_TS)) -lt 60 ] && early=2
             # уход с основного — «поездка»; смена одного запасного на другой — нет:
             # иначе основной считался бы «дёргающимся» и ждал 30 мин вместо 10
-            [ -n "$cur" ] || [ "$early" = 1 ] || keep="$keep $now"
+            [ -n "$cur" ] || [ "$early" != 0 ] || keep="$keep $now"
             DNS_ALT_TRIPS="$keep"
             [ "$(echo $DNS_ALT_TRIPS | wc -w)" -ge 2 ] && hold="$DNS_ALT_HOLD_FLAP"
-            log "WARNING: DoH-апстрим не отвечает ($why) — DNS через запасные DoH ($(dns_hosts_of $ok)); на $(dns_hosts_of $DNS_UPSTREAMS) вернусь не раньше чем через $([ "$early" = 1 ] && echo '1 мин (обход DoH ещё не поднят — проверю через него)' || echo "$((hold / 60)) мин")$([ "$early" = 0 ] && [ "$hold" = "$DNS_ALT_HOLD_FLAP" ] && echo ' (он дёргается)')"
+            log "WARNING: DoH-апстрим не отвечает ($why) — DNS через запасные DoH ($(dns_hosts_of $ok)); на $(dns_hosts_of $DNS_UPSTREAMS) вернусь не раньше чем через $(case "$early" in (1) echo '1 мин (обход DoH ещё не поднят — проверю через него)' ;; (2) echo '1 мин (сеть только что сменилась)' ;; (*) echo "$((hold / 60)) мин" ;; esac)$([ "$early" = 0 ] && [ "$hold" = "$DNS_ALT_HOLD_FLAP" ] && echo ' (он дёргается)')"
             DNS_ALT_LAST=$now
             DNS_ALT_SINCE=$now
-            [ "$early" = 1 ] && DNS_ALT_SINCE=$((now - hold + 60))
+            [ "$early" != 0 ] && DNS_ALT_SINCE=$((now - hold + 60))
             DNS_ALT_OKS=0
             phone_status_refresh
             return 0
@@ -1613,6 +1626,8 @@ phone_dns_reconcile() {
     if [ "$route" = "wan:" ]; then
         LAST_WAN_IFACE=$(get_wan_iface)
         [ -n "$LAST_WAN_IFACE" ] || return 0
+        # и адрес — он в route_id: иначе первый handle_change дописал бы его и перезапустил dnsproxy зря
+        LAST_WAN_IP=$($ip -4 addr show "$LAST_WAN_IFACE" 2>/dev/null | awk '/inet / {print $2; exit}' | cut -d'/' -f1)
     fi
 
     # Экземпляр с DNS_UPSTREAMS и тегом direct-doh — общий с раздачей в direct
