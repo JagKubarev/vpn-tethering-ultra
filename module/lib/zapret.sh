@@ -1271,6 +1271,15 @@ zapret_rules_on() {
         [ "$DNS_VIA_ZAPRET" = "1" ] && [ -n "$DNSPROXY_GID" ] && zapret_cap own && \
             $t -t mangle -A "$CHAIN_ZAPRET" -p tcp ! --dport 80 -m owner --gid-owner "$DNSPROXY_GID" $ZAPRET_CB_OUT \
                 -j NFQUEUE --queue-num "$ZAPRET_QNUM" --queue-bypass 2>/dev/null
+        # MASQUE по HTTP/2 (usque: uid 1000, группа dnsproxy — lib/warp.sh): его ClientHello с именем Cloudflare — через
+        # обход, как у сайта из списка (cloudflareclient.com в user.list): подделки до ТСПУ, имя порезано. Раньше это
+        # выходило только с DNS_VIA_ZAPRET (то же правило по группе), без него usque шёл голым (03.12); и при обходе
+        # только для раздачи — MASQUE возит и её. QUIC MASQUE не трогаем: там имя и так своё (WARP_MASQUE_SNI)
+        if [ -n "$DNSPROXY_GID" ] && [ -n "$WARP_MQ_UID" ] && zapret_cap own; then
+            zapret_ack_skip "$t" -m owner --uid-owner "$WARP_MQ_UID" --gid-owner "$DNSPROXY_GID"
+            $t -t mangle -A "$CHAIN_ZAPRET" -p tcp --dport 443 -m owner --uid-owner "$WARP_MQ_UID" --gid-owner "$DNSPROXY_GID" \
+                $ZAPRET_CB_OUT -j NFQUEUE --queue-num "$ZAPRET_QNUM" --queue-bypass 2>/dev/null
+        fi
         if [ "$ZAPRET_PHONE" = "1" ]; then
             if zapret_cap own; then
                 for u in $excl; do
