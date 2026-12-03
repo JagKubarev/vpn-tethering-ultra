@@ -3677,11 +3677,21 @@ async function scRefresh() {
   const cu = scCur[s.grp || ''];   // минуты хватает: дальше верен статус демона (могла смениться сеть)
   const curA = cu && Date.now() - cu.t < 60000 ? cu.a : st0.zapret_engine === 'nfqws2' ? 'z2:' + (st0.zapret2_strategy || '').replace(/\+$/, '')
     : s.grp ? st0['zapret_eff_' + s.grp] || st0.zapret_eff_args : st0.zapret_eff_args;
+  // выше работающей сейчас — только явно лучшая (03.12): открыла больше, или столько же и быстрее больше чем на 15 %
+  // при нескольких прогонах; остальные — сразу после неё, с пометкой: разница в пределах шума одного прогона
+  const ci = s.grp ? -1 : rows.findIndex((r) => r.a === curA);
+  if (ci > 0 && rows[ci].maxBrk === 0) {
+    const c = rows[ci];
+    const better = (r) => r.maxBrk === 0 && (r.open > c.open || (r.open === c.open && r.runs > 1 && r.ms > 0 && c.ms > 0 && r.ms < c.ms * 0.85));
+    const above = rows.slice(0, ci);
+    above.filter((r) => !better(r)).forEach((r) => { r.notBetter = true; });
+    rows.splice(0, ci + 1, ...above.filter(better), c, ...above.filter((r) => !better(r)));
+  }
   const spText = (r) => !s.grp ? '' : r.sp === undefined ? ' · скорость не мерили' : r.sp ? ' · ' + Math.round(r.sp / 128) + ' Мбит/с' : ' · файл не скачался';
   const row = (r, i) => {
     const full = r.maxBrk === 0 && r.open === blocked.length && blocked.length > 0;
     const dot = r.maxBrk > 0 ? 'red' : full ? 'green' : r.open > 0 ? 'amber' : '';
-    const info = r.maxBrk > 0 ? 'ломает обычные сайты' : 'открыл ' + r.open + ' из ' + blocked.length + (r.ms ? ' · ' + (r.ms / 1000).toFixed(1) + ' с' : '') + spText(r) + (r.runs > 1 ? ' · проверена ' + r.runs + '×' : '');
+    const info = r.maxBrk > 0 ? 'ломает обычные сайты' : 'открыл ' + r.open + ' из ' + blocked.length + (r.ms ? ' · ' + (r.ms / 1000).toFixed(1) + ' с' : '') + spText(r) + (r.runs > 1 ? ' · проверена ' + r.runs + '×' : '') + (r.notBetter ? ' · не лучше текущей' : '');
     return '<div class="row wrap" style="padding:10px 0;border-top:' + (i ? '1px solid var(--line)' : '0') + '">' +
       '<span class="dot ' + dot + '"></span><div class="txt"><div class="t" style="font-size:14px">' + esc(stratLabel(r.a)) + '</div>' +
       (z2KindText(r.a) ? '<div class="s">' + esc(z2KindText(r.a)) + '</div>' : '') +
