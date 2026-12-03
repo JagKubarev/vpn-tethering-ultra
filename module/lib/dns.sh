@@ -264,6 +264,13 @@ dnsproxy_exempt() {   # [force] — без него не чаще раза в ~1
     DNS_EXEMPT_TICK=0
     want="-A OUTPUT -m owner --gid-owner $DNSPROXY_GID -j RETURN"
     for t in "$iptables" "$ip6tables"; do
+        # проверки демона (CHECK_GID) — тоже мимо AdGuard: в первых трёх правилах (выше перехода AdGuard, его он ставит
+        # и сверху; первое место у dnsproxy, второе-третье — у Opera, opera_exempt), иначе — заново наверх
+        if ! $t -t nat -S OUTPUT 2>/dev/null | sed -n '2,4p' | grep -qxF -- "-A OUTPUT -m owner --gid-owner $CHECK_GID -j RETURN"; then
+            local _c=0
+            while [ $_c -lt 8 ] && $t -t nat -D OUTPUT -m owner --gid-owner "$CHECK_GID" -j RETURN 2>/dev/null; do _c=$((_c + 1)); done
+            $t -t nat -I OUTPUT 1 -m owner --gid-owner "$CHECK_GID" -j RETURN 2>/dev/null
+        fi
         [ "$($t -t nat -S OUTPUT 2>/dev/null | sed -n 2p)" = "$want" ] && continue
         local _n=0
         while [ $_n -lt 8 ] && $t -t nat -D OUTPUT -m owner --gid-owner "$DNSPROXY_GID" -j RETURN 2>/dev/null; do _n=$((_n + 1)); done
@@ -277,6 +284,8 @@ dnsproxy_exempt_down() {
     for t in "$iptables" "$ip6tables"; do
         _n=0
         while [ $_n -lt 8 ] && $t -t nat -D OUTPUT -m owner --gid-owner "$DNSPROXY_GID" -j RETURN 2>/dev/null; do _n=$((_n + 1)); done
+        _n=0
+        while [ $_n -lt 8 ] && $t -t nat -D OUTPUT -m owner --gid-owner "$CHECK_GID" -j RETURN 2>/dev/null; do _n=$((_n + 1)); done
     done
 }
 

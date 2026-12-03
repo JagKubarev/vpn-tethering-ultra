@@ -1260,6 +1260,8 @@ zapret_rules_on() {
         # метку выше на rmnet стирает qcom_qos_reset — дублируем по группе сокета.
         # own=0: любое такое правило забрало бы весь трафик до NFQUEUE
         zapret_cap own && $t -t mangle -A "$CHAIN_ZAPRET" -m owner --gid-owner "$ZAPRET_GID" -j RETURN 2>/dev/null
+        # проверки демона (белые списки, есть ли сеть) — мимо обхода при любых настройках, до правила DoH ниже
+        zapret_cap own && $t -t mangle -A "$CHAIN_ZAPRET" -m owner --gid-owner "$CHECK_GID" -j RETURN 2>/dev/null
         # DoH через обход: dnsproxy — в очередь с любым портом TCP (443, :444 GeoHide, 853 DoT) и при
         # обходе только для раздачи. В nfqws его соединения ловят только профили DoH (имена,
         # адреса, порты), остальное nfqws пропускает как есть. Кроме порта 80: от этой группы идёт
@@ -1450,10 +1452,10 @@ zapret_down() {
 # закрывает, а в списке он отбит или молчит (замер 23:11 — все четыре 000 за
 # 25–57 мс, Яндекс 406). Адреса: Google, GitHub, Cloudflare, Apple
 ZAPRET_WL_FOREIGN="216.239.38.120 140.82.121.4 104.16.124.96 17.253.144.10"
-zapret_url_ok() {   # $1 — URL с адресом; мимо обхода и AdGuard (группа dnsproxy), через WAN
+zapret_url_ok() {   # $1 — URL с адресом; мимо обхода и AdGuard (группа проверок CHECK_GID), через WAN
     local cmd c
     cmd="$CURL_BIN -sk -o /dev/null -m 3 --interface $LAST_WAN_IFACE -w %{http_code} $1"
-    if [ "$DNSPROXY_SU_G" = "1" ]; then c=$($SUG_CMD "$DNSPROXY_GID" -c "$cmd" 2>/dev/null); else c=$(eval "$cmd" 2>/dev/null); fi
+    if [ "$DNSPROXY_SU_G" = "1" ]; then c=$($SUG_CMD "$CHECK_GID" -c "$cmd" 2>/dev/null); else c=$(eval "$cmd" 2>/dev/null); fi
     [ -n "$c" ] && [ "$c" != "000" ]
 }
 zapret_http_ok() { zapret_url_ok "http://$1/"; }    # $1 — IP, порт 80

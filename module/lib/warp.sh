@@ -674,7 +674,8 @@ warp_uplink() {
     fi
     for u in https://1.1.1.1/cdn-cgi/trace https://8.8.8.8/; do
         if [ "$WARP_SU_G" = "1" ]; then
-            $SUG_CMD "$DNSPROXY_GID" -c "$CURL_BIN -s -k -m 3 -o /dev/null $u" >/dev/null 2>&1 && return 0
+            # группа проверок: мимо AdGuard и обхода (с группой dnsproxy при DNS_VIA_ZAPRET шёл в очередь nfqws)
+            $SUG_CMD "$CHECK_GID" -c "$CURL_BIN -s -k -m 3 -o /dev/null $u" >/dev/null 2>&1 && return 0
         else
             curl -s -k -m 3 -o /dev/null "$u" >/dev/null 2>&1 && return 0
         fi
