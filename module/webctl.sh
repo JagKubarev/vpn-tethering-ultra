@@ -173,7 +173,12 @@ case "$1" in
         w=$(head -n 1 "$ZSCAN.wd" 2>/dev/null | tr -d '\r')
         [ -n "$w" ] && echo "zwd_last=$w"
         # волна свежая: сторож мог и не запуститься (VPN, выключен), и zwd_last остался бы навсегда
-        [ -n "$(find "$ZSCAN.wave" -maxdepth 0 -mmin -30 2>/dev/null)" ] && echo "zwave=1"
+        # и своей сети: в метке ключ сети, где её поставил сторож (scan.sh wave_mark), пустая — прежний формат (03.12:
+        # волна с Wi-Fi соседей горела на YOTA)
+        if [ -n "$(find "$ZSCAN.wave" -maxdepth 0 -mmin -30 2>/dev/null)" ]; then
+            w=$(head -n 1 "$ZSCAN.wave" 2>/dev/null)
+            { [ -z "$w" ] || [ "$w" = "$(sed -n 's/^net_key=//p' "$STATUS_FILE" 2>/dev/null | head -n 1)" ]; } && echo "zwave=1"
+        fi
         # выход и Google после последней смены сети (пишет демон, wan_exit_probe)
         [ -f /data/local/tmp/vpn_tether_exit ] && echo "exit=$(head -n 1 /data/local/tmp/vpn_tether_exit)"
         ;;

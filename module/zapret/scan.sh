@@ -170,11 +170,22 @@ quic_save() { # quic_save 1|0
         printf '%s|%s|%s|%s\n' "${NETID%%"|"*}" "${NETID#*"|"}" "$1" "$(date +%s)"
     } > "$ZQUIC.tmp" && chmod 600 "$ZQUIC.tmp" && mv -f "$ZQUIC.tmp" "$ZQUIC"
 }
+# Метка волны Google ($OUTB.wave) — своей сети: в файле ключ сети из status. 03.12 сторож поставил её на Wi-Fi соседей
+# (полумёртвая сеть: Google по HTTP есть, по HTTPS нет), а WebUI показывал «Волну» и сторож откладывал проверки уже на
+# YOTA. Пустая метка (прежний формат, копии scan.sh) — как раньше, для любой сети
+wave_net() { sed -n 's/^net_key=//p' "$MODDIR/status" 2>/dev/null | head -n 1; }
+wave_mark() { wave_net > "$OUTB.wave"; }
+wave_recent() {   # <минут> — метка этой сети моложе
+    local k
+    [ -n "$(find "$OUTB.wave" -maxdepth 0 -mmin -"$1" 2>/dev/null)" ] || return 1
+    k=$(head -n 1 "$OUTB.wave" 2>/dev/null)
+    [ -z "$k" ] || [ "$k" = "$(wave_net)" ]
+}
 quic_check() { # итог — в $QMSG; не понятно или нет связи — ничего не запоминаем
     local h ip b c g s1 s2 v=0 _qs
     QMSG=""
     # в волну Google YouTube молчит при любом обходе: вышло бы «подделка не помогает»
-    if [ -n "$(find "$OUTB.wave" -maxdepth 0 -mmin -15 2>/dev/null)" ]; then
+    if wave_recent 15; then
         QMSG="QUIC: недавно была волна Google — проверю позже"
         return 1
     fi
@@ -380,7 +391,7 @@ st state=running stage="подготовка" msg=""
 # Сторож вскоре после волны Google (метка от прошлого сторожа моложе 15 мин):
 # не проверять и ничего не слать. В волну застревает почти всё видео, демон
 # звал бы сторожа каждые 3 мин, и каждый раз — залп запросов к закрытым сайтам
-if [ "$MODE" = check ] && [ -n "$(find "$OUTB.wave" -maxdepth 0 -mmin -15 2>/dev/null)" ]; then
+if [ "$MODE" = check ] && wave_recent 15; then
     st state=done stage="готово" msg="недавно была волна Google — проверка отложена"
     exit 0
 fi
@@ -388,11 +399,11 @@ fi
 # нет, и проверенную стратегию сменила та, что проскочила. Метку ставит сторож
 # Плановая проверка сайтов (демон, ZSCAN_AUTO) после волны — час не трогаем: сотни запросов к закрытым
 # именам на только что оштрафованном адресе (на Wi-Fi его не сменить). Из WebUI — по просьбе, без паузы
-if [ "$MODE" = sites ] && [ "$ZSCAN_AUTO" = 1 ] && [ -n "$(find "$OUTB.wave" -maxdepth 0 -mmin -60 2>/dev/null)" ]; then
+if [ "$MODE" = sites ] && [ "$ZSCAN_AUTO" = 1 ] && wave_recent 60; then
     st state=error msg="недавно была волна Google — проверку сайтов отложил"
     exit 0
 fi
-if [ "$GRP" = yt ] && [ -n "$(find "$OUTB.wave" -maxdepth 0 -mmin -15 2>/dev/null)" ]; then
+if [ "$GRP" = yt ] && wave_recent 15; then
     st state=error msg="сейчас волна Google: подбор YouTube выбрал бы случайную стратегию. Повторите через 15 минут"
     exit 1
 fi
@@ -597,7 +608,7 @@ wave_mid() {
     [ "$_w443" = 000 ] || return 0
     _w80=$(curl -s -o /dev/null -m 5 --interface "$WAN" -w '%{http_code}' http://www.google.com/generate_204 2>/dev/null)
     [ "$_w80" = 204 ] || return 0
-    touch "$OUTB.wave"
+    wave_mark
     # волна на повторе (_RERUN): новая строка ещё не встала на место прежней — вон, иначе в таблице две (ревью 03.12)
     [ -n "$_RERUN" ] && sed -i '$d' "$OUT.results" 2>/dev/null
     case "$MODE0" in check) _wl="автопроверка" ;; sites) _wl="сайты" ;; *) _wl="подбор" ;; esac
@@ -1018,7 +1029,7 @@ if [ "$MODE" = "check" ]; then
             exit 0
         fi
         [ "$_g443" = 000 ] && [ "$_g80" = 204 ] || return 0
-        touch "$OUTB.wave"
+        wave_mark
         event "автопроверка: Google по HTTPS молчит и без обхода, по HTTP отвечает — волна ТСПУ, стратегию не трогаю ($(last_fail))"
         wd_last "волна Google, отложил"
         st state=done stage="готово" msg="волна Google (HTTPS молчит и без обхода) — стратегию не трогаю"

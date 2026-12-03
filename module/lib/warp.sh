@@ -121,6 +121,7 @@ warp_kill_strays() {
 warp_down() {   # [причина] — пусто: молча
     # свой сервер после WARP — первым: без warp0 его правила к серверу ведут в никуда (prohibit)
     warp_chain_down "${1:+WARP снят}"
+    warp_tg6_off "${1:-туннель снят}"
     # выход демона — блок снять (warp_reconcile при VPN и т.п. снимает его сам, до warp_down); кроме перезапуска
     # (webctl restart, флаг моложе минуты): новый демон ставит его через ~2 с, а без него эти секунды то, что
     # идёт в WARP, уходило оператору (26.11 на 13T ~30 пакетов к Telegram за перезапуск)
@@ -879,6 +880,7 @@ warp_reconcile() {
                 [ "$WARP_TG_TRIES" -gt 0 ] && WARP_CHECK_TS=$((WARP_TS - WARP_CHECK_SECS + 10))
                 warp_set_state up ""
                 warp_routes_reconcile
+                warp_tg6_reconcile
             else
                 WARP_FAILS=$((WARP_FAILS + 1))
                 # 3 проверки по 5 с + такты цикла ≈ 20 с (свежий поднимается за ~0,7 с)
@@ -917,6 +919,7 @@ warp_reconcile() {
             fi
             warp_routes_reconcile
             warp_chain_reconcile
+            warp_tg6_reconcile
             [ $((now - WARP_CHECK_TS)) -lt $WARP_CHECK_SECS ] && return 0
             WARP_CHECK_TS=$now
             if warp_probe; then
@@ -1325,6 +1328,7 @@ warp_yt_busy() {
 warp_routes_off() {   # [force] — снять, даже если по флагу не стоят
     local t c _n
     [ "$WARP_RT_ON" = "1" ] || [ "$1" = "force" ] || return 0
+    warp_tg6_off "маршруты WARP сняты" "$1"
     $ip rule del fwmark $WARP_MARK/$WARP_MARK lookup $WARP_TABLE pref $WARP_MARK_PREF 2>/dev/null
     for t in "$iptables" "$ip6tables"; do
         _n=0; while [ $_n -lt 8 ] && $t -t mangle -D OUTPUT -j "$CHAIN_WARP_OUT" 2>/dev/null; do _n=$((_n + 1)); done
@@ -1527,6 +1531,111 @@ warp_routes_reconcile() {
     [ "$was" = "1" ] && [ -n "$WARP_RT_ALL" ] && [ "$WARP_RT_ALL" != "$WARP_ALL_PHONE$WARP_ALL_TETHER" ] && warp_all_moved
     WARP_RT_GRP="$grp"; WARP_RT_ALL="$WARP_ALL_PHONE$WARP_ALL_TETHER"
     return 0
+}
+
+# ============================================================================
+# Telegram по IPv6 через WARP на российской площадке (03.12, Wi-Fi DOM.ru, WARP DME). Там Cloudflare режет
+# Telegram по IPv4, а IPv6 тех же ДЦ (DC1–DC5) проходит. Приложение само IPv6 не пробует, пока есть IPv4: по его
+# коду (getIpStrategy) — только без IPv4 или при «странном» IPv4 192.0.0.x (clat); IPv6 Telegram модуль к тому же
+# отбивал (VPN_WARP_V6). Замеры на 13T:
+#  - IPv6 Telegram -> WARP_TABLE и адрес 192.0.0.x на warp0: заработал, но через ~2 мин — попытки по IPv4 ждали
+#    тайм-аута;
+#  - и RST на IPv4 к ДЦ: данные на 5–6 с, медиа 5–20 МБ на соединение. RST и на ретрансляторы (172.121.110.x
+#    и др.) — нельзя: приложение долбило 194.221.250.50 без паузы, ~5000 попыток в секунду; без них — 111 за 3 мин;
+#  - перезапуск приложения не нужен: включили при работающем — IPv6 через 5 с.
+# Только клиенты Telegram, идущие в WARP целиком (warp_tg_pkgs), только сети Telegram и только пока площадка
+# российская: на других IPv4 через WARP жив. Со своим сервером после WARP Telegram идёт через него — не трогаем,
+# кроме «Telegram мимо своего сервера». Адрес — вне 192.0.0.0/29 (его берёт clat) и scope host: источником для
+# трафика через warp0 не станет, а приложение его видит.
+# ============================================================================
+WARP_TG6_PREF=2969            # uid клиента Telegram + сеть Telegram v6 -> WARP_TABLE (раньше netd)
+WARP_TG6_ADDR=192.0.0.200
+CHAIN_WARP_TG4="VPN_WARP_TG4" # filter OUTPUT: RST на IPv4 к ДЦ Telegram
+WARP_TG6_ON=""                # uid, для которых стоит; пусто — снято
+WARP_TG6_UIDS=""              # кому нужно по последнему расчёту
+WARP_TG6_TS=0                 # расчёт — раз в 30 с (uid меняются при переустановке)
+
+warp_tg6_nets() { tr -d '\r' < "$MODULE_DIR/warp/telegram.txt" 2>/dev/null | grep -E '^[0-9a-f]+:'; }
+# IPv4 ДЦ — строки до ретрансляторов: на них RST нельзя (см. выше)
+warp_tg_dc4() { tr -d '\r' < "$MODULE_DIR/warp/telegram.txt" 2>/dev/null | sed '/Ретранслятор/q' | grep -E '^[0-9]+\.'; }
+
+# Telegram этого uid идёт в голый WARP, а не через свой сервер после WARP
+warp_tg6_bare() {
+    [ -n "$WARP_CHAIN" ] || return 0
+    [ "$(warp_chain_skip_tg)" = 1 ] && return 0
+    case " $WARP_CH_SKIP_UIDS " in *" $1 "*) return 0 ;; esac
+    # свой сервер не поднят: при «только свой сервер» (блок 2) Telegram упирается в запрет — так и должно быть
+    [ "$WARP_CH_STATE" != up ] && [ "$WARP_BLK_LVL" != 2 ]
+}
+
+warp_tg6_want() {   # uid клиентов Telegram, которым нужен IPv6 через WARP; пусто — не нужен
+    local p u out=""
+    [ "$WARP_RT_ON" = 1 ] && [ "$WARP_CF" = 1 ] && warp_colo_ru || return 0
+    $ip -6 addr show dev $WARP_IF scope global 2>/dev/null | grep -q inet6 || return 0
+    for p in $(warp_tg_pkgs); do
+        u=$(pkg_uid "$p")
+        case "$u" in ''|*[!0-9]*) continue ;; esac
+        [ "$u" -ge 10000 ] && warp_tg6_bare "$u" || continue
+        case " $out " in *" $u "*) ;; *) out="$out $u" ;; esac
+    done
+    echo "${out# }"
+}
+
+warp_tg6_off() {   # причина («-» — молча) [force — снять и без флага: хвост убитого демона]
+    local _n=0 u n was="$WARP_TG6_ON"
+    [ -n "$was" ] || [ "$2" = force ] || return 0
+    while [ $_n -lt 256 ] && $ip -6 rule del pref $WARP_TG6_PREF 2>/dev/null; do _n=$((_n + 1)); done
+    for u in $was; do
+        for n in $(warp_tg6_nets); do $ip6tables -D "$CHAIN_WARP_V6" -m owner --uid-owner "$u" -d "$n" -j RETURN 2>/dev/null; done
+    done
+    _n=0; while [ $_n -lt 8 ] && $iptables -D OUTPUT -j "$CHAIN_WARP_TG4" 2>/dev/null; do _n=$((_n + 1)); done
+    $iptables -F "$CHAIN_WARP_TG4" 2>/dev/null; $iptables -X "$CHAIN_WARP_TG4" 2>/dev/null
+    $ip addr del $WARP_TG6_ADDR/32 dev $WARP_IF 2>/dev/null
+    WARP_TG6_ON=""; WARP_TG6_TS=0
+    [ -n "$was" ] && [ "$1" != - ] && log "WARP: Telegram по IPv6 снят ($1)"
+    return 0
+}
+
+warp_tg6_set() {   # uid
+    local u n k was="$WARP_TG6_ON"
+    warp_tg6_off - force
+    for n in $(warp_tg6_nets); do
+        for u in $1; do
+            $ip -6 rule add uidrange "$u-$u" to "$n" lookup $WARP_TABLE pref $WARP_TG6_PREF 2>/dev/null
+            # первыми: ниже в цепочке — отбой IPv6 этих uid и сетей Telegram (warp_routes_apply)
+            $ip6tables -I "$CHAIN_WARP_V6" 1 -m owner --uid-owner "$u" -d "$n" -j RETURN 2>/dev/null
+        done
+    done
+    $iptables -N "$CHAIN_WARP_TG4" 2>/dev/null; $iptables -F "$CHAIN_WARP_TG4"
+    for n in $(warp_tg_dc4); do
+        for u in $1; do $iptables -A "$CHAIN_WARP_TG4" -p tcp -m owner --uid-owner "$u" -d "$n" -j REJECT --reject-with tcp-reset; done
+    done
+    $iptables -I OUTPUT 1 -j "$CHAIN_WARP_TG4"
+    $ip addr add $WARP_TG6_ADDR/32 dev $WARP_IF scope host 2>/dev/null
+    WARP_TG6_ON="$1"
+    # починка (цепочку v6 пересобрал warp_routes_apply, warp0 переподнят) — молча
+    [ "$was" = "$1" ] && return 0
+    # висящие на IPv4 — закрыть: приложение переподключится сразу и уже с IPv6
+    k=$(warp_kill_each "" "$1" "")
+    log "WARP: российская площадка ($WARP_COLO) — Telegram по IPv6 через WARP (uid $1), IPv4 к его ДЦ — сразу отказ; закрыто соединений: ${k:-0}"
+}
+
+# Из цикла, пока туннель поднят
+warp_tg6_reconcile() {
+    local now n6
+    now=$(date +%s)
+    if [ $((now - WARP_TG6_TS)) -ge 30 ]; then WARP_TG6_UIDS=$(warp_tg6_want); WARP_TG6_TS=$now; fi
+    if [ -z "$WARP_TG6_UIDS" ]; then
+        [ -n "$WARP_TG6_ON" ] && warp_tg6_off "не нужен: площадка ${WARP_COLO:-?}$([ "$WARP_CH_STATE" = up ] && echo ', свой сервер поднят')"
+        return 0
+    fi
+    # стоит и цело — ничего: цепочку v6 пересобирает warp_routes_apply, правила OUTPUT мог перетряхнуть netd
+    n6=$(warp_tg6_nets | head -n 1)
+    [ "$WARP_TG6_UIDS" = "$WARP_TG6_ON" ] && \
+        $ip6tables -C "$CHAIN_WARP_V6" -m owner --uid-owner "${WARP_TG6_ON%% *}" -d "$n6" -j RETURN 2>/dev/null && \
+        $iptables -C OUTPUT -j "$CHAIN_WARP_TG4" 2>/dev/null && \
+        $ip -4 addr show dev $WARP_IF 2>/dev/null | grep -q " $WARP_TG6_ADDR/" && return 0
+    warp_tg6_set "$WARP_TG6_UIDS"
 }
 
 # ============================================================================

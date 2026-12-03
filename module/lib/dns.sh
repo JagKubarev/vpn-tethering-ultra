@@ -862,6 +862,12 @@ dns_route_changed() {
     # минуту (dns_geo_check), первый ещё и проверят на ИИ сразу после возврата
     set -- $DNS_GEO_UPSTREAMS
     [ -n "$DNS_GEO_ACT" ] && [ "$DNS_GEO_ACT" != "$1" ] && DNS_GEO_SINCE=$((DNS_ROUTE_CHANGED_TS - 1800))
+    # «молчат все гео-DoH» и «основной молчит — на запасном 30 мин» — тоже вердикты прошлой сети. 03.12 22:20 на мёртвом
+    # Wi-Fi соседей вынесены оба, в 22:21 перешли на YOTA — и там гео-именам «нет адреса» (проверка раз в 5 мин), основной
+    # на cloudflare, пока DNS не выключили и не включили. Теперь: гео — через минуту (dns_geo_check), основной — после
+    # двух удачных проверок (dns_alt_recheck), запасные снова проверяются curl-ом
+    [ "$DNS_GEO_OFF" = 1 ] && DNS_GEO_LAST=0
+    [ -n "$DNS_ALT_UPS" ] && { DNS_ALT_SINCE=0; DNS_ALT_SCAN_DEAD=0; }
     [ "$DNS_DEGRADED" = "1" ] && DNS_FAST_RECHECK=1
 }
 

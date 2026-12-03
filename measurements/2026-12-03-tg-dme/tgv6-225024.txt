@@ -1,0 +1,175 @@
+== старт 22:50:24
+== t=10s
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:5222 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:5222 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:5448 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:5448 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:5448 rx=0 tx=0
+  v4:       2 ESTAB       8 SYN-SENT 
+== t=20s
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:5222 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:5448 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:5448 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:5448 rx=0 tx=0
+  v4:       1 ESTAB       7 SYN-SENT 
+== t=30s
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:7909 rx=0 tx=0
+  v6 ESTAB [2001:67c:4e8:f002::a]:443 rx=0 tx=1
+  v4:       2 ESTAB       2 SYN-SENT 
+== t=40s
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:443 rx=0 tx=0
+  v4:       2 ESTAB       3 SYN-SENT 
+== t=50s
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:7909 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:7909 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:7909 rx=0 tx=0
+  v4:       2 ESTAB       8 SYN-SENT 
+== t=60s
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:9941 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:9941 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:9941 rx=0 tx=0
+  v4:       2 ESTAB       8 SYN-SENT 
+== t=70s
+  v6 ESTAB [2001:67c:4e8:f002::a]:443 rx=911 tx=1415
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:7909 rx=0 tx=0
+  v6 ESTAB [2001:67c:4e8:f002::a]:443 rx=717 tx=1093
+  v4:       2 ESTAB       3 SYN-SENT 
+== t=80s
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:9941 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:443 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:9941 rx=0 tx=0
+  v6 ESTAB [2001:67c:4e8:f002::a]:443 rx=911 tx=1415
+  v6 ESTAB [2001:67c:4e8:f002::a]:443 rx=717 tx=1093
+  v4:       2 ESTAB       2 SYN-SENT 
+== t=90s
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:5448 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:5448 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:5448 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:9941 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:443 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:5448 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:5448 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:5448 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:5448 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:5448 rx=0 tx=0
+  v4:       2 ESTAB 
+== t=100s
+  v6 ESTAB [2001:67c:4e8:f002::a]:443 rx=596 tx=700
+  v6 ESTAB [2001:67c:4e8:f002::a]:443 rx=742 tx=1671
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:5448 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:5448 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:5448 rx=0 tx=0
+  v4:       1 ESTAB       6 SYN-SENT 
+== t=110s
+  v6 ESTAB [2001:67c:4e8:f002::a]:443 rx=943 tx=1751
+  v6 ESTAB [2001:67c:4e8:f002::a]:443 rx=8152 tx=2722
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:5448 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:9941 rx=0 tx=0
+  v4:       2 ESTAB       7 SYN-SENT 
+== t=120s
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:9941 rx=0 tx=0
+  v6 ESTAB [2001:67c:4e8:f002::a]:443 rx=33819 tx=2160
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:9941 rx=0 tx=0
+  v6 ESTAB [2001:67c:4e8:f002::a]:443 rx=49148 tx=3332
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:9941 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:9941 rx=0 tx=0
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:9941 rx=0 tx=0
+  v4:       1 ESTAB       4 SYN-SENT 
+== t=130s
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=646 tx=3024
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=646 tx=2944
+  v6 ESTAB [2001:67c:4e8:f002::a]:443 rx=33819 tx=2160
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=646 tx=2816
+  v6 ESTAB [2001:67c:4e8:f002::7]:443 rx=684 tx=451
+  v6 ESTAB [2001:67c:4e8:f004::a]:443 rx=1088 tx=1449
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=684 tx=499
+  v6 ESTAB [2001:67c:4e8:f002::7]:443 rx=484 tx=1883
+  v6 ESTAB [2001:67c:4e8:f002::a]:443 rx=49148 tx=3332
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=59861 tx=6201
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=33328 tx=2548
+  v6 ESTAB [2001:67c:4e8:f002::a]:443 rx=157624 tx=18599
+  v6 ESTAB [2001:b28:f23d:f001::a]:443 rx=1450 tx=2116
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=33045 tx=410
+  v6 ESTAB [2001:b28:f23d:f001::7]:443 rx=0 tx=845
+  v6 ESTAB [2001:67c:4e8:f002::7]:443 rx=117681 tx=6425
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:5222 rx=0 tx=0
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=33045 tx=250
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=21698 tx=3225
+  v4:       1 ESTAB       2 SYN-SENT 
+== t=140s
+  v6 ESTAB [2001:67c:4e8:f002::7]:443 rx=179994 tx=1687
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=148212 tx=5030
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=181513 tx=4904
+  v6 ESTAB [2001:67c:4e8:f002::a]:443 rx=34044 tx=14405
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=92095 tx=3956
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=684 tx=499
+  v6 ESTAB [2001:67c:4e8:f002::7]:443 rx=475355 tx=6121
+  v6 ESTAB [2001:67c:4e8:f002::a]:443 rx=49373 tx=15513
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=290203 tx=8328
+  v6 ESTAB [2001:67c:4e8:f002::a]:443 rx=757 tx=967
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=59153 tx=2998
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=33045 tx=410
+  v6 ESTAB [2001:b28:f23d:f001::7]:443 rx=1088 tx=1481
+  v6 ESTAB [2001:b28:f23d:f001::7]:443 rx=2810 tx=1705
+  v6 ESTAB [2001:67c:4e8:f002::7]:443 rx=704734 tx=15860
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:5222 rx=0 tx=0
+  v6 ESTAB [2001:67c:4e8:f002::7]:443 rx=104110 tx=1374
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=33045 tx=250
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=235176 tx=5361
+  v6 ESTAB [2001:67c:4e8:f002::7]:443 rx=296190 tx=2690
+  v6 ESTAB [2001:67c:4e8:f002::7]:443 rx=37617 tx=10053
+  v4:       1 ESTAB       1 SYN-SENT 
+== t=150s
+  v6 ESTAB [2001:67c:4e8:f002::7]:443 rx=179994 tx=1687
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=148212 tx=5030
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:5222 rx=0 tx=0
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=181513 tx=4904
+  v6 ESTAB [2001:67c:4e8:f002::a]:443 rx=34269 tx=26330
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=92095 tx=3956
+  v6 ESTAB [2001:67c:4e8:f002::a]:443 rx=757 tx=529
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=684 tx=499
+  v6 ESTAB [2001:67c:4e8:f002::7]:443 rx=475355 tx=6121
+  v6 ESTAB [2001:67c:4e8:f002::a]:443 rx=49598 tx=28430
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=290203 tx=8328
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=59153 tx=2998
+  v6 ESTAB [2001:b28:f23d:f001::7]:443 rx=1088 tx=1481
+  v6 ESTAB [2001:b28:f23d:f001::7]:443 rx=2810 tx=1705
+  v6 ESTAB [2001:67c:4e8:f002::7]:443 rx=704734 tx=15860
+  v6 ESTAB [2001:67c:4e8:f002::7]:443 rx=104110 tx=1374
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=235176 tx=5361
+  v6 ESTAB [2001:67c:4e8:f002::7]:443 rx=296190 tx=2690
+  v6 ESTAB [2001:67c:4e8:f002::7]:443 rx=266028 tx=13779
+  v4:       1 ESTAB       1 SYN-SENT 
+== t=160s
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:5222 rx=0 tx=0
+  v6 ESTAB [2001:67c:4e8:f002::a]:443 rx=34269 tx=26330
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=684 tx=499
+  v6 ESTAB [2001:67c:4e8:f002::7]:443 rx=508231 tx=6514
+  v6 ESTAB [2001:67c:4e8:f002::a]:443 rx=49613 tx=29081
+  v6 ESTAB [2001:b28:f23d:f001::7]:443 rx=1088 tx=1481
+  v6 ESTAB [2001:b28:f23d:f001::7]:443 rx=2810 tx=1705
+  v6 ESTAB [2001:67c:4e8:f002::7]:443 rx=741667 tx=17377
+  v6 ESTAB [2001:67c:4e8:f002::7]:443 rx=323258 tx=3051
+  v6 ESTAB [2001:67c:4e8:f002::7]:443 rx=266028 tx=13779
+  v4:       1 ESTAB       1 SYN-SENT 
+== t=170s
+  v6 ESTAB [2001:67c:4e8:f002::a]:443 rx=34269 tx=26330
+  v6 ESTAB [2001:67c:4e8:f004::7]:443 rx=684 tx=499
+  v6 ESTAB [2001:67c:4e8:f002::7]:443 rx=508231 tx=6514
+  v6 ESTAB [2001:67c:4e8:f002::a]:443 rx=49613 tx=29081
+  v6 ESTAB [2001:b28:f23d:f001::7]:443 rx=1088 tx=1481
+  v6 ESTAB [2001:67c:4e8:f002::7]:443 rx=741667 tx=17377
+  v6 ESTAB [2001:67c:4e8:f002::7]:443 rx=323258 tx=3051
+  v4:       1 ESTAB       1 SYN-SENT 
+== t=180s
+  v6 ESTAB [2001:67c:4e8:f002::a]:443 rx=49618 tx=29330
+  v6 ESTAB [2001:b28:f23d:f001::7]:443 rx=1088 tx=1481
+  v6 SYN-SENT [2001:67c:4e8:f002::a]:5222 rx=0 tx=0
+  v4:       2 ESTAB       1 SYN-SENT 
+== пропуск v6 (исходящие пакеты/байты)
+   0 0 ::/0
+   0 0 ::/0
+   35 8791 ::/0
+   0 0 ::/0
+   3752 976774 ::/0
+== уборка: rules 0 accept 0 addr 0
