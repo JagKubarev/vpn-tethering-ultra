@@ -469,7 +469,9 @@ setup_direct_rules() {
     $iptables -C FORWARD -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT 2>/dev/null || \
         $iptables -I FORWARD 1 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
     $iptables -C FORWARD -j ACCEPT 2>/dev/null || $iptables -A FORWARD -j ACCEPT
-    # RST раздаче (youtube.sh) — выше ESTABLISHED, иначе он до установленных соединений не доходит
+    # RST раздаче (youtube.sh) и счётчик чужого TTL (stealth.sh) — выше ESTABLISHED, иначе они до установленных
+    # соединений не доходят; RST — первым
+    stealth_hook_top
     yt_rst_hook_top
 
     if [ -z "$tether_ifaces" ]; then

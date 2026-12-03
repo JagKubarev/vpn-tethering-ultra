@@ -26,6 +26,7 @@ TTLFIX_PID_FILE=/data/local/tmp/vpn_tether_ttlfix.pid
 TTLFIX_LOG=/data/local/tmp/vpn_tether_ttlfix.log
 TTLFIX_ON=0                        # 1 — nfqws2 TTL запущен и правила стоят
 TTLFIX_IFS=""                      # интерфейсы раздачи, на которых стоит хук
+TTLFIX_RETRY_TS=0                  # nfqws2 для TTL не запустился — следующая попытка не раньше (ревью 03.12)
 STEALTH_RIVAL_RULES=0       # чужие правила TTL в iptables (вне нашей цепочки)
 STEALTH_RIVALS_LOGGED="-"
 
@@ -87,34 +88,54 @@ ttlfix_start() {
     kill -0 "$p" 2>/dev/null || { log "WARNING: скрытие раздачи: nfqws2 для TTL не запустился: $(tail -n 2 "$TTLFIX_LOG" 2>/dev/null | tr '\n' ' ' | cut -c1-160)"; return 1; }
     echo "$p" > "$TTLFIX_PID_FILE"
 }
-# хуки — последним правилом raw PREROUTING на интерфейсах раздачи (LAST_TETHER_IFACES); TCP и UDP, не к самому телефону
-ttlfix_hooks() {
-    local t i x n
+# все хуки, и от убитого демона: интерфейсы раздачи могли смениться
+ttlfix_unhook() {
+    local t r
     for t in "$iptables" "$ip6tables"; do
-        [ "$t" = "$ip6tables" ] && x="-m hl --hl-eq 64" || x="-m ttl --ttl-eq 64"
+        $t -t raw -S PREROUTING 2>/dev/null | grep -- "-j $CHAIN_TTLFIX\$" | sed 's/^-A /-D /' | while read -r r; do
+            # shellcheck disable=SC2086
+            $t -t raw $r 2>/dev/null
+        done
+    done
+}
+# хуки — последним правилом raw PREROUTING на интерфейсах раздачи (LAST_TETHER_IFACES), не к самому телефону.
+# Только TTL больше 64 (ревью 03.12: с «не 64» traceroute с ноутбука — TTL 1, 2… — становился 64 и терял хопы).
+# TCP, UDP и ICMP (ping с Windows иначе выходил с 127); в IPv6 без ICMPv6 — NDP требует hop limit 255
+ttlfix_hooks() {
+    local t i x
+    ttlfix_unhook
+    for t in "$iptables" "$ip6tables"; do
+        [ "$t" = "$ip6tables" ] && x="-m hl --hl-lt 65" || x="-m ttl --ttl-lt 65"
         $t -t raw -N "$CHAIN_TTLFIX" 2>/dev/null
         $t -t raw -F "$CHAIN_TTLFIX" 2>/dev/null
         $t -t raw -A "$CHAIN_TTLFIX" $x -j RETURN 2>/dev/null
         $t -t raw -A "$CHAIN_TTLFIX" -m addrtype --dst-type LOCAL -j RETURN 2>/dev/null
         $t -t raw -A "$CHAIN_TTLFIX" -p tcp -j NFQUEUE --queue-num $TTLFIX_QNUM --queue-bypass 2>/dev/null
         $t -t raw -A "$CHAIN_TTLFIX" -p udp -j NFQUEUE --queue-num $TTLFIX_QNUM --queue-bypass 2>/dev/null
-        for i in $TTLFIX_IFS; do
-            n=0; while [ $n -lt 8 ] && $t -t raw -D PREROUTING -i "$i" -j "$CHAIN_TTLFIX" 2>/dev/null; do n=$((n + 1)); done
-        done
+        [ "$t" = "$iptables" ] && $t -t raw -A "$CHAIN_TTLFIX" -p icmp -j NFQUEUE --queue-num $TTLFIX_QNUM --queue-bypass 2>/dev/null
         for i in $LAST_TETHER_IFACES; do
             $t -t raw -A PREROUTING -i "$i" -j "$CHAIN_TTLFIX" 2>/dev/null
         done
     done
     TTLFIX_IFS="$LAST_TETHER_IFACES"
 }
-ttlfix_off() {
-    local t r
+# хуки на месте: на каждом интерфейсе в обеих таблицах и последним правилом raw PREROUTING (иначе правила
+# netd, вставшие после нашего, пакеты из очереди не увидят: вердикт очереди заканчивает таблицу)
+ttlfix_hooks_ok() {
+    local t i
+    [ -n "$TTLFIX_IFS" ] || return 0
     for t in "$iptables" "$ip6tables"; do
-        # все хуки, и от убитого демона: интерфейсы раздачи могли смениться
-        $t -t raw -S PREROUTING 2>/dev/null | grep -- "-j $CHAIN_TTLFIX\$" | sed 's/^-A /-D /' | while read -r r; do
-            # shellcheck disable=SC2086
-            $t -t raw $r 2>/dev/null
+        $t -t raw -L "$CHAIN_TTLFIX" -n >/dev/null 2>&1 || continue   # нет ip6tables или raw — не считаем пропажей
+        for i in $TTLFIX_IFS; do
+            $t -t raw -C PREROUTING -i "$i" -j "$CHAIN_TTLFIX" 2>/dev/null || return 1
         done
+        $t -t raw -S PREROUTING 2>/dev/null | tail -n 1 | grep -q -- "-j $CHAIN_TTLFIX\$" || return 1
+    done
+}
+ttlfix_off() {
+    local t
+    ttlfix_unhook
+    for t in "$iptables" "$ip6tables"; do
         $t -t raw -F "$CHAIN_TTLFIX" 2>/dev/null; $t -t raw -X "$CHAIN_TTLFIX" 2>/dev/null
     done
     ttlfix_kill
@@ -134,14 +155,19 @@ ttlfix_on() {
 # из цикла и после смены раздачи: процесс жив, хуки на текущих интерфейсах
 ttlfix_reconcile() {
     [ "$TTLFIX_ON" = 1 ] || return 0
+    local now
     if ! ttlfix_pid >/dev/null; then
+        # не запускается (битый Lua и т. п.) — не чаще раза в 5 мин, а не на каждом такте (ревью 03.12)
+        now=$(date +%s)
+        [ "$now" -ge "$TTLFIX_RETRY_TS" ] || return 0
         log "WATCHDOG: скрытие раздачи: nfqws2 для TTL пропал, запускаю заново"
-        ttlfix_start || return 0
+        ttlfix_start || { TTLFIX_RETRY_TS=$((now + 300)); return 0; }
+        TTLFIX_RETRY_TS=0
     fi
     if [ "$TTLFIX_IFS" != "$LAST_TETHER_IFACES" ]; then
         ttlfix_hooks
-    elif [ -n "$TTLFIX_IFS" ] && ! $iptables -t raw -C PREROUTING -i "${TTLFIX_IFS%% *}" -j "$CHAIN_TTLFIX" 2>/dev/null; then
-        log "WATCHDOG: скрытие раздачи: хук TTL пропал, ставлю заново"; ttlfix_hooks
+    elif ! ttlfix_hooks_ok; then
+        log "WATCHDOG: скрытие раздачи: хук TTL пропал или не последний, ставлю заново"; ttlfix_hooks
     fi
 }
 
@@ -160,6 +186,23 @@ stealth_rules_on() {
         $iptables -C FORWARD -o "$o" -j "$CHAIN_TTL" 2>/dev/null || \
             $iptables -I FORWARD 1 -o "$o" -j "$CHAIN_TTL" 2>/dev/null
     done
+}
+
+# Хуки — выше «ESTABLISHED,RELATED -j ACCEPT» в FORWARD: ниже него счётчик и отбой видят только первые пакеты
+# соединений (ревью 03.12: 11 пакетов раздачи с TTL 127 на выходе — счётчик 1; та же беда у RST, yt_rst_hook_top)
+stealth_hook_top() {
+    local o _n
+    [ "$STEALTH_STATE" = on ] || return 0
+    for o in $STEALTH_IFS; do
+        _n=0; while [ $_n -lt 8 ] && $iptables -D FORWARD -o "$o" -j "$CHAIN_TTL" 2>/dev/null; do _n=$((_n + 1)); done
+        $iptables -I FORWARD 1 -o "$o" -j "$CHAIN_TTL" 2>/dev/null
+    done
+}
+# хук счётчика стоит и выше ESTABLISHED (или ESTABLISHED нет)
+stealth_hook_ok() {
+    $iptables -S FORWARD 2>/dev/null | awk -v c="$CHAIN_TTL" '
+        $0 ~ ("-j " c "$") && !h { h = NR } /ESTABLISHED/ && !e { e = NR }
+        END { exit !(h && (!e || h < e)) }'
 }
 
 stealth_rules_off() {
@@ -221,6 +264,7 @@ stealth_reconcile() {
     local n
     [ "$STEALTH_STATE" = "on" ] || return 0
     $iptables -C FORWARD -o rmnet+ -j "$CHAIN_TTL" 2>/dev/null || { log "WATCHDOG: скрытие раздачи: хук пропал, ставлю заново"; stealth_rules_on; }
+    stealth_hook_ok || stealth_hook_top
     ttlfix_reconcile
     # модули стартуют параллельно с нами — чужие ищем ещё и раз в ~5 мин
     STEALTH_TICK=$((STEALTH_TICK + 1))

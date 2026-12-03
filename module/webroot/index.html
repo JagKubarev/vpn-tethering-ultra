@@ -1913,7 +1913,7 @@ const segHtml = (attr, opts, cur, dis) => '<div class="seg" role="radiogroup">' 
 let ROUTE_HTML = '';
 function renderRoutes() {
   const w = CUR.WARP_ENABLE === '1', o = CUR.OPERA_ENABLE === '1', dis = { warp: !w, opera: !o };
-  const goneTxt = (r) => (r === 'warp' ? 'WARP выключен' : 'Opera выключена') + ', назначение не действует';
+  const goneTxt = (r) => (r === 'warp' ? 'WARP выключен' : 'Opera выключена') + ', идёт напрямую';
   const gone = (r) => (r === 'warp' && !w) || (r === 'opera' && !o);
   const cn = chainNotes(), cs = (r, t) => r === 'warp' && t ? '<div class="s">' + esc(t) + '</div>' : '';
   const g = GROUPS.map(([k, t, sub]) => {
@@ -2352,7 +2352,7 @@ const SUMS = {
   ownserver: () => (CUR.WARP_CHAIN ? 'каскад: WARP → ' + CUR.WARP_CHAIN : 'каскад выключен — обычный WARP'),
   warpc: () => !isOn('WARP_ENABLE') ? 'выключен' : CUR.WARP_ENGINE === 'masque'
     ? sumJoin(['MASQUE', (isOn('WARP_MASQUE_H2') ? 'TCP ' : 'UDP ') + (CUR.WARP_MASQUE_PORT || '4443'), CUR.WARP_MASQUE_SNI || 'имя Cloudflare'])
-    : sumJoin(['AmneziaWG', 'I1: ' + optText('WARP_I1').replace(/ \(.*\)$/, '').replace(/^Как /, 'как '), isOn('WARP_STICK') ? 'не менять сервер' : '']),
+    : sumJoin(['AmneziaWG', 'профиль: ' + optText('WARP_I1').replace(/ \(.*\)$/, '').replace(/^Как /, 'как '), isOn('WARP_STICK') ? 'не менять сервер' : '']),
   opera: () => !isOn('OPERA_ENABLE') ? 'выключена' : sumJoin([{ EU: 'Европа', AS: 'Азия', AM: 'Америка' }[CUR.OPERA_COUNTRY] || 'Европа',
     isOn('OPERA_ALL_PHONE') ? 'весь TCP телефона' : isOn('OPERA_PHONE') ? 'телефон' : '', isOn('OPERA_ALL_TETHER') ? 'весь TCP раздачи' : isOn('OPERA_TETHER') ? 'раздача' : '']),
   tnet: () => (isOn('NET_PROFILE_ADAPTIVE') ? 'переподключить сеть · адаптация TCP включена' : 'переподключить сеть'),
