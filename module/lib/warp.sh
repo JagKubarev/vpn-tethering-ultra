@@ -1554,6 +1554,7 @@ CHAIN_WARP_TG4="VPN_WARP_TG4" # filter OUTPUT: RST на IPv4 к ДЦ Telegram
 WARP_TG6_ON=""                # uid, для которых стоит; пусто — снято
 WARP_TG6_UIDS=""              # кому нужно по последнему расчёту
 WARP_TG6_TS=0                 # расчёт — раз в 30 с (uid меняются при переустановке)
+WARP_TG6_BROKEN=0             # ядро не приняло правило по uid — до перезапуска демона не пробуем
 
 warp_tg6_nets() { tr -d '\r' < "$MODULE_DIR/warp/telegram.txt" 2>/dev/null | grep -E '^[0-9a-f]+:'; }
 # IPv4 ДЦ — строки до ретрансляторов: на них RST нельзя (см. выше)
@@ -1597,14 +1598,21 @@ warp_tg6_off() {   # причина («-» — молча) [force — снять
 }
 
 warp_tg6_set() {   # uid
-    local u n k was="$WARP_TG6_ON"
+    local u n k ok=1 was="$WARP_TG6_ON"
     warp_tg6_off - force
+    # маршрут — первым и с проверкой: ядро без uidrange (до 4.10, MT6580 на 3.18) правило не примет, а пропуск ниже
+    # пустил бы IPv6 Telegram мимо WARP напрямую (ревью 03.12)
     for n in $(warp_tg6_nets); do
-        for u in $1; do
-            $ip -6 rule add uidrange "$u-$u" to "$n" lookup $WARP_TABLE pref $WARP_TG6_PREF 2>/dev/null
-            # первыми: ниже в цепочке — отбой IPv6 этих uid и сетей Telegram (warp_routes_apply)
-            $ip6tables -I "$CHAIN_WARP_V6" 1 -m owner --uid-owner "$u" -d "$n" -j RETURN 2>/dev/null
-        done
+        for u in $1; do $ip -6 rule add uidrange "$u-$u" to "$n" lookup $WARP_TABLE pref $WARP_TG6_PREF 2>/dev/null || ok=0; done
+    done
+    if [ "$ok" = 0 ]; then
+        warp_tg6_off - force; WARP_TG6_BROKEN=1
+        log "WARNING: WARP: правило IPv6 по uid не встало (ip rule uidrange) — Telegram по IPv6 через WARP не включаю"
+        return 1
+    fi
+    for n in $(warp_tg6_nets); do
+        # первыми: ниже в цепочке — отбой IPv6 этих uid и сетей Telegram (warp_routes_apply)
+        for u in $1; do $ip6tables -I "$CHAIN_WARP_V6" 1 -m owner --uid-owner "$u" -d "$n" -j RETURN 2>/dev/null; done
     done
     $iptables -N "$CHAIN_WARP_TG4" 2>/dev/null; $iptables -F "$CHAIN_WARP_TG4"
     for n in $(warp_tg_dc4); do
@@ -1623,6 +1631,7 @@ warp_tg6_set() {   # uid
 # Из цикла, пока туннель поднят
 warp_tg6_reconcile() {
     local now n6
+    [ "$WARP_TG6_BROKEN" = 1 ] && return 0
     now=$(date +%s)
     if [ $((now - WARP_TG6_TS)) -ge 30 ]; then WARP_TG6_UIDS=$(warp_tg6_want); WARP_TG6_TS=$now; fi
     if [ -z "$WARP_TG6_UIDS" ]; then

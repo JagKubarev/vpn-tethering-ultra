@@ -1,0 +1,63 @@
+== tg6: rules=0 addr=0 tg4=0
+=== netdiag 03.12 23:25:06 — сеть wifi:WiFi-DOM.ru-3247, wlan0 192.168.0.63/24, шлюз 192.168.0.1
+статус: dns=dnsproxy doh alt=0 degraded=0 warp=up colo=DME opera=on
+--- ping
+192.168.0.1: 2 received rtt min/avg/max/mdev = 5.321/5.812 
+77.88.8.8: 2 received rtt min/avg/max/mdev = 54.664/60.482 
+1.1.1.1: 2 received rtt min/avg/max/mdev = 58.155/71.187 
+8.8.8.8: 2 received rtt min/avg/max/mdev = 56.840/69.960 
+--- кто на пути к 77.88.8.8 (TTL 1–4)
+хоп 1: From 192.168.0.1
+хоп 2: From 10.85.255.126
+хоп 3: From 109.194.88.18
+хоп 4: From 169.254.0.121
+--- напрямую через wlan0 (без обхода и без WARP)
+ya.ru 77.88.55.242: ОТКАЗ — ICMP «нет маршрута»
+www.google.com https: Could not resolve host: www.google.com
+www.google.com http: Could not resolve host: www.google.com
+1.1.1.1 (Cloudflare): ОТКАЗ — ICMP «нет маршрута»
+dns.google 8.8.8.8: ОТКАЗ — ICMP «нет маршрута»
+MASQUE 162.159.198.2:443: ОТКАЗ — ICMP «нет маршрута»
+Opera 77.111.246.14: ОТКАЗ — ICMP «нет маршрута»
+Telegram 149.154.175.53: ОТКАЗ — ICMP «нет маршрута»
+Telegram 149.154.167.51: ОТКАЗ — ICMP «нет маршрута»
+Telegram 149.154.175.100: ОТКАЗ — ICMP «нет маршрута»
+Telegram 149.154.167.91: ОТКАЗ — ICMP «нет маршрута»
+Telegram 91.108.56.130: ОТКАЗ — ICMP «нет маршрута»
+Telegram 149.154.167.220: ОТКАЗ — ICMP «нет маршрута»
+--- через WARP (warp0): colo=DME warp=on 
+Telegram 149.154.175.53: тайм-аут (тишина)
+Telegram 149.154.167.51: тайм-аут (тишина)
+Telegram 149.154.175.100: тайм-аут (тишина)
+Telegram 149.154.167.91: тайм-аут (тишина)
+Telegram 91.108.56.130: тайм-аут (тишина)
+Telegram 149.154.167.220: ответ 302 за 1.933317с
+Telegram [2001:b28:f23d:f001::a]: тайм-аут (тишина)
+Telegram [2001:67c:4e8:f002::a]: тайм-аут (тишина)
+Telegram [2001:b28:f23d:f003::a]: тайм-аут (тишина)
+Telegram [2001:67c:4e8:f004::a]: TCP есть (0.373873с), ответа нет — SSL SSL_connect: SSL_ERROR_SYSCALL in connection to 2001:67c:4e8:f004::a:443 
+Telegram [2001:b28:f23f:f005::a]: тайм-аут (тишина)
+--- Opera: прокси не отвечает
+--- ICMP-отказы на wlan0 (от кого → кому)
+     34 94.180.44.0: host 134.168.223.40 unreachable - admin prohibited filter, length 36
+     15 94.180.44.0: host 182.61.200.162 unreachable - admin prohibited filter, length 36
+     12 94.180.44.0: host 8.8.8.8 unreachable - admin prohibited filter, length 36
+     12 94.180.44.0: host 8.8.4.4 unreachable - admin prohibited filter, length 36
+     11 94.180.44.0: host 1.1.1.1 unreachable - admin prohibited filter, length 36
+      8 94.180.44.0: host 43.168.100.65 unreachable - admin prohibited filter, length 36
+      8 94.180.44.0: host 172.253.62.138 unreachable - admin prohibited filter, length 36
+      8 94.180.44.0: host 172.253.62.102 unreachable - admin prohibited filter, length 36
+      7 94.180.44.0: host 5.83.158.204 unreachable - admin prohibited filter, length 36
+      6 94.180.44.0: host 140.82.114.25 unreachable - admin prohibited filter, length 36
+      4 94.180.44.0: host 45.113.194.21 unreachable - admin prohibited filter, length 36
+      3 94.180.44.0: host 155.212.204.150 unreachable - admin prohibited filter, length 36
+--- журнал демона, последние события
+[23:21:34] Network change: iface=wlan0→rmnet_data4 ip=192.168.0.63→10.188.204.179 gw=192.168.0.1→10.188.204.180
+[23:21:38] dnsproxy запущен (pid 19813, gid 3999, direct-doh): https://dns.google/dns-query + Meta через ECS 185.15.56.0 + гео (219 имён): гео-DoH молчат — адре
+[23:24:34] Network change: iface=rmnet_data4→wlan0 ip=10.188.204.179→192.168.1.69 gw=10.188.204.180→192.168.1.1
+[23:24:44] WARP: площадка сменилась: HEL -> DME
+[23:24:44] WARNING: WARP: российская площадка Cloudflare (DME) — Telegram и часть сайтов через WARP могут не открываться
+[23:24:47] Network change: iface=wlan0→wlan0 ip=192.168.1.69→192.168.0.63 gw=192.168.1.1→192.168.0.1
+[23:25:11] WARNING: DoH не ответил сразу после смены маршрута (проверка при настройке) — DNS временно обычный, перепроверю через 5с
+[23:25:11] DNS: гео-имена (219) оператору не отдаю — пока DoH не оживёт, сервисам гео-списка «нет адреса» (DNS_GEO_STRICT)
+=== итог в /data/local/tmp/vtnet/diag-232506.txt
