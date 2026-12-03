@@ -104,7 +104,7 @@ nq_up() { # nq_up "<аргументы с @G/@Q>" | "z2:<стратегия nfqw
             if [ "$Z2_SITE_RUN" = 1 ]; then
                 _a=$(zapret2_scan_site_args "${1#z2:}" "$Q" "${CUR#z2:}") || { echo "стратегия ${1#z2:} сайтам не годится" > "$TMP/nq.log"; NQPID=""; return 1; }
             else
-                _a=$(zapret2_scan_args "${1#z2:}" "$Q")
+                _a=$(zapret2_scan_args "${1#z2:}" "$Q" "$SCAN_RAMP")
             fi
             set -f
             "$NQ2" $_a > "$TMP/nq.log" 2>&1 &
@@ -253,6 +253,13 @@ if [ "$ENG" = nfqws2 ]; then
     # zapret2_scan_args (zapret2_strat_load, zapret2_fool) — та же сборка стратегии, что у демона (в файле только
     # функции и переменные; имена с функциями сканера не совпадают)
     . "$MODDIR/lib/zapret.sh"
+    # молчащие стойки YouTube этой сети — с малым окном, как у демона (YT_WSSIZE_RAMP; файл — его YT_RAMP_RUN,
+    # всегда с заглушкой 0.0.0.0/32); выключено или пусто — без него
+    if [ "$(sh "$MODDIR/service.sh" --get YT_WSSIZE_RAMP 2>/dev/null)" = 1 ] && \
+       [ "$(sh "$MODDIR/service.sh" --get YT_DEAD_FAILFAST 2>/dev/null)" = 1 ] && \
+       grep -qv '^0\.0\.0\.0/32$' /data/local/tmp/vpn_tether_ytramp.list 2>/dev/null; then
+        SCAN_RAMP=/data/local/tmp/vpn_tether_ytramp.list
+    fi
 fi
 # все стратегии nfqws2: первой — $1 (текущая сети), дальше по имени
 z2_list() {
@@ -305,11 +312,16 @@ SCMARK=0x08000000
 RULE_MK="-o $WAN -m owner $SCAN_OWN -j CONNMARK --set-xmark $SCMARK/$SCMARK"
 RULE="-o $WAN -m connmark --mark $SCMARK/$SCMARK -p tcp --dport 443 $CB_OUT -m mark ! --mark 0x40000000/0x40000000 -j NFQUEUE --queue-num $Q --queue-bypass"
 RULE_IN="-i $WAN -p tcp --sport 443 -m connmark --mark $SCMARK/$SCMARK $CB_IN -j NFQUEUE --queue-num $Q --queue-bypass"
+# к стойкам малого окна — все исходящие пакеты (vt_wssize_ramp правит окно в каждом), без connbytes; первым
+CHAIN_SCAN_RAMP="VPN_SCAN_RAMP"
+RULE_RAMP="-o $WAN -m connmark --mark $SCMARK/$SCMARK -p tcp --dport 443 -m mark ! --mark 0x40000000/0x40000000 -j $CHAIN_SCAN_RAMP"
 NQPID=""
 BYPASS=0    # 1 = исключения сканера (nat OUTPUT, VPN_ZAPRET) поставлены нами
 cleanup() {
     [ -n "$NQPID" ] && kill "$NQPID" 2>/dev/null
     $IPT -t mangle -D POSTROUTING $RULE 2>/dev/null
+    $IPT -t mangle -D POSTROUTING $RULE_RAMP 2>/dev/null
+    $IPT -t mangle -F "$CHAIN_SCAN_RAMP" 2>/dev/null; $IPT -t mangle -X "$CHAIN_SCAN_RAMP" 2>/dev/null
     $IPT -t mangle -D OUTPUT $RULE_MK 2>/dev/null
     $IPT -t mangle -D PREROUTING $RULE_IN 2>/dev/null
     [ "$QBY" = 1 ] && quic_rules -D
@@ -650,6 +662,15 @@ fi
 # в POSTROUTING первым, вердикт NFQUEUE завершает обход mangle
 $IPT -t mangle -I POSTROUTING 1 $RULE
 $IPT -t mangle -I PREROUTING 1 $RULE_IN 2>/dev/null
+if [ -n "$SCAN_RAMP" ]; then
+    $IPT -t mangle -N "$CHAIN_SCAN_RAMP" 2>/dev/null
+    $IPT -t mangle -F "$CHAIN_SCAN_RAMP" 2>/dev/null
+    for n in $(grep -v '^0\.0\.0\.0/32$' "$SCAN_RAMP" 2>/dev/null); do
+        case "$n" in *[!0-9./]*|'') continue ;; esac
+        $IPT -t mangle -A "$CHAIN_SCAN_RAMP" -d "$n" -j NFQUEUE --queue-num $Q --queue-bypass 2>/dev/null
+    done
+    $IPT -t mangle -I POSTROUTING 1 $RULE_RAMP 2>/dev/null
+fi
 
 # run_strat "<аргументы с @G/@Q>" "этап" -> строка в results
 run_strat() {

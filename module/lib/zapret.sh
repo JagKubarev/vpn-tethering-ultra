@@ -667,10 +667,16 @@ zapret2_add() {   # ПРОФИЛИ ДОБАВКА
     echo "$1" | sed "s# --new # $2 --new #g; s#\$# $2#"
 }
 # Для подбора (scan.sh): стратегия ко всем сайтам набора — её основа, свои профили и TCP, без
-# наших списков; fool_nots — как у демона
-zapret2_scan_args() {   # имя очередь
+# наших списков; fool_nots — как у демона. Третий аргумент — список стоек малого окна (YT_RAMP_RUN): им, как у
+# демона (zapret2_args), первым профилем малое окно с видеоприёмами стратегии. Без него подбор мерил видеосервер
+# с такой стойки голым, и тот случайно топил то одну стратегию, то другую (03.12 YOTA: 74.125.110.166 из списка
+# открылся в 14 прогонах из 87; у hardcorp74 3 из 3, у vt_soft_crck с тем же видеопрофилем — 0 из 1)
+zapret2_scan_args() {   # имя очередь [список_стоек]
+    local r=""
     zapret2_strat_load "$ZAPRET2_DIR/strategies/$1.conf"
-    echo "--qnum=$2 --uid=0:3998 --bind-fix4 $Z2_BASE --lua-init=@$ZAPRET2_DIR/lua/vpn-tether.lua ${Z2_CUSTOM:+$Z2_CUSTOM --new }$Z2_TCP${Z2_SYN:+ --new --filter-tcp=443 $Z2_SYN}" | zapret2_fool
+    [ -n "$3" ] && grep -qv '^0\.0\.0\.0/32$' "$3" 2>/dev/null && \
+        r="--filter-tcp=443 --ipset=$3 --out-range=a --payload=all --lua-desync=vt_wssize_ramp:wsize=1:scale=1 $(zapret2_ramp_techs "$Z2_CUSTOM" "$Z2_TCP") --new "
+    echo "--qnum=$2 --uid=0:3998 --bind-fix4 $Z2_BASE --lua-init=@$ZAPRET2_DIR/lua/vpn-tether.lua $r${Z2_CUSTOM:+$Z2_CUSTOM --new }$Z2_TCP${Z2_SYN:+ --new --filter-tcp=443 $Z2_SYN}" | zapret2_fool
 }
 # Для «Проверить QUIC» (scan.sh quic) у nfqws2: основа стратегии и её профиль QUIC
 zapret2_scan_quic_args() {   # имя очередь
