@@ -708,6 +708,14 @@ zapret2_scan_site_args() {   # имя очередь [основная_стра�
     zapret2_site_tcp "$1" || return 1
     echo "--qnum=$2 --uid=0:3998 --bind-fix4 $Z2_BASE --lua-init=@$ZAPRET2_DIR/lua/vpn-tether.lua $Z2_SITE${syn:+ --new --filter-tcp=443 $syn}" | zapret2_fool
 }
+# в приёмах уже свой оркестратор (circular у hardcorp74 и др.) или метки strategy — запасную не вкладываем
+zapret2_has_orch() {   # приёмы
+    case " $1 " in
+        *--lua-desync=circular*|*--lua-desync=smart*|*--lua-desync=live_fallback*|*--lua-desync=repeater*) return 0 ;;
+        *--lua-desync=condition*|*--lua-desync=per_instance_condition*|*--lua-desync=stopif*|*:strategy=*) return 0 ;;
+    esac
+    return 1
+}
 # Подделка, которую берут приёмы сайтов, а в основе nfqws2 она под тем же именем, но другая
 # (--blob=имя:… первым объявлением выигрывает) -> её имя; нет — пусто
 zapret2_blob_clash() {   # основа основа_стратегии приёмы
@@ -752,6 +760,27 @@ zapret2_ttlcap() {
         print ""
     }'
 }
+# Своя стратегия сайта с запасной — основной (03.12): circular из zapret-auto.lua ведёт номер приёмов на каждый сайт
+# (домен 2-го уровня); два провала за 2 мин (сервер молчит на ClientHello — 2 повтора, или отбил RST) — следующий
+# номер. Своя перестала открывать (сменился ТСПУ, проверку сайтов застала волна) — основная, не дожидаясь проверки
+# сайтов. Видит RST и молчание только со всеми пакетами начала соединения (in/out-range) — стенд 03.12 на YOTA: так
+# со 2-го круга открылось всё; как у hardcorp74 (вызов только на ClientHello) RST не видно, rutracker/linkedin/facebook
+# закрыты все 5 кругов. reset — клиенту RST после 2 повторов: приложение переподключится сразу, а не через 6+ с.
+# Фильтры — из приёмов сайта; перед каждой частью диапазоны и тип данных — как в начале профиля
+zapret2_circ_wrap() {   # приёмы_сайта приёмы_основной ключ
+    printf '%s\n%s\n' "$1" "$2" | awk -v k="$3" '
+        { o = ""; lead = 1
+          for (i = 1; i <= NF; i++) {
+              t = $i
+              if (lead && t ~ /^--filter-/) { if (NR == 1) f = f " " t; continue }
+              lead = 0
+              if (t ~ /^--lua-desync=/) t = t ":strategy=" NR
+              o = o " " t }
+          p[NR] = o }
+        END { printf "%s --in-range=-s34228 --out-range=-s34228 --payload=all --lua-desync=circular:key=%s:nld=2:fails=2:time=120:retrans=2:reset", substr(f, 2), k
+              for (n = 1; n <= 2; n++) printf " --in-range=x --out-range=a --payload=all%s", p[n]
+              print "" }'
+}
 # Сайты со своей стратегией у nfqws2 (ZAPRET_ALT; записи «z2:<стратегия>» в ZALT_FILE пишет scan.sh
 # sites) — как zapret_alt_profiles у nfqws1: до 3 стратегий, по профилю на каждую со своим списком
 # сайтов (файлы ZALT_RUN.1..3; nfqws2 сам перечитывает их при изменении). Профиль — zapret2_site_tcp;
@@ -761,10 +790,13 @@ zapret2_ttlcap() {
 # чужую подделку). -> Z2_ALT_P (профили через --new), Z2_ALT_BASE; без подоболочки —
 # zapret2_strat_load меняет Z2_*, их zapret2_args к этому времени уже разобрал
 zapret2_alt_profiles() {   # «мимо обхода» основа
-    local ex="$1" i=0 s n f c w="" nre
+    local ex="$1" i=0 s n f c w="" nre mf="" mn st
     Z2_ALT_P=""; Z2_ALT_BASE=""
     if [ "$ZAPRET_ALT" = "1" ] && [ "$ZAPRET_PER_NET" = "1" ] && [ -n "$NET_KEY" ] && [ -f "$ZALT_FILE" ]; then
         nre=$(zapret_zone_re "$ZAPRET_LIST_NOAUTO")
+        # запасная — приёмы основной для сайтов; свои приёмы TCP (ZAPRET2_ARGS) или свой оркестратор — без запасной
+        mn=$(basename "$(zapret2_strat_file)" .conf)
+        if [ -z "$ZAPRET2_ARGS" ] && zapret2_site_tcp "$mn" && ! zapret2_has_orch "$Z2_SITE"; then mf="$Z2_SITE"; fi
         K="$NET_KEY" L="$NET_LABEL" awk -F'|' '
             $4 !~ /^z2:/ { next }
             $1 == ENVIRON["K"] { k[++nk] = $4 "|" $3 }
@@ -786,7 +818,9 @@ zapret2_alt_profiles() {   # «мимо обхода» основа
             [ -s "$f.new" ] || { rm -f "$f.new"; continue; }
             if cmp -s "$f.new" "$f"; then rm -f "$f.new"; else mv -f "$f.new" "$f"; fi
             i=$((i + 1))
-            Z2_ALT_P="${Z2_ALT_P:+$Z2_ALT_P --new }$(zapret2_add "$Z2_SITE" "$ex --hostlist=$f")"
+            st="$Z2_SITE"
+            [ -n "$mf" ] && [ "$n" != "$mn" ] && ! zapret2_has_orch "$st" && st=$(zapret2_circ_wrap "$st" "$mf" "vtalt$i")
+            Z2_ALT_P="${Z2_ALT_P:+$Z2_ALT_P --new }$(zapret2_add "$st" "$ex --hostlist=$f")"
             Z2_ALT_BASE="$Z2_ALT_BASE $Z2_BASE"
         done
     fi
