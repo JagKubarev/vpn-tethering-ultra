@@ -1,0 +1,7 @@
+1 rnd_rep2_ts1k 157.240.0.174 www.facebook.com чужое=404 своё=404/0
+1 rnd_rep2_ts1k 57.144.62.34 www.facebook.com чужое=404 своё=404/0
+1 rnd_rep2_ts1k 157.240.205.35 www.instagram.com чужое=400 своё=200/0
+1 rnd_rep2_ts1k 57.144.248.1 www.instagram.com чужое=400 своё=200/0
+1 rnd_rep2_ts1k 157.240.0.174 web.whatsapp.com чужое=404 своё=404/0
+1 rnd_rep2_ts1k 157.240.205.35 www.threads.net чужое=400 своё=301/0
+готово 18:22:50
