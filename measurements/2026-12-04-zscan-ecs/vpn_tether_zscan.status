@@ -1,0 +1,9 @@
+state=done
+mode=quick
+done=125
+total=125
+stage=готово
+msg=автоподбор выключен, стратегию не меняю — выберите в таблице
+blocked=www.youtube.com i.ytimg.com youtubei.googleapis.com discord.com gateway.discord.gg x.com www.facebook.com rutracker.org www.linkedin.com rr1---sn-5go7yner.googlevideo.com
+started=14:11:57
+grp=
