@@ -1,0 +1,118 @@
+www.google.com 142.251.150.119
+www.youtube.com 142.251.152.4
+i.ytimg.com 142.251.144.6
+youtubei.googleapis.com 172.217.116.4
+discord.com 162.159.137.232
+www.facebook.com 157.240.205.35
+варианты: none ours up upfake
+основа: --qnum=209 --uid=0:3998 --bind-fix4 --lua-init=@/data/adb/modules/vpn-to-hotspot-usb/zapret2/lua/zapret-lib.lua --lua-init=@/data/adb/modules/vpn-to-hotspot-usb/zapret2/lua/zapret-antidpi.lua --lua-init=@/data/adb/modules/vpn-to-hotspot-usb/zapret2/lua/zapret-auto.lua --lua-init=@/data/adb/m
+наша: --filter-udp=443 --filter-l7=quic --payload=quic_initial --lua-desync=fake:blob=quic_google:ip_autottl=-2,3-20:ip6_autottl=-2,3-20:repeats=8
+22:47:20 1 none www.google.com 142.251.150.119 200 0.288449 0
+22:47:20 1 none www.youtube.com 142.251.152.4 000 0.000000 28
+22:47:20 1 none i.ytimg.com 142.251.144.6 000 0.000000 28
+22:47:20 1 none youtubei.googleapis.com 172.217.116.4 000 0.000000 28
+22:47:20 1 none discord.com 162.159.137.232 000 0.000000 28
+22:47:20 1 none www.facebook.com 157.240.205.35 000 0.000000 28
+22:47:28 1 ours отказов sendto: 0
+22:47:29 1 ours www.google.com 142.251.150.119 200 0.468253 0
+22:47:29 1 ours www.youtube.com 142.251.152.4 200 0.284155 0
+22:47:29 1 ours i.ytimg.com 142.251.144.6 404 0.469766 0
+22:47:29 1 ours youtubei.googleapis.com 172.217.116.4 405 0.322101 0
+22:47:29 1 ours discord.com 162.159.137.232 200 0.132167 0
+22:47:29 1 ours www.facebook.com 157.240.205.35 000 0.000000 28
+22:47:37 1 up отказов sendto: 0
+22:47:37 1 up www.google.com 142.251.150.119 200 0.175374 0
+22:47:37 1 up www.youtube.com 142.251.152.4 000 0.000000 28
+22:47:37 1 up i.ytimg.com 142.251.144.6 000 0.000000 28
+22:47:37 1 up youtubei.googleapis.com 172.217.116.4 000 0.000000 28
+22:47:37 1 up discord.com 162.159.137.232 000 0.000000 28
+22:47:37 1 up www.facebook.com 157.240.205.35 000 0.000000 28
+22:47:45 1 upfake отказов sendto: 0
+22:47:45 1 upfake www.google.com 142.251.150.119 200 0.186463 0
+22:47:45 1 upfake www.youtube.com 142.251.152.4 200 0.122910 0
+22:47:45 1 upfake i.ytimg.com 142.251.144.6 404 0.159993 0
+22:47:45 1 upfake youtubei.googleapis.com 172.217.116.4 405 0.180966 0
+22:47:45 1 upfake discord.com 162.159.137.232 200 0.150942 0
+22:47:45 1 upfake www.facebook.com 157.240.205.35 000 0.000000 28
+22:47:54 2 ours отказов sendto: 0
+22:47:54 2 ours www.google.com 142.251.150.119 200 0.351769 0
+22:47:54 2 ours www.youtube.com 142.251.152.4 200 0.328941 0
+22:47:54 2 ours i.ytimg.com 142.251.144.6 404 0.331258 0
+22:47:54 2 ours youtubei.googleapis.com 172.217.116.4 405 0.231540 0
+22:47:54 2 ours discord.com 162.159.137.232 200 0.118585 0
+22:47:54 2 ours www.facebook.com 157.240.205.35 000 0.000000 28
+22:48:02 2 up отказов sendto: 0
+22:48:02 2 up www.google.com 142.251.150.119 200 0.193432 0
+22:48:02 2 up www.youtube.com 142.251.152.4 000 0.000000 28
+22:48:02 2 up i.ytimg.com 142.251.144.6 000 0.000000 28
+22:48:02 2 up youtubei.googleapis.com 172.217.116.4 000 0.000000 28
+22:48:02 2 up discord.com 162.159.137.232 000 0.000000 28
+22:48:02 2 up www.facebook.com 157.240.205.35 000 0.000000 28
+22:48:10 2 upfake отказов sendto: 0
+22:48:10 2 upfake www.google.com 142.251.150.119 200 0.140801 0
+22:48:10 2 upfake www.youtube.com 142.251.152.4 200 0.175624 0
+22:48:10 2 upfake i.ytimg.com 142.251.144.6 404 0.127652 0
+22:48:10 2 upfake youtubei.googleapis.com 172.217.116.4 405 0.162989 0
+22:48:10 2 upfake discord.com 162.159.137.232 200 1.093738 0
+22:48:10 2 upfake www.facebook.com 157.240.205.35 000 0.000000 28
+22:48:19 2 none www.google.com 142.251.150.119 200 0.280376 0
+22:48:19 2 none www.youtube.com 142.251.152.4 000 0.000000 28
+22:48:19 2 none i.ytimg.com 142.251.144.6 000 0.000000 28
+22:48:19 2 none youtubei.googleapis.com 172.217.116.4 000 0.000000 28
+22:48:19 2 none discord.com 162.159.137.232 000 0.000000 28
+22:48:19 2 none www.facebook.com 157.240.205.35 000 0.000000 28
+22:48:27 3 up отказов sendto: 0
+22:48:27 3 up www.google.com 142.251.150.119 200 0.166479 0
+22:48:27 3 up www.youtube.com 142.251.152.4 000 0.000000 28
+22:48:27 3 up i.ytimg.com 142.251.144.6 000 0.000000 28
+22:48:27 3 up youtubei.googleapis.com 172.217.116.4 000 0.000000 28
+22:48:27 3 up discord.com 162.159.137.232 000 0.000000 28
+22:48:27 3 up www.facebook.com 157.240.205.35 000 0.000000 28
+22:48:35 3 upfake отказов sendto: 0
+22:48:35 3 upfake www.google.com 142.251.150.119 200 0.155526 0
+22:48:35 3 upfake www.youtube.com 142.251.152.4 200 0.164440 0
+22:48:35 3 upfake i.ytimg.com 142.251.144.6 404 0.173549 0
+22:48:35 3 upfake youtubei.googleapis.com 172.217.116.4 405 0.164468 0
+22:48:35 3 upfake discord.com 162.159.137.232 200 0.130547 0
+22:48:35 3 upfake www.facebook.com 157.240.205.35 000 0.000000 28
+22:48:44 3 none www.google.com 142.251.150.119 200 0.261966 0
+22:48:44 3 none www.youtube.com 142.251.152.4 000 0.000000 28
+22:48:44 3 none i.ytimg.com 142.251.144.6 000 0.000000 28
+22:48:44 3 none youtubei.googleapis.com 172.217.116.4 000 0.000000 28
+22:48:44 3 none discord.com 162.159.137.232 000 0.000000 28
+22:48:44 3 none www.facebook.com 157.240.205.35 000 0.000000 28
+22:48:52 3 ours отказов sendto: 0
+22:48:52 3 ours www.google.com 142.251.150.119 200 0.212030 0
+22:48:52 3 ours www.youtube.com 142.251.152.4 200 0.224955 0
+22:48:52 3 ours i.ytimg.com 142.251.144.6 404 0.315336 0
+22:48:52 3 ours youtubei.googleapis.com 172.217.116.4 405 0.337488 0
+22:48:52 3 ours discord.com 162.159.137.232 200 0.145187 0
+22:48:52 3 ours www.facebook.com 157.240.205.35 000 0.000000 28
+22:49:00 4 upfake отказов sendto: 0
+22:49:00 4 upfake www.google.com 142.251.150.119 200 0.205004 0
+22:49:00 4 upfake www.youtube.com 142.251.152.4 200 0.310072 0
+22:49:00 4 upfake i.ytimg.com 142.251.144.6 404 0.164359 0
+22:49:00 4 upfake youtubei.googleapis.com 172.217.116.4 405 0.190478 0
+22:49:00 4 upfake discord.com 162.159.137.232 200 0.121558 0
+22:49:00 4 upfake www.facebook.com 157.240.205.35 000 0.000000 28
+22:49:09 4 none www.google.com 142.251.150.119 200 0.279408 0
+22:49:09 4 none www.youtube.com 142.251.152.4 000 0.000000 28
+22:49:09 4 none i.ytimg.com 142.251.144.6 000 0.000000 28
+22:49:09 4 none youtubei.googleapis.com 172.217.116.4 000 0.000000 28
+22:49:09 4 none discord.com 162.159.137.232 000 0.000000 28
+22:49:09 4 none www.facebook.com 157.240.205.35 000 0.000000 28
+22:49:17 4 ours отказов sendto: 0
+22:49:17 4 ours www.google.com 142.251.150.119 200 0.305556 0
+22:49:17 4 ours www.youtube.com 142.251.152.4 200 0.306049 0
+22:49:17 4 ours i.ytimg.com 142.251.144.6 404 0.308317 0
+22:49:17 4 ours youtubei.googleapis.com 172.217.116.4 405 0.256169 0
+22:49:17 4 ours discord.com 162.159.137.232 200 1.109968 0
+22:49:17 4 ours www.facebook.com 157.240.205.35 000 0.000000 28
+22:49:25 4 up отказов sendto: 0
+22:49:25 4 up www.google.com 142.251.150.119 200 0.190479 0
+22:49:25 4 up www.youtube.com 142.251.152.4 000 0.000000 28
+22:49:25 4 up i.ytimg.com 142.251.144.6 000 0.000000 28
+22:49:25 4 up youtubei.googleapis.com 172.217.116.4 000 0.000000 28
+22:49:25 4 up discord.com 162.159.137.232 000 0.000000 28
+22:49:25 4 up www.facebook.com 157.240.205.35 000 0.000000 28
+готово 22:49:27
