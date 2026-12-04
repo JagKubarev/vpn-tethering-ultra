@@ -777,6 +777,7 @@ dns_degrade() {
     esac
     [ "$PHONE_DNS_ON" = "1" ] && phone_dns_rules_off
     dns_geo_block_on
+    dns_meta_fix_on
     phone_status_refresh
 }
 
@@ -849,6 +850,70 @@ dns_geo_block_sync() {
     return 0
 }
 
+# Откат на обычный DNS — и Мета шла к DNS оператора, а он её подменяет (04.12 YOTA: instagram.com, facebook.com ->
+# 127.0.0.1, www.*, web.whatsapp.com, threads.net — «нет адреса»): Chrome «NXDOMAIN», и после возврата DoH ещё
+# минуты (отрицательный кэш). Пока откат без VPN — запросы имён Меты (META_DOMAINS, с поддоменами) на порт 53 от
+# телефона и dnsmasq раздачи (nat OUTPUT) — на первый обычный DNS из DNS_BOOTSTRAP (77.88.8.8: Yandex DNS отдаёт
+# Мете честные 57.144.x, замер 04.12, measurements/2026-12-04-meta-dns). Только UDP: в TCP имя не в первом пакете,
+# а DNAT ставится по первому. По IPv6 (ip6 nat есть не везде) — отбой: резолвер переспросит по IPv4. В конец
+# OUTPUT: начало — исключения dnsproxy и проверок, их сторож держит первыми
+dns_meta_fix_need() {
+    [ "$DNS_DEGRADED" = 1 ] || return 1
+    case "$DNS_STATE" in dnsproxy*) [ "$DNS_STATE_MODE" != vpn ] && return 0 ;; esac
+    [ "$PHONE_DNS_ON" = 1 ]
+}
+dns_meta_fix_srv() {   # первый IPv4 из DNS_BOOTSTRAP (адрес или адрес:порт)
+    local b
+    for b in $DNS_BOOTSTRAP; do case "$b" in *[!0-9.:]*) ;; *.*.*.*) echo "${b%:53}"; return 0 ;; esac; done
+    return 1
+}
+dns_meta_fix_rules() {   # цепочка действие
+    echo $META_DOMAINS | tr ' ' '\n' | grep -E '^[a-z0-9-]+(\.[a-z0-9-]+)+$' | \
+        awk -v c="$1" -v j="$2" '{ k = split($0, l, "."); s = ""; for (i = 1; i <= k; i++) s = s sprintf("|%02x|", length(l[i])) l[i]
+            printf "-A %s -p udp --dport 53 -m string --algo bm --icase --hex-string \"%s|00|\" %s\n", c, s, j }'
+}
+dns_meta_fix_on() {
+    local s r ok=0
+    dns_meta_fix_need || return 0
+    [ "$DNS_META_FIX" = 1 ] && $iptables -t nat -C OUTPUT -p udp --dport 53 -j "$CHAIN_META_DNS" 2>/dev/null && return 0
+    s=$(dns_meta_fix_srv) || return 0
+    r=$(dns_meta_fix_rules "$CHAIN_META_DNS" "-j DNAT --to-destination $s")
+    if printf '*nat\n:%s - [0:0]\n%s\nCOMMIT\n' "$CHAIN_META_DNS" "$r" | ${iptables%% *}-restore -w 2 --noflush 2>/dev/null || \
+       printf '*nat\n:%s - [0:0]\n%s\nCOMMIT\n' "$CHAIN_META_DNS" "$r" | ${iptables%% *}-restore --noflush 2>/dev/null; then
+        $iptables -t nat -C OUTPUT -p udp --dport 53 -j "$CHAIN_META_DNS" 2>/dev/null || \
+            $iptables -t nat -A OUTPUT -p udp --dport 53 -j "$CHAIN_META_DNS" 2>/dev/null && ok=1
+    fi
+    if [ -n "$ip6tables" ]; then
+        r=$(dns_meta_fix_rules "$CHAIN_META_DNS" "-j REJECT")
+        printf '*filter\n:%s - [0:0]\n%s\nCOMMIT\n' "$CHAIN_META_DNS" "$r" | ${ip6tables%% *}-restore -w 2 --noflush 2>/dev/null || \
+            printf '*filter\n:%s - [0:0]\n%s\nCOMMIT\n' "$CHAIN_META_DNS" "$r" | ${ip6tables%% *}-restore --noflush 2>/dev/null
+        $ip6tables -C OUTPUT -p udp --dport 53 -j "$CHAIN_META_DNS" 2>/dev/null || \
+            $ip6tables -A OUTPUT -p udp --dport 53 -j "$CHAIN_META_DNS" 2>/dev/null
+    fi
+    DNS_META_FIX=1
+    [ "$DNS_META_FIX_SAID" = 1 ] && return 0
+    DNS_META_FIX_SAID=1
+    if [ "$ok" = 1 ]; then log "DNS: имена Меты — не оператору (подменяет), а $s, пока DoH не оживёт"
+    else log "WARNING: DNS: не поставил перенаправление имён Меты (нет string в ядре?) — пока DNS обычный, Мета идёт оператору"
+    fi
+}
+dns_meta_fix_off() {
+    local k
+    k=0; while [ $k -lt 8 ] && $iptables -t nat -D OUTPUT -p udp --dport 53 -j "$CHAIN_META_DNS" 2>/dev/null; do k=$((k + 1)); done
+    $iptables -t nat -F "$CHAIN_META_DNS" 2>/dev/null; $iptables -t nat -X "$CHAIN_META_DNS" 2>/dev/null
+    if [ -n "$ip6tables" ]; then
+        k=0; while [ $k -lt 8 ] && $ip6tables -D OUTPUT -p udp --dport 53 -j "$CHAIN_META_DNS" 2>/dev/null; do k=$((k + 1)); done
+        $ip6tables -F "$CHAIN_META_DNS" 2>/dev/null; $ip6tables -X "$CHAIN_META_DNS" 2>/dev/null
+    fi
+    DNS_META_FIX=0
+}
+dns_meta_fix_sync() {
+    dns_meta_fix_need && return 0
+    DNS_META_FIX_SAID=0
+    [ "$DNS_META_FIX" = 1 ] && dns_meta_fix_off
+    return 0
+}
+
 # Маршрут root сменился (VPN поднялся/пропал, сменился WAN). Если мы в откате,
 # то, возможно, как раз из-за старого пути: перепроверяем через INTERVAL и без
 # условия активности, а не через RECOVER (лог 1.4: 15:24:02 rmnet появился,
@@ -892,6 +957,7 @@ dns_restore() {
     case "$DNS_STATE" in dnsproxy*) dns_redirect_to_proxy $DNS_STATE_IFACES ;; esac
     [ "$PHONE_DNS_ON" = "1" ] && phone_dns_rules_on
     dns_geo_block_sync
+    dns_meta_fix_sync
     phone_status_refresh
 }
 
@@ -1363,6 +1429,7 @@ dns_wan_gone() {
 dns_health() {
     local now period sz
     dns_geo_block_sync
+    dns_meta_fix_sync
     case "$DNS_STATE" in dnsproxy*) ;; *) [ "$PHONE_DNS_ON" = "1" ] || { DNS_DEGRADED=0; return 0; } ;; esac
     dnsproxy_alive || return 0
     dnsproxy_log_rotate

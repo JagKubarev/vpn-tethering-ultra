@@ -1806,6 +1806,9 @@ CHAIN_PHONE_DNS="VPN_PHONE_DNS"
 CHAIN_GEO_DNS="VPN_GEO_DNS"   # filter OUTPUT/FORWARD: при откате на обычный DNS гео-имена — не оператору (dns_geo_block_on)
 DNS_GEO_BLOCK=0        # 1 = CHAIN_GEO_DNS стоит
 DNS_GEO_BLOCK_SAID=0   # 1 = про отбой этого отката уже написали в журнал
+CHAIN_META_DNS="VPN_META_DNS" # nat OUTPUT: при откате на обычный DNS имена Меты — не оператору (dns_meta_fix_on)
+DNS_META_FIX=0         # 1 = CHAIN_META_DNS стоит
+DNS_META_FIX_SAID=0    # 1 = про него в этом откате уже написали
 CHAIN_QUIC="VPN_QUIC_BLOCK"
 PHONE_DNS_ON=0         # 1 = DNS телефона сейчас перенаправлен в dnsproxy
 PHONE_DNS_RETRY=0      # пропустить N итераций после неудачного старта
