@@ -1,0 +1,58 @@
+12:31:07 старт, wan=rmnet_data2, журнал с байта 18586
+12:31:07 [до] dns_degraded=0 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=on wan=rmnet_data2 opera=on warp=up warp_td=0  rej=0
+12:31:07 === фаза A-белый-список (0 с) ===
+12:31:07 === фаза B-TCP-мёртв (330 с) ===
+12:31:07 [B-TCP-мёртв] dns_degraded=0 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=on wan=rmnet_data2 opera=on warp=up warp_td=0  rej=0
+12:31:17 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=on wan=rmnet_data2 opera=on warp=up warp_td=0  rej=1057
+12:31:27 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=on wan=rmnet_data2 opera=on warp=up warp_td=0  rej=1057
+12:31:37 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=on wan=rmnet_data2 opera=on warp=up warp_td=0  rej=1057
+12:31:47 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=on wan=rmnet_data2 opera=on warp=up warp_td=0  rej=1057
+12:31:57 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=on wan=rmnet_data2 opera=on warp=up warp_td=0  rej=1168
+12:32:07 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=on wan=rmnet_data2 opera=on warp=up warp_td=0  rej=1168
+12:32:17 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=on wan=rmnet_data2 opera=on warp=up warp_td=0  rej=1168
+12:32:27 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=1257
+12:32:37 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=1265
+12:32:47 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=1265
+12:32:57 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=1265
+12:33:08 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=1359
+12:33:18 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=1362
+12:33:28 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=1372
+12:33:38 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=1372
+12:33:48 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=1468
+12:33:58 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=1470
+12:34:08 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=1470
+12:34:18 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=1470
+12:34:28 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=1575
+12:34:38 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=1575
+12:34:48 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=1575
+12:34:58 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=1575
+12:35:08 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=1670
+12:35:18 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=1670
+12:35:28 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=1680
+12:35:38 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=1680
+12:35:48 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=1782
+12:35:58 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=1782
+12:36:08 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=1782
+12:36:18 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=1850
+12:36:28 [B-TCP-мёртв] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=1919
+12:36:38 === фаза C-правила-сняты (180 с) ===
+12:36:38 [C-правила-сняты] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=0
+12:36:48 [C-правила-сняты] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=0
+12:36:59 [C-правила-сняты] dns_degraded=1 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=0
+12:37:09 [C-правила-сняты] dns_degraded=0 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=0
+12:37:19 [C-правила-сняты] dns_degraded=0 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=0
+12:37:29 [C-правила-сняты] dns_degraded=0 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=0
+12:37:39 [C-правила-сняты] dns_degraded=0 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=0
+12:37:49 [C-правила-сняты] dns_degraded=0 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=0
+12:37:59 [C-правила-сняты] dns_degraded=0 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=0
+12:38:09 [C-правила-сняты] dns_degraded=0 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=0
+12:38:19 [C-правила-сняты] dns_degraded=0 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=0
+12:38:29 [C-правила-сняты] dns_degraded=0 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=td wan=rmnet_data2 opera=off warp=up warp_td=1  rej=0
+12:38:39 [C-правила-сняты] dns_degraded=0 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=on wan=rmnet_data2 opera=starting warp=up warp_td=0  rej=0
+12:38:49 [C-правила-сняты] dns_degraded=0 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=on wan=rmnet_data2 opera=on warp=up warp_td=0  rej=0
+12:38:59 [C-правила-сняты] dns_degraded=0 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=on wan=rmnet_data2 opera=on warp=up warp_td=0  rej=0
+12:39:09 [C-правила-сняты] dns_degraded=0 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=on wan=rmnet_data2 opera=on warp=up warp_td=0  rej=0
+12:39:19 [C-правила-сняты] dns_degraded=0 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=on wan=rmnet_data2 opera=on warp=up warp_td=0  rej=0
+12:39:29 [C-правила-сняты] dns_degraded=0 dns_upstream=dns.google dns_geo=sync.bezmezhau.com zapret=on wan=rmnet_data2 opera=on warp=up warp_td=0  rej=0
+12:39:39 готово
+12:39:39 правила сняты (trap)

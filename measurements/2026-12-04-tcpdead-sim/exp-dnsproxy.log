@@ -1,0 +1,1116 @@
+2026/12/04 05:42:19.838088 INFO dnsproxy starting version=v0.86.0 revision=f2a42ab8563bf782c8c131b03ef2eb44569e7c9e branch=v0.86.0 commit_time=1790864581
+2026/12/04 05:42:19.838126 DEBUG hosts files are enabled
+2026/12/04 05:42:19.838138 DEBUG hosts files are not specified, using default paths=[/etc/hosts]
+2026/12/04 05:42:19.838243 DEBUG set upstream idx=0 addr=https://dns.google:443/dns-query
+2026/12/04 05:42:19.838287 INFO upstream mode is set prefix=dnsproxy mode=load_balance
+2026/12/04 05:42:19.838292 INFO cache disabled prefix=dnsproxy
+2026/12/04 05:42:19.838296 INFO starting dns proxy server prefix=dnsproxy
+2026/12/04 05:42:19.838324 INFO creating udp server socket prefix=dnsproxy addr=127.0.0.1:5399
+2026/12/04 05:42:19.838499 INFO listening to udp prefix=dnsproxy addr=127.0.0.1:5399
+2026/12/04 05:42:19.838508 INFO creating tcp server socket prefix=dnsproxy addr=127.0.0.1:5399
+2026/12/04 05:42:19.838695 INFO listening to tcp prefix=dnsproxy addr=127.0.0.1:5399
+2026/12/04 05:42:19.839081 INFO entering listener loop prefix=dnsproxy proto=tcp addr=127.0.0.1:5399
+2026/12/04 05:42:19.839092 INFO entering udp listener loop prefix=dnsproxy addr=127.0.0.1:5399
+2026/12/04 05:42:21.848259 DEBUG handling new packet prefix=dnsproxy raddr=127.0.0.1:37326 laddr=127.0.0.1 proto=udp
+2026/12/04 05:42:21.848339 DEBUG in prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: NOERROR, id: 44700"
+2026/12/04 05:42:21.848344 DEBUG in prefix=dnsproxy line_num=2 line=";; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:21.848350 DEBUG in prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:21.848352 DEBUG in prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:21.848355 DEBUG in prefix=dnsproxy line_num=5 line=";example.com.\tIN\t AAAA"
+2026/12/04 05:42:21.848357 DEBUG in prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:21.848373 DEBUG handling request prefix=pre_handler_mw req=";example.com.\tIN\t AAAA"
+2026/12/04 05:42:21.848381 DEBUG no hosts records found prefix=pre_handler_mw name=example.com qtype=28
+2026/12/04 05:42:21.848387 DEBUG not caching prefix=dnsproxy reason="caching disabled: neither global cache nor custom upstreams cache is configured"
+2026/12/04 05:42:21.848399 DEBUG creating a new http client
+2026/12/04 05:42:21.848476 DEBUG creating a new http client
+2026/12/04 05:42:21.848483 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:21.848507 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=AAAA qname=dns.google. id=25127
+2026/12/04 05:42:21.848573 DEBUG dialing prefix=bootstrap addr=1.1.1.1:443 idx=1 total=1
+2026/12/04 05:42:21.848653 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=AAAA qname=dns.google. id=9129
+2026/12/04 05:42:21.848657 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:21.848679 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=17.031µs
+2026/12/04 05:42:21.848770 DEBUG sending request addr=1.1.1.1:53 proto=udp qtype=AAAA qname=dns.google. id=57858
+2026/12/04 05:42:21.848774 DEBUG dialing prefix=bootstrap addr=1.1.1.1:53 idx=1 total=1
+2026/12/04 05:42:21.848792 DEBUG connection succeeded prefix=bootstrap addr=1.1.1.1:53 elapsed=14.375µs
+2026/12/04 05:42:21.848831 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=A qname=dns.google. id=57647
+2026/12/04 05:42:21.848867 DEBUG dialing prefix=bootstrap addr=1.1.1.1:443 idx=1 total=1
+2026/12/04 05:42:21.848918 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=A qname=dns.google. id=63154
+2026/12/04 05:42:21.848922 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:21.848940 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=14.479µs
+2026/12/04 05:42:21.848983 DEBUG sending request addr=1.1.1.1:53 proto=udp qtype=A qname=dns.google. id=43100
+2026/12/04 05:42:21.848987 DEBUG dialing prefix=bootstrap addr=1.1.1.1:53 idx=1 total=1
+2026/12/04 05:42:21.849030 DEBUG connection succeeded prefix=bootstrap addr=1.1.1.1:53 elapsed=40.625µs
+2026/12/04 05:42:21.849106 DEBUG connection failed prefix=bootstrap addr=1.1.1.1:443 elapsed=230.938µs err="dial tcp 1.1.1.1:443: connect: connection refused"
+2026/12/04 05:42:21.849142 DEBUG connection failed prefix=bootstrap addr=1.1.1.1:443 elapsed=553.282µs err="dial tcp 1.1.1.1:443: connect: connection refused"
+2026/12/04 05:42:21.849144 DEBUG response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": dial tcp 1.1.1.1:443: connect: connection refused"
+2026/12/04 05:42:21.849166 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": dial tcp 1.1.1.1:443: connect: connection refused"
+2026/12/04 05:42:21.849194 DEBUG response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": dial tcp 1.1.1.1:443: connect: connection refused"
+2026/12/04 05:42:21.849217 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:21.849283 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": dial tcp 1.1.1.1:443: connect: connection refused"
+2026/12/04 05:42:21.849288 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:21.991245 DEBUG response received addr=77.88.8.8:53 proto=udp status=ok
+2026/12/04 05:42:24.850539 DEBUG dialing prefix=bootstrap addr=1.1.1.1:53 idx=1 total=1
+2026/12/04 05:42:24.850578 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:24.850590 DEBUG dialing prefix=bootstrap addr=1.1.1.1:53 idx=1 total=1
+2026/12/04 05:42:24.850610 DEBUG connection succeeded prefix=bootstrap addr=1.1.1.1:53 elapsed=14.688µs
+2026/12/04 05:42:24.850613 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=26.823µs
+2026/12/04 05:42:24.850580 DEBUG connection succeeded prefix=bootstrap addr=1.1.1.1:53 elapsed=23.177µs
+2026/12/04 05:42:25.047892 DEBUG response received addr=1.1.1.1:53 proto=udp status=ok
+2026/12/04 05:42:26.850848 DEBUG handling new packet prefix=dnsproxy raddr=127.0.0.1:37326 laddr=127.0.0.1 proto=udp
+2026/12/04 05:42:26.850914 DEBUG in prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: NOERROR, id: 44700"
+2026/12/04 05:42:26.850918 DEBUG in prefix=dnsproxy line_num=2 line=";; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:26.850920 DEBUG in prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:26.850922 DEBUG in prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:26.850925 DEBUG in prefix=dnsproxy line_num=5 line=";example.com.\tIN\t AAAA"
+2026/12/04 05:42:26.850927 DEBUG in prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:26.850941 DEBUG handling request prefix=pre_handler_mw req=";example.com.\tIN\t AAAA"
+2026/12/04 05:42:26.850972 DEBUG no hosts records found prefix=pre_handler_mw name=example.com qtype=28
+2026/12/04 05:42:26.850979 DEBUG not caching prefix=dnsproxy reason="caching disabled: neither global cache nor custom upstreams cache is configured"
+2026/12/04 05:42:27.851322 ERROR response received addr=77.88.8.8:53 proto=udp status="exchanging with 77.88.8.8:53 over udp: read udp 10.85.3.34:48698->77.88.8.8:53: i/o timeout"
+2026/12/04 05:42:27.851567 ERROR response received addr=1.1.1.1:53 proto=udp status="exchanging with 1.1.1.1:53 over udp: read udp 10.85.3.34:46248->1.1.1.1:53: i/o timeout"
+2026/12/04 05:42:27.851745 DEBUG creating a new http client
+2026/12/04 05:42:27.851855 ERROR exchange failed prefix=dnsproxy upstream=https://dns.google:443/dns-query question=";example.com.\tIN\t AAAA" duration=6.003278019s err="failed to init http client: initializing http transport: bootstrapping https://dns.google:443/dns-query: dialing \"dns.google:443\": resolving hostname: exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": dial tcp 1.1.1.1:443: connect: connection refused\nexchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": dial tcp 1.1.1.1:443: connect: connection refused\nexchanging with 77.88.8.8:53 over udp: read udp 10.85.3.34:48698->77.88.8.8:53: i/o timeout\nexchanging with 1.1.1.1:53 over udp: read udp 10.85.3.34:46248->1.1.1.1:53: i/o timeout"
+2026/12/04 05:42:27.852034 DEBUG resolving err prefix=dnsproxy src=upstream err="failed to init http client: initializing http transport: bootstrapping https://dns.google:443/dns-query: dialing \"dns.google:443\": resolving hostname: exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": dial tcp 1.1.1.1:443: connect: connection refused\nexchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": dial tcp 1.1.1.1:443: connect: connection refused\nexchanging with 77.88.8.8:53 over udp: read udp 10.85.3.34:48698->77.88.8.8:53: i/o timeout\nexchanging with 1.1.1.1:53 over udp: read udp 10.85.3.34:46248->1.1.1.1:53: i/o timeout"
+2026/12/04 05:42:27.852085 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=AAAA qname=dns.google. id=47950
+2026/12/04 05:42:27.852123 DEBUG out prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: SERVFAIL, id: 44700"
+2026/12/04 05:42:27.852141 DEBUG out prefix=dnsproxy line_num=2 line=";; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.852151 DEBUG out prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.852162 DEBUG out prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.852173 DEBUG out prefix=dnsproxy line_num=5 line=";example.com.\tIN\t AAAA"
+2026/12/04 05:42:27.852182 DEBUG out prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.852223 DEBUG sending request addr=1.1.1.1:53 proto=udp qtype=AAAA qname=dns.google. id=60043
+2026/12/04 05:42:27.852268 DEBUG dialing prefix=bootstrap addr=1.1.1.1:53 idx=1 total=1
+2026/12/04 05:42:27.852314 DEBUG dialing prefix=bootstrap addr=1.1.1.1:443 idx=1 total=1
+2026/12/04 05:42:27.852496 DEBUG connection succeeded prefix=bootstrap addr=1.1.1.1:53 elapsed=208.907µs
+2026/12/04 05:42:27.852532 DEBUG handling request prefix=dnsproxy raddr=127.0.0.1:37326 laddr=127.0.0.1 proto=udp err="failed to init http client: initializing http transport: bootstrapping https://dns.google:443/dns-query: dialing \"dns.google:443\": resolving hostname: exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": dial tcp 1.1.1.1:443: connect: connection refused\nexchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": dial tcp 1.1.1.1:443: connect: connection refused\nexchanging with 77.88.8.8:53 over udp: read udp 10.85.3.34:48698->77.88.8.8:53: i/o timeout\nexchanging with 1.1.1.1:53 over udp: read udp 10.85.3.34:46248->1.1.1.1:53: i/o timeout"
+2026/12/04 05:42:27.852627 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=A qname=dns.google. id=49201
+2026/12/04 05:42:27.852797 DEBUG dialing prefix=bootstrap addr=1.1.1.1:443 idx=1 total=1
+2026/12/04 05:42:27.853135 DEBUG sending request addr=1.1.1.1:53 proto=udp qtype=A qname=dns.google. id=54911
+2026/12/04 05:42:27.853153 DEBUG dialing prefix=bootstrap addr=1.1.1.1:53 idx=1 total=1
+2026/12/04 05:42:27.853221 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=AAAA qname=dns.google. id=21639
+2026/12/04 05:42:27.853256 DEBUG connection succeeded prefix=bootstrap addr=1.1.1.1:53 elapsed=86.198µs
+2026/12/04 05:42:27.853285 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.853405 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=A qname=dns.google. id=23693
+2026/12/04 05:42:27.853433 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.853453 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=134.479µs
+2026/12/04 05:42:27.853604 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=155.312µs
+2026/12/04 05:42:27.854311 DEBUG connection failed prefix=bootstrap addr=1.1.1.1:443 elapsed=1.961667ms err="dial tcp 1.1.1.1:443: connect: connection refused"
+2026/12/04 05:42:27.854339 DEBUG connection failed prefix=bootstrap addr=1.1.1.1:443 elapsed=1.500937ms err="dial tcp 1.1.1.1:443: connect: connection refused"
+2026/12/04 05:42:27.854541 DEBUG response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": dial tcp 1.1.1.1:443: connect: connection refused"
+2026/12/04 05:42:27.854594 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": dial tcp 1.1.1.1:443: connect: connection refused"
+2026/12/04 05:42:27.854629 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.854627 DEBUG response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": dial tcp 1.1.1.1:443: connect: connection refused"
+2026/12/04 05:42:27.854701 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": dial tcp 1.1.1.1:443: connect: connection refused"
+2026/12/04 05:42:27.854722 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.854749 DEBUG handling new packet prefix=dnsproxy raddr=127.0.0.1:49602 laddr=127.0.0.1 proto=udp
+2026/12/04 05:42:27.854789 DEBUG in prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: NOERROR, id: 60144"
+2026/12/04 05:42:27.854803 DEBUG in prefix=dnsproxy line_num=2 line=";; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.854813 DEBUG in prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.854823 DEBUG in prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.854833 DEBUG in prefix=dnsproxy line_num=5 line=";example.com.\tIN\t A"
+2026/12/04 05:42:27.854842 DEBUG in prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.854880 DEBUG handling request prefix=pre_handler_mw req=";example.com.\tIN\t A"
+2026/12/04 05:42:27.854900 DEBUG no hosts records found prefix=pre_handler_mw name=example.com qtype=1
+2026/12/04 05:42:27.854917 DEBUG not caching prefix=dnsproxy reason="caching disabled: neither global cache nor custom upstreams cache is configured"
+2026/12/04 05:42:27.944452 DEBUG response received addr=1.1.1.1:53 proto=udp status=ok
+2026/12/04 05:42:27.944452 DEBUG response received addr=1.1.1.1:53 proto=udp status=ok
+2026/12/04 05:42:27.944743 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.944798 DEBUG sending request addr=https://dns.google:443/dns-query proto=tcp qtype=AAAA qname=example.com. id=44700
+2026/12/04 05:42:27.944967 DEBUG dialing prefix=bootstrap addr=8.8.4.4:443 idx=1 total=4
+2026/12/04 05:42:27.945133 DEBUG sending request addr=https://dns.google:443/dns-query proto=tcp qtype=A qname=example.com. id=60144
+2026/12/04 05:42:27.945835 DEBUG connection failed prefix=bootstrap addr=8.8.4.4:443 elapsed=492.448µs err="dial tcp 8.8.4.4:443: connect: connection refused"
+2026/12/04 05:42:27.945904 DEBUG dialing prefix=bootstrap addr=8.8.8.8:443 idx=2 total=4
+2026/12/04 05:42:27.946432 DEBUG connection failed prefix=bootstrap addr=8.8.8.8:443 elapsed=434.532µs err="dial tcp 8.8.8.8:443: connect: connection refused"
+2026/12/04 05:42:27.946607 DEBUG dialing prefix=bootstrap addr=8.8.4.4:443 idx=1 total=4
+2026/12/04 05:42:27.946806 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8844]:443 idx=3 total=4
+2026/12/04 05:42:27.946861 DEBUG connection failed prefix=bootstrap addr=8.8.4.4:443 elapsed=215.729µs err="dial tcp 8.8.4.4:443: connect: connection refused"
+2026/12/04 05:42:27.946877 DEBUG dialing prefix=bootstrap addr=8.8.8.8:443 idx=2 total=4
+2026/12/04 05:42:27.947120 DEBUG connection failed prefix=bootstrap addr=8.8.8.8:443 elapsed=214.531µs err="dial tcp 8.8.8.8:443: connect: connection refused"
+2026/12/04 05:42:27.947150 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8844]:443 idx=3 total=4
+2026/12/04 05:42:27.947122 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8844]:443 elapsed=269.584µs err="dial tcp [2001:4860:4860::8844]:443: connect: network is unreachable"
+2026/12/04 05:42:27.947254 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8888]:443 idx=4 total=4
+2026/12/04 05:42:27.947291 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8844]:443 elapsed=106.354µs err="dial tcp [2001:4860:4860::8844]:443: connect: network is unreachable"
+2026/12/04 05:42:27.947307 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8888]:443 idx=4 total=4
+2026/12/04 05:42:27.947382 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8888]:443 elapsed=109.531µs err="dial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.947383 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8888]:443 elapsed=58.177µs err="dial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.947563 DEBUG response received addr=https://dns.google:443/dns-query proto=tcp status="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAAcAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.947597 DEBUG recreating the http client err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAAcAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.947610 DEBUG response received addr=https://dns.google:443/dns-query proto=tcp status="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAABAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.947704 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.947722 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=AAAA qname=dns.google. id=29929
+2026/12/04 05:42:27.947783 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=A qname=dns.google. id=12866
+2026/12/04 05:42:27.947817 ERROR exchange failed prefix=dnsproxy upstream=https://dns.google:443/dns-query question=";example.com.\tIN\t AAAA" duration=1.096796979s err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAAcAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.947858 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.947868 DEBUG resolving err prefix=dnsproxy src=upstream err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAAcAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.947885 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=A qname=dns.google. id=33488
+2026/12/04 05:42:27.947898 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.947910 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.947914 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.947920 DEBUG out prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: SERVFAIL, id: 44700"
+2026/12/04 05:42:27.947786 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=AAAA qname=dns.google. id=26491
+2026/12/04 05:42:27.947838 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.947947 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.947967 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.947980 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.948036 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=76.302µs
+2026/12/04 05:42:27.947933 DEBUG out prefix=dnsproxy line_num=2 line=";; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.948039 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=114.48µs
+2026/12/04 05:42:27.948176 DEBUG out prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.947878 DEBUG recreating the http client err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAABAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.948201 DEBUG out prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.948211 DEBUG out prefix=dnsproxy line_num=5 line=";example.com.\tIN\t AAAA"
+2026/12/04 05:42:27.948218 DEBUG out prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.948280 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=AAAA qname=dns.google. id=65485
+2026/12/04 05:42:27.948331 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=AAAA qname=dns.google. id=2084
+2026/12/04 05:42:27.948341 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=A qname=dns.google. id=35691
+2026/12/04 05:42:27.948347 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.948361 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.948400 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.948284 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.948412 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.948431 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.948438 DEBUG handling request prefix=dnsproxy raddr=127.0.0.1:37326 laddr=127.0.0.1 proto=udp err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAAcAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.948449 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=A qname=dns.google. id=50514
+2026/12/04 05:42:27.948463 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.948482 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.948496 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.948517 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=44.219µs
+2026/12/04 05:42:27.948525 ERROR exchange failed prefix=dnsproxy upstream=https://dns.google:443/dns-query question=";example.com.\tIN\t A" duration=93.5225ms err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAABAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.948411 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=49.792µs
+2026/12/04 05:42:27.948554 DEBUG resolving err prefix=dnsproxy src=upstream err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAABAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.948612 DEBUG out prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: SERVFAIL, id: 60144"
+2026/12/04 05:42:27.948623 DEBUG out prefix=dnsproxy line_num=2 line=";; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.948630 DEBUG out prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.948638 DEBUG out prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.948646 DEBUG out prefix=dnsproxy line_num=5 line=";example.com.\tIN\t A"
+2026/12/04 05:42:27.948653 DEBUG out prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.948821 DEBUG handling request prefix=dnsproxy raddr=127.0.0.1:49602 laddr=127.0.0.1 proto=udp err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAABAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.949189 DEBUG handling new packet prefix=dnsproxy raddr=127.0.0.1:40410 laddr=127.0.0.1 proto=udp
+2026/12/04 05:42:27.949238 DEBUG in prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: NOERROR, id: 60144"
+2026/12/04 05:42:27.949250 DEBUG in prefix=dnsproxy line_num=2 line=";; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.949258 DEBUG in prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.949266 DEBUG in prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.949274 DEBUG in prefix=dnsproxy line_num=5 line=";example.com.\tIN\t A"
+2026/12/04 05:42:27.949281 DEBUG in prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.949308 DEBUG handling request prefix=pre_handler_mw req=";example.com.\tIN\t A"
+2026/12/04 05:42:27.949324 DEBUG no hosts records found prefix=pre_handler_mw name=example.com qtype=1
+2026/12/04 05:42:27.949336 DEBUG not caching prefix=dnsproxy reason="caching disabled: neither global cache nor custom upstreams cache is configured"
+2026/12/04 05:42:27.949389 DEBUG sending request addr=https://dns.google:443/dns-query proto=tcp qtype=A qname=example.com. id=60144
+2026/12/04 05:42:27.949517 DEBUG dialing prefix=bootstrap addr=8.8.4.4:443 idx=1 total=4
+2026/12/04 05:42:27.949858 DEBUG connection failed prefix=bootstrap addr=8.8.4.4:443 elapsed=319.062µs err="dial tcp 8.8.4.4:443: connect: connection refused"
+2026/12/04 05:42:27.949874 DEBUG dialing prefix=bootstrap addr=8.8.8.8:443 idx=2 total=4
+2026/12/04 05:42:27.950098 DEBUG connection failed prefix=bootstrap addr=8.8.8.8:443 elapsed=208.75µs err="dial tcp 8.8.8.8:443: connect: connection refused"
+2026/12/04 05:42:27.950110 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8844]:443 idx=3 total=4
+2026/12/04 05:42:27.950192 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8844]:443 elapsed=65.729µs err="dial tcp [2001:4860:4860::8844]:443: connect: network is unreachable"
+2026/12/04 05:42:27.950203 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8888]:443 idx=4 total=4
+2026/12/04 05:42:27.950265 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8888]:443 elapsed=47.031µs err="dial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.950352 DEBUG response received addr=https://dns.google:443/dns-query proto=tcp status="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAABAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.950515 DEBUG recreating the http client err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAABAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.950638 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=AAAA qname=dns.google. id=29752
+2026/12/04 05:42:27.950649 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.950695 ERROR exchange failed prefix=dnsproxy upstream=https://dns.google:443/dns-query question=";example.com.\tIN\t A" duration=1.320834ms err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAABAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.950638 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=AAAA qname=dns.google. id=48642
+2026/12/04 05:42:27.950732 DEBUG resolving err prefix=dnsproxy src=upstream err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAABAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.950738 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.950756 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=A qname=dns.google. id=24248
+2026/12/04 05:42:27.950765 DEBUG out prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: SERVFAIL, id: 60144"
+2026/12/04 05:42:27.950777 DEBUG out prefix=dnsproxy line_num=2 line=";; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.950785 DEBUG out prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.950792 DEBUG out prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.950800 DEBUG out prefix=dnsproxy line_num=5 line=";example.com.\tIN\t A"
+2026/12/04 05:42:27.950807 DEBUG out prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.950807 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.950844 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.950702 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=A qname=dns.google. id=1309
+2026/12/04 05:42:27.950923 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.950953 DEBUG handling request prefix=dnsproxy raddr=127.0.0.1:40410 laddr=127.0.0.1 proto=udp err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAABAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.950857 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.950860 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=108.75µs
+2026/12/04 05:42:27.950705 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.951087 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.951100 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.951242 DEBUG handling new packet prefix=dnsproxy raddr=127.0.0.1:55778 laddr=127.0.0.1 proto=udp
+2026/12/04 05:42:27.951276 DEBUG in prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: NOERROR, id: 33853"
+2026/12/04 05:42:27.951287 DEBUG in prefix=dnsproxy line_num=2 line=";; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.951295 DEBUG in prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.951303 DEBUG in prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.951310 DEBUG in prefix=dnsproxy line_num=5 line=";example.com.\tIN\t AAAA"
+2026/12/04 05:42:27.951317 DEBUG in prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.951341 DEBUG handling request prefix=pre_handler_mw req=";example.com.\tIN\t AAAA"
+2026/12/04 05:42:27.951354 DEBUG no hosts records found prefix=pre_handler_mw name=example.com qtype=28
+2026/12/04 05:42:27.951382 DEBUG not caching prefix=dnsproxy reason="caching disabled: neither global cache nor custom upstreams cache is configured"
+2026/12/04 05:42:27.951447 DEBUG sending request addr=https://dns.google:443/dns-query proto=tcp qtype=AAAA qname=example.com. id=33853
+2026/12/04 05:42:27.951361 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=418.594µs
+2026/12/04 05:42:27.951553 DEBUG dialing prefix=bootstrap addr=8.8.4.4:443 idx=1 total=4
+2026/12/04 05:42:27.951779 DEBUG connection failed prefix=bootstrap addr=8.8.4.4:443 elapsed=205µs err="dial tcp 8.8.4.4:443: connect: connection refused"
+2026/12/04 05:42:27.951792 DEBUG dialing prefix=bootstrap addr=8.8.8.8:443 idx=2 total=4
+2026/12/04 05:42:27.951976 DEBUG connection failed prefix=bootstrap addr=8.8.8.8:443 elapsed=169.063µs err="dial tcp 8.8.8.8:443: connect: connection refused"
+2026/12/04 05:42:27.951988 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8844]:443 idx=3 total=4
+2026/12/04 05:42:27.952062 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8844]:443 elapsed=58.125µs err="dial tcp [2001:4860:4860::8844]:443: connect: network is unreachable"
+2026/12/04 05:42:27.952074 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8888]:443 idx=4 total=4
+2026/12/04 05:42:27.952135 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8888]:443 elapsed=46.51µs err="dial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.952224 DEBUG response received addr=https://dns.google:443/dns-query proto=tcp status="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAAcAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.952273 DEBUG recreating the http client err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAAcAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.952328 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=AAAA qname=dns.google. id=45447
+2026/12/04 05:42:27.952397 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.952419 DEBUG dialing prefix=bootstrap addr=1.1.1.1:443 idx=1 total=1
+2026/12/04 05:42:27.952449 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=AAAA qname=dns.google. id=45293
+2026/12/04 05:42:27.952467 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.952485 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.952491 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=A qname=dns.google. id=47351
+2026/12/04 05:42:27.952509 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.952519 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.952532 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.952558 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=78.125µs
+2026/12/04 05:42:27.952568 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=A qname=dns.google. id=47442
+2026/12/04 05:42:27.952572 DEBUG connection failed prefix=bootstrap addr=1.1.1.1:443 elapsed=134.271µs err="dial tcp 1.1.1.1:443: connect: connection refused"
+2026/12/04 05:42:27.952594 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=73.594µs
+2026/12/04 05:42:27.952451 ERROR exchange failed prefix=dnsproxy upstream=https://dns.google:443/dns-query question=";example.com.\tIN\t AAAA" duration=1.019375ms err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAAcAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.952624 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.952652 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.952663 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.952626 DEBUG resolving err prefix=dnsproxy src=upstream err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAAcAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.952699 DEBUG out prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: SERVFAIL, id: 33853"
+2026/12/04 05:42:27.952710 DEBUG out prefix=dnsproxy line_num=2 line=";; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.952718 DEBUG out prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.952727 DEBUG out prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.952735 DEBUG out prefix=dnsproxy line_num=5 line=";example.com.\tIN\t AAAA"
+2026/12/04 05:42:27.952742 DEBUG out prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.952837 DEBUG handling request prefix=dnsproxy raddr=127.0.0.1:55778 laddr=127.0.0.1 proto=udp err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAAcAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.953259 DEBUG handling new packet prefix=dnsproxy raddr=127.0.0.1:53143 laddr=127.0.0.1 proto=udp
+2026/12/04 05:42:27.953284 DEBUG in prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: NOERROR, id: 33853"
+2026/12/04 05:42:27.953294 DEBUG in prefix=dnsproxy line_num=2 line=";; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.953301 DEBUG in prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.953309 DEBUG in prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.953317 DEBUG in prefix=dnsproxy line_num=5 line=";example.com.\tIN\t AAAA"
+2026/12/04 05:42:27.953324 DEBUG in prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.953339 DEBUG handling request prefix=pre_handler_mw req=";example.com.\tIN\t AAAA"
+2026/12/04 05:42:27.953351 DEBUG no hosts records found prefix=pre_handler_mw name=example.com qtype=28
+2026/12/04 05:42:27.953362 DEBUG not caching prefix=dnsproxy reason="caching disabled: neither global cache nor custom upstreams cache is configured"
+2026/12/04 05:42:27.953411 DEBUG sending request addr=https://dns.google:443/dns-query proto=tcp qtype=AAAA qname=example.com. id=33853
+2026/12/04 05:42:27.953543 DEBUG dialing prefix=bootstrap addr=8.8.4.4:443 idx=1 total=4
+2026/12/04 05:42:27.953783 DEBUG connection failed prefix=bootstrap addr=8.8.4.4:443 elapsed=219.479µs err="dial tcp 8.8.4.4:443: connect: connection refused"
+2026/12/04 05:42:27.953797 DEBUG dialing prefix=bootstrap addr=8.8.8.8:443 idx=2 total=4
+2026/12/04 05:42:27.953964 DEBUG connection failed prefix=bootstrap addr=8.8.8.8:443 elapsed=151.094µs err="dial tcp 8.8.8.8:443: connect: connection refused"
+2026/12/04 05:42:27.953976 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8844]:443 idx=3 total=4
+2026/12/04 05:42:27.954070 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8844]:443 elapsed=77.656µs err="dial tcp [2001:4860:4860::8844]:443: connect: network is unreachable"
+2026/12/04 05:42:27.954082 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8888]:443 idx=4 total=4
+2026/12/04 05:42:27.954149 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8888]:443 elapsed=51.458µs err="dial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.954241 DEBUG response received addr=https://dns.google:443/dns-query proto=tcp status="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAAcAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.954287 DEBUG recreating the http client err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAAcAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.954343 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=AAAA qname=dns.google. id=36520
+2026/12/04 05:42:27.954482 DEBUG dialing prefix=bootstrap addr=1.1.1.1:443 idx=1 total=1
+2026/12/04 05:42:27.954558 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=A qname=dns.google. id=24176
+2026/12/04 05:42:27.954648 DEBUG dialing prefix=bootstrap addr=1.1.1.1:443 idx=1 total=1
+2026/12/04 05:42:27.954685 DEBUG connection failed prefix=bootstrap addr=1.1.1.1:443 elapsed=135.261µs err="dial tcp 1.1.1.1:443: connect: connection refused"
+2026/12/04 05:42:27.954730 DEBUG response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": dial tcp 1.1.1.1:443: connect: connection refused"
+2026/12/04 05:42:27.954758 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": dial tcp 1.1.1.1:443: connect: connection refused"
+2026/12/04 05:42:27.954497 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=AAAA qname=dns.google. id=4150
+2026/12/04 05:42:27.954771 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.954784 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.954820 DEBUG connection failed prefix=bootstrap addr=1.1.1.1:443 elapsed=154.687µs err="dial tcp 1.1.1.1:443: connect: connection refused"
+2026/12/04 05:42:27.954562 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=A qname=dns.google. id=44480
+2026/12/04 05:42:27.954850 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=53.802µs
+2026/12/04 05:42:27.954877 DEBUG response received addr=77.88.8.8:53 proto=udp status=ok
+2026/12/04 05:42:27.954766 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.954978 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.954989 ERROR exchange failed prefix=dnsproxy upstream=https://dns.google:443/dns-query question=";example.com.\tIN\t AAAA" duration=1.578021ms err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAAcAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.954903 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.955032 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.955016 DEBUG resolving err prefix=dnsproxy src=upstream err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAAcAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.955079 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=52.031µs
+2026/12/04 05:42:27.955093 DEBUG out prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: SERVFAIL, id: 33853"
+2026/12/04 05:42:27.955106 DEBUG out prefix=dnsproxy line_num=2 line=";; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.955045 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.955114 DEBUG out prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.955180 DEBUG out prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.955190 DEBUG out prefix=dnsproxy line_num=5 line=";example.com.\tIN\t AAAA"
+2026/12/04 05:42:27.955197 DEBUG out prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.955345 DEBUG handling request prefix=dnsproxy raddr=127.0.0.1:53143 laddr=127.0.0.1 proto=udp err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAAcAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.955694 DEBUG handling new packet prefix=dnsproxy raddr=127.0.0.1:56699 laddr=127.0.0.1 proto=udp
+2026/12/04 05:42:27.955720 DEBUG in prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: NOERROR, id: 52377"
+2026/12/04 05:42:27.955731 DEBUG in prefix=dnsproxy line_num=2 line=";; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.955739 DEBUG in prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.955747 DEBUG in prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.955755 DEBUG in prefix=dnsproxy line_num=5 line=";example.com.\tIN\t A"
+2026/12/04 05:42:27.955762 DEBUG in prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.955778 DEBUG handling request prefix=pre_handler_mw req=";example.com.\tIN\t A"
+2026/12/04 05:42:27.955791 DEBUG no hosts records found prefix=pre_handler_mw name=example.com qtype=1
+2026/12/04 05:42:27.955803 DEBUG not caching prefix=dnsproxy reason="caching disabled: neither global cache nor custom upstreams cache is configured"
+2026/12/04 05:42:27.955852 DEBUG sending request addr=https://dns.google:443/dns-query proto=tcp qtype=A qname=example.com. id=52377
+2026/12/04 05:42:27.955984 DEBUG dialing prefix=bootstrap addr=8.8.4.4:443 idx=1 total=4
+2026/12/04 05:42:27.956223 DEBUG connection failed prefix=bootstrap addr=8.8.4.4:443 elapsed=213.698µs err="dial tcp 8.8.4.4:443: connect: connection refused"
+2026/12/04 05:42:27.956240 DEBUG dialing prefix=bootstrap addr=8.8.8.8:443 idx=2 total=4
+2026/12/04 05:42:27.956425 DEBUG connection failed prefix=bootstrap addr=8.8.8.8:443 elapsed=168.125µs err="dial tcp 8.8.8.8:443: connect: connection refused"
+2026/12/04 05:42:27.956439 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8844]:443 idx=3 total=4
+2026/12/04 05:42:27.956535 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8844]:443 elapsed=78.334µs err="dial tcp [2001:4860:4860::8844]:443: connect: network is unreachable"
+2026/12/04 05:42:27.956547 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8888]:443 idx=4 total=4
+2026/12/04 05:42:27.956616 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8888]:443 elapsed=53.437µs err="dial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.956713 DEBUG response received addr=https://dns.google:443/dns-query proto=tcp status="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAABAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.956764 DEBUG recreating the http client err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAABAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.956821 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=AAAA qname=dns.google. id=17396
+2026/12/04 05:42:27.956824 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.956864 ERROR exchange failed prefix=dnsproxy upstream=https://dns.google:443/dns-query question=";example.com.\tIN\t A" duration=1.02901ms err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAABAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.956876 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=AAAA qname=dns.google. id=5564
+2026/12/04 05:42:27.956890 DEBUG resolving err prefix=dnsproxy src=upstream err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAABAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.956878 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.956893 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=A qname=dns.google. id=61484
+2026/12/04 05:42:27.956930 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=A qname=dns.google. id=34858
+2026/12/04 05:42:27.956942 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.956981 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.956893 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.957032 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.956944 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.957095 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.956919 DEBUG out prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: SERVFAIL, id: 52377"
+2026/12/04 05:42:27.957122 DEBUG out prefix=dnsproxy line_num=2 line=";; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.957126 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=85.833µs
+2026/12/04 05:42:27.957109 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.957138 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=55.625µs
+2026/12/04 05:42:27.957130 DEBUG out prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.957163 DEBUG out prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.957171 DEBUG out prefix=dnsproxy line_num=5 line=";example.com.\tIN\t A"
+2026/12/04 05:42:27.957177 DEBUG out prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.957304 DEBUG handling request prefix=dnsproxy raddr=127.0.0.1:56699 laddr=127.0.0.1 proto=udp err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAABAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.957630 DEBUG handling new packet prefix=dnsproxy raddr=127.0.0.1:49225 laddr=127.0.0.1 proto=udp
+2026/12/04 05:42:27.957657 DEBUG in prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: NOERROR, id: 52377"
+2026/12/04 05:42:27.957667 DEBUG in prefix=dnsproxy line_num=2 line=";; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.957674 DEBUG in prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.957682 DEBUG in prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.957690 DEBUG in prefix=dnsproxy line_num=5 line=";example.com.\tIN\t A"
+2026/12/04 05:42:27.957696 DEBUG in prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.957711 DEBUG handling request prefix=pre_handler_mw req=";example.com.\tIN\t A"
+2026/12/04 05:42:27.957723 DEBUG no hosts records found prefix=pre_handler_mw name=example.com qtype=1
+2026/12/04 05:42:27.957734 DEBUG not caching prefix=dnsproxy reason="caching disabled: neither global cache nor custom upstreams cache is configured"
+2026/12/04 05:42:27.957782 DEBUG sending request addr=https://dns.google:443/dns-query proto=tcp qtype=A qname=example.com. id=52377
+2026/12/04 05:42:27.957885 DEBUG dialing prefix=bootstrap addr=8.8.4.4:443 idx=1 total=4
+2026/12/04 05:42:27.958174 DEBUG connection failed prefix=bootstrap addr=8.8.4.4:443 elapsed=270.156µs err="dial tcp 8.8.4.4:443: connect: connection refused"
+2026/12/04 05:42:27.958187 DEBUG dialing prefix=bootstrap addr=8.8.8.8:443 idx=2 total=4
+2026/12/04 05:42:27.958342 DEBUG connection failed prefix=bootstrap addr=8.8.8.8:443 elapsed=141.198µs err="dial tcp 8.8.8.8:443: connect: connection refused"
+2026/12/04 05:42:27.958354 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8844]:443 idx=3 total=4
+2026/12/04 05:42:27.958530 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8844]:443 elapsed=161.719µs err="dial tcp [2001:4860:4860::8844]:443: connect: network is unreachable"
+2026/12/04 05:42:27.958553 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8888]:443 idx=4 total=4
+2026/12/04 05:42:27.958613 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8888]:443 elapsed=45.104µs err="dial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.958694 DEBUG response received addr=https://dns.google:443/dns-query proto=tcp status="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAABAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.958741 DEBUG recreating the http client err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAABAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.958818 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=AAAA qname=dns.google. id=6690
+2026/12/04 05:42:27.958843 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=AAAA qname=dns.google. id=10022
+2026/12/04 05:42:27.958859 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.958876 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.958891 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=A qname=dns.google. id=56400
+2026/12/04 05:42:27.958908 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.958897 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.958933 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=62.708µs
+2026/12/04 05:42:27.958936 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=A qname=dns.google. id=60865
+2026/12/04 05:42:27.958997 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=78.229µs
+2026/12/04 05:42:27.959029 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.958940 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.959067 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.958935 ERROR exchange failed prefix=dnsproxy upstream=https://dns.google:443/dns-query question=";example.com.\tIN\t A" duration=1.151459ms err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAABAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.959106 DEBUG resolving err prefix=dnsproxy src=upstream err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAABAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.959144 DEBUG out prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: SERVFAIL, id: 52377"
+2026/12/04 05:42:27.959154 DEBUG out prefix=dnsproxy line_num=2 line=";; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.959162 DEBUG out prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.959170 DEBUG out prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.959177 DEBUG out prefix=dnsproxy line_num=5 line=";example.com.\tIN\t A"
+2026/12/04 05:42:27.959185 DEBUG out prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.959110 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.959266 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.959329 DEBUG handling request prefix=dnsproxy raddr=127.0.0.1:49225 laddr=127.0.0.1 proto=udp err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAABAAE\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.966806 DEBUG handling new packet prefix=dnsproxy raddr=127.0.0.1:59685 laddr=127.0.0.1 proto=udp
+2026/12/04 05:42:27.966847 DEBUG in prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: NOERROR, id: 48337"
+2026/12/04 05:42:27.966858 DEBUG in prefix=dnsproxy line_num=2 line=";; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.966866 DEBUG in prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.966874 DEBUG in prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.966882 DEBUG in prefix=dnsproxy line_num=5 line=";github.com.\tIN\t AAAA"
+2026/12/04 05:42:27.966890 DEBUG in prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.966906 DEBUG handling request prefix=pre_handler_mw req=";github.com.\tIN\t AAAA"
+2026/12/04 05:42:27.966919 DEBUG no hosts records found prefix=pre_handler_mw name=github.com qtype=28
+2026/12/04 05:42:27.966931 DEBUG not caching prefix=dnsproxy reason="caching disabled: neither global cache nor custom upstreams cache is configured"
+2026/12/04 05:42:27.966995 DEBUG sending request addr=https://dns.google:443/dns-query proto=tcp qtype=AAAA qname=github.com. id=48337
+2026/12/04 05:42:27.967129 DEBUG dialing prefix=bootstrap addr=8.8.4.4:443 idx=1 total=4
+2026/12/04 05:42:27.967412 DEBUG connection failed prefix=bootstrap addr=8.8.4.4:443 elapsed=257.031µs err="dial tcp 8.8.4.4:443: connect: connection refused"
+2026/12/04 05:42:27.967432 DEBUG dialing prefix=bootstrap addr=8.8.8.8:443 idx=2 total=4
+2026/12/04 05:42:27.967631 DEBUG connection failed prefix=bootstrap addr=8.8.8.8:443 elapsed=184.115µs err="dial tcp 8.8.8.8:443: connect: connection refused"
+2026/12/04 05:42:27.967644 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8844]:443 idx=3 total=4
+2026/12/04 05:42:27.967736 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8844]:443 elapsed=75.156µs err="dial tcp [2001:4860:4860::8844]:443: connect: network is unreachable"
+2026/12/04 05:42:27.967747 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8888]:443 idx=4 total=4
+2026/12/04 05:42:27.967807 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8888]:443 elapsed=44.844µs err="dial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.967901 DEBUG response received addr=https://dns.google:443/dns-query proto=tcp status="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.967963 DEBUG recreating the http client err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.968036 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.968043 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=AAAA qname=dns.google. id=53970
+2026/12/04 05:42:27.968074 ERROR exchange failed prefix=dnsproxy upstream=https://dns.google:443/dns-query question=";github.com.\tIN\t AAAA" duration=1.109636ms err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.968099 DEBUG resolving err prefix=dnsproxy src=upstream err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.968103 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.968115 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=A qname=dns.google. id=56146
+2026/12/04 05:42:27.968128 DEBUG out prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: SERVFAIL, id: 48337"
+2026/12/04 05:42:27.968141 DEBUG out prefix=dnsproxy line_num=2 line=";; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.968149 DEBUG out prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.968157 DEBUG out prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.968165 DEBUG out prefix=dnsproxy line_num=5 line=";github.com.\tIN\t AAAA"
+2026/12/04 05:42:27.968173 DEBUG out prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.968193 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=AAAA qname=dns.google. id=2422
+2026/12/04 05:42:27.968215 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.968261 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.968291 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=A qname=dns.google. id=58218
+2026/12/04 05:42:27.968305 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.968130 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.968324 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.968330 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=101.354µs
+2026/12/04 05:42:27.968377 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=60.625µs
+2026/12/04 05:42:27.968306 DEBUG handling request prefix=dnsproxy raddr=127.0.0.1:59685 laddr=127.0.0.1 proto=udp err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.968545 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.968563 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.968629 DEBUG handling new packet prefix=dnsproxy raddr=127.0.0.1:58433 laddr=127.0.0.1 proto=udp
+2026/12/04 05:42:27.968657 DEBUG in prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: NOERROR, id: 48337"
+2026/12/04 05:42:27.968668 DEBUG in prefix=dnsproxy line_num=2 line=";; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.968675 DEBUG in prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.968683 DEBUG in prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.968691 DEBUG in prefix=dnsproxy line_num=5 line=";github.com.\tIN\t AAAA"
+2026/12/04 05:42:27.968697 DEBUG in prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.968713 DEBUG handling request prefix=pre_handler_mw req=";github.com.\tIN\t AAAA"
+2026/12/04 05:42:27.968725 DEBUG no hosts records found prefix=pre_handler_mw name=github.com qtype=28
+2026/12/04 05:42:27.968736 DEBUG not caching prefix=dnsproxy reason="caching disabled: neither global cache nor custom upstreams cache is configured"
+2026/12/04 05:42:27.968785 DEBUG sending request addr=https://dns.google:443/dns-query proto=tcp qtype=AAAA qname=github.com. id=48337
+2026/12/04 05:42:27.968907 DEBUG dialing prefix=bootstrap addr=8.8.4.4:443 idx=1 total=4
+2026/12/04 05:42:27.969108 DEBUG connection failed prefix=bootstrap addr=8.8.4.4:443 elapsed=177.344µs err="dial tcp 8.8.4.4:443: connect: connection refused"
+2026/12/04 05:42:27.969123 DEBUG dialing prefix=bootstrap addr=8.8.8.8:443 idx=2 total=4
+2026/12/04 05:42:27.969282 DEBUG connection failed prefix=bootstrap addr=8.8.8.8:443 elapsed=144.948µs err="dial tcp 8.8.8.8:443: connect: connection refused"
+2026/12/04 05:42:27.969292 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8844]:443 idx=3 total=4
+2026/12/04 05:42:27.969369 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8844]:443 elapsed=63.437µs err="dial tcp [2001:4860:4860::8844]:443: connect: network is unreachable"
+2026/12/04 05:42:27.969378 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8888]:443 idx=4 total=4
+2026/12/04 05:42:27.969429 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8888]:443 elapsed=39.062µs err="dial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.969497 DEBUG response received addr=https://dns.google:443/dns-query proto=tcp status="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.969533 DEBUG recreating the http client err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.969578 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=AAAA qname=dns.google. id=3649
+2026/12/04 05:42:27.969599 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=AAAA qname=dns.google. id=44386
+2026/12/04 05:42:27.969607 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.969636 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=A qname=dns.google. id=26503
+2026/12/04 05:42:27.969648 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.969656 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.969611 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.969679 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.969690 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.969659 ERROR exchange failed prefix=dnsproxy upstream=https://dns.google:443/dns-query question=";github.com.\tIN\t AAAA" duration=892.864µs err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.969648 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=A qname=dns.google. id=5395
+2026/12/04 05:42:27.969720 DEBUG resolving err prefix=dnsproxy src=upstream err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.969740 DEBUG out prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: SERVFAIL, id: 48337"
+2026/12/04 05:42:27.969742 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=67.812µs
+2026/12/04 05:42:27.969749 DEBUG out prefix=dnsproxy line_num=2 line=";; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.969756 DEBUG out prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.969763 DEBUG out prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.969769 DEBUG out prefix=dnsproxy line_num=5 line=";github.com.\tIN\t AAAA"
+2026/12/04 05:42:27.969774 DEBUG out prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.969701 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=42.969µs
+2026/12/04 05:42:27.969757 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.969860 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.969868 DEBUG handling request prefix=dnsproxy raddr=127.0.0.1:58433 laddr=127.0.0.1 proto=udp err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.969869 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.970168 DEBUG handling new packet prefix=dnsproxy raddr=127.0.0.1:39822 laddr=127.0.0.1 proto=udp
+2026/12/04 05:42:27.970189 DEBUG in prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: NOERROR, id: 63680"
+2026/12/04 05:42:27.970197 DEBUG in prefix=dnsproxy line_num=2 line=";; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.970203 DEBUG in prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.970210 DEBUG in prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.970216 DEBUG in prefix=dnsproxy line_num=5 line=";github.com.\tIN\t A"
+2026/12/04 05:42:27.970222 DEBUG in prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.970233 DEBUG handling request prefix=pre_handler_mw req=";github.com.\tIN\t A"
+2026/12/04 05:42:27.970242 DEBUG no hosts records found prefix=pre_handler_mw name=github.com qtype=1
+2026/12/04 05:42:27.970251 DEBUG not caching prefix=dnsproxy reason="caching disabled: neither global cache nor custom upstreams cache is configured"
+2026/12/04 05:42:27.970290 DEBUG sending request addr=https://dns.google:443/dns-query proto=tcp qtype=A qname=github.com. id=63680
+2026/12/04 05:42:27.970371 DEBUG dialing prefix=bootstrap addr=8.8.4.4:443 idx=1 total=4
+2026/12/04 05:42:27.970659 DEBUG connection failed prefix=bootstrap addr=8.8.4.4:443 elapsed=177.343µs err="dial tcp 8.8.4.4:443: connect: connection refused"
+2026/12/04 05:42:27.970670 DEBUG dialing prefix=bootstrap addr=8.8.8.8:443 idx=2 total=4
+2026/12/04 05:42:27.970798 DEBUG connection failed prefix=bootstrap addr=8.8.8.8:443 elapsed=115.521µs err="dial tcp 8.8.8.8:443: connect: connection refused"
+2026/12/04 05:42:27.970807 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8844]:443 idx=3 total=4
+2026/12/04 05:42:27.970876 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8844]:443 elapsed=56.25µs err="dial tcp [2001:4860:4860::8844]:443: connect: network is unreachable"
+2026/12/04 05:42:27.970885 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8888]:443 idx=4 total=4
+2026/12/04 05:42:27.970934 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8888]:443 elapsed=36.25µs err="dial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.970997 DEBUG response received addr=https://dns.google:443/dns-query proto=tcp status="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.971032 DEBUG recreating the http client err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.971089 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.971093 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=AAAA qname=dns.google. id=4251
+2026/12/04 05:42:27.971099 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=AAAA qname=dns.google. id=53743
+2026/12/04 05:42:27.971116 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.971133 ERROR exchange failed prefix=dnsproxy upstream=https://dns.google:443/dns-query question=";github.com.\tIN\t A" duration=856.198µs err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.971152 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.971156 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=A qname=dns.google. id=6172
+2026/12/04 05:42:27.971166 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=42.083µs
+2026/12/04 05:42:27.971171 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.971232 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=51.614µs
+2026/12/04 05:42:27.971158 DEBUG resolving err prefix=dnsproxy src=upstream err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.971265 DEBUG out prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: SERVFAIL, id: 63680"
+2026/12/04 05:42:27.971275 DEBUG out prefix=dnsproxy line_num=2 line=";; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.971280 DEBUG out prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.971287 DEBUG out prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.971293 DEBUG out prefix=dnsproxy line_num=5 line=";github.com.\tIN\t A"
+2026/12/04 05:42:27.971298 DEBUG out prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.971173 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.971361 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.971382 DEBUG handling request prefix=dnsproxy raddr=127.0.0.1:39822 laddr=127.0.0.1 proto=udp err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.971389 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=A qname=dns.google. id=40809
+2026/12/04 05:42:27.971433 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.971452 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.971460 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.971607 DEBUG handling new packet prefix=dnsproxy raddr=127.0.0.1:48711 laddr=127.0.0.1 proto=udp
+2026/12/04 05:42:27.971625 DEBUG in prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: NOERROR, id: 63680"
+2026/12/04 05:42:27.971633 DEBUG in prefix=dnsproxy line_num=2 line=";; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.971639 DEBUG in prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.971645 DEBUG in prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.971657 DEBUG in prefix=dnsproxy line_num=5 line=";github.com.\tIN\t A"
+2026/12/04 05:42:27.971662 DEBUG in prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.971673 DEBUG handling request prefix=pre_handler_mw req=";github.com.\tIN\t A"
+2026/12/04 05:42:27.971683 DEBUG no hosts records found prefix=pre_handler_mw name=github.com qtype=1
+2026/12/04 05:42:27.971691 DEBUG not caching prefix=dnsproxy reason="caching disabled: neither global cache nor custom upstreams cache is configured"
+2026/12/04 05:42:27.971728 DEBUG sending request addr=https://dns.google:443/dns-query proto=tcp qtype=A qname=github.com. id=63680
+2026/12/04 05:42:27.971800 DEBUG dialing prefix=bootstrap addr=8.8.4.4:443 idx=1 total=4
+2026/12/04 05:42:27.971954 DEBUG connection failed prefix=bootstrap addr=8.8.4.4:443 elapsed=139.271µs err="dial tcp 8.8.4.4:443: connect: connection refused"
+2026/12/04 05:42:27.971964 DEBUG dialing prefix=bootstrap addr=8.8.8.8:443 idx=2 total=4
+2026/12/04 05:42:27.972067 DEBUG connection failed prefix=bootstrap addr=8.8.8.8:443 elapsed=91.719µs err="dial tcp 8.8.8.8:443: connect: connection refused"
+2026/12/04 05:42:27.972076 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8844]:443 idx=3 total=4
+2026/12/04 05:42:27.972129 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8844]:443 elapsed=41.875µs err="dial tcp [2001:4860:4860::8844]:443: connect: network is unreachable"
+2026/12/04 05:42:27.972138 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8888]:443 idx=4 total=4
+2026/12/04 05:42:27.972185 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8888]:443 elapsed=35.833µs err="dial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.972240 DEBUG response received addr=https://dns.google:443/dns-query proto=tcp status="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.972274 DEBUG recreating the http client err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.972350 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=AAAA qname=dns.google. id=62386
+2026/12/04 05:42:27.972429 DEBUG dialing prefix=bootstrap addr=1.1.1.1:443 idx=1 total=1
+2026/12/04 05:42:27.972549 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=AAAA qname=dns.google. id=11674
+2026/12/04 05:42:27.972559 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.972621 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=54.427µs
+2026/12/04 05:42:27.972740 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.972767 ERROR exchange failed prefix=dnsproxy upstream=https://dns.google:443/dns-query question=";github.com.\tIN\t A" duration=1.05224ms err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.972786 DEBUG resolving err prefix=dnsproxy src=upstream err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.972809 DEBUG out prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: SERVFAIL, id: 63680"
+2026/12/04 05:42:27.972817 DEBUG out prefix=dnsproxy line_num=2 line=";; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.972822 DEBUG out prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.972828 DEBUG out prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.972834 DEBUG out prefix=dnsproxy line_num=5 line=";github.com.\tIN\t A"
+2026/12/04 05:42:27.972839 DEBUG out prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.972921 DEBUG handling request prefix=dnsproxy raddr=127.0.0.1:48711 laddr=127.0.0.1 proto=udp err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.972945 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.972964 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.972972 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.973011 DEBUG connection failed prefix=bootstrap addr=1.1.1.1:443 elapsed=565.208µs err="dial tcp 1.1.1.1:443: connect: connection refused"
+2026/12/04 05:42:27.973012 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=A qname=dns.google. id=36903
+2026/12/04 05:42:27.973032 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.973086 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=46.562µs
+2026/12/04 05:42:27.973138 DEBUG handling new packet prefix=dnsproxy raddr=127.0.0.1:42391 laddr=127.0.0.1 proto=udp
+2026/12/04 05:42:27.973191 DEBUG in prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: NOERROR, id: 52742"
+2026/12/04 05:42:27.973199 DEBUG in prefix=dnsproxy line_num=2 line=";; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.973205 DEBUG in prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.973212 DEBUG in prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.973218 DEBUG in prefix=dnsproxy line_num=5 line=";github.com.\tIN\t AAAA"
+2026/12/04 05:42:27.973223 DEBUG in prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.973247 DEBUG handling request prefix=pre_handler_mw req=";github.com.\tIN\t AAAA"
+2026/12/04 05:42:27.973256 DEBUG no hosts records found prefix=pre_handler_mw name=github.com qtype=28
+2026/12/04 05:42:27.973265 DEBUG not caching prefix=dnsproxy reason="caching disabled: neither global cache nor custom upstreams cache is configured"
+2026/12/04 05:42:27.973301 DEBUG sending request addr=https://dns.google:443/dns-query proto=tcp qtype=AAAA qname=github.com. id=52742
+2026/12/04 05:42:27.973402 DEBUG dialing prefix=bootstrap addr=8.8.4.4:443 idx=1 total=4
+2026/12/04 05:42:27.973521 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=A qname=dns.google. id=13560
+2026/12/04 05:42:27.973546 DEBUG connection failed prefix=bootstrap addr=8.8.4.4:443 elapsed=130.208µs err="dial tcp 8.8.4.4:443: connect: connection refused"
+2026/12/04 05:42:27.973556 DEBUG dialing prefix=bootstrap addr=8.8.8.8:443 idx=2 total=4
+2026/12/04 05:42:27.973588 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.973616 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.973626 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.973753 DEBUG connection failed prefix=bootstrap addr=8.8.8.8:443 elapsed=180.99µs err="dial tcp 8.8.8.8:443: connect: connection refused"
+2026/12/04 05:42:27.973764 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8844]:443 idx=3 total=4
+2026/12/04 05:42:27.973836 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8844]:443 elapsed=58.542µs err="dial tcp [2001:4860:4860::8844]:443: connect: network is unreachable"
+2026/12/04 05:42:27.973845 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8888]:443 idx=4 total=4
+2026/12/04 05:42:27.973894 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8888]:443 elapsed=36.719µs err="dial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.973983 DEBUG response received addr=https://dns.google:443/dns-query proto=tcp status="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.974021 DEBUG recreating the http client err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.974065 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=AAAA qname=dns.google. id=12004
+2026/12/04 05:42:27.974101 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=AAAA qname=dns.google. id=9925
+2026/12/04 05:42:27.974106 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.974113 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.974116 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.974136 ERROR exchange failed prefix=dnsproxy upstream=https://dns.google:443/dns-query question=";github.com.\tIN\t AAAA" duration=845.782µs err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.974167 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=A qname=dns.google. id=59535
+2026/12/04 05:42:27.974173 DEBUG resolving err prefix=dnsproxy src=upstream err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.974179 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=57.448µs
+2026/12/04 05:42:27.974197 DEBUG out prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: SERVFAIL, id: 52742"
+2026/12/04 05:42:27.974180 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.974257 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=40.208µs
+2026/12/04 05:42:27.974206 DEBUG out prefix=dnsproxy line_num=2 line=";; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.974293 DEBUG out prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.974137 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.974314 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.974300 DEBUG out prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.974334 DEBUG out prefix=dnsproxy line_num=5 line=";github.com.\tIN\t AAAA"
+2026/12/04 05:42:27.974340 DEBUG out prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.974405 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=A qname=dns.google. id=35144
+2026/12/04 05:42:27.974448 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.974467 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.974476 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.974486 DEBUG handling request prefix=dnsproxy raddr=127.0.0.1:42391 laddr=127.0.0.1 proto=udp err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.974737 DEBUG handling new packet prefix=dnsproxy raddr=127.0.0.1:57270 laddr=127.0.0.1 proto=udp
+2026/12/04 05:42:27.974758 DEBUG in prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: NOERROR, id: 52742"
+2026/12/04 05:42:27.974766 DEBUG in prefix=dnsproxy line_num=2 line=";; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.974772 DEBUG in prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.974778 DEBUG in prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.974785 DEBUG in prefix=dnsproxy line_num=5 line=";github.com.\tIN\t AAAA"
+2026/12/04 05:42:27.974790 DEBUG in prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.974802 DEBUG handling request prefix=pre_handler_mw req=";github.com.\tIN\t AAAA"
+2026/12/04 05:42:27.974811 DEBUG no hosts records found prefix=pre_handler_mw name=github.com qtype=28
+2026/12/04 05:42:27.974820 DEBUG not caching prefix=dnsproxy reason="caching disabled: neither global cache nor custom upstreams cache is configured"
+2026/12/04 05:42:27.974857 DEBUG sending request addr=https://dns.google:443/dns-query proto=tcp qtype=AAAA qname=github.com. id=52742
+2026/12/04 05:42:27.974940 DEBUG dialing prefix=bootstrap addr=8.8.4.4:443 idx=1 total=4
+2026/12/04 05:42:27.975131 DEBUG connection failed prefix=bootstrap addr=8.8.4.4:443 elapsed=175.833µs err="dial tcp 8.8.4.4:443: connect: connection refused"
+2026/12/04 05:42:27.975141 DEBUG dialing prefix=bootstrap addr=8.8.8.8:443 idx=2 total=4
+2026/12/04 05:42:27.975261 DEBUG connection failed prefix=bootstrap addr=8.8.8.8:443 elapsed=109.167µs err="dial tcp 8.8.8.8:443: connect: connection refused"
+2026/12/04 05:42:27.975275 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8844]:443 idx=3 total=4
+2026/12/04 05:42:27.975336 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8844]:443 elapsed=49.635µs err="dial tcp [2001:4860:4860::8844]:443: connect: network is unreachable"
+2026/12/04 05:42:27.975345 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8888]:443 idx=4 total=4
+2026/12/04 05:42:27.975390 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8888]:443 elapsed=34.219µs err="dial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.975459 DEBUG response received addr=https://dns.google:443/dns-query proto=tcp status="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.975493 DEBUG recreating the http client err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.975533 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=AAAA qname=dns.google. id=35633
+2026/12/04 05:42:27.975558 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=AAAA qname=dns.google. id=18957
+2026/12/04 05:42:27.975569 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.975590 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.975595 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=A qname=dns.google. id=38311
+2026/12/04 05:42:27.975570 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.975617 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.975659 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=48.125µs
+2026/12/04 05:42:27.975674 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=47.084µs
+2026/12/04 05:42:27.975599 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.975560 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.975722 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=A qname=dns.google. id=50016
+2026/12/04 05:42:27.975744 ERROR exchange failed prefix=dnsproxy upstream=https://dns.google:443/dns-query question=";github.com.\tIN\t AAAA" duration=898.489µs err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.975764 DEBUG resolving err prefix=dnsproxy src=upstream err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.975789 DEBUG out prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: SERVFAIL, id: 52742"
+2026/12/04 05:42:27.975794 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.975820 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.975830 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.975797 DEBUG out prefix=dnsproxy line_num=2 line=";; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.975849 DEBUG out prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.975856 DEBUG out prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.975863 DEBUG out prefix=dnsproxy line_num=5 line=";github.com.\tIN\t AAAA"
+2026/12/04 05:42:27.975868 DEBUG out prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.975964 DEBUG handling request prefix=dnsproxy raddr=127.0.0.1:57270 laddr=127.0.0.1 proto=udp err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.976216 DEBUG handling new packet prefix=dnsproxy raddr=127.0.0.1:38688 laddr=127.0.0.1 proto=udp
+2026/12/04 05:42:27.976235 DEBUG in prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: NOERROR, id: 54628"
+2026/12/04 05:42:27.976242 DEBUG in prefix=dnsproxy line_num=2 line=";; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.976248 DEBUG in prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.976254 DEBUG in prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.976260 DEBUG in prefix=dnsproxy line_num=5 line=";github.com.\tIN\t A"
+2026/12/04 05:42:27.976265 DEBUG in prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.976276 DEBUG handling request prefix=pre_handler_mw req=";github.com.\tIN\t A"
+2026/12/04 05:42:27.976285 DEBUG no hosts records found prefix=pre_handler_mw name=github.com qtype=1
+2026/12/04 05:42:27.976293 DEBUG not caching prefix=dnsproxy reason="caching disabled: neither global cache nor custom upstreams cache is configured"
+2026/12/04 05:42:27.976327 DEBUG sending request addr=https://dns.google:443/dns-query proto=tcp qtype=A qname=github.com. id=54628
+2026/12/04 05:42:27.976406 DEBUG dialing prefix=bootstrap addr=8.8.4.4:443 idx=1 total=4
+2026/12/04 05:42:27.976604 DEBUG connection failed prefix=bootstrap addr=8.8.4.4:443 elapsed=184.635µs err="dial tcp 8.8.4.4:443: connect: connection refused"
+2026/12/04 05:42:27.976615 DEBUG dialing prefix=bootstrap addr=8.8.8.8:443 idx=2 total=4
+2026/12/04 05:42:27.976727 DEBUG connection failed prefix=bootstrap addr=8.8.8.8:443 elapsed=101.094µs err="dial tcp 8.8.8.8:443: connect: connection refused"
+2026/12/04 05:42:27.976736 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8844]:443 idx=3 total=4
+2026/12/04 05:42:27.976813 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8844]:443 elapsed=65.364µs err="dial tcp [2001:4860:4860::8844]:443: connect: network is unreachable"
+2026/12/04 05:42:27.976822 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8888]:443 idx=4 total=4
+2026/12/04 05:42:27.976871 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8888]:443 elapsed=37.76µs err="dial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.976928 DEBUG response received addr=https://dns.google:443/dns-query proto=tcp status="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.976969 DEBUG recreating the http client err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.977008 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=AAAA qname=dns.google. id=33389
+2026/12/04 05:42:27.977089 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.977112 DEBUG dialing prefix=bootstrap addr=1.1.1.1:443 idx=1 total=1
+2026/12/04 05:42:27.977118 ERROR exchange failed prefix=dnsproxy upstream=https://dns.google:443/dns-query question=";github.com.\tIN\t A" duration=800.469µs err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.977130 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=A qname=dns.google. id=59631
+2026/12/04 05:42:27.977139 DEBUG resolving err prefix=dnsproxy src=upstream err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.977168 DEBUG out prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: SERVFAIL, id: 54628"
+2026/12/04 05:42:27.977177 DEBUG out prefix=dnsproxy line_num=2 line=";; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.977183 DEBUG out prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.977190 DEBUG out prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.977192 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=AAAA qname=dns.google. id=32787
+2026/12/04 05:42:27.977178 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.977201 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.977196 DEBUG out prefix=dnsproxy line_num=5 line=";github.com.\tIN\t A"
+2026/12/04 05:42:27.977215 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=A qname=dns.google. id=4235
+2026/12/04 05:42:27.977219 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.977227 DEBUG connection failed prefix=bootstrap addr=1.1.1.1:443 elapsed=100.521µs err="dial tcp 1.1.1.1:443: connect: connection refused"
+2026/12/04 05:42:27.977233 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.977205 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.977326 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=64.532µs
+2026/12/04 05:42:27.977228 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.977352 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.977364 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.977215 DEBUG out prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.977396 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=41.407µs
+2026/12/04 05:42:27.977462 DEBUG handling request prefix=dnsproxy raddr=127.0.0.1:38688 laddr=127.0.0.1 proto=udp err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.977688 DEBUG handling new packet prefix=dnsproxy raddr=127.0.0.1:53036 laddr=127.0.0.1 proto=udp
+2026/12/04 05:42:27.977705 DEBUG in prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: NOERROR, id: 54628"
+2026/12/04 05:42:27.977713 DEBUG in prefix=dnsproxy line_num=2 line=";; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.977719 DEBUG in prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.977725 DEBUG in prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.977731 DEBUG in prefix=dnsproxy line_num=5 line=";github.com.\tIN\t A"
+2026/12/04 05:42:27.977737 DEBUG in prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.977777 DEBUG handling request prefix=pre_handler_mw req=";github.com.\tIN\t A"
+2026/12/04 05:42:27.977786 DEBUG no hosts records found prefix=pre_handler_mw name=github.com qtype=1
+2026/12/04 05:42:27.977795 DEBUG not caching prefix=dnsproxy reason="caching disabled: neither global cache nor custom upstreams cache is configured"
+2026/12/04 05:42:27.977827 DEBUG sending request addr=https://dns.google:443/dns-query proto=tcp qtype=A qname=github.com. id=54628
+2026/12/04 05:42:27.977911 DEBUG dialing prefix=bootstrap addr=8.8.4.4:443 idx=1 total=4
+2026/12/04 05:42:27.978112 DEBUG connection failed prefix=bootstrap addr=8.8.4.4:443 elapsed=185.364µs err="dial tcp 8.8.4.4:443: connect: connection refused"
+2026/12/04 05:42:27.978123 DEBUG dialing prefix=bootstrap addr=8.8.8.8:443 idx=2 total=4
+2026/12/04 05:42:27.978263 DEBUG connection failed prefix=bootstrap addr=8.8.8.8:443 elapsed=127.969µs err="dial tcp 8.8.8.8:443: connect: connection refused"
+2026/12/04 05:42:27.978273 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8844]:443 idx=3 total=4
+2026/12/04 05:42:27.978340 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8844]:443 elapsed=54.062µs err="dial tcp [2001:4860:4860::8844]:443: connect: network is unreachable"
+2026/12/04 05:42:27.978349 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8888]:443 idx=4 total=4
+2026/12/04 05:42:27.978446 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8888]:443 elapsed=83.49µs err="dial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.978705 DEBUG response received addr=https://dns.google:443/dns-query proto=tcp status="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.978748 DEBUG recreating the http client err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.978824 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=AAAA qname=dns.google. id=4095
+2026/12/04 05:42:27.978847 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.978877 ERROR exchange failed prefix=dnsproxy upstream=https://dns.google:443/dns-query question=";github.com.\tIN\t A" duration=1.058437ms err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.978883 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.978896 DEBUG resolving err prefix=dnsproxy src=upstream err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.978903 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.978914 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.978915 DEBUG out prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: SERVFAIL, id: 54628"
+2026/12/04 05:42:27.978937 DEBUG out prefix=dnsproxy line_num=2 line=";; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.978943 DEBUG out prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.978950 DEBUG out prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.978953 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=A qname=dns.google. id=56304
+2026/12/04 05:42:27.978944 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=AAAA qname=dns.google. id=41657
+2026/12/04 05:42:27.978969 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.978976 DEBUG sending request addr=77.88.8.8:53 proto=udp qtype=A qname=dns.google. id=19213
+2026/12/04 05:42:27.978990 DEBUG dialing prefix=bootstrap addr=77.88.8.8:53 idx=1 total=1
+2026/12/04 05:42:27.979050 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=73.646µs
+2026/12/04 05:42:27.979055 DEBUG connection succeeded prefix=bootstrap addr=77.88.8.8:53 elapsed=55.781µs
+2026/12/04 05:42:27.979090 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.979111 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.979119 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.978956 DEBUG out prefix=dnsproxy line_num=5 line=";github.com.\tIN\t A"
+2026/12/04 05:42:27.979143 DEBUG out prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.979223 DEBUG handling request prefix=dnsproxy raddr=127.0.0.1:53036 laddr=127.0.0.1 proto=udp err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAABmdpdGh1YgNjb20AAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.980882 DEBUG response received addr=77.88.8.8:53 proto=udp status=ok
+2026/12/04 05:42:27.985432 DEBUG handling new packet prefix=dnsproxy raddr=127.0.0.1:58898 laddr=127.0.0.1 proto=udp
+2026/12/04 05:42:27.985444 DEBUG in prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: NOERROR, id: 42220"
+2026/12/04 05:42:27.985447 DEBUG in prefix=dnsproxy line_num=2 line=";; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.985449 DEBUG in prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.985451 DEBUG in prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.985454 DEBUG in prefix=dnsproxy line_num=5 line=";wikipedia.org.\tIN\t AAAA"
+2026/12/04 05:42:27.985456 DEBUG in prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.985461 DEBUG handling request prefix=pre_handler_mw req=";wikipedia.org.\tIN\t AAAA"
+2026/12/04 05:42:27.985465 DEBUG no hosts records found prefix=pre_handler_mw name=wikipedia.org qtype=28
+2026/12/04 05:42:27.985469 DEBUG not caching prefix=dnsproxy reason="caching disabled: neither global cache nor custom upstreams cache is configured"
+2026/12/04 05:42:27.985485 DEBUG sending request addr=https://dns.google:443/dns-query proto=tcp qtype=AAAA qname=wikipedia.org. id=42220
+2026/12/04 05:42:27.985537 DEBUG dialing prefix=bootstrap addr=8.8.4.4:443 idx=1 total=4
+2026/12/04 05:42:27.985659 DEBUG connection failed prefix=bootstrap addr=8.8.4.4:443 elapsed=112.083µs err="dial tcp 8.8.4.4:443: connect: connection refused"
+2026/12/04 05:42:27.985668 DEBUG dialing prefix=bootstrap addr=8.8.8.8:443 idx=2 total=4
+2026/12/04 05:42:27.985732 DEBUG connection failed prefix=bootstrap addr=8.8.8.8:443 elapsed=58.906µs err="dial tcp 8.8.8.8:443: connect: connection refused"
+2026/12/04 05:42:27.985737 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8844]:443 idx=3 total=4
+2026/12/04 05:42:27.985778 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8844]:443 elapsed=35.782µs err="dial tcp [2001:4860:4860::8844]:443: connect: network is unreachable"
+2026/12/04 05:42:27.985781 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8888]:443 idx=4 total=4
+2026/12/04 05:42:27.985801 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8888]:443 elapsed=15.469µs err="dial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.985834 DEBUG response received addr=https://dns.google:443/dns-query proto=tcp status="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.985849 DEBUG recreating the http client err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.985871 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=AAAA qname=dns.google. id=52089
+2026/12/04 05:42:27.985898 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.985913 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.985921 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.985925 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.985913 ERROR exchange failed prefix=dnsproxy upstream=https://dns.google:443/dns-query question=";wikipedia.org.\tIN\t AAAA" duration=435.052µs err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.985937 DEBUG resolving err prefix=dnsproxy src=upstream err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.985947 DEBUG out prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: SERVFAIL, id: 42220"
+2026/12/04 05:42:27.985950 DEBUG out prefix=dnsproxy line_num=2 line=";; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.985952 DEBUG out prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.985954 DEBUG out prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.985956 DEBUG out prefix=dnsproxy line_num=5 line=";wikipedia.org.\tIN\t AAAA"
+2026/12/04 05:42:27.985958 DEBUG out prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.985925 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=A qname=dns.google. id=35705
+2026/12/04 05:42:27.986031 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.986038 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.986041 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.986064 DEBUG handling request prefix=dnsproxy raddr=127.0.0.1:58898 laddr=127.0.0.1 proto=udp err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.986203 DEBUG handling new packet prefix=dnsproxy raddr=127.0.0.1:50252 laddr=127.0.0.1 proto=udp
+2026/12/04 05:42:27.986211 DEBUG in prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: NOERROR, id: 42220"
+2026/12/04 05:42:27.986214 DEBUG in prefix=dnsproxy line_num=2 line=";; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.986216 DEBUG in prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.986218 DEBUG in prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.986220 DEBUG in prefix=dnsproxy line_num=5 line=";wikipedia.org.\tIN\t AAAA"
+2026/12/04 05:42:27.986224 DEBUG in prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.986228 DEBUG handling request prefix=pre_handler_mw req=";wikipedia.org.\tIN\t AAAA"
+2026/12/04 05:42:27.986231 DEBUG no hosts records found prefix=pre_handler_mw name=wikipedia.org qtype=28
+2026/12/04 05:42:27.986234 DEBUG not caching prefix=dnsproxy reason="caching disabled: neither global cache nor custom upstreams cache is configured"
+2026/12/04 05:42:27.986247 DEBUG sending request addr=https://dns.google:443/dns-query proto=tcp qtype=AAAA qname=wikipedia.org. id=42220
+2026/12/04 05:42:27.986276 DEBUG dialing prefix=bootstrap addr=8.8.4.4:443 idx=1 total=4
+2026/12/04 05:42:27.986342 DEBUG connection failed prefix=bootstrap addr=8.8.4.4:443 elapsed=59.323µs err="dial tcp 8.8.4.4:443: connect: connection refused"
+2026/12/04 05:42:27.986348 DEBUG dialing prefix=bootstrap addr=8.8.8.8:443 idx=2 total=4
+2026/12/04 05:42:27.986459 DEBUG connection failed prefix=bootstrap addr=8.8.8.8:443 elapsed=107.032µs err="dial tcp 8.8.8.8:443: connect: connection refused"
+2026/12/04 05:42:27.986463 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8844]:443 idx=3 total=4
+2026/12/04 05:42:27.986486 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8844]:443 elapsed=18.907µs err="dial tcp [2001:4860:4860::8844]:443: connect: network is unreachable"
+2026/12/04 05:42:27.986489 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8888]:443 idx=4 total=4
+2026/12/04 05:42:27.986506 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8888]:443 elapsed=12.968µs err="dial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.986536 DEBUG response received addr=https://dns.google:443/dns-query proto=tcp status="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.986550 DEBUG recreating the http client err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.986562 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.986569 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=AAAA qname=dns.google. id=11445
+2026/12/04 05:42:27.986573 ERROR exchange failed prefix=dnsproxy upstream=https://dns.google:443/dns-query question=";wikipedia.org.\tIN\t AAAA" duration=329.636µs err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.986580 DEBUG resolving err prefix=dnsproxy src=upstream err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.986590 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.986601 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.986604 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.986607 DEBUG out prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: SERVFAIL, id: 42220"
+2026/12/04 05:42:27.986611 DEBUG out prefix=dnsproxy line_num=2 line=";; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.986613 DEBUG out prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.986615 DEBUG out prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.986618 DEBUG out prefix=dnsproxy line_num=5 line=";wikipedia.org.\tIN\t AAAA"
+2026/12/04 05:42:27.986620 DEBUG out prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.986615 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=A qname=dns.google. id=51232
+2026/12/04 05:42:27.986665 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.986673 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.986676 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.986722 DEBUG handling request prefix=dnsproxy raddr=127.0.0.1:50252 laddr=127.0.0.1 proto=udp err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.986827 DEBUG handling new packet prefix=dnsproxy raddr=127.0.0.1:35014 laddr=127.0.0.1 proto=udp
+2026/12/04 05:42:27.986835 DEBUG in prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: NOERROR, id: 44367"
+2026/12/04 05:42:27.986838 DEBUG in prefix=dnsproxy line_num=2 line=";; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.986840 DEBUG in prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.986842 DEBUG in prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.986844 DEBUG in prefix=dnsproxy line_num=5 line=";wikipedia.org.\tIN\t A"
+2026/12/04 05:42:27.986846 DEBUG in prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.986850 DEBUG handling request prefix=pre_handler_mw req=";wikipedia.org.\tIN\t A"
+2026/12/04 05:42:27.986854 DEBUG no hosts records found prefix=pre_handler_mw name=wikipedia.org qtype=1
+2026/12/04 05:42:27.986857 DEBUG not caching prefix=dnsproxy reason="caching disabled: neither global cache nor custom upstreams cache is configured"
+2026/12/04 05:42:27.986870 DEBUG sending request addr=https://dns.google:443/dns-query proto=tcp qtype=A qname=wikipedia.org. id=44367
+2026/12/04 05:42:27.986906 DEBUG dialing prefix=bootstrap addr=8.8.4.4:443 idx=1 total=4
+2026/12/04 05:42:27.986990 DEBUG connection failed prefix=bootstrap addr=8.8.4.4:443 elapsed=78.802µs err="dial tcp 8.8.4.4:443: connect: connection refused"
+2026/12/04 05:42:27.986994 DEBUG dialing prefix=bootstrap addr=8.8.8.8:443 idx=2 total=4
+2026/12/04 05:42:27.987037 DEBUG connection failed prefix=bootstrap addr=8.8.8.8:443 elapsed=38.75µs err="dial tcp 8.8.8.8:443: connect: connection refused"
+2026/12/04 05:42:27.987040 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8844]:443 idx=3 total=4
+2026/12/04 05:42:27.987058 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8844]:443 elapsed=14.375µs err="dial tcp [2001:4860:4860::8844]:443: connect: network is unreachable"
+2026/12/04 05:42:27.987064 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8888]:443 idx=4 total=4
+2026/12/04 05:42:27.987080 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8888]:443 elapsed=11.927µs err="dial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.987104 DEBUG response received addr=https://dns.google:443/dns-query proto=tcp status="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.987116 DEBUG recreating the http client err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.987137 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=AAAA qname=dns.google. id=45868
+2026/12/04 05:42:27.987165 DEBUG dialing prefix=bootstrap addr=1.1.1.1:443 idx=1 total=1
+2026/12/04 05:42:27.987172 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.987183 ERROR exchange failed prefix=dnsproxy upstream=https://dns.google:443/dns-query question=";wikipedia.org.\tIN\t A" duration=317.864µs err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.987190 DEBUG resolving err prefix=dnsproxy src=upstream err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.987193 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=A qname=dns.google. id=54806
+2026/12/04 05:42:27.987197 DEBUG out prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: SERVFAIL, id: 44367"
+2026/12/04 05:42:27.987200 DEBUG out prefix=dnsproxy line_num=2 line=";; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.987202 DEBUG out prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.987204 DEBUG out prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.987206 DEBUG out prefix=dnsproxy line_num=5 line=";wikipedia.org.\tIN\t A"
+2026/12/04 05:42:27.987208 DEBUG out prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.987210 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.987217 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.987220 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.987210 DEBUG connection failed prefix=bootstrap addr=1.1.1.1:443 elapsed=40.573µs err="dial tcp 1.1.1.1:443: connect: connection refused"
+2026/12/04 05:42:27.987221 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.987235 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.987239 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.987267 DEBUG handling request prefix=dnsproxy raddr=127.0.0.1:35014 laddr=127.0.0.1 proto=udp err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.987364 DEBUG handling new packet prefix=dnsproxy raddr=127.0.0.1:49040 laddr=127.0.0.1 proto=udp
+2026/12/04 05:42:27.987372 DEBUG in prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: NOERROR, id: 44367"
+2026/12/04 05:42:27.987375 DEBUG in prefix=dnsproxy line_num=2 line=";; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.987376 DEBUG in prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.987379 DEBUG in prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.987381 DEBUG in prefix=dnsproxy line_num=5 line=";wikipedia.org.\tIN\t A"
+2026/12/04 05:42:27.987383 DEBUG in prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.987386 DEBUG handling request prefix=pre_handler_mw req=";wikipedia.org.\tIN\t A"
+2026/12/04 05:42:27.987389 DEBUG no hosts records found prefix=pre_handler_mw name=wikipedia.org qtype=1
+2026/12/04 05:42:27.987392 DEBUG not caching prefix=dnsproxy reason="caching disabled: neither global cache nor custom upstreams cache is configured"
+2026/12/04 05:42:27.987406 DEBUG sending request addr=https://dns.google:443/dns-query proto=tcp qtype=A qname=wikipedia.org. id=44367
+2026/12/04 05:42:27.987445 DEBUG dialing prefix=bootstrap addr=8.8.4.4:443 idx=1 total=4
+2026/12/04 05:42:27.987520 DEBUG connection failed prefix=bootstrap addr=8.8.4.4:443 elapsed=68.593µs err="dial tcp 8.8.4.4:443: connect: connection refused"
+2026/12/04 05:42:27.987525 DEBUG dialing prefix=bootstrap addr=8.8.8.8:443 idx=2 total=4
+2026/12/04 05:42:27.987586 DEBUG connection failed prefix=bootstrap addr=8.8.8.8:443 elapsed=55.885µs err="dial tcp 8.8.8.8:443: connect: connection refused"
+2026/12/04 05:42:27.987589 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8844]:443 idx=3 total=4
+2026/12/04 05:42:27.987615 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8844]:443 elapsed=21.407µs err="dial tcp [2001:4860:4860::8844]:443: connect: network is unreachable"
+2026/12/04 05:42:27.987619 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8888]:443 idx=4 total=4
+2026/12/04 05:42:27.987638 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8888]:443 elapsed=14.218µs err="dial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.987672 DEBUG response received addr=https://dns.google:443/dns-query proto=tcp status="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.987686 DEBUG recreating the http client err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.987705 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=AAAA qname=dns.google. id=8053
+2026/12/04 05:42:27.987735 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.987741 DEBUG dialing prefix=bootstrap addr=1.1.1.1:443 idx=1 total=1
+2026/12/04 05:42:27.987744 ERROR exchange failed prefix=dnsproxy upstream=https://dns.google:443/dns-query question=";wikipedia.org.\tIN\t A" duration=343.958µs err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.987751 DEBUG resolving err prefix=dnsproxy src=upstream err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.987752 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=A qname=dns.google. id=11169
+2026/12/04 05:42:27.987758 DEBUG out prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: SERVFAIL, id: 44367"
+2026/12/04 05:42:27.987761 DEBUG out prefix=dnsproxy line_num=2 line=";; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.987763 DEBUG out prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.987768 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.987771 DEBUG out prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.987773 DEBUG out prefix=dnsproxy line_num=5 line=";wikipedia.org.\tIN\t A"
+2026/12/04 05:42:27.987775 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.987779 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.987783 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.987789 DEBUG connection failed prefix=bootstrap addr=1.1.1.1:443 elapsed=43.594µs err="dial tcp 1.1.1.1:443: connect: connection refused"
+2026/12/04 05:42:27.987775 DEBUG out prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.987790 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.987797 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.987863 DEBUG handling request prefix=dnsproxy raddr=127.0.0.1:49040 laddr=127.0.0.1 proto=udp err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.988021 DEBUG handling new packet prefix=dnsproxy raddr=127.0.0.1:61023 laddr=127.0.0.1 proto=udp
+2026/12/04 05:42:27.988028 DEBUG in prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: NOERROR, id: 41481"
+2026/12/04 05:42:27.988031 DEBUG in prefix=dnsproxy line_num=2 line=";; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.988033 DEBUG in prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.988035 DEBUG in prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.988037 DEBUG in prefix=dnsproxy line_num=5 line=";wikipedia.org.\tIN\t AAAA"
+2026/12/04 05:42:27.988039 DEBUG in prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.988043 DEBUG handling request prefix=pre_handler_mw req=";wikipedia.org.\tIN\t AAAA"
+2026/12/04 05:42:27.988047 DEBUG no hosts records found prefix=pre_handler_mw name=wikipedia.org qtype=28
+2026/12/04 05:42:27.988049 DEBUG not caching prefix=dnsproxy reason="caching disabled: neither global cache nor custom upstreams cache is configured"
+2026/12/04 05:42:27.988062 DEBUG sending request addr=https://dns.google:443/dns-query proto=tcp qtype=AAAA qname=wikipedia.org. id=41481
+2026/12/04 05:42:27.988093 DEBUG dialing prefix=bootstrap addr=8.8.4.4:443 idx=1 total=4
+2026/12/04 05:42:27.988155 DEBUG connection failed prefix=bootstrap addr=8.8.4.4:443 elapsed=56.719µs err="dial tcp 8.8.4.4:443: connect: connection refused"
+2026/12/04 05:42:27.988159 DEBUG dialing prefix=bootstrap addr=8.8.8.8:443 idx=2 total=4
+2026/12/04 05:42:27.988203 DEBUG connection failed prefix=bootstrap addr=8.8.8.8:443 elapsed=40µs err="dial tcp 8.8.8.8:443: connect: connection refused"
+2026/12/04 05:42:27.988206 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8844]:443 idx=3 total=4
+2026/12/04 05:42:27.988227 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8844]:443 elapsed=16.302µs err="dial tcp [2001:4860:4860::8844]:443: connect: network is unreachable"
+2026/12/04 05:42:27.988230 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8888]:443 idx=4 total=4
+2026/12/04 05:42:27.988247 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8888]:443 elapsed=12.865µs err="dial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.988269 DEBUG response received addr=https://dns.google:443/dns-query proto=tcp status="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.988281 DEBUG recreating the http client err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.988296 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=AAAA qname=dns.google. id=18518
+2026/12/04 05:42:27.988328 DEBUG dialing prefix=bootstrap addr=1.1.1.1:443 idx=1 total=1
+2026/12/04 05:42:27.988343 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.988357 ERROR exchange failed prefix=dnsproxy upstream=https://dns.google:443/dns-query question=";wikipedia.org.\tIN\t AAAA" duration=295.313µs err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.988362 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=A qname=dns.google. id=31485
+2026/12/04 05:42:27.988367 DEBUG resolving err prefix=dnsproxy src=upstream err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.988377 DEBUG out prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: SERVFAIL, id: 41481"
+2026/12/04 05:42:27.988367 DEBUG connection failed prefix=bootstrap addr=1.1.1.1:443 elapsed=34.636µs err="dial tcp 1.1.1.1:443: connect: connection refused"
+2026/12/04 05:42:27.988380 DEBUG out prefix=dnsproxy line_num=2 line=";; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.988383 DEBUG out prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.988385 DEBUG out prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.988387 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.988395 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.988399 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.988377 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.988409 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.988412 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.988387 DEBUG out prefix=dnsproxy line_num=5 line=";wikipedia.org.\tIN\t AAAA"
+2026/12/04 05:42:27.988418 DEBUG out prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.988486 DEBUG handling request prefix=dnsproxy raddr=127.0.0.1:61023 laddr=127.0.0.1 proto=udp err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.988605 DEBUG handling new packet prefix=dnsproxy raddr=127.0.0.1:60428 laddr=127.0.0.1 proto=udp
+2026/12/04 05:42:27.988613 DEBUG in prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: NOERROR, id: 41481"
+2026/12/04 05:42:27.988615 DEBUG in prefix=dnsproxy line_num=2 line=";; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.988617 DEBUG in prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.988620 DEBUG in prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.988622 DEBUG in prefix=dnsproxy line_num=5 line=";wikipedia.org.\tIN\t AAAA"
+2026/12/04 05:42:27.988624 DEBUG in prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.988627 DEBUG handling request prefix=pre_handler_mw req=";wikipedia.org.\tIN\t AAAA"
+2026/12/04 05:42:27.988630 DEBUG no hosts records found prefix=pre_handler_mw name=wikipedia.org qtype=28
+2026/12/04 05:42:27.988637 DEBUG not caching prefix=dnsproxy reason="caching disabled: neither global cache nor custom upstreams cache is configured"
+2026/12/04 05:42:27.988657 DEBUG sending request addr=https://dns.google:443/dns-query proto=tcp qtype=AAAA qname=wikipedia.org. id=41481
+2026/12/04 05:42:27.988690 DEBUG dialing prefix=bootstrap addr=8.8.4.4:443 idx=1 total=4
+2026/12/04 05:42:27.988762 DEBUG connection failed prefix=bootstrap addr=8.8.4.4:443 elapsed=66.927µs err="dial tcp 8.8.4.4:443: connect: connection refused"
+2026/12/04 05:42:27.988768 DEBUG dialing prefix=bootstrap addr=8.8.8.8:443 idx=2 total=4
+2026/12/04 05:42:27.988820 DEBUG connection failed prefix=bootstrap addr=8.8.8.8:443 elapsed=47.448µs err="dial tcp 8.8.8.8:443: connect: connection refused"
+2026/12/04 05:42:27.988823 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8844]:443 idx=3 total=4
+2026/12/04 05:42:27.988842 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8844]:443 elapsed=15.469µs err="dial tcp [2001:4860:4860::8844]:443: connect: network is unreachable"
+2026/12/04 05:42:27.988845 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8888]:443 idx=4 total=4
+2026/12/04 05:42:27.988862 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8888]:443 elapsed=12.708µs err="dial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.988885 DEBUG response received addr=https://dns.google:443/dns-query proto=tcp status="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.988897 DEBUG recreating the http client err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.988912 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=AAAA qname=dns.google. id=32800
+2026/12/04 05:42:27.988940 DEBUG dialing prefix=bootstrap addr=1.1.1.1:443 idx=1 total=1
+2026/12/04 05:42:27.988954 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.988968 ERROR exchange failed prefix=dnsproxy upstream=https://dns.google:443/dns-query question=";wikipedia.org.\tIN\t AAAA" duration=319.375µs err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.988973 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=A qname=dns.google. id=16444
+2026/12/04 05:42:27.988975 DEBUG resolving err prefix=dnsproxy src=upstream err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.988978 DEBUG connection failed prefix=bootstrap addr=1.1.1.1:443 elapsed=33.437µs err="dial tcp 1.1.1.1:443: connect: connection refused"
+2026/12/04 05:42:27.988987 DEBUG out prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: SERVFAIL, id: 41481"
+2026/12/04 05:42:27.988993 DEBUG out prefix=dnsproxy line_num=2 line=";; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.988996 DEBUG out prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.988998 DEBUG out prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.989000 DEBUG out prefix=dnsproxy line_num=5 line=";wikipedia.org.\tIN\t AAAA"
+2026/12/04 05:42:27.989002 DEBUG out prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.989012 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.989020 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.989024 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.989064 DEBUG handling request prefix=dnsproxy raddr=127.0.0.1:60428 laddr=127.0.0.1 proto=udp err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAABwAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.988991 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.989074 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.989077 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.989172 DEBUG handling new packet prefix=dnsproxy raddr=127.0.0.1:51715 laddr=127.0.0.1 proto=udp
+2026/12/04 05:42:27.989179 DEBUG in prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: NOERROR, id: 60324"
+2026/12/04 05:42:27.989182 DEBUG in prefix=dnsproxy line_num=2 line=";; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.989184 DEBUG in prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.989186 DEBUG in prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.989188 DEBUG in prefix=dnsproxy line_num=5 line=";wikipedia.org.\tIN\t A"
+2026/12/04 05:42:27.989190 DEBUG in prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.989193 DEBUG handling request prefix=pre_handler_mw req=";wikipedia.org.\tIN\t A"
+2026/12/04 05:42:27.989196 DEBUG no hosts records found prefix=pre_handler_mw name=wikipedia.org qtype=1
+2026/12/04 05:42:27.989199 DEBUG not caching prefix=dnsproxy reason="caching disabled: neither global cache nor custom upstreams cache is configured"
+2026/12/04 05:42:27.989212 DEBUG sending request addr=https://dns.google:443/dns-query proto=tcp qtype=A qname=wikipedia.org. id=60324
+2026/12/04 05:42:27.989256 DEBUG dialing prefix=bootstrap addr=8.8.4.4:443 idx=1 total=4
+2026/12/04 05:42:27.989322 DEBUG connection failed prefix=bootstrap addr=8.8.4.4:443 elapsed=59.844µs err="dial tcp 8.8.4.4:443: connect: connection refused"
+2026/12/04 05:42:27.989326 DEBUG dialing prefix=bootstrap addr=8.8.8.8:443 idx=2 total=4
+2026/12/04 05:42:27.989390 DEBUG connection failed prefix=bootstrap addr=8.8.8.8:443 elapsed=59.323µs err="dial tcp 8.8.8.8:443: connect: connection refused"
+2026/12/04 05:42:27.989393 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8844]:443 idx=3 total=4
+2026/12/04 05:42:27.989422 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8844]:443 elapsed=24.948µs err="dial tcp [2001:4860:4860::8844]:443: connect: network is unreachable"
+2026/12/04 05:42:27.989428 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8888]:443 idx=4 total=4
+2026/12/04 05:42:27.989448 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8888]:443 elapsed=15.469µs err="dial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.989481 DEBUG response received addr=https://dns.google:443/dns-query proto=tcp status="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.989493 DEBUG recreating the http client err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.989509 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=AAAA qname=dns.google. id=4120
+2026/12/04 05:42:27.989532 DEBUG dialing prefix=bootstrap addr=1.1.1.1:443 idx=1 total=1
+2026/12/04 05:42:27.989537 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.989547 ERROR exchange failed prefix=dnsproxy upstream=https://dns.google:443/dns-query question=";wikipedia.org.\tIN\t A" duration=339.687µs err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.989552 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=A qname=dns.google. id=54591
+2026/12/04 05:42:27.989554 DEBUG resolving err prefix=dnsproxy src=upstream err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.989562 DEBUG out prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: SERVFAIL, id: 60324"
+2026/12/04 05:42:27.989565 DEBUG out prefix=dnsproxy line_num=2 line=";; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.989567 DEBUG out prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.989570 DEBUG out prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.989572 DEBUG out prefix=dnsproxy line_num=5 line=";wikipedia.org.\tIN\t A"
+2026/12/04 05:42:27.989573 DEBUG connection failed prefix=bootstrap addr=1.1.1.1:443 elapsed=36.458µs err="dial tcp 1.1.1.1:443: connect: connection refused"
+2026/12/04 05:42:27.989567 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.989574 DEBUG out prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.989582 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.989585 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.989575 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.989597 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.989600 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.989637 DEBUG handling request prefix=dnsproxy raddr=127.0.0.1:51715 laddr=127.0.0.1 proto=udp err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.989778 DEBUG handling new packet prefix=dnsproxy raddr=127.0.0.1:53980 laddr=127.0.0.1 proto=udp
+2026/12/04 05:42:27.989785 DEBUG in prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: NOERROR, id: 60324"
+2026/12/04 05:42:27.989787 DEBUG in prefix=dnsproxy line_num=2 line=";; flags: rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.989790 DEBUG in prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.989792 DEBUG in prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.989794 DEBUG in prefix=dnsproxy line_num=5 line=";wikipedia.org.\tIN\t A"
+2026/12/04 05:42:27.989796 DEBUG in prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.989800 DEBUG handling request prefix=pre_handler_mw req=";wikipedia.org.\tIN\t A"
+2026/12/04 05:42:27.989803 DEBUG no hosts records found prefix=pre_handler_mw name=wikipedia.org qtype=1
+2026/12/04 05:42:27.989806 DEBUG not caching prefix=dnsproxy reason="caching disabled: neither global cache nor custom upstreams cache is configured"
+2026/12/04 05:42:27.989819 DEBUG sending request addr=https://dns.google:443/dns-query proto=tcp qtype=A qname=wikipedia.org. id=60324
+2026/12/04 05:42:27.989868 DEBUG dialing prefix=bootstrap addr=8.8.4.4:443 idx=1 total=4
+2026/12/04 05:42:27.989941 DEBUG connection failed prefix=bootstrap addr=8.8.4.4:443 elapsed=68.021µs err="dial tcp 8.8.4.4:443: connect: connection refused"
+2026/12/04 05:42:27.989945 DEBUG dialing prefix=bootstrap addr=8.8.8.8:443 idx=2 total=4
+2026/12/04 05:42:27.989988 DEBUG connection failed prefix=bootstrap addr=8.8.8.8:443 elapsed=39.427µs err="dial tcp 8.8.8.8:443: connect: connection refused"
+2026/12/04 05:42:27.989991 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8844]:443 idx=3 total=4
+2026/12/04 05:42:27.990012 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8844]:443 elapsed=16.198µs err="dial tcp [2001:4860:4860::8844]:443: connect: network is unreachable"
+2026/12/04 05:42:27.990015 DEBUG dialing prefix=bootstrap addr=[2001:4860:4860::8888]:443 idx=4 total=4
+2026/12/04 05:42:27.990032 DEBUG connection failed prefix=bootstrap addr=[2001:4860:4860::8888]:443 elapsed=13.282µs err="dial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.990057 DEBUG response received addr=https://dns.google:443/dns-query proto=tcp status="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.990069 DEBUG recreating the http client err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.990088 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=AAAA qname=dns.google. id=61297
+2026/12/04 05:42:27.990110 DEBUG dialing prefix=bootstrap addr=1.1.1.1:443 idx=1 total=1
+2026/12/04 05:42:27.990132 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.990143 ERROR exchange failed prefix=dnsproxy upstream=https://dns.google:443/dns-query question=";wikipedia.org.\tIN\t A" duration=327.969µs err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.990146 DEBUG sending request addr=https://1.1.1.1:443/dns-query proto=tcp qtype=A qname=dns.google. id=1078
+2026/12/04 05:42:27.990150 DEBUG connection failed prefix=bootstrap addr=1.1.1.1:443 elapsed=36.094µs err="dial tcp 1.1.1.1:443: connect: connection refused"
+2026/12/04 05:42:27.990162 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.990166 DEBUG resolving err prefix=dnsproxy src=upstream err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:27.990169 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAAAEAAQ\": context canceled"
+2026/12/04 05:42:27.990172 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.990174 DEBUG out prefix=dnsproxy line_num=1 line=";; opcode: QUERY, status: SERVFAIL, id: 60324"
+2026/12/04 05:42:27.990201 DEBUG out prefix=dnsproxy line_num=2 line=";; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0"
+2026/12/04 05:42:27.990203 DEBUG out prefix=dnsproxy line_num=3 line=""
+2026/12/04 05:42:27.990205 DEBUG out prefix=dnsproxy line_num=4 line=";; QUESTION SECTION:"
+2026/12/04 05:42:27.990207 DEBUG out prefix=dnsproxy line_num=5 line=";wikipedia.org.\tIN\t A"
+2026/12/04 05:42:27.990209 DEBUG out prefix=dnsproxy line_num=6 line=""
+2026/12/04 05:42:27.990181 ERROR response received addr=https://1.1.1.1:443/dns-query proto=tcp status="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.990233 DEBUG recreating the http client err="exchanging: requesting https://1.1.1.1:443/dns-query: Get \"https://1.1.1.1:443/dns-query?dns=AAABAAABAAAAAAAAA2RucwZnb29nbGUAABwAAQ\": context canceled"
+2026/12/04 05:42:27.990236 DEBUG got error, switching to http/2 for this upstream err="HTTP3 support is not enabled"
+2026/12/04 05:42:27.990280 DEBUG handling request prefix=dnsproxy raddr=127.0.0.1:53980 laddr=127.0.0.1 proto=udp err="exchanging: requesting https://dns.google:443/dns-query: Get \"https://dns.google:443/dns-query?dns=AAABAAABAAAAAAAACXdpa2lwZWRpYQNvcmcAAAEAAQ\": dial tcp 8.8.4.4:443: connect: connection refused\ndial tcp 8.8.8.8:443: connect: connection refused\ndial tcp [2001:4860:4860::8844]:443: connect: network is unreachable\ndial tcp [2001:4860:4860::8888]:443: connect: network is unreachable"
+2026/12/04 05:42:28.035988 DEBUG response received addr=77.88.8.8:53 proto=udp status=ok
+2026/12/04 05:42:28.036077 DEBUG response received addr=77.88.8.8:53 proto=udp status=ok
+2026/12/04 05:42:28.038990 DEBUG response received addr=77.88.8.8:53 proto=udp status=ok
+2026/12/04 05:42:28.039037 DEBUG response received addr=77.88.8.8:53 proto=udp status=ok
+2026/12/04 05:42:28.043199 INFO stopping server prefix=dnsproxy
+2026/12/04 05:42:28.043359 DEBUG tcp connection closed prefix=dnsproxy addr=127.0.0.1:5399
+2026/12/04 05:42:28.043378 DEBUG udp connection closed prefix=dnsproxy addr=127.0.0.1:5399
+2026/12/04 05:42:28.043394 INFO stopped dns proxy server prefix=dnsproxy

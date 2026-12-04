@@ -1505,8 +1505,9 @@ zapret_whitelist_check() {
     # VPN: прямой путь не проверить, и обход раздаче не нужен
     vpn_up_now && { ZAPRET_WL=0; ZAPRET_WL_HITS=0; return 0; }
     # DoH ожил — белых списков нет (в них молчат все DoH), даже если проверочные
-    # адреса оператор закрыл отдельно (как 8.8.8.8 3 июля) — иначе пауза навсегда
-    if [ "$ZAPRET_WL" = "1" ] && [ "$DNS_DEGRADED" != "1" ]; then
+    # адреса оператор закрыл отдельно (как 8.8.8.8 3 июля) — иначе пауза навсегда.
+    # Кроме «всё через WARP» (warp_td_check): DoH ходит через туннель и отвечает при любых списках
+    if [ "$ZAPRET_WL" = "1" ] && [ "$DNS_DEGRADED" != "1" ] && [ "$WARP_TD" != "1" ]; then
         log "zapret: DoH снова отвечает — белых списков нет, обход включаю"
         ZAPRET_WL=0; ZAPRET_WL_HITS=0; return 0
     fi
@@ -1561,10 +1562,12 @@ zapret_reconcile() {
         phone_status_refresh
         return 0
     fi
-    if [ "$ZAPRET_WL" = "1" ]; then
-        [ "$ZAPRET_STATE" = "wl" ] && return 0
+    # и TCP напрямую мёртв, всё через WARP (warp_td_check): обход открывать нечего
+    if [ "$ZAPRET_WL" = "1" ] || [ "$WARP_TD" = "1" ]; then
+        local p=wl; [ "$WARP_TD" = "1" ] && p=td
+        [ "$ZAPRET_STATE" = "$p" ] && return 0
         zapret_down
-        ZAPRET_STATE="wl"
+        ZAPRET_STATE="$p"
         phone_status_refresh
         return 0
     fi

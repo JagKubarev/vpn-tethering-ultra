@@ -637,6 +637,13 @@ opera_reconcile() {
         OPERA_NONET=1
         return 0
     fi
+    # TCP напрямую мёртв или белые списки, всё через WARP (warp_td_check): до серверов Opera не достучаться — и работающий снять,
+    # иначе приложения из её групп ждали бы мёртвый прокси, а не шли в WARP
+    if [ "$WARP_TD" = "1" ]; then
+        [ "$OPERA_STATE" = "off" ] || { opera_down nonet; log "opera: остановлен ($([ "$WARP_TD_WHY" = wl ] && echo 'белые списки оператора' || echo 'TCP напрямую не работает') — всё через WARP)"; }
+        OPERA_NONET=1
+        return 0
+    fi
     # сеть вернулась, прокси жив — проверить сразу
     [ "$OPERA_NONET" = "1" ] && { OPERA_NONET=0; OPERA_TICK=15; }
     # появление VPN снимает перенаправление сразу, без второго замера

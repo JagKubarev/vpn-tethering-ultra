@@ -1,0 +1,65 @@
+[12:14:51] dnsproxy остановлен (pid 20203)
+[12:14:52] dnsproxy запущен (pid 11332, gid 3999, direct-doh): https://cloudflare-dns.com/dns-query + Meta через ECS 185.15.56.0 + гео (219 имён) через sync.bezmezhau.com + веб-Telegram на 149.154.167.220
+[12:14:53] dnsproxy остановлен (pid 11332)
+[12:14:53] dnsproxy запущен (pid 12156, gid 3999, direct-doh): https://dns.google/dns-query + Meta через ECS 185.15.56.0 + гео (219 имён) через sync.bezmezhau.com + веб-Telegram на 149.154.167.220
+[12:14:53] WARNING: DoH-апстрим не отвечает (2 проверки подряд: rcode 2) — DNS временно обычный (оператор/VPN), проверяю раз в 30с
+[12:14:54] DNS: гео-имена (219) оператору не отдаю — пока DoH не оживёт, сервисам гео-списка «нет адреса» (DNS_GEO_STRICT)
+[12:15:04] YouTube: 173.194.160.162 — запрос клиента раздачи 10.247.232.217 без ответа 1с (~1505 Б, от сервера 180784 Б) — RST на его повтор
+[12:15:04] YouTube: 173.194.151.67 — стойка 173.194.151.64/28 молчит и с малым окном — запись не продлеваю (снимется через 48 ч после добавления)
+[12:15:05] YouTube: 173.194.151.67 — запрос клиента раздачи 10.247.232.217 без ответа 1с (~497 Б, от сервера 216 Б) — RST на его повтор
+[12:15:09] YouTube: 173.194.151.65 — запрос клиента раздачи 10.247.232.217 без ответа 1с (~2640 Б, от сервера 112 Б) — RST на его повтор
+[12:15:13] YouTube: 188.170.166.76 — запрос клиента раздачи 10.247.232.217 без ответа 1с (~1889 Б, от сервера 471 Б) — RST на его повтор
+[12:15:15] YouTube: RTT соединений 232 мс — повтор ждёт ответа сервера 2 с (ClientHello) и 3 с (данные), обычно 1 и 3
+[12:15:26] dnsproxy остановлен (pid 12156)
+[12:15:27] dnsproxy запущен (pid 19310, gid 3999, direct-doh): https://dns.google/dns-query + Meta через ECS 185.15.56.0 + гео (219 имён) через sync.bezmezhau.com + веб-Telegram на 149.154.167.220
+[12:15:31] dnsproxy остановлен (pid 19310)
+[12:15:32] dnsproxy запущен (pid 19862, gid 3999, direct-doh): https://cloudflare-dns.com/dns-query + Meta через ECS 185.15.56.0 + гео (219 имён) через sync.bezmezhau.com + веб-Telegram на 149.154.167.220
+[12:15:33] dnsproxy остановлен (pid 19862)
+[12:15:34] dnsproxy запущен (pid 20139, gid 3999, direct-doh): https://dns.google/dns-query + Meta через ECS 185.15.56.0 + гео (219 имён) через sync.bezmezhau.com + веб-Telegram на 149.154.167.220
+[12:15:55] zapret: похоже, белые списки оператора (Яндекс открывается, четыре зарубежных адреса — нет, 2 проверки подряд) — обход на паузе, проверяю раз в минуту
+[12:15:56] zapret: выключен
+[12:18:35] dnsproxy остановлен (pid 20139)
+[12:18:36] dnsproxy запущен (pid 18275, gid 3999, direct-doh): https://dns.google/dns-query + Meta через ECS 185.15.56.0 + гео (219 имён) через sync.bezmezhau.com + веб-Telegram на 149.154.167.220
+[12:18:37] dnsproxy остановлен (pid 18275)
+[12:18:37] dnsproxy запущен (pid 18620, gid 3999, direct-doh): https://cloudflare-dns.com/dns-query + Meta через ECS 185.15.56.0 + гео (219 имён) через sync.bezmezhau.com + веб-Telegram на 149.154.167.220
+[12:18:40] dnsproxy остановлен (pid 18620)
+[12:18:41] dnsproxy запущен (pid 19167, gid 3999, direct-doh): https://dns.google/dns-query + Meta через ECS 185.15.56.0 + гео (219 имён) через sync.bezmezhau.com + веб-Telegram на 149.154.167.220
+[12:21:43] dnsproxy остановлен (pid 19167)
+[12:21:43] dnsproxy запущен (pid 18876, gid 3999, direct-doh): https://dns.google/dns-query + Meta через ECS 185.15.56.0 + гео (219 имён) через sync.bezmezhau.com + веб-Telegram на 149.154.167.220
+[12:21:50] dnsproxy остановлен (pid 18876)
+[12:21:50] dnsproxy запущен (pid 19872, gid 3999, direct-doh): https://cloudflare-dns.com/dns-query + Meta через ECS 185.15.56.0 + гео (219 имён) через sync.bezmezhau.com + веб-Telegram на 149.154.167.220
+[12:21:51] dnsproxy остановлен (pid 19872)
+[12:21:52] dnsproxy запущен (pid 20248, gid 3999, direct-doh): https://dns.google/dns-query + Meta через ECS 185.15.56.0 + гео (219 имён) через sync.bezmezhau.com + веб-Telegram на 149.154.167.220
+[12:21:59] WARP: TCP напрямую не работает (Яндекс и четыре зарубежных адреса молчат 2 проверки подряд), WARP жив — весь трафик телефона и раздачи и DoH — через WARP, обход и Opera на паузе
+[12:22:00] WARP: в туннель — Telegram, домены (1 адр.), клиенты Telegram целиком (org.telegram.messenger.web), приложения com.picsart.studio com.baidu.netdisk, uid 10573 10628 10348, весь трафик приложений телефона (мимо uid: 10346 10556 10586 10599 10603 10605 10619 ), весь трафик раздачи, DoH (TCP напрямую мёртв), 14 сетей v4, v6 отбито: 5; для: телефона раздачи [wlan2]
+[12:22:00] WARP: весь трафик — телефон: да, раздача: да; сброшено соединений раздачи: 54 — переподключатся новым путём
+[12:22:00] WARP: весь трафик телефона включён — закрыто соединений приложений: 8
+[12:22:01] opera: остановлен (TCP напрямую не работает — всё через WARP)
+[12:22:03] dnsproxy остановлен (pid 20248)
+[12:22:04] dnsproxy запущен (pid 23177, gid 3999, direct-doh): https://dns.google/dns-query + Meta через ECS 185.15.56.0 + гео (219 имён) через sync.bezmezhau.com + веб-Telegram на 149.154.167.220
+[12:22:07] dnsproxy остановлен (pid 23177)
+[12:22:08] dnsproxy запущен (pid 23690, gid 3999, direct-doh): https://cloudflare-dns.com/dns-query + Meta через ECS 185.15.56.0 + гео (219 имён) через sync.bezmezhau.com + веб-Telegram на 149.154.167.220
+[12:22:08] dnsproxy остановлен (pid 23690)
+[12:22:09] dnsproxy запущен (pid 23947, gid 3999, direct-doh): https://dns.google/dns-query + Meta через ECS 185.15.56.0 + гео (219 имён) через sync.bezmezhau.com + веб-Telegram на 149.154.167.220
+[12:25:11] dnsproxy остановлен (pid 23947)
+[12:25:11] dnsproxy запущен (pid 24358, gid 3999, direct-doh): https://dns.google/dns-query + Meta через ECS 185.15.56.0 + гео (219 имён) через sync.bezmezhau.com + веб-Telegram на 149.154.167.220
+[12:25:14] dnsproxy остановлен (pid 24358)
+[12:25:15] dnsproxy запущен (pid 25152, gid 3999, direct-doh): https://cloudflare-dns.com/dns-query + Meta через ECS 185.15.56.0 + гео (219 имён) через sync.bezmezhau.com + веб-Telegram на 149.154.167.220
+[12:25:16] dnsproxy остановлен (pid 25152)
+[12:25:16] dnsproxy запущен (pid 25487, gid 3999, direct-doh): https://dns.google/dns-query + Meta через ECS 185.15.56.0 + гео (219 имён) через sync.bezmezhau.com + веб-Telegram на 149.154.167.220
+[12:27:03] zapret: зарубежные адреса снова открываются — белых списков нет, обход включаю
+[12:27:07] dnsproxy остановлен (pid 25487)
+[12:27:08] dnsproxy запущен (pid 15135, gid 3999, direct-doh): https://dns.google/dns-query + Meta через ECS 185.15.56.0 + гео (219 имён) через sync.bezmezhau.com + веб-Telegram на 149.154.167.220
+[12:27:10] DoH-апстрим снова отвечает — DNS обратно через dnsproxy
+[12:27:10] DNS -> dnsproxy :5354 (2 rules)
+[12:28:05] WARP: режим «TCP напрямую мёртв» снят (напрямую снова отвечает, 2 проверки подряд, держался 6 мин) — весь трафик, DoH, обход и Opera — как в настройках
+[12:28:07] zapret: nfqws2 запущен (pid 25251, стратегия rnd_alt_fake_rep2 (Kubarev), своя стратегия у 2 сайтов, TLS всех сайтов, кроме .ru и Google не из списков; QUIC и HTTP — по спискам)
+[12:28:08] zapret: повтор застрявших видеосоединений YouTube включён (ClientHello без ответа 1с — рву соединение, приложение откроет новое; запрос без ответа 2с — тоже; простой телефона и раздачи 3с — пустой ACK (до 120с без данных))
+[12:28:08] zapret: включён (режим all, телефон: 1, QUIC раздачи: закрыт; в исключениях (VPN-клиенты и «мимо обхода»): 10346 10556 10586 10599 10603 10605 10619 ; DoH через обход: 21 серверов, порты 443)
+[12:28:09] WARP: в туннель — Telegram, домены (1 адр.), клиенты Telegram целиком (org.telegram.messenger.web), приложения com.picsart.studio com.baidu.netdisk, uid 10573 10628 10348, 14 сетей v4, v6 отбито: 5; для: телефона раздачи [wlan2]
+[12:28:09] WARP: весь трафик — телефон: нет, раздача: нет; сброшено соединений раздачи: 32 — переподключатся новым путём
+[12:28:09] opera: запускаю opera-proxy
+[12:28:09] WARP: весь трафик телефона выключен — закрыто соединений приложений: 29
+[12:28:28] opera: готов за 19 с (сервер 77.111.246.28:443, API через socks5://66.42.224.229:41679)
+[12:28:30] opera: выход US (площадка Cloudflare IAD)
+[12:28:30] opera: через Opera 77.111.246.28:443: сетей 2, приложений 0, общих CDN мимо: 0, телефон: 1, раздача: wlan2

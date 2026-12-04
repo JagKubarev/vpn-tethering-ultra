@@ -1374,6 +1374,10 @@ warp_routes_apply() {   # ифейсы раздачи
         echo "-A $CHAIN_WARP_OUT -m connmark --mark $WARP_MARK/$WARP_MARK -j MARK --set-xmark $WARP_MARK/$WARP_MARK"
         echo "-A $CHAIN_WARP_OUT -m connmark --mark $WARP_MARK/$WARP_MARK -j RETURN"
         echo "-A $CHAIN_WARP_OUT -o lo -j RETURN"
+        # TCP напрямую мёртв (warp_td_check): DoH dnsproxy — root с группой DNSPROXY_GID, только TCP — через WARP.
+        # uid 0 обязателен: usque (MASQUE) — uid 1000 с той же группой, его в туннель нельзя
+        [ "$WARP_TD" = 1 ] && [ -n "$DNSPROXY_GID" ] && \
+            echo "-A $CHAIN_WARP_OUT -p tcp -m owner --uid-owner 0 --gid-owner $DNSPROXY_GID -j $CHAIN_WARP_SET"
         # root и системные uid (проверки связи NetworkMonitor, DoT netd) — мимо:
         # сбой WARP не должен выглядеть для Android как «сеть без интернета»
         echo "-A $CHAIN_WARP_OUT -m owner --uid-owner 0-9999 -j RETURN"
@@ -1426,6 +1430,10 @@ warp_routes_apply() {   # ифейсы раздачи
         $iptables -t mangle -I PREROUTING 1 -i $WARP_IF -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss $WARP_MSS
     # IPv6 телефона: отбить (tcp — RST, остальное — недоступен), уйдёт на v4
     $ip6tables -N "$CHAIN_WARP_V6" 2>/dev/null; $ip6tables -F "$CHAIN_WARP_V6"
+    # TCP напрямую мёртв (warp_td_check): DoH dnsproxy по IPv6 шёл бы мимо WARP (метка — только v4) — RST, dnsproxy
+    # сразу возьмёт IPv4-адрес сервера. До «система мимо»: dnsproxy — root
+    [ "$WARP_TD" = 1 ] && [ -n "$DNSPROXY_GID" ] && \
+        $ip6tables -A "$CHAIN_WARP_V6" -p tcp ! -o lo -m owner --uid-owner 0 --gid-owner "$DNSPROXY_GID" -j REJECT --reject-with tcp-reset
     $ip6tables -A "$CHAIN_WARP_V6" -m owner --uid-owner 0-9999 -j RETURN
     {
         for u in $uids; do echo "-m owner --uid-owner $u"; done
@@ -1468,6 +1476,7 @@ warp_routes_apply() {   # ифейсы раздачи
     [ -n "$m$WARP_APPS" ] && what="$what uid ${uids:-не установлены},"
     [ "$WARP_ALL_PHONE" = 1 ] && what="$what весь трафик приложений телефона (мимо uid: ${WARP_ALL_X:-нет}),"
     [ "$WARP_ALL_TETHER" = 1 ] && [ -n "$tif" ] && what="$what весь трафик раздачи,"
+    [ "$WARP_TD" = 1 ] && what="$what DoH (TCP напрямую мёртв),"
     WARP_RT_ON=1
     log "WARP: в туннель —${what:- ничего,} $n4 сетей v4, v6 отбито: $n6; для:$([ "$WARP_PHONE" = 1 ] && echo ' телефона')${tif:+ раздачи [$tif]}"
 }
@@ -1507,7 +1516,7 @@ warp_routes_reconcile() {
     # WARP_TETHER=0 — раздаче без WARP: нет ифейсов — нет правил клиентов
     # (PREROUTING, FORWARD, v6); телефон — по WARP_PHONE, как раньше. Весь трафик раздачи — ифейсы нужны
     [ "$WARP_TETHER" = "1" ] || [ "$WARP_ALL_TETHER" = "1" ] || tif=""
-    sig="$WARP_GOOGLE$WARP_TELEGRAM$WARP_PHONE|$tif|$WARP_APP_UIDS|$WARP_DOM_IPS|$WARP_ALL_PHONE$WARP_ALL_TETHER|$WARP_ALL_X"
+    sig="$WARP_GOOGLE$WARP_TELEGRAM$WARP_PHONE|$tif|$WARP_APP_UIDS|$WARP_DOM_IPS|$WARP_ALL_PHONE$WARP_ALL_TETHER$WARP_TD|$WARP_ALL_X"
     # netd мог перетряхнуть цепочки — проверяем, что хук на месте
     [ "$WARP_RT_ON" = "1" ] && [ "$sig" = "$WARP_RT_SIG" ] && \
         $iptables -t mangle -C OUTPUT -j "$CHAIN_WARP_OUT" 2>/dev/null && \
@@ -1645,6 +1654,162 @@ warp_tg6_reconcile() {
         $iptables -C OUTPUT -j "$CHAIN_WARP_TG4" 2>/dev/null && \
         $ip -4 addr show dev $WARP_IF 2>/dev/null | grep -q " $WARP_TG6_ADDR/" && return 0
     warp_tg6_set "$WARP_TG6_UIDS"
+}
+
+# ============================================================================
+# TCP напрямую мёртв, WARP жив — всё через WARP (WARP_TCPDEAD, 04.12). 03.12 Wi-Fi соседей DOM.ru: на любой TCP
+# (ya.ru, 1.1.1.1, Opera, Telegram) BRAS отвечал «admin prohibited», а UDP — DNS 53, ping и WARP — проходил. Весной
+# в больнице на YOTA было так же. Модуль видел «DoH и Opera мертвы»: DNS — к оператору, гео выключен, обход и Opera
+# дёргались впустую, а живой WARP возил только свои группы.
+#  - признак — только при откате DNS или «сети нет» (DoH молчит), раз в минуту: мимо туннеля, обхода и AdGuard
+#    (CHECK_GID, через WAN) не отвечает ни Яндекс по TLS, ни четыре зарубежных адреса по порту 80 (те же, что у
+#    белых списков; там Яндекс отвечает), а WARP поднят и проверка через него проходит. Вход — со второй проверки;
+#  - режим: весь трафик телефона и раздачи — в WARP (как WARP_ALL_PHONE/WARP_ALL_TETHER, исключения те же;
+#    настройку не трогаем — conf_apply_overrides), DoH dnsproxy (root с группой DNSPROXY_GID, только TCP: UDP 53
+#    живой, usque — uid 1000, его не задевает) — тоже; обход и Opera — на паузе, их TCP всё равно мёртв;
+#    DoH по IPv6 (WAN с глобальным v6) — отбиваем RST: dnsproxy сразу берёт IPv4, а тот — в WARP;
+#  - выход: напрямую отвечает любой из пяти адресов 2 проверки подряд (одна удача — не повод: каждое переключение
+#    рвёт все соединения телефона и раздачи), сменилась сеть, поднят VPN, выключены WARP или режим; и WARP 2 мин
+#    не возит (при «Если выход не работает» — блок весь трафик стоял бы, а UDP напрямую жив).
+# Белые списки оператора (WARP_WL, 04.12): Яндекс отвечает, четыре зарубежных — нет, WARP возит — тот же режим с
+# причиной wl. WARP_WL=0 — только подсказка в WebUI (warp_wl_seen); 1 — сам, выход — зарубежные напрямую отвечают
+# 2 проверки подряд; 2 — держать: по проверкам не снимать (в больнице список то снимают, то ставят, и каждое
+# переключение рвёт соединения), снимают только смена сети, VPN, настройка и WARP, не возящий 2 мин.
+# Из «TCP мёртв» в «белые списки» (ожил Яндекс) — без выхода, только смена причины (при WARP_WL≥1).
+# ============================================================================
+WARP_TD=0                  # 1 — режим включён
+WARP_TD_WHY=""             # причина: tcp — TCP напрямую мёртв, wl — белые списки
+WARP_TD_HITS=0             # проверок подряд с одним и тем же признаком
+WARP_TD_CAND=""            # признак последней проверки (tcp|wl): сменился — счёт заново
+WARP_TD_OKS=0              # в режиме: проверок подряд «напрямую отвечает»
+WARP_TD_WDOWN=0            # в режиме: с какого времени WARP не возит (0 — возит)
+WARP_TD_LAST=0
+WARP_TD_WAN=""             # WAN последней проверки: сменился — проверить сразу
+WARP_TD_TS=0               # с какого времени включён
+WARP_TD_Y=0                # последняя проба: Яндекс по TLS ответил
+WARP_TD_F=0                # последняя проба: ответил хоть один зарубежный
+WARP_WL_SEEN=0             # белые списки, WARP возит, а WARP_WL=0 — подсказка в WebUI
+
+warp_td_probe() {   # мимо туннеля, обхода и AdGuard пять адресов параллельно (до ~3 с) -> WARP_TD_Y, WARP_TD_F
+    local f a p ps=""
+    f="/data/local/tmp/vpn_tether_td.$$"
+    rm -f "$f".*
+    for a in 77.88.55.242 $ZAPRET_WL_FOREIGN; do
+        ( if [ "$a" = 77.88.55.242 ]; then zapret_tls_ok "$a"; else zapret_http_ok "$a"; fi && : > "$f.$a" ) \
+            </dev/null >/dev/null 2>&1 &
+        ps="$ps $!"
+    done
+    # до конца, а не до сигнала (как zapret_whitelist_check): прерванная проверка — не «мёртв»
+    for p in $ps; do while kill -0 "$p" 2>/dev/null; do wait "$p" 2>/dev/null; done; done
+    WARP_TD_Y=0; WARP_TD_F=0
+    [ -f "$f.77.88.55.242" ] && WARP_TD_Y=1
+    for p in $ZAPRET_WL_FOREIGN; do [ -f "$f.$p" ] && WARP_TD_F=1; done
+    rm -f "$f".*
+}
+
+# WARP возит: туннель поднят, а при «только свой сервер» (WARP_BLK_LVL=2) — и он: иначе метка WARP упрётся в запрет
+warp_td_usable() { [ "$WARP_STATE" = up ] && { [ "$WARP_BLK_LVL" != 2 ] || [ "$WARP_CH_STATE" = up ]; }; }
+
+warp_td_name() { if [ "$WARP_TD_WHY" = wl ]; then echo "белые списки"; else echo "TCP напрямую мёртв"; fi; }
+
+warp_td_on() {   # причина: tcp | wl
+    WARP_TD=1; WARP_TD_WHY="$1"; WARP_TD_TS=$(date +%s); WARP_TD_HITS=0; WARP_TD_OKS=0; WARP_TD_WDOWN=0; WARP_WL_SEEN=0
+    WARP_ALL_PHONE=1; WARP_ALL_TETHER=1
+    WARP_APP_TS=0              # исключения «весь трафик» — пересчитать сразу
+    if [ "$1" = wl ]; then
+        log "WARP: белые списки оператора (Яндекс открывается, четыре зарубежных адреса — нет, 2 проверки подряд), WARP жив — весь трафик телефона и раздачи и DoH — через WARP, обход и Opera на паузе$([ "$WARP_WL" = 2 ] && echo '; держу до смены сети')"
+    else
+        log "WARP: TCP напрямую не работает (Яндекс и четыре зарубежных адреса молчат 2 проверки подряд), WARP жив — весь трафик телефона и раздачи и DoH — через WARP, обход и Opera на паузе"
+    fi
+    # правила — сейчас, до перезапуска dnsproxy: иначе его первые соединения ушли бы мимо
+    [ "$WARP_RT_ON" = 1 ] && warp_routes_reconcile
+    # DoH: в откате — проверка сразу (свежий dnsproxy пойдёт уже через WARP), иначе — свежий экземпляр: старые
+    # соединения висят на мёртвом пути. dns_route_changed — и гео-DoH проверить через минуту, а не через 5
+    dns_route_changed
+    if [ "$DNS_DEGRADED" = 1 ]; then DNS_FAST_RECHECK=1
+    else case "$DNSPROXY_SIG" in "direct-doh|"*) dnsproxy_restart "DoH через WARP" quiet ;; esac
+    fi
+    phone_status_refresh
+}
+
+warp_td_off() {   # причина
+    [ "$WARP_TD" = 1 ] || return 0
+    log "WARP: режим «$(warp_td_name)» снят ($1, держался $(( ($(date +%s) - WARP_TD_TS) / 60 )) мин) — весь трафик, DoH, обход и Opera — как в настройках"
+    WARP_TD=0; WARP_TD_WHY=""; WARP_TD_HITS=0; WARP_TD_OKS=0; WARP_TD_WDOWN=0
+    WARP_ALL_PHONE="$WARP_ALL_P0"; WARP_ALL_TETHER="$WARP_ALL_T0"
+    WARP_APP_TS=0
+    phone_status_refresh
+}
+
+# Из цикла, до zapret_reconcile и warp_reconcile (пауза обхода и правила WARP — в этом же круге)
+warp_td_check() {
+    local now cand
+    if [ "$WARP_ENABLE" != 1 ]; then warp_td_off "WARP выключен"; WARP_WL_SEEN=0; return 0; fi
+    if [ "$WARP_TD" = 1 ]; then
+        if [ "$WARP_TD_WHY" = wl ]; then [ "$WARP_WL" != 0 ] || { warp_td_off "выключен в настройках"; return 0; }
+        else [ "$WARP_TCPDEAD" = 1 ] || { warp_td_off "выключен в настройках"; return 0; }
+        fi
+    fi
+    [ "$WARP_WL" = 0 ] || WARP_WL_SEEN=0
+    if vpn_up_now; then warp_td_off "поднят VPN"; WARP_WL_SEEN=0; return 0; fi
+    [ -n "$LAST_WAN_IFACE" ] || return 0
+    # дешёвое — первым: DoH отвечает и списков не видно — TCP жив
+    if [ "$WARP_TD" != 1 ] && [ "$DNS_DEGRADED" != 1 ] && [ "$DNS_NONET" != 1 ] && [ "$ZAPRET_WL" != 1 ]; then
+        WARP_TD_HITS=0; WARP_WL_SEEN=0; return 0
+    fi
+    [ "$LAST_WAN_IFACE" != "$WARP_TD_WAN" ] && { WARP_TD_WAN="$LAST_WAN_IFACE"; WARP_TD_LAST=0; WARP_TD_HITS=0; WARP_WL_SEEN=0; }
+    now=$(date +%s)
+    # в режиме WARP не возит — каждый круг (дёшево): 2 мин подряд — снять. Переподключение и подъём своего сервера
+    # укладываются в секунды–15 с; дольше — режим только мешает (блок или напрямую без обхода и Opera)
+    if [ "$WARP_TD" = 1 ]; then
+        if warp_td_usable; then WARP_TD_WDOWN=0
+        elif [ "$WARP_TD_WDOWN" = 0 ]; then WARP_TD_WDOWN=$now
+        elif [ $((now - WARP_TD_WDOWN)) -ge 120 ]; then
+            warp_td_off "WARP не работает 2 мин$([ "$WARP_BLK_LVL" = 2 ] && [ "$WARP_STATE" = up ] && echo ' (свой сервер не поднят)')"
+            return 0
+        fi
+    fi
+    [ $((now - WARP_TD_LAST)) -ge 60 ] || return 0
+    WARP_TD_LAST=$now
+    warp_td_probe
+    if [ "$WARP_TD" = 1 ]; then
+        # ожил Яндекс, зарубежные молчат — это белые списки: при WARP_WL≥1 только сменить причину
+        if [ "$WARP_TD_WHY" = tcp ] && [ "$WARP_TD_Y" = 1 ] && [ "$WARP_TD_F" = 0 ] && [ "$WARP_WL" != 0 ]; then
+            WARP_TD_WHY=wl; WARP_TD_OKS=0
+            log "WARP: напрямую открылся Яндекс, зарубежные адреса молчат — похоже на белые списки, всё остаётся через WARP$([ "$WARP_WL" = 2 ] && echo '; держу до смены сети')"
+            phone_status_refresh
+            return 0
+        fi
+        # «напрямую отвечает»: при «TCP мёртв» — любой адрес, при белых списках — зарубежный
+        if [ "$WARP_TD_F" = 1 ] || { [ "$WARP_TD_WHY" = tcp ] && [ "$WARP_TD_Y" = 1 ]; }; then
+            # держать (WARP_WL=2): по проверкам не снимаем
+            [ "$WARP_TD_WHY" = wl ] && [ "$WARP_WL" = 2 ] && { WARP_TD_OKS=0; return 0; }
+            WARP_TD_OKS=$((WARP_TD_OKS + 1))
+            [ "$WARP_TD_OKS" -ge 2 ] && warp_td_off "напрямую снова отвечают$([ "$WARP_TD_WHY" = wl ] && echo ' зарубежные адреса'), 2 проверки подряд"
+        else
+            WARP_TD_OKS=0
+        fi
+        return 0
+    fi
+    cand=""
+    if [ "$WARP_TD_F" = 0 ]; then
+        if [ "$WARP_TD_Y" = 1 ]; then cand=wl
+        elif [ "$WARP_TCPDEAD" = 1 ]; then cand=tcp
+        fi
+    fi
+    [ "$cand" = wl ] || WARP_WL_SEEN=0
+    [ -n "$cand" ] || { WARP_TD_HITS=0; return 0; }
+    # WARP поднят и возит (проверка через warp0 — TCP к 1.1.1.1 внутри туннеля)
+    if ! warp_td_usable || ! warp_probe; then WARP_TD_HITS=0; WARP_WL_SEEN=0; return 0; fi
+    [ "$cand" = "$WARP_TD_CAND" ] || { WARP_TD_CAND="$cand"; WARP_TD_HITS=0; }
+    WARP_TD_HITS=$((WARP_TD_HITS + 1))
+    [ "$WARP_TD_HITS" -ge 2 ] || return 0
+    if [ "$cand" = wl ] && [ "$WARP_WL" = 0 ]; then
+        [ "$WARP_WL_SEEN" = 1 ] || { log "WARP: похоже на белые списки оператора, а WARP работает — всё через WARP выключено в настройках (WARP_WL=0), подсказка в WebUI"; WARP_WL_SEEN=1; phone_status_refresh; }
+        return 0
+    fi
+    warp_td_on "$cand"
+    return 0
 }
 
 # ============================================================================

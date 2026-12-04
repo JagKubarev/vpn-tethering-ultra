@@ -87,9 +87,18 @@ handle_change() {
         # «трёх промахов» (warp_reconcile). «Плохие» конфиги, пул и пауза
         # прошлой сети к этой не относятся
         WARP_CHECK_TS=0; WARP_NETCHG=1; WARP_BAD=""; WARP_EP_FULL=0; WARP_RETRY_TS=0; WARP_TG_TRIES=0; WARP_TG_YTW=0; WARP_TG_HOLD=0
+        # MASQUE на запасном варианте (UDP 443 и др.) — вердикт прошлой сети: здесь снова с выбранного порта. 04.12: запасной
+        # держался до «Применить» или перезапуска демона, и на YOTA MASQUE ездил по UDP 443 (днём там полка 2,5 Мбит/с)
+        if [ "$WARP_MQ_IDX" -gt 0 ]; then
+            WARP_MQ_IDX=0
+            [ "$WARP_CUR" = "$WARP_MQ_NAME" ] && [ "$WARP_STATE" != off ] && \
+                { warp_down "сменилась сеть — MASQUE снова с выбранного порта"; warp_set_state off ""; }
+        fi
         # та же wlan0, другая сеть (19.11, Redmi: Domru4 -> TP-Link): route_id не менялся (до 03.12 — без адреса), и проверка гео-DoH
         # без отметки шла через 21 с, на медленной новой сети признала живой гео молчащим. Отметка — минута тишины
         dns_route_changed
+        # «TCP напрямую мёртв» — вердикт прошлой сети: здесь проверить заново
+        warp_td_off "сменилась сеть"; WARP_TD_LAST=0; WARP_TD_HITS=0
         flush_conntrack
         $ip route flush cache 2>/dev/null || true
         ndc resolver flushdefaultif 2>/dev/null || true
@@ -235,7 +244,7 @@ reload_config() {
     _conf_grp_sig s_wp0 $CONF_GRP_WARP
     _conf_grp_sig s_wr0 $CONF_GRP_WARPR
     local s_wm0="$WARP_MASQUE_SNI|$WARP_MASQUE_H2|$WARP_MASQUE_PORT"
-    local s_tgw0="$WARP_ENABLE$WARP_TELEGRAM" s_api0="$OPERA_API_PROXY|$OPERA_COUNTRY" s_wc0="$WARP_CHAIN" s_wcs0="$WARP_CHAIN_SKIP|$WARP_CHAIN_SKIP_TG" s_wk0="$WARP_STRICT|$WARP_STICK"
+    local s_tgw0="$WARP_ENABLE$WARP_TELEGRAM" s_api0="$OPERA_API_PROXY|$OPERA_COUNTRY" s_wc0="$WARP_CHAIN" s_wcs0="$WARP_CHAIN_SKIP|$WARP_CHAIN_SKIP_TG" s_wk0="$WARP_STRICT|$WARP_STICK" s_td0="$WARP_TCPDEAD|$WARP_WL"
     conf_restore_defaults
     USER_CONF_NOTE=""
     load_user_conf
@@ -270,6 +279,7 @@ reload_config() {
     [ "$s_wc0" != "$WARP_CHAIN" ] && what="$what свой-сервер-после-WARP"
     [ "$s_wcs0" != "$WARP_CHAIN_SKIP|$WARP_CHAIN_SKIP_TG" ] && what="$what мимо-своего-сервера"
     [ "$s_wk0" != "$WARP_STRICT|$WARP_STICK" ] && what="$what блок-WARP/не-менять-сервер"
+    [ "$s_td0" != "$WARP_TCPDEAD|$WARP_WL" ] && what="$what всё-через-WARP-при-мёртвом-TCP/белых-списках"
     [ "$s_api0" != "$OPERA_API_PROXY|$OPERA_COUNTRY" ] && what="$what Opera"
     log "Настройки перечитаны:${USER_CONF_NOTE:- (всё по умолчанию)}"
     log "Применяю:${what:- ничего не поменялось}$([ "$RELOAD_NEED_REBUILD" = 1 ] && echo ' — пересборка правил раздачи' || echo ' — без пересборки раздачи')"
@@ -355,6 +365,8 @@ reload_config() {
     # блок и «не менять сервер»: туннель не трогаем — правила запрета выставит сторож (warp_block_set), а «плохие»
     # с нуля, чтобы основной при «не менять» брался сразу
     [ "$s_wk0" != "$WARP_STRICT|$WARP_STICK" ] && WARP_BAD=""
+    # «всё через WARP» включили (кнопка подсказки в WebUI) — проверить в этом же круге, а не через минуту
+    [ "$s_td0" != "$WARP_TCPDEAD|$WARP_WL" ] && WARP_TD_LAST=0
     if [ "$s_wr0" != "$s_wr1" ]; then
         # группы: туннель не трогаем, правила пересоберёт сторож (~2с)
         WARP_RT_SIG=""; WARP_DOM_TS=0; WARP_DOM_IPS=""; WARP_APP_TS=0
@@ -458,6 +470,8 @@ monitor_loop() {
         fi
         block_reconcile
         zapret_whitelist_check
+        # до zapret_reconcile и warp_reconcile: пауза обхода и правила WARP — в этом же круге
+        warp_td_check
         zapret_reconcile
         # каждый круг (~2 с): раз в 2 круга к порогу YT_DEAD_AFTER добавлялось
         # до ~4 с ожидания плеера на каждом мёртвом узле
