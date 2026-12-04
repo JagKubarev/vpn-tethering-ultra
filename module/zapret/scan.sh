@@ -73,9 +73,24 @@ CA=/apex/com.android.conscrypt/cacerts
 [ -d "$CA" ] || CA=/system/etc/security/cacerts
 # адрес через DoH. 1.1.1.1 в Android 8 не проходит проверку: корня SSL.com нет в
 # cacerts (MT6580, rc=60), тогда 8.8.8.8
+# Мета — как у телефона: модуль спрашивает её у Google с ECS (DNS_META_EU, lib/dns.sh), а 1.1.1.1 ECS не передаёт и
+# отдаёт другие адреса (04.12 YOTA: 157.240.205.x, у телефона 157.240.241.x / 57.144.x) — подбор мерил не тот адрес
+META_ECS=""
+if [ "$(sh "$MODDIR/service.sh" --get DNS_META_EU 2>/dev/null)" = 1 ]; then
+    META_ECS=$(sh "$MODDIR/service.sh" --get DNS_META_ECS 2>/dev/null)
+    case "$META_ECS" in */*|'') ;; *:*) META_ECS="$META_ECS/56" ;; *) META_ECS="$META_ECS/24" ;; esac
+    META_DOMAINS=$(sed -n 's/^META_DOMAINS="\(.*\)"$/\1/p' "$MODDIR/lib/dns.sh")
+fi
+doh_meta() {   # имя -> 0, если Мета (с поддоменами)
+    local d
+    [ -n "$META_ECS" ] || return 1
+    for d in $META_DOMAINS; do case "$1" in "$d"|*".$d") return 0 ;; esac; done
+    return 1
+}
 doh_ip() {   # имя таймаут [сколько адресов]
-    local u r
-    for u in "https://1.1.1.1/dns-query?name=$1&type=A" "https://8.8.8.8/resolve?name=$1&type=A"; do
+    local u r e=""
+    doh_meta "$1" && e="https://8.8.8.8/resolve?name=$1&type=A&edns_client_subnet=$META_ECS"
+    for u in $e "https://1.1.1.1/dns-query?name=$1&type=A" "https://8.8.8.8/resolve?name=$1&type=A"; do
         r=$(curl -s -m "$2" --capath "$CA" -H 'accept: application/dns-json' "$u" 2>/dev/null | grep -oE '"data":"[0-9.]+"' | head -n "${3:-1}" | grep -oE '[0-9.]+')
         [ -n "$r" ] && { echo "$r"; return 0; }
     done
