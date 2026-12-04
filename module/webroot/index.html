@@ -565,9 +565,9 @@ details.sect > summary:active { background: var(--input); }
     <select data-key="ZAPRET2_STRATEGY">
       <optgroup label="Kubarev">
         <option value="vt_soft_crck">vt_soft_crck, по умолчанию</option>
-        <option value="vt_soft_crck_clone">vt_soft_crck_clone</option>
-        <option value="vt_soft_crck_rnd">vt_soft_crck_rnd</option>
-        <option value="rnd_alt_fake_rep2">rnd_alt_fake_rep2</option>
+        <option value="vt_soft_crck_v2">vt_soft_crck_v2</option>
+        <option value="vt_soft_crck_v3">vt_soft_crck_v3</option>
+        <option value="vt_soft_crck_v4">vt_soft_crck_v4</option>
         <option value="vt_soft_crck_v5">vt_soft_crck_v5</option>
         <option value="vt_soft_crck_v6">vt_soft_crck_v6</option>
       </optgroup>
@@ -4229,7 +4229,7 @@ function mockExec(cmd) {
   if (/^zevents/.test(a)) return { errno: 0, out: '2026-10-21 12:40|YOTA|сторож: стратегия работает\n2026-10-21 13:44|YOTA|сторож: стратегия не открывает заблокированные (www.youtube.com discord.com) — ищу замену\n2026-10-21 13:45|YOTA|сторож: вернул прежнюю стратегию: --dpi-desync=multisplit --dpi-desync-split-pos=1,host+1,midsld --dpi-desync-split-seqovl=1\n' };
   if (a === 'zscan-status') return { errno: 0, out: 'state=done\nmode=quick\ndone=21\ntotal=21\nstage=готово\nmsg=\nblocked=www.youtube.com i.ytimg.com discord.com gateway.discord.gg x.com www.facebook.com rutracker.org www.linkedin.com\nalive=0\n' };
   if (a === 'zscan-hist') return { errno: 0, out: [1796340142, 1796352117, 1796362917, 1796367717, 1796378517].map((t, k) =>
-    ['vt_soft_crck', 'hardcorp74', 'alt', 'Uvvi2', 'MartinBacker', 'alt10', 'nzapret', 'general', 'rnd_alt_fake_rep2'].map((n, i) =>
+    ['vt_soft_crck', 'hardcorp74', 'alt', 'Uvvi2', 'MartinBacker', 'alt10', 'nzapret', 'general', 'vt_soft_crck_v4'].map((n, i) =>
       t + '|' + n + '|' + (i < 2 || (i + k) % 3 ? 11 : 10) + '|11|' + (n === 'general' && k === 2 ? 1 : 0) + '|' + (700 + i * 90 + k * 40) + '|' +
       (i < 2 ? (k === 1 ? 'rr1---sn-5go7yner.googlevideo.com:xb28' : '') : (i + k) % 3 ? '' : 'facebook.com:xb28') + '\n').join('')).join('') };
   if (a === 'zscan-results') return { errno: 0, out:

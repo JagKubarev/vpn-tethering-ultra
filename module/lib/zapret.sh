@@ -635,7 +635,7 @@ zapret2_gfake_upd() {
     Z2_GF_KEY="$k"; Z2_GF="$1"; Z2_TS="$2"
 }
 # ZAPRET2_FAKE_SNI: у подделок blob=tls_google (поддельный ClientHello www.google.com) и blob=ch_clone (клон настоящего,
-# vt_soft_crck_clone) имя — из конфига:
+# vt_soft_crck_v2) имя — из конфига:
 # есть tls_mod с sni= — меняем его, есть tls_mod без sni — дописываем, нет — ставим tls_mod=sni=<имя>.
 # Подделки из других файлов и нулей (видео) не трогаем
 zapret2_fake_sni() {   # приёмы
