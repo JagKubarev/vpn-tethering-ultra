@@ -683,6 +683,11 @@ case "$1" in
         cat "$ZSCAN.results" 2>/dev/null
         # замер скорости: S|КБ/с|аргументы
         sed 's/^/S|/' "$ZSCAN.speed" 2>/dev/null ;;
+    zscan-hist)
+        # история подборов текущей сети (zapret/scan.sh hist_save): epoch|стратегия|открыла|сайтов|поломок|мс|не открылись
+        k=$(sed -n 's/^net_key=//p' "$STATUS_FILE" 2>/dev/null | head -n 1)
+        [ -n "$k" ] && K="$k" awk -F'|' '$1 == ENVIRON["K"] { sub(/^[^|]*\|/, ""); print }' /data/adb/vpn_tether_zscan_hist 2>/dev/null
+        : ;;
     z2-kinds)
         # для таблицы подбора: свои профили стратегий nfqws2 (NFQWS_ARGS_CUSTOM) одной строкой,
         # «имя<TAB>текст»; нет строки — у стратегии один профиль на всё. Разбирает WebUI

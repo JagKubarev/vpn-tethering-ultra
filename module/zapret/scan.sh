@@ -299,6 +299,8 @@ HIST=/data/adb/vpn_tether_zapret_hist
 ZNETS=/data/adb/vpn_tether_zapret_nets
 ZALT=/data/adb/vpn_tether_zapret_alt        # своя стратегия сайтов: ключ|название|сайт|аргументы|дата
 ZSKIP=/data/adb/vpn_tether_zapret_altskip   # не открылись ничем: ключ|сайт|epoch (сутки не проверяем)
+# История подборов (WebUI, «последние 5 подборов»): ключ сети|epoch|стратегия nfqws2|открыла|сайтов|поломок|мс|не открылись
+ZSCANH=/data/adb/vpn_tether_zscan_hist
 ZAUTO=/data/adb/vpn_tether_zapret_auto.txt  # автосписок nfqws
 case "$MODE" in quick|full|check|sites|quic) ;; *) echo "scan.sh: режим quick|full|check|sites|quic|yt|dc" >&2; exit 2 ;; esac
 
@@ -1552,6 +1554,29 @@ if [ "$PERNET" = "1" ] && [ -n "$BEST" ]; then
     fi
 elif [ -z "$BEST" ]; then
     MSG="ни одна стратегия не открыла заблокированные сайты без поломок"
+fi
+
+# История подборов сети (04.12): ТСПУ меняется от часа к часу (04.12: все сайты открыли 21–49 стратегий из 73 в разных
+# подборах), один подбор — снимок. Пишем быстрый (полный) проход: в нём у всех стратегий одна попытка на сайт —
+# сравнение честное. Только общий подбор nfqws2 по кнопке на своём наборе сайтов и той же сети: у сторожа подбор
+# обрывается на первой подошедшей, у групп и ручных сайтов другой набор. Храним 5 последних на сеть
+hist_save() {
+    local k="${NETID%%"|"*}" t
+    [ -n "$k" ] || return 0
+    t=$(date +%s)
+    {
+        # прежние: чужие сети — как есть, свои — 4 последних подбора (+ этот = 5)
+        [ -f "$ZSCANH" ] && K="$k" awk -F'|' 'NR == FNR { if ($1 == ENVIRON["K"] && !s[$2]++) e[++n] = $2; next }
+            $1 != ENVIRON["K"] { print; next }
+            { for (i = n - 3; i <= n; i++) if (i >= 1 && $2 == e[i]) { print; next } }' "$ZSCANH" "$ZSCANH"
+        K="$k" T="$t" awk -F'|' '($6 == "быстрый" || $6 == "полный") && $5 ~ /^z2:/ && $7 !~ /^nfqws: / {
+            print ENVIRON["K"] "|" ENVIRON["T"] "|" substr($5, 4) "|" $1 "|" $2 "|" $3 "|" $4 "|" $7 }' "$OUT.results"
+    } > "$ZSCANH.tmp" && chmod 600 "$ZSCANH.tmp" && mv -f "$ZSCANH.tmp" "$ZSCANH"
+}
+if [ "$ENG" = nfqws2 ] && [ -z "$GRP" ] && [ -z "$SITES_ARG" ] && [ "$MODE0" != check ] && \
+   { [ "$MODE" = quick ] || [ "$MODE" = full ]; } && \
+   [ "$(sh "$ZDIR/netid.sh" "$WAN" 2>/dev/null | head -1)" = "$NETID" ]; then
+    hist_save
 fi
 
 if [ "$WD" = 1 ]; then
