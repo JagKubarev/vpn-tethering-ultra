@@ -1,0 +1,423 @@
+== 22:20:25 старт; WARP: площадка HEL
+-- +0s tg4rej=0 v6pk=0
+   ESTAB 142.252.58.18:9941 x10 rcv=27850170
+   ESTAB 142.252.58.8:7909 x8 rcv=4221420
+   ESTAB 149.154.166.121:443 x1 rcv=178
+   ESTAB 149.154.167.41:443 x1 rcv=178
+   итого rcv v4=32071946 v6=0
+-- +3s tg4rej=0 v6pk=0
+   ESTAB 142.252.58.18:9941 x10 rcv=29495733
+   ESTAB 142.252.58.8:7909 x8 rcv=5017116
+   ESTAB 149.154.166.121:443 x1 rcv=178
+   ESTAB 149.154.167.41:443 x1 rcv=178
+   итого rcv v4=34513205 v6=0
+-- +6s tg4rej=0 v6pk=0
+   ESTAB 142.252.58.18:9941 x10 rcv=32103957
+   ESTAB 142.252.58.8:7909 x8 rcv=5194566
+   ESTAB 149.154.166.121:443 x1 rcv=178
+   ESTAB 149.154.167.41:443 x1 rcv=178
+   итого rcv v4=37298879 v6=0
+-- +9s tg4rej=0 v6pk=0
+   ESTAB 142.252.58.18:9941 x10 rcv=34301270
+   ESTAB 142.252.58.8:7909 x8 rcv=5281551
+   ESTAB 149.154.166.121:443 x1 rcv=178
+   ESTAB 149.154.167.41:443 x1 rcv=178
+   итого rcv v4=39583177 v6=0
+-- +13s tg4rej=0 v6pk=0
+   ESTAB 142.252.58.18:9941 x10 rcv=36653902
+   ESTAB 142.252.58.8:7909 x8 rcv=5281551
+   ESTAB 149.154.166.121:443 x1 rcv=178
+   ESTAB 149.154.167.41:443 x1 rcv=178
+   итого rcv v4=41935809 v6=0
+-- +16s tg4rej=0 v6pk=0
+   ESTAB 142.252.58.18:9941 x10 rcv=38603544
+   ESTAB 142.252.58.8:7909 x8 rcv=5281551
+   ESTAB 149.154.166.121:443 x1 rcv=178
+   ESTAB 149.154.167.41:443 x1 rcv=178
+   итого rcv v4=43885451 v6=0
+-- +19s tg4rej=0 v6pk=0
+   ESTAB 142.252.58.18:9941 x10 rcv=39180110
+   ESTAB 142.252.58.8:7909 x8 rcv=5281551
+   ESTAB 149.154.166.121:443 x1 rcv=178
+   ESTAB 149.154.167.41:443 x1 rcv=178
+   итого rcv v4=44462017 v6=0
+-- +22s tg4rej=0 v6pk=0
+   ESTAB 142.252.58.18:9941 x10 rcv=39955048
+   ESTAB 142.252.58.8:7909 x8 rcv=5281551
+   ESTAB 149.154.166.121:443 x1 rcv=178
+   ESTAB 149.154.167.41:443 x1 rcv=178
+   итого rcv v4=45236955 v6=0
+-- +25s tg4rej=0 v6pk=0
+   ESTAB 142.252.58.18:9941 x10 rcv=40607155
+   ESTAB 142.252.58.8:7909 x8 rcv=5281551
+   итого rcv v4=45888706 v6=0
+-- +28s tg4rej=0 v6pk=0
+   ESTAB 142.252.58.18:9941 x10 rcv=41233166
+   ESTAB 142.252.58.8:7909 x5 rcv=4617060
+   SYN-SENT 149.154.166.121:443 x1 rcv=0
+   итого rcv v4=45850226 v6=0
+-- +31s tg4rej=0 v6pk=0
+   ESTAB 142.252.58.18:9941 x10 rcv=42303418
+   ESTAB 142.252.58.8:7909 x4 rcv=4375276
+   ESTAB 149.154.166.121:443 x1 rcv=178
+   ESTAB 149.154.167.41:443 x1 rcv=0
+   итого rcv v4=46678872 v6=0
+-- +34s tg4rej=0 v6pk=0
+   ESTAB 142.252.58.18:9941 x10 rcv=43653488
+   ESTAB 149.154.166.121:443 x1 rcv=178
+   ESTAB 149.154.167.41:443 x1 rcv=178
+   итого rcv v4=43653844 v6=0
+-- +37s tg4rej=0 v6pk=0
+   ESTAB 142.252.58.18:9941 x10 rcv=44302069
+   ESTAB 149.154.166.121:443 x1 rcv=178
+   ESTAB 149.154.167.41:443 x1 rcv=178
+   итого rcv v4=44302425 v6=0
+-- +40s tg4rej=0 v6pk=0
+   ESTAB 142.252.58.18:9941 x10 rcv=44909598
+   ESTAB 149.154.166.121:443 x1 rcv=178
+   ESTAB 149.154.167.41:443 x1 rcv=178
+   итого rcv v4=44909954 v6=0
+-- +43s tg4rej=0 v6pk=0
+   ESTAB 142.252.58.18:9941 x10 rcv=45363166
+   ESTAB 149.154.166.121:443 x1 rcv=178
+   ESTAB 149.154.167.41:443 x1 rcv=178
+   итого rcv v4=45363522 v6=0
+   LOG [22:21:11] WARP: свой сервер после WARP (amnezia_for_awg_1_) не отвечает (1/3)
+-- +47s tg4rej=0 v6pk=0
+   ESTAB 142.252.58.18:9941 x10 rcv=46009339
+   ESTAB 149.154.166.121:443 x1 rcv=178
+   ESTAB 149.154.167.41:443 x1 rcv=178
+   итого rcv v4=46009695 v6=0
+-- +50s tg4rej=0 v6pk=0
+   ESTAB 142.252.58.18:9941 x10 rcv=46553811
+   ESTAB 149.154.166.121:443 x1 rcv=178
+   ESTAB 149.154.167.41:443 x1 rcv=178
+   итого rcv v4=46554167 v6=0
+-- +53s tg4rej=0 v6pk=0
+   ESTAB 142.252.58.18:9941 x10 rcv=46976295
+   ESTAB 149.154.166.121:443 x1 rcv=178
+   ESTAB 149.154.167.41:443 x1 rcv=178
+   итого rcv v4=46976651 v6=0
+-- +56s tg4rej=0 v6pk=0
+   ESTAB 142.252.58.18:9941 x10 rcv=47172906
+   ESTAB 149.154.166.121:443 x1 rcv=178
+   ESTAB 149.154.167.41:443 x1 rcv=178
+   итого rcv v4=47173262 v6=0
+   LOG [22:21:23] WARP: свой сервер после WARP (amnezia_for_awg_1_) снова отвечает
+-- +59s tg4rej=0 v6pk=0
+   ESTAB 142.252.58.18:9941 x10 rcv=48269014
+   ESTAB 149.154.166.121:443 x1 rcv=178
+   ESTAB 149.154.167.41:443 x1 rcv=178
+   итого rcv v4=48269370 v6=0
+   LOG [22:21:26] Network state changed or force update, DNS cache flushed
+-- +62s tg4rej=0 v6pk=0
+   ESTAB 142.252.58.18:9941 x10 rcv=49877296
+   ESTAB 149.154.166.121:443 x1 rcv=178
+   ESTAB 149.154.167.41:443 x1 rcv=178
+   итого rcv v4=49877652 v6=0
+   LOG [22:21:27] Network engine: TCP-настройки применены
+-- +65s tg4rej=0 v6pk=0
+   ESTAB 142.252.58.18:9941 x10 rcv=50538107
+   ESTAB 149.154.166.121:443 x1 rcv=178
+   ESTAB 149.154.167.41:443 x1 rcv=178
+   SYN-SENT 142.252.58.8:7909 x8 rcv=0
+   итого rcv v4=50538463 v6=0
+-- +68s tg4rej=0 v6pk=0
+   ESTAB 142.252.58.18:9941 x10 rcv=52324264
+   ESTAB 142.252.58.8:7909 x8 rcv=711086
+   ESTAB 149.154.166.121:443 x1 rcv=178
+   ESTAB 149.154.167.41:443 x1 rcv=178
+   итого rcv v4=53035706 v6=0
+-- +71s tg4rej=0 v6pk=0
+   ESTAB 142.252.58.18:9941 x10 rcv=55374281
+   ESTAB 142.252.58.8:7909 x8 rcv=748690
+   ESTAB 149.154.166.121:443 x1 rcv=178
+   ESTAB 149.154.167.41:443 x1 rcv=178
+   итого rcv v4=56123327 v6=0
+-- +74s tg4rej=0 v6pk=0
+   итого rcv v4=0 v6=0
+   LOG [22:21:42] Network change: iface=wlan0→rmnet_data3 ip=192.168.0.109→10.84.28.226 gw=192.168.0.1→10.84.28.225
+-- +77s tg4rej=0 v6pk=0
+   SYN-SENT 142.252.58.18:9941 x9 rcv=0
+   итого rcv v4=0 v6=0
+   LOG [22:21:44] Network state changed or force update, DNS cache flushed
+   LOG [22:21:44] Network engine: TCP-настройки применены
+   LOG [22:21:45] dnsproxy запущен (pid 32556, gid 3999, direct-doh): https://dns.google/dns-query + Meta через ECS 185.15.56.0 + веб-Telegram на 149.154.167.220
+-- +80s tg4rej=0 v6pk=0
+   ESTAB 142.252.58.18:9941 x9 rcv=0
+   итого rcv v4=0 v6=0
+   LOG [22:21:47] Сеть: YOTA (mobile:25011)
+-- +83s tg4rej=0 v6pk=0
+   итого rcv v4=0 v6=0
+   LOG [22:21:49] WARP: площадка сменилась: HEL -> DME
+   LOG [22:21:49] WARNING: WARP: российская площадка Cloudflare (DME) — Telegram и часть сайтов через WARP могут не открываться
+   LOG [22:21:51] Network change: iface=rmnet_data3→wlan0 ip=10.84.28.226→192.168.0.63 gw=10.84.28.225→192.168.0.1
+-- +86s tg4rej=0 v6pk=0
+   итого rcv v4=0 v6=0
+   LOG [22:21:53] Network state changed or force update, DNS cache flushed
+   LOG [22:21:54] Network engine: TCP-настройки применены
+-- +90s tg4rej=0 v6pk=0
+   итого rcv v4=0 v6=0
+   LOG [22:21:55] dnsproxy запущен (pid 5116, gid 3999, direct-doh): https://dns.google/dns-query + Meta через ECS 185.15.56.0 + веб-Telegram на 149.154.167.220
+-- +93s tg4rej=0 v6pk=0
+   SYN-SENT 142.252.58.18:9941 x9 rcv=0
+   SYN-SENT 149.154.166.121:443 x1 rcv=0
+   SYN-SENT 149.154.167.41:443 x1 rcv=0
+   итого rcv v4=0 v6=0
+   LOG [22:22:00] dnsproxy запущен (pid 6425, gid 3999, direct-doh): https://cloudflare-dns.com/dns-query + Meta через ECS 185.15.56.0 + веб-Telegram на 149.154.167.220
+-- +96s tg4rej=0 v6pk=0
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=4484
+   SYN-SENT 142.252.58.18:9941 x10 rcv=0
+   SYN-SENT 149.154.166.121:443 x1 rcv=0
+   SYN-SENT 149.154.167.41:443 x1 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   итого rcv v4=4484 v6=0
+   LOG [22:22:02] Сеть: WiFi-DOM.ru-3247 (wifi:WiFi-DOM.ru-3247)
+-- +99s tg4rej=0 v6pk=0
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=4484
+   SYN-SENT 142.252.58.18:9941 x10 rcv=0
+   SYN-SENT 149.154.166.121:443 x1 rcv=0
+   SYN-SENT 149.154.167.41:443 x1 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   итого rcv v4=4484 v6=0
+-- +102s tg4rej=0 v6pk=0
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=4484
+   SYN-SENT 142.252.58.18:9941 x10 rcv=0
+   SYN-SENT 149.154.166.121:443 x1 rcv=0
+   SYN-SENT 149.154.167.41:443 x1 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   итого rcv v4=4484 v6=0
+-- +105s tg4rej=0 v6pk=0
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=4484
+   SYN-SENT 142.252.58.18:9941 x10 rcv=0
+   SYN-SENT 149.154.166.121:443 x1 rcv=0
+   SYN-SENT 149.154.167.41:443 x1 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   итого rcv v4=4484 v6=0
+-- +108s tg4rej=0 v6pk=0
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=5742
+   SYN-SENT 142.252.58.18:9941 x1 rcv=0
+   SYN-SENT 142.252.58.8:7909 x9 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   итого rcv v4=5742 v6=0
+-- +111s tg4rej=0 v6pk=0
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=5742
+   SYN-SENT 142.252.58.18:9941 x1 rcv=0
+   SYN-SENT 142.252.58.8:7909 x9 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   итого rcv v4=5742 v6=0
+-- +114s tg4rej=0 v6pk=3
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=5742
+   SYN-SENT 142.252.58.8:7909 x6 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:7909 x3 rcv=0
+   итого rcv v4=5742 v6=0
+-- +117s tg4rej=0 v6pk=12
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=5742
+   SYN-SENT 142.252.58.8:7909 x7 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:7909 x3 rcv=0
+   итого rcv v4=5742 v6=0
+-- +120s tg4rej=2 v6pk=18
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=5742
+   SYN-SENT 142.252.58.8:7909 x7 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:7909 x3 rcv=0
+   итого rcv v4=5742 v6=0
+-- +123s tg4rej=14 v6pk=73
+   ESTAB [2001:67c:4e8:f002::a]:443 x1 rcv=33394
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 142.252.58.18:9941 x3 rcv=0
+   SYN-SENT 142.252.58.8:7909 x1 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:443 x4 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x2 rcv=0
+   итого rcv v4=6879 v6=33394
+-- +126s tg4rej=15 v6pk=574
+   ESTAB [2001:67c:4e8:f002::a]:443 x5 rcv=550641
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 142.252.58.18:9941 x3 rcv=0
+   SYN-SENT 142.252.58.8:7909 x1 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x2 rcv=0
+   итого rcv v4=6879 v6=550641
+-- +130s tg4rej=15 v6pk=1111
+   ESTAB [2001:67c:4e8:f002::a]:443 x5 rcv=1244057
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 142.252.58.18:9941 x3 rcv=0
+   SYN-SENT 142.252.58.8:7909 x1 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x2 rcv=0
+   итого rcv v4=6879 v6=1244057
+-- +133s tg4rej=16 v6pk=1522
+   ESTAB [2001:67c:4e8:f002::a]:443 x5 rcv=1740672
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 142.252.58.8:7909 x1 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x5 rcv=0
+   итого rcv v4=6879 v6=1740672
+-- +136s tg4rej=16 v6pk=1839
+   ESTAB [2001:67c:4e8:f002::a]:443 x5 rcv=2163437
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x5 rcv=0
+   итого rcv v4=6879 v6=2163437
+-- +139s tg4rej=16 v6pk=1874
+   ESTAB [2001:67c:4e8:f002::a]:443 x6 rcv=2197795
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5448 x5 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x1 rcv=0
+   итого rcv v4=6879 v6=2197795
+-- +142s tg4rej=16 v6pk=1896
+   ESTAB [2001:67c:4e8:f002::a]:443 x6 rcv=2198593
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5448 x5 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x1 rcv=0
+   итого rcv v4=6879 v6=2198593
+-- +145s tg4rej=16 v6pk=1908
+   ESTAB [2001:67c:4e8:f002::a]:443 x6 rcv=2198593
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5448 x5 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x1 rcv=0
+   итого rcv v4=6879 v6=2198593
+-- +148s tg4rej=16 v6pk=1923
+   ESTAB [2001:67c:4e8:f002::a]:443 x6 rcv=2202217
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5448 x5 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x1 rcv=0
+   итого rcv v4=6879 v6=2202217
+-- +151s tg4rej=16 v6pk=1946
+   ESTAB [2001:67c:4e8:f002::a]:443 x6 rcv=2204502
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5448 x5 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x1 rcv=0
+   итого rcv v4=6879 v6=2204502
+-- +154s tg4rej=16 v6pk=1962
+   ESTAB [2001:67c:4e8:f002::a]:443 x6 rcv=2206222
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5448 x5 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x1 rcv=0
+   итого rcv v4=6879 v6=2206222
+-- +157s tg4rej=16 v6pk=2002
+   ESTAB [2001:67c:4e8:f002::a]:443 x6 rcv=2213714
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:7909 x7 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x1 rcv=0
+   итого rcv v4=6879 v6=2213714
+-- +160s tg4rej=16 v6pk=2026
+   ESTAB [2001:67c:4e8:f002::a]:443 x5 rcv=1631228
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:7909 x7 rcv=0
+   итого rcv v4=6879 v6=1631228
+-- +163s tg4rej=16 v6pk=2039
+   ESTAB [2001:67c:4e8:f002::a]:443 x3 rcv=87943
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:7909 x8 rcv=0
+   итого rcv v4=6879 v6=87943
+   LOG [22:23:11] WARP: masque не отвечает (1/3)
+-- +167s tg4rej=16 v6pk=2063
+   ESTAB [2001:67c:4e8:f002::a]:443 x3 rcv=87943
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:7909 x8 rcv=0
+   итого rcv v4=6879 v6=87943
+-- +170s tg4rej=16 v6pk=2097
+   ESTAB [2001:67c:4e8:f002::a]:443 x3 rcv=93193
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:7909 x9 rcv=0
+   итого rcv v4=6879 v6=93193
+   LOG [22:23:18] WARP: masque снова отвечает
+-- +173s tg4rej=16 v6pk=2161
+   ESTAB [2001:67c:4e8:f002::a]:443 x5 rcv=127818
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5448 x5 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:7909 x4 rcv=0
+   итого rcv v4=6879 v6=127818
+-- +176s tg4rej=16 v6pk=2195
+   ESTAB [2001:67c:4e8:f002::a]:443 x5 rcv=133811
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5448 x5 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:7909 x4 rcv=0
+   итого rcv v4=6879 v6=133811
+-- +179s tg4rej=16 v6pk=2215
+   ESTAB [2001:67c:4e8:f002::a]:443 x5 rcv=133900
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5448 x6 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:7909 x3 rcv=0
+   итого rcv v4=6879 v6=133900
+-- +182s tg4rej=16 v6pk=2245
+   ESTAB [2001:67c:4e8:f002::a]:443 x3 rcv=103777
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5448 x6 rcv=0
+   итого rcv v4=6879 v6=103777
+-- +185s tg4rej=16 v6pk=2271
+   ESTAB [2001:67c:4e8:f002::a]:443 x3 rcv=106437
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5448 x6 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:7909 x2 rcv=0
+   итого rcv v4=6879 v6=106437
+-- +188s tg4rej=16 v6pk=2292
+   ESTAB [2001:67c:4e8:f002::a]:443 x3 rcv=106437
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5448 x7 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:7909 x2 rcv=0
+   итого rcv v4=6879 v6=106437
+-- +191s tg4rej=16 v6pk=2320
+   ESTAB [2001:67c:4e8:f002::a]:443 x3 rcv=110087
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5448 x2 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:7909 x7 rcv=0
+   итого rcv v4=6879 v6=110087
+-- +194s tg4rej=16 v6pk=2349
+   ESTAB [2001:67c:4e8:f002::a]:443 x3 rcv=113203
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5448 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:7909 x8 rcv=0
+   итого rcv v4=6879 v6=113203
+-- +197s tg4rej=16 v6pk=2383
+   ESTAB [2001:67c:4e8:f002::a]:443 x3 rcv=118414
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5448 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:7909 x8 rcv=0
+   итого rcv v4=6879 v6=118414
+-- +200s tg4rej=16 v6pk=2413
+   ESTAB [2001:67c:4e8:f002::a]:443 x3 rcv=121945
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5448 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:7909 x8 rcv=0
+   итого rcv v4=6879 v6=121945
+-- +203s tg4rej=16 v6pk=2449
+   ESTAB [2001:67c:4e8:f002::a]:443 x5 rcv=123957
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5448 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:7909 x5 rcv=0
+   итого rcv v4=6879 v6=123957
+-- +207s tg4rej=16 v6pk=2476
+   ESTAB [2001:67c:4e8:f002::a]:443 x6 rcv=124943
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=6879
+   SYN-SENT 142.252.58.18:9941 x3 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x2 rcv=0
+   итого rcv v4=6879 v6=124943

@@ -1,0 +1,36 @@
+github android version v1.0.8 (93fbe9af8110107f44b70dba1ee956a0902f65b6) lua_compat_ver 6
+
+we have 1 user defined desync profile(s) and default low priority profile 0
+we have 0 user defined desync template(s)
+Running as UID=0 GID=3998
+initializing raw sockets bind-fix4=0 bind-fix6=0
+LUA v5.1 LuaJIT 2.1.1756211046 OpenResty
+JIT: ON fold cse dce fwd dse narrow loop abc sink fuse
+opening nfq library handle
+unbinding existing nf_queue handler for AF_INET (if any)
+binding nfnetlink_queue as nf_queue handler for AF_INET
+unbinding existing nf_queue handler for AF_INET6 (if any)
+binding nfnetlink_queue as nf_queue handler for AF_INET6
+binding this socket to queue '209'
+setting copy_packet mode
+vt_port443: 60012 -> :7909 => :443
+vt_port443: 41258 -> :5448 => :443
+vt_port443: 60022 -> :7909 => :443
+vt_port443: 60024 -> :7909 => :443
+vt_port443: 60034 -> :7909 => :443
+vt_port443: 60040 -> :7909 => :443
+vt_port443: 42150 -> :7909 => :443
+vt_port443: 60056 -> :7909 => :443
+vt_port443: 45078 -> :7909 => :443
+vt_port443: 45086 -> :7909 => :443
+vt_port443: 45092 -> :7909 => :443
+vt_port443: 40380 -> :7909 => :443
+vt_port443: 43182 -> :7909 => :443
+vt_port443: 42094 -> :7909 => :443
+vt_port443: 42096 -> :7909 => :443
+vt_port443: 42102 -> :7909 => :443
+vt_port443: 42116 -> :7909 => :443
+TERM received !
+quit requested
+unbinding from queue 209
+closing nfq library handle

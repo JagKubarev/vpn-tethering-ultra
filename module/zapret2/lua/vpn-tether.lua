@@ -74,6 +74,57 @@ function vt_wssize_ramp(ctx, desync)
 	return VERDICT_MODIFY
 end
 
+-- vt_tg6port (warp_tg6_*, свой nfqws2 на очереди 206): Telegram по IPv6 через WARP на российской площадке. У части
+-- аккаунтов приложение после отказа по IPv4 крутит запасные адреса ДЦ — IPv6 ДЦ на портах ретрансляторов (7909, 5448,
+-- 9941 …), а ДЦ отвечает только на 443/80: до [ДЦ]:443 доходило через ~3 мин (05.12, DOM.ru, DME, журнал Telegram).
+-- NAT для IPv6 в ядре Android (GKI) нет — порт меняем сами:
+--   исходящий (raw OUTPUT, до conntrack) к порту не 443/80 -> 443, запоминаем (локальный порт + адрес ДЦ) -> порт;
+--   исходящий SYN на 443/80 — та же пара занята настоящим соединением, запись стираем;
+--   входящий (mangle INPUT, после conntrack) с 443 по записи -> исходный порт.
+-- Основное соединение на этих портах — обычный протокол (стенд 05.12: account0 за 17 с вместо 3 мин), а соединение
+-- загрузок (type 2) — видимо, с шифрованием ретранслятора: ДЦ на 443 отвечал на него -404 (ключ не найден), приложение
+-- сбрасывало ключ ДЦ и делало рукопожатие по кругу (05.12 23:07, 162 раза за 2 мин). По пакетам их не различить,
+-- по ответу — да: код ошибки транспорта — 4 байта (+ длина: 5 Б в abridged, 23:17 — 17 раз), бывает по несколько
+-- подряд одним пакетом (6 × 5 = 30 Б), а первый настоящий ответ ДЦ — от 56 Б (шифрованное сообщение; рукопожатие
+-- от 84). Первый ответ сервера меньше 56 Б (кроме 4 Б — quick ack) — соединение молчит до конца (всё входящее отбрасываем), как без подмены:
+-- приложение по тайм-ауту берёт другой адрес.
+VT_TG6P = VT_TG6P or {}
+function vt_tg6port(ctx, desync)
+	local d = desync.dis
+	local tcp = d.tcp
+	if not tcp or not d.ip6 then return end
+	local sp, dp = tcp.th_sport, tcp.th_dport
+	if sp == 443 then
+		local r = VT_TG6P[dp .. d.ip6.ip6_src]
+		if not r then return end
+		if r.mute then return VERDICT_DROP end
+		local n = #d.payload
+		if not r.data and n > 0 then
+			r.data = true
+			-- 4 Б — quick ack (подтверждение запроса с флагом), не ошибка: ошибка — 5 (abridged) или 8 (intermediate)
+			if n < 56 and n ~= 4 then
+				r.mute = true
+				print("vt_tg6port: :"..dp.." -> :"..r.p.." — первый ответ "..n.." Б (ошибка), соединение молчит")
+				return VERDICT_DROP
+			end
+		end
+		tcp.th_sport = r.p
+		return VERDICT_MODIFY
+	end
+	local k = sp .. d.ip6.ip6_dst
+	if dp == 443 or dp == 80 then
+		if bitand(tcp.th_flags, TH_SYN) ~= 0 then VT_TG6P[k] = nil end
+		return
+	end
+	local r = VT_TG6P[k]
+	if not r or bitand(tcp.th_flags, TH_SYN) ~= 0 then
+		r = { p = dp }
+		VT_TG6P[k] = r
+	end
+	tcp.th_dport = 443
+	return VERDICT_MODIFY
+end
+
 -- vt_ttl (TETHER_TTL_FIX): TTL / hop limit пакета раздачи -> ttl= (64); при пересылке ядро сделает 63, как у
 -- телефона. Ядро Android обычно без iptables-цели TTL (13T, 6.6 GKI — нет), поэтому через очередь, как nfqttl, но:
 -- в очередь идут только пакеты раздачи с TTL не 64 (Windows — 128), из raw PREROUTING последним правилом — пакет

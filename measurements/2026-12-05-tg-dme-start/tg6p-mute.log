@@ -1,0 +1,32 @@
+github android version v1.0.8 (93fbe9af8110107f44b70dba1ee956a0902f65b6) lua_compat_ver 6
+
+we have 1 user defined desync profile(s) and default low priority profile 0
+we have 0 user defined desync template(s)
+Running as UID=0 GID=3998
+initializing raw sockets bind-fix4=0 bind-fix6=0
+LUA v5.1 LuaJIT 2.1.1756211046 OpenResty
+JIT: ON fold cse dce fwd dse narrow loop abc sink fuse
+opening nfq library handle
+unbinding existing nf_queue handler for AF_INET (if any)
+binding nfnetlink_queue as nf_queue handler for AF_INET
+unbinding existing nf_queue handler for AF_INET6 (if any)
+binding nfnetlink_queue as nf_queue handler for AF_INET6
+binding this socket to queue '206'
+setting copy_packet mode
+vt_tg6port: :41648 -> :7909 — первый ответ 5 Б (ошибка), соединение молчит
+vt_tg6port: :41658 -> :7909 — первый ответ 5 Б (ошибка), соединение молчит
+vt_tg6port: :41670 -> :7909 — первый ответ 5 Б (ошибка), соединение молчит
+vt_tg6port: :60796 -> :7909 — первый ответ 5 Б (ошибка), соединение молчит
+vt_tg6port: :60792 -> :7909 — первый ответ 5 Б (ошибка), соединение молчит
+vt_tg6port: :60778 -> :7909 — первый ответ 15 Б (ошибка), соединение молчит
+vt_tg6port: :60808 -> :7909 — первый ответ 15 Б (ошибка), соединение молчит
+vt_tg6port: :60820 -> :7909 — первый ответ 5 Б (ошибка), соединение молчит
+vt_tg6port: :60838 -> :7909 — первый ответ 15 Б (ошибка), соединение молчит
+vt_tg6port: :53964 -> :7909 — первый ответ 15 Б (ошибка), соединение молчит
+vt_tg6port: :60822 -> :7909 — первый ответ 15 Б (ошибка), соединение молчит
+vt_tg6port: :53982 -> :7909 — первый ответ 5 Б (ошибка), соединение молчит
+vt_tg6port: :53968 -> :7909 — первый ответ 5 Б (ошибка), соединение молчит
+vt_tg6port: :54014 -> :7909 — первый ответ 20 Б (ошибка), соединение молчит
+vt_tg6port: :57748 -> :7909 — первый ответ 5 Б (ошибка), соединение молчит
+vt_tg6port: :57736 -> :7909 — первый ответ 5 Б (ошибка), соединение молчит
+vt_tg6port: :54002 -> :7909 — первый ответ 20 Б (ошибка), соединение молчит

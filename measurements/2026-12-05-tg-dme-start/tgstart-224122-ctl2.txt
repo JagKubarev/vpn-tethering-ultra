@@ -1,0 +1,174 @@
+== 22:41:22 старт; WARP: площадка C
+-- +0s tg4rej=96 v6pk=14183 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=21880
+   ESTAB [::ffff:8.8.8.8]:443 x1 rcv=4622
+   SYN-SENT 142.252.58.18:9941 x2 rcv=0
+   SYN-SENT 142.252.58.8:7909 x1 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5222 x1 rcv=0
+   итого rcv v4=4622 v6=21880
+-- +4s tg4rej=100 v6pk=14228 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x3 rcv=22058
+   ESTAB [::ffff:8.8.8.8]:443 x1 rcv=4622
+   SYN-SENT 142.252.58.18:9941 x2 rcv=0
+   SYN-SENT 142.252.58.8:7909 x1 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5222 x2 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x1 rcv=0
+   итого rcv v4=4622 v6=22058
+-- +7s tg4rej=100 v6pk=14238 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x3 rcv=22058
+   ESTAB [::ffff:8.8.8.8]:443 x1 rcv=4622
+   SYN-SENT 142.252.58.18:9941 x2 rcv=0
+   SYN-SENT 142.252.58.8:7909 x1 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5222 x2 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x1 rcv=0
+   итого rcv v4=4622 v6=22058
+-- +10s tg4rej=100 v6pk=14250 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x1 rcv=178
+   ESTAB [::ffff:8.8.8.8]:443 x1 rcv=4622
+   SYN-SENT 142.252.58.18:9941 x2 rcv=0
+   SYN-SENT 142.252.58.8:7909 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5222 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x1 rcv=0
+   итого rcv v4=4622 v6=178
+-- +14s tg4rej=100 v6pk=14253 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x1 rcv=178
+   ESTAB [::ffff:8.8.8.8]:443 x1 rcv=5853
+   SYN-SENT 142.252.58.18:9941 x2 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5222 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x1 rcv=0
+   итого rcv v4=5853 v6=178
+-- +18s tg4rej=100 v6pk=14255 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x1 rcv=178
+   ESTAB [::ffff:8.8.8.8]:443 x1 rcv=5853
+   SYN-SENT 142.252.58.18:9941 x2 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5222 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x1 rcv=0
+   итого rcv v4=5853 v6=178
+-- +21s tg4rej=100 v6pk=14256 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=178
+   ESTAB [::ffff:8.8.8.8]:443 x1 rcv=5853
+   SYN-SENT 142.252.58.18:9941 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5222 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x2 rcv=0
+   итого rcv v4=5853 v6=178
+-- +24s tg4rej=100 v6pk=14275 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x1 rcv=178
+   ESTAB [::ffff:8.8.8.8]:443 x1 rcv=5853
+   SYN-SENT 142.252.58.18:9941 x1 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x1 rcv=0
+   итого rcv v4=5853 v6=178
+-- +28s tg4rej=100 v6pk=14281 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x1 rcv=178
+   ESTAB [::ffff:8.8.8.8]:443 x1 rcv=5853
+   SYN-SENT 142.252.58.18:9941 x2 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x1 rcv=0
+   итого rcv v4=5853 v6=178
+-- +31s tg4rej=101 v6pk=14283 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [::ffff:8.8.8.8]:443 x1 rcv=6855
+   SYN-SENT 142.252.58.18:9941 x2 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x1 rcv=0
+   итого rcv v4=6855 v6=356
+-- +34s tg4rej=101 v6pk=14291 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [::ffff:8.8.8.8]:443 x1 rcv=6855
+   SYN-SENT 142.252.58.18:9941 x2 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x1 rcv=0
+   итого rcv v4=6855 v6=356
+-- +37s tg4rej=101 v6pk=14293 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [::ffff:8.8.8.8]:443 x1 rcv=6855
+   SYN-SENT 142.252.58.18:9941 x1 rcv=0
+   SYN-SENT 172.121.110.75:5448 x2 rcv=0
+   итого rcv v4=6855 v6=356
+-- +40s tg4rej=101 v6pk=14294 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [::ffff:8.8.8.8]:443 x1 rcv=6855
+   SYN-SENT 142.252.58.18:9941 x1 rcv=0
+   SYN-SENT 172.121.110.75:5448 x2 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   итого rcv v4=6855 v6=356
+-- +44s tg4rej=101 v6pk=14294 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [::ffff:8.8.8.8]:443 x1 rcv=6855
+   SYN-SENT 142.252.58.18:9941 x1 rcv=0
+   SYN-SENT 172.121.110.75:5448 x2 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   итого rcv v4=6855 v6=356
+-- +47s tg4rej=101 v6pk=14295 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x3 rcv=457
+   ESTAB [::ffff:8.8.8.8]:443 x1 rcv=7868
+   SYN-SENT 172.121.110.75:5448 x2 rcv=0
+   итого rcv v4=7868 v6=457
+-- +50s tg4rej=101 v6pk=14321 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [::ffff:8.8.8.8]:443 x1 rcv=7868
+   SYN-SENT 172.121.110.75:5448 x3 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   итого rcv v4=7868 v6=356
+-- +53s tg4rej=101 v6pk=14330 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [::ffff:8.8.8.8]:443 x1 rcv=7868
+   SYN-SENT 172.121.110.75:5448 x3 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   итого rcv v4=7868 v6=356
+-- +57s tg4rej=101 v6pk=14330 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [::ffff:8.8.8.8]:443 x1 rcv=7868
+   SYN-SENT 172.121.110.75:5448 x3 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   итого rcv v4=7868 v6=356
+-- +60s tg4rej=101 v6pk=14330 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [::ffff:8.8.8.8]:443 x1 rcv=7868
+   SYN-SENT 172.121.110.75:5448 x3 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   итого rcv v4=7868 v6=356
+-- +64s tg4rej=101 v6pk=14333 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [::ffff:8.8.8.8]:443 x1 rcv=9076
+   SYN-SENT 172.121.110.75:5448 x2 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5448 x1 rcv=0
+   итого rcv v4=9076 v6=356
+-- +67s tg4rej=101 v6pk=14336 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [::ffff:8.8.8.8]:443 x1 rcv=9076
+   SYN-SENT 172.121.110.75:5448 x1 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5448 x1 rcv=0
+   итого rcv v4=9076 v6=356
+-- +70s tg4rej=101 v6pk=14338 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [::ffff:8.8.8.8]:443 x1 rcv=9076
+   SYN-SENT 142.252.58.8:7909 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:7909 x2 rcv=0
+   итого rcv v4=9076 v6=356
+-- +73s tg4rej=101 v6pk=14348 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x3 rcv=457
+   ESTAB [::ffff:8.8.8.8]:443 x1 rcv=9076
+   SYN-SENT 142.252.58.8:7909 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:7909 x2 rcv=0
+   итого rcv v4=9076 v6=457
+-- +77s tg4rej=101 v6pk=14376 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x3 rcv=457
+   ESTAB [::ffff:8.8.8.8]:443 x1 rcv=9076
+   SYN-SENT 142.252.58.8:7909 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:7909 x2 rcv=0
+   итого rcv v4=9076 v6=457
+-- +80s tg4rej=101 v6pk=14407 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [::ffff:8.8.8.8]:443 x1 rcv=10278
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:7909 x3 rcv=0
+   итого rcv v4=10278 v6=356
+== 22:42:46 конец

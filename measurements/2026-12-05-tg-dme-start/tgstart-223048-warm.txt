@@ -1,0 +1,104 @@
+== 22:30:48 старт; WARP: площадка C
+-- +0s tg4rej=13 v6pk=398
+   ESTAB [2001:67c:4e8:f002::a]:443 x1 rcv=178
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=7092
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x4 rcv=0
+   итого rcv v4=7092 v6=178
+-- +3s tg4rej=13 v6pk=403
+   ESTAB [2001:67c:4e8:f002::a]:443 x1 rcv=178
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=7092
+   SYN-SENT 142.252.58.18:9941 x2 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x2 rcv=0
+   итого rcv v4=7092 v6=178
+-- +6s tg4rej=13 v6pk=403
+   ESTAB [2001:67c:4e8:f002::a]:443 x1 rcv=178
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=7092
+   SYN-SENT 142.252.58.18:9941 x3 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x1 rcv=0
+   итого rcv v4=7092 v6=178
+-- +9s tg4rej=13 v6pk=403
+   ESTAB [2001:67c:4e8:f002::a]:443 x1 rcv=178
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=7092
+   SYN-SENT 142.252.58.18:9941 x3 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x1 rcv=0
+   итого rcv v4=7092 v6=178
+-- +12s tg4rej=13 v6pk=406
+   ESTAB [2001:67c:4e8:f002::a]:443 x1 rcv=178
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=7092
+   SYN-SENT 142.252.58.18:9941 x1 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x2 rcv=0
+   итого rcv v4=7092 v6=178
+-- +15s tg4rej=13 v6pk=426
+   ESTAB [2001:67c:4e8:f002::a]:443 x1 rcv=178
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=8120
+   SYN-SENT 172.121.110.75:5448 x2 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x2 rcv=0
+   итого rcv v4=8120 v6=178
+-- +19s tg4rej=13 v6pk=430
+   ESTAB [2001:67c:4e8:f002::a]:443 x1 rcv=178
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=8120
+   SYN-SENT 172.121.110.75:5448 x2 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:9941 x2 rcv=0
+   итого rcv v4=8120 v6=178
+-- +22s tg4rej=13 v6pk=433
+   ESTAB [2001:67c:4e8:f002::a]:443 x1 rcv=178
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=8120
+   SYN-SENT 172.121.110.75:5448 x3 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5448 x1 rcv=0
+   итого rcv v4=8120 v6=178
+-- +25s tg4rej=13 v6pk=438
+   ESTAB [2001:67c:4e8:f002::a]:443 x1 rcv=178
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=8120
+   SYN-SENT 172.121.110.75:5448 x3 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5448 x1 rcv=0
+   итого rcv v4=8120 v6=178
+-- +28s tg4rej=13 v6pk=441
+   ESTAB [2001:67c:4e8:f002::a]:443 x1 rcv=178
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=8120
+   SYN-SENT 172.121.110.75:5448 x2 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5448 x2 rcv=0
+   итого rcv v4=8120 v6=178
+-- +31s tg4rej=13 v6pk=444
+   ESTAB [2001:67c:4e8:f002::a]:443 x1 rcv=178
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=9188
+   SYN-SENT 172.121.110.75:5448 x3 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5448 x1 rcv=0
+   итого rcv v4=9188 v6=178
+-- +34s tg4rej=13 v6pk=446
+   ESTAB [2001:67c:4e8:f002::a]:443 x1 rcv=178
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=9188
+   SYN-SENT 172.121.110.75:5448 x2 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:5448 x1 rcv=0
+   итого rcv v4=9188 v6=178
+-- +37s tg4rej=13 v6pk=453
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=9188
+   SYN-SENT 172.121.110.75:5448 x1 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:7909 x2 rcv=0
+   итого rcv v4=9188 v6=356
+-- +40s tg4rej=13 v6pk=463
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=9188
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:7909 x3 rcv=0
+   итого rcv v4=9188 v6=356
+-- +43s tg4rej=13 v6pk=470
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=9188
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:7909 x3 rcv=0
+   итого rcv v4=9188 v6=356
+== 22:31:34 конец

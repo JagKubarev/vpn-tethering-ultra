@@ -21,7 +21,7 @@ STEALTH_RIVALS=""           # другие включённые модули, к
 # ядре Android обычно нет (13T, 6.6 GKI). В отличие от nfqttl — только такие пакеты и из raw PREROUTING последним
 # правилом: после очереди пакет идёт дальше по mangle/nat/filter, обход, WARP и Opera его видят как обычно
 CHAIN_TTLFIX="VPN_TETHER_TTLFIX"   # raw PREROUTING -i <раздача>
-TTLFIX_QNUM=205                    # наши очереди: 200 nfqws, 202–204 проверки, 205 TTL
+TTLFIX_QNUM=205                    # наши очереди: 200 nfqws, 202–204 проверки, 205 TTL, 206 порт Telegram v6 (warp.sh)
 TTLFIX_PID_FILE=/data/local/tmp/vpn_tether_ttlfix.pid
 TTLFIX_LOG=/data/local/tmp/vpn_tether_ttlfix.log
 TTLFIX_ON=0                        # 1 — nfqws2 TTL запущен и правила стоят

@@ -98,7 +98,7 @@ handle_change() {
         # без отметки шла через 21 с, на медленной новой сети признала живой гео молчащим. Отметка — минута тишины
         dns_route_changed
         # «TCP напрямую мёртв» — вердикт прошлой сети: здесь проверить заново
-        warp_td_off "сменилась сеть"; WARP_TD_LAST=0; WARP_TD_HITS=0
+        warp_td_off "сменилась сеть"; WARP_TD_LAST=0; WARP_TD_HITS=0; WARP_TD_LNOTE=""
         flush_conntrack
         $ip route flush cache 2>/dev/null || true
         ndc resolver flushdefaultif 2>/dev/null || true

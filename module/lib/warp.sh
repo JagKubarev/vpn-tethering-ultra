@@ -1564,6 +1564,16 @@ WARP_TG6_ON=""                # uid, для которых стоит; пуст�
 WARP_TG6_UIDS=""              # кому нужно по последнему расчёту
 WARP_TG6_TS=0                 # расчёт — раз в 30 с (uid меняются при переустановке)
 WARP_TG6_BROKEN=0             # ядро не приняло правило по uid — до перезапуска демона не пробуем
+# Подмена порта (05.12): часть аккаунтов Telegram крутит IPv6 ДЦ на портах ретрансляторов (7909, 5448 …), ДЦ отвечает
+# только на 443/80 — до 443 доходило через ~3 мин. NAT v6 в ядре нет: свой nfqws2 (vt_tg6port в vpn-tether.lua)
+# меняет порт на 443 и обратно. Исходящие — raw OUTPUT (до conntrack), входящие с 443 — mangle INPUT (после).
+WARP_TG6P_QNUM=206
+WARP_TG6P_PID_FILE=/data/local/tmp/vpn_tether_tg6p.pid
+WARP_TG6P_LOG=/data/local/tmp/vpn_tether_tg6p.log
+CHAIN_WARP_TG6P="VPN_WARP_TG6P"     # raw OUTPUT (v6): в очередь исходящие Telegram к его сетям
+CHAIN_WARP_TG6PI="VPN_WARP_TG6PI"   # mangle INPUT (v6): в очередь ответы его сетей с 443
+WARP_TG6P_FAIL=0                    # 1 — не встала (до снятия режима не пробуем)
+WARP_TG6P_DIED=0                    # сколько раз nfqws2 умирал после старта за время режима (3 — бросаем: FAIL)
 
 warp_tg6_nets() { tr -d '\r' < "$MODULE_DIR/warp/telegram.txt" 2>/dev/null | grep -E '^[0-9a-f]+:'; }
 # IPv4 ДЦ — строки до ретрансляторов: на них RST нельзя (см. выше)
@@ -1572,7 +1582,9 @@ warp_tg_dc4() { tr -d '\r' < "$MODULE_DIR/warp/telegram.txt" 2>/dev/null | sed '
 # Telegram этого uid идёт в голый WARP, а не через свой сервер после WARP
 warp_tg6_bare() {
     [ -n "$WARP_CHAIN" ] || return 0
-    [ "$(warp_chain_skip_tg)" = 1 ] && return 0
+    # сам ключ, а не warp_chain_skip_tg: та на российской площадке — 0 (раздача через сервер), а IPv6 телефона
+    # (правило 2969 по uid, раньше цепочки) идёт в голый WARP и без uid в WARP_CHAIN_SKIP (ревью 05.12)
+    [ "$WARP_CHAIN_SKIP_TG" = 1 ] && [ "$WARP_TELEGRAM" = 1 ] && return 0
     case " $WARP_CH_SKIP_UIDS " in *" $1 "*) return 0 ;; esac
     # свой сервер не поднят: при «только свой сервер» (блок 2) Telegram упирается в запрет — так и должно быть
     [ "$WARP_CH_STATE" != up ] && [ "$WARP_BLK_LVL" != 2 ]
@@ -1580,7 +1592,10 @@ warp_tg6_bare() {
 
 warp_tg6_want() {   # uid клиентов Telegram, которым нужен IPv6 через WARP; пусто — не нужен
     local p u out=""
-    [ "$WARP_RT_ON" = 1 ] && [ "$WARP_CF" = 1 ] && warp_colo_ru || return 0
+    # площадка работающего туннеля (WARP_COLO_UP), а не последней проверки: неудачная проверка обнуляет WARP_COLO —
+    # режим снимался «площадка ?» и через полминуты ставился снова, Telegram дважды рвали (05.12 21:34, DOM.ru, DME)
+    [ "$WARP_RT_ON" = 1 ] && [ "$WARP_CF" = 1 ] || return 0
+    case "$WARP_RU_COLOS" in *" $WARP_COLO_UP "*) ;; *) return 0 ;; esac
     $ip -6 addr show dev $WARP_IF scope global 2>/dev/null | grep -q inet6 || return 0
     for p in $(warp_tg_pkgs); do
         u=$(pkg_uid "$p")
@@ -1591,9 +1606,81 @@ warp_tg6_want() {   # uid клиентов Telegram, которым нужен I
     echo "${out# }"
 }
 
-warp_tg6_off() {   # причина («-» — молча) [force — снять и без флага: хвост убитого демона]
+warp_tg6p_pid() {
+    local p
+    p=$(cat "$WARP_TG6P_PID_FILE" 2>/dev/null)
+    [ -n "$p" ] && kill -0 "$p" 2>/dev/null || return 1
+    case "$(tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null)" in *"--qnum=$WARP_TG6P_QNUM "*) echo "$p" ;; *) return 1 ;; esac
+}
+warp_tg6p_unhook() {
+    local _n=0
+    while [ $_n -lt 8 ] && $ip6tables -t raw -D OUTPUT -j "$CHAIN_WARP_TG6P" 2>/dev/null; do _n=$((_n + 1)); done
+    _n=0; while [ $_n -lt 8 ] && $ip6tables -t mangle -D INPUT -j "$CHAIN_WARP_TG6PI" 2>/dev/null; do _n=$((_n + 1)); done
+    $ip6tables -t raw -F "$CHAIN_WARP_TG6P" 2>/dev/null; $ip6tables -t raw -X "$CHAIN_WARP_TG6P" 2>/dev/null
+    $ip6tables -t mangle -F "$CHAIN_WARP_TG6PI" 2>/dev/null; $ip6tables -t mangle -X "$CHAIN_WARP_TG6PI" 2>/dev/null
+}
+warp_tg6p_stop() {
+    local p
+    warp_tg6p_unhook
+    p=$(warp_tg6p_pid) && kill "$p" 2>/dev/null
+    # и от убитого демона (pid-файл мог пропасть)
+    for p in $(pgrep -f "nfqws2.*--qnum=$WARP_TG6P_QNUM " 2>/dev/null); do kill "$p" 2>/dev/null; done
+    rm -f "$WARP_TG6P_PID_FILE"
+}
+# хуки — только если nfqws2 жив: очередь без читателя с --queue-bypass пропустит пакеты как есть, но и толку нет
+warp_tg6p_start() {   # uid
+    local p u n
+    [ -n "$NFQWS2_BIN" ] && [ -f "$ZAPRET2_DIR/lua/vpn-tether.lua" ] || return 1
+    if ! p=$(warp_tg6p_pid); then
+        # pid-файл есть, а процесса нет — умер сам (warp_tg6p_stop файл убирает): в лог с причиной, после 3-го раза
+        # не поднимаем (иначе молча заново каждые полминуты, ревью 05.12)
+        if [ -s "$WARP_TG6P_PID_FILE" ]; then
+            WARP_TG6P_DIED=$((WARP_TG6P_DIED + 1))
+            log "WARNING: WARP: nfqws2 подмены порта Telegram (очередь $WARP_TG6P_QNUM) завершился сам, $WARP_TG6P_DIED-й раз: $(tail -n 2 "$WARP_TG6P_LOG" 2>/dev/null | tr '\n' ' ' | cut -c1-160)"
+            rm -f "$WARP_TG6P_PID_FILE"
+            [ "$WARP_TG6P_DIED" -ge 3 ] && return 1
+        fi
+        # журнал — с прошлыми запусками (причина падения), но не больше 256 КБ
+        [ -n "$(find "$WARP_TG6P_LOG" -size +256k 2>/dev/null)" ] && : > "$WARP_TG6P_LOG"
+        echo "=== $(date '+%F %T') старт (uid $1)" >> "$WARP_TG6P_LOG"
+        "$NFQWS2_BIN" --qnum=$WARP_TG6P_QNUM --uid=0:3998 --lua-init=@"$ZAPRET2_DIR/lua/zapret-lib.lua" \
+            --lua-init=@"$ZAPRET2_DIR/lua/vpn-tether.lua" --in-range=a --out-range=a --payload=all \
+            --lua-desync=vt_tg6port >> "$WARP_TG6P_LOG" 2>&1 &
+        p=$!
+        sleep 0.5
+        if ! kill -0 "$p" 2>/dev/null; then
+            log "WARNING: WARP: Telegram по IPv6 — nfqws2 для подмены порта не запустился: $(tail -n 2 "$WARP_TG6P_LOG" 2>/dev/null | tr '\n' ' ' | cut -c1-160)"
+            return 1
+        fi
+        echo "$p" > "$WARP_TG6P_PID_FILE"
+    fi
+    warp_tg6p_unhook
+    $ip6tables -t raw -N "$CHAIN_WARP_TG6P" 2>/dev/null
+    $ip6tables -t mangle -N "$CHAIN_WARP_TG6PI" 2>/dev/null
+    for n in $(warp_tg6_nets); do
+        for u in $1; do
+            # не 443/80 — подменить; SYN на 443/80 — стереть запись той же пары (порт занят настоящим соединением)
+            $ip6tables -t raw -A "$CHAIN_WARP_TG6P" -p tcp -m owner --uid-owner "$u" -d "$n" -m multiport ! --dports 80,443 \
+                -j NFQUEUE --queue-num $WARP_TG6P_QNUM --queue-bypass 2>/dev/null || return 1
+            $ip6tables -t raw -A "$CHAIN_WARP_TG6P" -p tcp --syn -m owner --uid-owner "$u" -d "$n" \
+                -j NFQUEUE --queue-num $WARP_TG6P_QNUM --queue-bypass 2>/dev/null
+        done
+        $ip6tables -t mangle -A "$CHAIN_WARP_TG6PI" -p tcp -s "$n" --sport 443 \
+            -j NFQUEUE --queue-num $WARP_TG6P_QNUM --queue-bypass 2>/dev/null
+    done
+    $ip6tables -t raw -I OUTPUT 1 -j "$CHAIN_WARP_TG6P" 2>/dev/null && \
+        $ip6tables -t mangle -I INPUT 1 -j "$CHAIN_WARP_TG6PI" 2>/dev/null
+}
+warp_tg6p_ok() {   # стоит, или не встаёт (нет nfqws2, ядро не приняло) — тогда не чинить каждые полминуты
+    [ "$WARP_TG6P_FAIL" = 1 ] && return 0
+    warp_tg6p_pid >/dev/null && $ip6tables -t raw -C OUTPUT -j "$CHAIN_WARP_TG6P" 2>/dev/null && \
+        $ip6tables -t mangle -C INPUT -j "$CHAIN_WARP_TG6PI" 2>/dev/null
+}
+
+warp_tg6_off() {   # причина («-» — молча) [force — снять и без флага: хвост убитого демона] [keep — nfqws2 не трогать]
     local _n=0 u n was="$WARP_TG6_ON"
     [ -n "$was" ] || [ "$2" = force ] || return 0
+    [ "$3" = keep ] || { warp_tg6p_stop; WARP_TG6P_FAIL=0; WARP_TG6P_DIED=0; }
     while [ $_n -lt 256 ] && $ip -6 rule del pref $WARP_TG6_PREF 2>/dev/null; do _n=$((_n + 1)); done
     for u in $was; do
         for n in $(warp_tg6_nets); do $ip6tables -D "$CHAIN_WARP_V6" -m owner --uid-owner "$u" -d "$n" -j RETURN 2>/dev/null; done
@@ -1607,8 +1694,8 @@ warp_tg6_off() {   # причина («-» — молча) [force — снять
 }
 
 warp_tg6_set() {   # uid
-    local u n k ok=1 was="$WARP_TG6_ON"
-    warp_tg6_off - force
+    local u n k ok=1 was="$WARP_TG6_ON" pn=""
+    warp_tg6_off - force keep
     # маршрут — первым и с проверкой: ядро без uidrange (до 4.10, MT6580 на 3.18) правило не примет, а пропуск ниже
     # пустил бы IPv6 Telegram мимо WARP напрямую (ревью 03.12)
     for n in $(warp_tg6_nets); do
@@ -1630,11 +1717,18 @@ warp_tg6_set() {   # uid
     $iptables -I OUTPUT 1 -j "$CHAIN_WARP_TG4"
     $ip addr add $WARP_TG6_ADDR/32 dev $WARP_IF scope host 2>/dev/null
     WARP_TG6_ON="$1"
+    if [ "$WARP_TG6P_FAIL" != 1 ]; then
+        if warp_tg6p_start "$1"; then pn=", IPv6 на портах ретрансляторов — на 443"
+        else
+            warp_tg6p_stop; WARP_TG6P_FAIL=1
+            [ -n "$NFQWS2_BIN" ] && log "WARNING: WARP: Telegram по IPv6 — подмена порта не встала (очередь $WARP_TG6P_QNUM), часть аккаунтов будет подключаться дольше"
+        fi
+    fi
     # починка (цепочку v6 пересобрал warp_routes_apply, warp0 переподнят) — молча
     [ "$was" = "$1" ] && return 0
     # висящие на IPv4 — закрыть: приложение переподключится сразу и уже с IPv6
     k=$(warp_kill_each "" "$1" "")
-    log "WARP: российская площадка ($WARP_COLO) — Telegram по IPv6 через WARP (uid $1), IPv4 к его ДЦ — сразу отказ; закрыто соединений: ${k:-0}"
+    log "WARP: российская площадка ($WARP_COLO_UP) — Telegram по IPv6 через WARP (uid $1), IPv4 к его ДЦ — сразу отказ$pn; закрыто соединений: ${k:-0}"
 }
 
 # Из цикла, пока туннель поднят
@@ -1644,14 +1738,14 @@ warp_tg6_reconcile() {
     now=$(date +%s)
     if [ $((now - WARP_TG6_TS)) -ge 30 ]; then WARP_TG6_UIDS=$(warp_tg6_want); WARP_TG6_TS=$now; fi
     if [ -z "$WARP_TG6_UIDS" ]; then
-        [ -n "$WARP_TG6_ON" ] && warp_tg6_off "не нужен: площадка ${WARP_COLO:-?}$([ "$WARP_CH_STATE" = up ] && echo ', свой сервер поднят')"
+        [ -n "$WARP_TG6_ON" ] && warp_tg6_off "не нужен: площадка ${WARP_COLO_UP:-?}$([ "$WARP_CH_STATE" = up ] && echo ', свой сервер поднят')"
         return 0
     fi
     # стоит и цело — ничего: цепочку v6 пересобирает warp_routes_apply, правила OUTPUT мог перетряхнуть netd
     n6=$(warp_tg6_nets | head -n 1)
     [ "$WARP_TG6_UIDS" = "$WARP_TG6_ON" ] && \
         $ip6tables -C "$CHAIN_WARP_V6" -m owner --uid-owner "${WARP_TG6_ON%% *}" -d "$n6" -j RETURN 2>/dev/null && \
-        $iptables -C OUTPUT -j "$CHAIN_WARP_TG4" 2>/dev/null && \
+        $iptables -C OUTPUT -j "$CHAIN_WARP_TG4" 2>/dev/null && warp_tg6p_ok && \
         $ip -4 addr show dev $WARP_IF 2>/dev/null | grep -q " $WARP_TG6_ADDR/" && return 0
     warp_tg6_set "$WARP_TG6_UIDS"
 }
@@ -1689,6 +1783,15 @@ WARP_TD_TS=0               # с какого времени включён
 WARP_TD_Y=0                # последняя проба: Яндекс по TLS ответил
 WARP_TD_F=0                # последняя проба: ответил хоть один зарубежный
 WARP_WL_SEEN=0             # белые списки, WARP возит, а WARP_WL=0 — подсказка в WebUI
+WARP_TD_LNOTE=""           # итог последней записанной в лог проверки (одинаковые подряд не пишем)
+
+# в лог — итог проверки, пока режим не включён; тот же итог подряд не повторяем. 04.12 DOM.ru-8487: DNS в откате
+# 4 мин, режим не включился, а почему (ответил ли кто напрямую, возил ли WARP) — по логу не понять
+warp_td_note() {   # признак текст
+    [ "$1" = "$WARP_TD_LNOTE" ] && return 0
+    WARP_TD_LNOTE="$1"
+    log "WARP: проверка «TCP мёртв / белые списки»: Яндекс $([ "$WARP_TD_Y" = 1 ] && echo отвечает || echo молчит), зарубежные :80 $([ "$WARP_TD_F" = 1 ] && echo отвечают || echo молчат) — $2"
+}
 
 warp_td_probe() {   # мимо туннеля, обхода и AdGuard пять адресов параллельно (до ~3 с) -> WARP_TD_Y, WARP_TD_F
     local f a p ps=""
@@ -1713,7 +1816,7 @@ warp_td_usable() { [ "$WARP_STATE" = up ] && { [ "$WARP_BLK_LVL" != 2 ] || [ "$W
 warp_td_name() { if [ "$WARP_TD_WHY" = wl ]; then echo "белые списки"; else echo "TCP напрямую мёртв"; fi; }
 
 warp_td_on() {   # причина: tcp | wl
-    WARP_TD=1; WARP_TD_WHY="$1"; WARP_TD_TS=$(date +%s); WARP_TD_HITS=0; WARP_TD_OKS=0; WARP_TD_WDOWN=0; WARP_WL_SEEN=0
+    WARP_TD=1; WARP_TD_WHY="$1"; WARP_TD_TS=$(date +%s); WARP_TD_HITS=0; WARP_TD_LNOTE=""; WARP_TD_OKS=0; WARP_TD_WDOWN=0; WARP_WL_SEEN=0
     WARP_ALL_PHONE=1; WARP_ALL_TETHER=1
     WARP_APP_TS=0              # исключения «весь трафик» — пересчитать сразу
     if [ "$1" = wl ]; then
@@ -1755,7 +1858,7 @@ warp_td_check() {
     [ -n "$LAST_WAN_IFACE" ] || return 0
     # дешёвое — первым: DoH отвечает и списков не видно — TCP жив
     if [ "$WARP_TD" != 1 ] && [ "$DNS_DEGRADED" != 1 ] && [ "$DNS_NONET" != 1 ] && [ "$ZAPRET_WL" != 1 ]; then
-        WARP_TD_HITS=0; WARP_WL_SEEN=0; return 0
+        WARP_TD_HITS=0; WARP_WL_SEEN=0; WARP_TD_LNOTE=""; return 0
     fi
     [ "$LAST_WAN_IFACE" != "$WARP_TD_WAN" ] && { WARP_TD_WAN="$LAST_WAN_IFACE"; WARP_TD_LAST=0; WARP_TD_HITS=0; WARP_WL_SEEN=0; }
     now=$(date +%s)
@@ -1798,12 +1901,25 @@ warp_td_check() {
         fi
     fi
     [ "$cand" = wl ] || WARP_WL_SEEN=0
-    [ -n "$cand" ] || { WARP_TD_HITS=0; return 0; }
+    if [ -z "$cand" ]; then
+        WARP_TD_HITS=0
+        if [ "$WARP_TD_F" = 1 ]; then warp_td_note "f" "напрямую TCP жив, режим не нужен"
+        else warp_td_note "n" "напрямую TCP мёртв, но режим выключен (WARP_TCPDEAD=$WARP_TCPDEAD)"
+        fi
+        return 0
+    fi
     # WARP поднят и возит (проверка через warp0 — TCP к 1.1.1.1 внутри туннеля)
-    if ! warp_td_usable || ! warp_probe; then WARP_TD_HITS=0; WARP_WL_SEEN=0; return 0; fi
+    if ! warp_td_usable; then
+        warp_td_note "$cand-down" "но WARP не возит (туннель: ${WARP_STATE:-нет}$([ "$WARP_BLK_LVL" = 2 ] && echo ", свой сервер: ${WARP_CH_STATE:-нет}")) — режим не включаю"
+        WARP_TD_HITS=0; WARP_WL_SEEN=0; return 0
+    fi
+    if ! warp_probe; then
+        warp_td_note "$cand-probe" "но проверка через туннель не прошла ($WARP_PROBE_NOTE) — режим не включаю"
+        WARP_TD_HITS=0; WARP_WL_SEEN=0; return 0
+    fi
     [ "$cand" = "$WARP_TD_CAND" ] || { WARP_TD_CAND="$cand"; WARP_TD_HITS=0; }
     WARP_TD_HITS=$((WARP_TD_HITS + 1))
-    [ "$WARP_TD_HITS" -ge 2 ] || return 0
+    [ "$WARP_TD_HITS" -ge 2 ] || { warp_td_note "$cand-1" "WARP возит — 1-я проверка из 2"; return 0; }
     if [ "$cand" = wl ] && [ "$WARP_WL" = 0 ]; then
         [ "$WARP_WL_SEEN" = 1 ] || { log "WARP: похоже на белые списки оператора, а WARP работает — всё через WARP выключено в настройках (WARP_WL=0), подсказка в WebUI"; WARP_WL_SEEN=1; phone_status_refresh; }
         return 0
@@ -1884,8 +2000,14 @@ warp_block_set() {   # 0 | 1 | 2
 # отвечает: при WARP_STRICT=2 иначе и эти приложения упирались бы в запрет, хотя WARP жив. WARP упал — его таблица
 # пуста, и дальше как у всех: при WARP_STRICT 1/2 — запрет (2978/2981). Только IPv4 — как и правило цепочки
 # Сети Telegram мимо своего сервера (WARP_CHAIN_SKIP_TG): по адресу — и для раздачи, у которой нет uid. 26.11 вечером
-# через свой сервер 0,2–7,5 Мбит/с и ~600 мс до Telegram, через WARP — 11–18 Мбит/с и ~230 мс
-warp_chain_skip_tg() { [ "$WARP_CHAIN_SKIP_TG" = 1 ] && [ "$WARP_TELEGRAM" = 1 ] && echo 1 || echo 0; }
+# через свой сервер 0,2–7,5 Мбит/с и ~600 мс до Telegram, через WARP — 11–18 Мбит/с и ~230 мс.
+# На российской площадке — нет: там Cloudflare режет Telegram по IPv4, а у раздачи IPv6 нет (05.12 23:34, DOM.ru, DME:
+# Telegram на втором телефоне — SYN к ДЦ через warp0 без ответа; правила сняли — через свой сервер ожил за 20 с).
+# Telegram телефона из WARP_CHAIN_SKIP остаётся мимо по uid — у него IPv6 (warp_tg6_*)
+warp_chain_skip_tg() {
+    case "$WARP_RU_COLOS" in *" $WARP_COLO_UP "*) echo 0; return ;; esac
+    [ "$WARP_CHAIN_SKIP_TG" = 1 ] && [ "$WARP_TELEGRAM" = 1 ] && echo 1 || echo 0
+}
 warp_tg4() { tr -d '\r' < "$MODULE_DIR/warp/telegram.txt" 2>/dev/null | grep -E '^[0-9]+\.'; }
 
 warp_chain_skip_uids() {
@@ -2035,7 +2157,7 @@ warp_chain_up() {
 
 # Из warp_reconcile, пока WARP поднят
 warp_chain_reconcile() {
-    local now n
+    local now n o t
     if [ -z "$WARP_CHAIN" ]; then
         [ "$WARP_CH_STATE" = off ] || warp_chain_down "выключено"
         # свой сервер выключили в настройках (reload уже снял цепочку и поставил off) — правила мимо него тоже
@@ -2061,7 +2183,15 @@ warp_chain_reconcile() {
     if [ -z "$WARP_CH_SKIP_ON" ] || [ "${WARP_CH_SKIP_ON%|*}" != "$WARP_CHAIN_SKIP|$(warp_chain_skip_tg)" ] || \
        [ $((now - WARP_CH_SKIP_TS)) -ge 30 ]; then
         n=$(warp_chain_skip_uids); WARP_CH_SKIP_TS=$now
-        [ "$WARP_CH_SKIP_ON" = "$WARP_CHAIN_SKIP|$(warp_chain_skip_tg)|$n" ] || warp_chain_skip_set "$n"
+        o="${WARP_CH_SKIP_ON%|*}"; t=$(warp_chain_skip_tg)
+        [ "$WARP_CH_SKIP_ON" = "$WARP_CHAIN_SKIP|$t|$n" ] || warp_chain_skip_set "$n"
+        # сети Telegram мимо сервера включились или снялись сами (сменилась площадка): открытое к ним раздачей и
+        # телефоном шло другим путём — закрыть, иначе висело бы до тайм-аута
+        if [ -n "$o" ] && [ "${o##*|}" != "$t" ] && [ "$WARP_CH_STATE" = up ]; then
+            o=$(warp_drop_tether_ct "$(warp_tg4)")
+            warp_kill_sockets "Telegram мимо своего сервера" "$(warp_tg4)" -
+            log "WARP: площадка ${WARP_COLO_UP:-?} — сети Telegram $([ "$t" = 1 ] && echo 'мимо своего сервера' || echo 'через свой сервер (на российской площадке Telegram по IPv4 режется)'); закрыто соединений раздачи к Telegram: ${o:-0}"
+        fi
     fi
     case "$WARP_CH_STATE" in
         off) warp_chain_up ;;

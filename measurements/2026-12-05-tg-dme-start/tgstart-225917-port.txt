@@ -1,0 +1,150 @@
+== 22:59:17 старт; WARP: площадка C
+-- +1s tg4rej=203 v6pk=26638 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x3 rcv=41145
+   ESTAB [2001:67c:4e8:f002::a]:7909 x4 rcv=2883174
+   ESTAB [2001:b28:f23f:f005::a]:443 x7 rcv=3484079
+   ESTAB [2001:b28:f23f:f005::a]:7909 x1 rcv=335218
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=4535
+   SYN-SENT 142.252.58.8:7909 x5 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   итого rcv v4=4535 v6=6743616
+-- +6s tg4rej=240 v6pk=31031 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x5 rcv=41501
+   ESTAB [2001:67c:4e8:f002::a]:7909 x4 rcv=2883174
+   ESTAB [2001:b28:f23f:f005::a]:443 x7 rcv=3484079
+   ESTAB [2001:b28:f23f:f005::a]:7909 x1 rcv=493656
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=4535
+   SYN-SENT 142.252.58.8:7909 x6 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   итого rcv v4=4535 v6=6902410
+-- +9s tg4rej=240 v6pk=31031 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [2001:67c:4e8:f002::a]:7909 x4 rcv=2883174
+   ESTAB [2001:b28:f23f:f005::a]:443 x7 rcv=3484079
+   ESTAB [2001:b28:f23f:f005::a]:7909 x1 rcv=493656
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=4535
+   SYN-SENT 142.252.58.8:7909 x6 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   итого rcv v4=4535 v6=6861265
+-- +13s tg4rej=240 v6pk=31031 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [2001:67c:4e8:f002::a]:7909 x6 rcv=3955144
+   ESTAB [2001:b28:f23f:f005::a]:443 x7 rcv=3484079
+   ESTAB [2001:b28:f23f:f005::a]:7909 x1 rcv=493656
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=4535
+   SYN-SENT 142.252.58.8:7909 x4 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:443 x1 rcv=0
+   итого rcv v4=4535 v6=7933235
+-- +16s tg4rej=240 v6pk=32030 v6rst=0 ui=
+   ESTAB [2001:67c:4e8:f002::a]:443 x3 rcv=457
+   ESTAB [2001:67c:4e8:f002::a]:7909 x7 rcv=4505489
+   ESTAB [2001:b28:f23f:f005::a]:443 x7 rcv=3484079
+   ESTAB [2001:b28:f23f:f005::a]:7909 x1 rcv=493656
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=5629
+   SYN-SENT 142.252.58.8:7909 x3 rcv=0
+   итого rcv v4=5629 v6=8483681
+-- +19s tg4rej=240 v6pk=32176 v6rst=0 ui="Telegram"
+   ESTAB [2001:67c:4e8:f002::a]:443 x3 rcv=356
+   ESTAB [2001:67c:4e8:f002::a]:7909 x8 rcv=4525011
+   ESTAB [2001:b28:f23f:f005::a]:443 x7 rcv=3484079
+   ESTAB [2001:b28:f23f:f005::a]:7909 x1 rcv=493656
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=5629
+   SYN-SENT 142.252.58.8:7909 x2 rcv=0
+   итого rcv v4=5629 v6=8503102
+-- +24s tg4rej=240 v6pk=32301 v6rst=0 ui="Telegram"
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [2001:67c:4e8:f002::a]:7909 x8 rcv=5371840
+   ESTAB [2001:b28:f23f:f005::a]:443 x7 rcv=3484079
+   ESTAB [2001:b28:f23f:f005::a]:7909 x1 rcv=493656
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=5629
+   SYN-SENT 142.252.58.8:7909 x1 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   итого rcv v4=5629 v6=9349931
+-- +27s tg4rej=240 v6pk=32899 v6rst=0 ui="Telegram"
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [2001:67c:4e8:f002::a]:7909 x4 rcv=2772205
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=5629
+   SYN-SENT 142.252.58.18:9941 x6 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   итого rcv v4=5629 v6=2772561
+-- +32s tg4rej=240 v6pk=33105 v6rst=0 ui="Telegram"
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [2001:67c:4e8:f002::a]:7909 x4 rcv=2777101
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=5629
+   SYN-SENT 142.252.58.18:9941 x6 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   итого rcv v4=5629 v6=2777457
+-- +37s tg4rej=240 v6pk=33124 v6rst=0 ui="Telegram"
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [2001:67c:4e8:f002::a]:7909 x4 rcv=3054290
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=5629
+   SYN-SENT 142.252.58.18:9941 x6 rcv=0
+   итого rcv v4=5629 v6=3054646
+-- +43s tg4rej=240 v6pk=33357 v6rst=0 ui="Telegram"
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [2001:67c:4e8:f002::a]:7909 x4 rcv=3383149
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=5629
+   SYN-SENT 142.252.58.18:9941 x4 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   итого rcv v4=5629 v6=3383505
+-- +48s tg4rej=240 v6pk=33734 v6rst=0 ui="Telegram"
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [2001:67c:4e8:f002::a]:7909 x4 rcv=3795938
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=5629
+   SYN-SENT 142.252.58.18:9941 x5 rcv=0
+   SYN-SENT 142.252.58.8:7909 x1 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   итого rcv v4=5629 v6=3796294
+-- +54s tg4rej=240 v6pk=33990 v6rst=0 ui="Telegram"
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [2001:67c:4e8:f002::a]:7909 x4 rcv=4252735
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=5629
+   SYN-SENT 142.252.58.18:9941 x3 rcv=0
+   SYN-SENT 172.121.110.75:5448 x3 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   итого rcv v4=5629 v6=4253091
+-- +58s tg4rej=240 v6pk=34266 v6rst=0 ui="Telegram"
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [2001:67c:4e8:f002::a]:7909 x4 rcv=4290224
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=5629
+   SYN-SENT 142.252.58.18:9941 x1 rcv=0
+   SYN-SENT 172.121.110.75:5448 x4 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   итого rcv v4=5629 v6=4290580
+-- +64s tg4rej=240 v6pk=34309 v6rst=0 ui="Telegram"
+   ESTAB [2001:67c:4e8:f002::a]:443 x2 rcv=356
+   ESTAB [2001:67c:4e8:f002::a]:7909 x4 rcv=4420870
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=5629
+   SYN-SENT 172.121.110.75:5448 x3 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   итого rcv v4=5629 v6=4421226
+-- +68s tg4rej=240 v6pk=34398 v6rst=0 ui="Telegram"
+   ESTAB [2001:67c:4e8:f002::a]:443 x3 rcv=356
+   ESTAB [2001:67c:4e8:f002::a]:7909 x4 rcv=4422035
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=5629
+   SYN-SENT 172.121.110.75:5448 x2 rcv=0
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   SYN-SENT [2001:67c:4e8:f002::a]:7909 x1 rcv=0
+   итого rcv v4=5629 v6=4422391
+-- +72s tg4rej=240 v6pk=34435 v6rst=0 ui="Telegram"
+   ESTAB [2001:67c:4e8:f002::a]:443 x3 rcv=534
+   ESTAB [2001:67c:4e8:f002::a]:7909 x9 rcv=4579611
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=5629
+   SYN-SENT 194.221.250.50:443 x1 rcv=0
+   итого rcv v4=5629 v6=4580145
+-- +75s tg4rej=240 v6pk=34596 v6rst=0 ui="Telegram"
+   ESTAB [2001:67c:4e8:f002::a]:443 x4 rcv=635
+   ESTAB [2001:67c:4e8:f002::a]:7909 x9 rcv=4877501
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=5629
+   итого rcv v4=5629 v6=4878136
+-- +80s tg4rej=240 v6pk=34781 v6rst=0 ui="Telegram"
+   ESTAB [2001:67c:4e8:f002::a]:443 x4 rcv=635
+   ESTAB [2001:67c:4e8:f002::a]:7909 x9 rcv=4879995
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=5629
+   итого rcv v4=5629 v6=4880630
+-- +83s tg4rej=240 v6pk=34800 v6rst=0 ui="Telegram"
+   ESTAB [2001:67c:4e8:f002::a]:443 x4 rcv=635
+   ESTAB [2001:67c:4e8:f002::a]:7909 x9 rcv=4885448
+   ESTAB [::ffff:8.8.4.4]:443 x1 rcv=5629
+   итого rcv v4=5629 v6=4886083
+== 23:00:45 конец

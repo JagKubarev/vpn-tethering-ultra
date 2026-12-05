@@ -850,13 +850,14 @@ apply_state() {
 # Чужая очередь NFQUEUE в mangle (07.11: модуль nfqttl у юзера, OnePlus 6T). Его программа
 # получает каждый пакет, а TCP выбрасывает и шлёт своей копией через raw-сокет от root:
 # обход её не видит (nfqws пропускает root), метки Opera и WARP теряются, IPv6 он режет.
-# Ищем по правилам, а не по имени модуля; наши очереди — 200 (nfqws), 202–204 (проверки), 205 (TTL раздачи, raw).
+# Ищем по правилам, а не по имени модуля; наши очереди — 200 (nfqws), 202–204 (проверки), 205 (TTL раздачи, raw),
+# 206 (порт Telegram по IPv6, warp_tg6p_*).
 NFQ_RIVALS=""
 NFQ_RIVALS_LOGGED="-"
 nfq_rivals_check() {
     local x c q d n out=""
     for x in $({ $iptables -t mangle -S 2>/dev/null; $ip6tables -t mangle -S 2>/dev/null; } | \
-            grep -- '-j NFQUEUE' | grep -vE -- '--queue-num 20[0-5]( |$)' | \
+            grep -- '-j NFQUEUE' | grep -vE -- '--queue-num 20[0-6]( |$)' | \
             sed -n 's/^-A \([^ ]*\) .*--queue-num \([0-9]*\).*/\1:\2/p' | sort -u); do
         c="${x%%:*}"; q="${x##*:}"
         # чей: модуль, в скриптах которого есть эта цепочка
