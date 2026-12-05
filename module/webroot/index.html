@@ -565,10 +565,6 @@ details.sect > summary:active { background: var(--input); }
     <select data-key="ZAPRET2_STRATEGY">
       <optgroup label="Kubarev">
         <option value="vt_soft_crck">vt_soft_crck, по умолчанию</option>
-        <option value="vt_soft_crck_v2">vt_soft_crck_v2</option>
-        <option value="vt_soft_crck_v3">vt_soft_crck_v3</option>
-        <option value="vt_soft_crck_v4">vt_soft_crck_v4</option>
-        <option value="vt_soft_crck_v5">vt_soft_crck_v5</option>
         <option value="vt_soft_crck_v6">vt_soft_crck_v6</option>
       </optgroup>
       <optgroup label="Flowseal">
@@ -3575,9 +3571,10 @@ $('#ytBtn').addEventListener('click', async () => {
 });
 
 // ---------------------------------------------------------------- подбор стратегии
-const SC_DEFAULT = 'www.youtube.com i.ytimg.com discord.com gateway.discord.gg x.com www.facebook.com rutracker.org www.linkedin.com ya.ru www.google.com';
+// = умолчанию zapret/scan.sh (SITES): поле без правок не шлём (scStart)
+const SC_DEFAULT = 'www.youtube.com i.ytimg.com youtubei.googleapis.com discord.com gateway.discord.gg x.com www.facebook.com rutracker.org www.linkedin.com ya.ru www.google.com';
 $('#scSites').value = SC_DEFAULT;
-let scTimer = null, scWasRunning = false, scSeq = 0;
+let scTimer = null, scWasRunning = false, scSeq = 0, scStartAt = 0;
 let scCur = {};   // применённая вручную, пока статус демона не обновился: группа -> аргументы
 
 // стратегия nfqws2: «имя — автор», как в выборе
@@ -3719,12 +3716,17 @@ async function scRefresh() {
   if (n !== scSeq) return;
   const s = parseKV(st.out);
   const running = s.alive === '1';
+  // запущен, но pid и статуса ещё нет: до них scan.sh 4–5 раз зовёт service.sh --get, по ~1,2 с (05.12, 13T) —
+  // webctl ждёт 3 с, и страница считала подбор не начавшимся (кнопки снова доступны, опрос встал)
+  const starting = !running && !s.state && Date.now() - scStartAt < 20000;
   $('#scStop').style.display = running ? '' : 'none';
-  $('#scQuick').disabled = $('#scFull').disabled = $('#scYt').disabled = $('#scDc').disabled = $('#scQ').disabled = running;
+  $('#scQuick').disabled = $('#scFull').disabled = $('#scYt').disabled = $('#scDc').disabled = $('#scQ').disabled = running || starting;
   const blocked = (s.blocked || '').split(/\s+/).filter(Boolean);
   let prog = '';
   if (s.kind === 'check') {
     prog = '<div class="st-line"><span class="dot amber"></span>Сторож проверяет текущую стратегию. Это не подбор, таблица ниже остаётся</div>';
+  } else if (starting) {
+    prog = '<div class="st-line"><span class="dot amber"></span>Запускается…</div>';
   } else if (s.state === 'running' || running) {
     prog = '<div class="st-line"><span class="dot amber"></span>' + esc(s.stage || 'идёт') +
       (+s.total ? ' · ' + esc(s.done) + ' из ' + esc(s.total) : '') + '</div>';
@@ -3809,7 +3811,7 @@ async function scRefresh() {
     : '';
 
   clearTimeout(scTimer);
-  if (running) scTimer = setTimeout(scRefresh, 3000);
+  if (running || starting) scTimer = setTimeout(scRefresh, starting ? 1000 : 3000);
   else if (scWasRunning) { loadZnet(); loadZalt(); }   // подбор закончился — мог запомнить стратегию сети / сайтов
   scWasRunning = running;
 }
@@ -3817,8 +3819,12 @@ async function scRefresh() {
 async function scStart(mode) {
   if (mode !== 'quic') scCur = {};
   $('#scQuick').disabled = $('#scFull').disabled = $('#scYt').disabled = $('#scDc').disabled = $('#scQ').disabled = true;   // двойное нажатие — «подбор уже идёт»
-  const r = await ctl('zscan-start ' + mode + (mode === 'yt' || mode === 'dc' || mode === 'quic' ? '' : ' ' + q($('#scSites').value.trim().replace(/\s+/g, ' '))));
+  // поле без правок — умолчание scan.sh: с явным списком подбор шёл как «сайты вручную» — без истории
+  // подборов (hist_save) и с прямыми запросами к закрытым именам (05.12)
+  const sites = $('#scSites').value.trim().replace(/\s+/g, ' ');
+  const r = await ctl('zscan-start ' + mode + (mode === 'yt' || mode === 'dc' || mode === 'quic' || sites === SC_DEFAULT ? '' : ' ' + q(sites)));
   if (!isOk(r)) { toast(errText(r, 'Не запустился')); scRefresh(); return; }
+  scStartAt = Date.now();
   if (mode !== 'quic') $('#scRes').innerHTML = '';
   clearTimeout(scTimer); scTimer = setTimeout(scRefresh, 800);
 }
@@ -4230,7 +4236,7 @@ function mockExec(cmd) {
   if (/^zevents/.test(a)) return { errno: 0, out: '2026-10-21 12:40|YOTA|сторож: стратегия работает\n2026-10-21 13:44|YOTA|сторож: стратегия не открывает заблокированные (www.youtube.com discord.com) — ищу замену\n2026-10-21 13:45|YOTA|сторож: вернул прежнюю стратегию: --dpi-desync=multisplit --dpi-desync-split-pos=1,host+1,midsld --dpi-desync-split-seqovl=1\n' };
   if (a === 'zscan-status') return { errno: 0, out: 'state=done\nmode=quick\ndone=21\ntotal=21\nstage=готово\nmsg=\nblocked=www.youtube.com i.ytimg.com discord.com gateway.discord.gg x.com www.facebook.com rutracker.org www.linkedin.com\nalive=0\n' };
   if (a === 'zscan-hist') return { errno: 0, out: [1796340142, 1796352117, 1796362917, 1796367717, 1796378517].map((t, k) =>
-    ['vt_soft_crck', 'hardcorp74', 'alt', 'Uvvi2', 'MartinBacker', 'alt10', 'nzapret', 'general', 'vt_soft_crck_v4'].map((n, i) =>
+    ['vt_soft_crck', 'hardcorp74', 'alt', 'Uvvi2', 'MartinBacker', 'alt10', 'nzapret', 'general', 'vt_soft_crck_v6'].map((n, i) =>
       t + '|' + n + '|' + (i < 2 || (i + k) % 3 ? 11 : 10) + '|11|' + (n === 'general' && k === 2 ? 1 : 0) + '|' + (700 + i * 90 + k * 40) + '|' +
       (i < 2 ? (k === 1 ? 'rr1---sn-5go7yner.googlevideo.com:xb28' : '') : (i + k) % 3 ? '' : 'facebook.com:xb28') + '\n').join('')).join('') };
   if (a === 'zscan-results') return { errno: 0, out:

@@ -609,6 +609,7 @@ EOF
 # времени TCP у клиента; у Windows их нет — WebUI показывает команду netsh), 0 — нет. Считается при смене стратегии (не на каждый статус) —
 # в основном процессе, не в $(…): иначе запомненное терялось бы. Список в WebUI устаревал бы с обновлением стратегий
 Z2_GF_KEY=""; Z2_GF=""; Z2_TS=""
+Z2_MISS_LOGGED=""   # стратегия без файла, о которой уже написали (zapret2_strat_file молча берёт vt_soft_crck)
 zapret2_gfake_upd() {
     local f k r
     f=$(zapret2_strat_file); k="$f|$ZAPRET2_ARGS"
@@ -635,7 +636,7 @@ zapret2_gfake_upd() {
     Z2_GF_KEY="$k"; Z2_GF="$1"; Z2_TS="$2"
 }
 # ZAPRET2_FAKE_SNI: у подделок blob=tls_google (поддельный ClientHello www.google.com) и blob=ch_clone (клон настоящего,
-# vt_soft_crck_v2) имя — из конфига:
+# exp5, circular, circular1) имя — из конфига:
 # есть tls_mod с sni= — меняем его, есть tls_mod без sni — дописываем, нет — ставим tls_mod=sni=<имя>.
 # Подделки из других файлов и нулей (видео) не трогаем
 zapret2_fake_sni() {   # приёмы
@@ -1606,6 +1607,14 @@ zapret_reconcile() {
         # итог проверки QUIC сменился: в WebUI он виден сразу, а не со следующим событием
         [ "$_qn" != "$QUIC_NET" ] && phone_status_refresh
         args=$(zapret_args)
+        # выбранной стратегии нет (v2–v5 убраны 05.12, переименование) — работает vt_soft_crck; в лог один раз на имя
+        if [ "$ZAPRET_ENGINE_EFF" = nfqws2 ]; then
+            _en="${ZAPRET2_EFF:-${ZAPRET2_STRATEGY:-vt_soft_crck}}"
+            if [ ! -f "$ZAPRET2_DIR/strategies/$_en.conf" ] && [ "$_en" != "$Z2_MISS_LOGGED" ]; then
+                log "WARNING: zapret: стратегии $_en нет в модуле (удалена или переименована) — работает vt_soft_crck"
+                Z2_MISS_LOGGED="$_en"
+            fi
+        fi
         excl=$(zapret_vpn_uids)
         [ "$ZAPRET_STATE" = "on" ] && [ "$args" != "$ZAPRET_ARGS_RUN" ] && [ "$ZAPRET_ENGINE_EFF" != nfqws2 ] && \
             log "zapret: аргументы nfqws сменились (сеть «${NET_LABEL:-не определена}», стратегия $ZAPRET_EFF_STRATEGY — $(case "$ZAPRET_NET_SRC" in net) echo своя ;; label) echo "как у «$NET_LABEL»" ;; *) echo общая ;; esac)) — перезапускаю"
