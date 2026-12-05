@@ -17,7 +17,7 @@
 [Скачать](https://github.com/JagKubarev/vpn-tethering-ultra/releases/latest) ·
 [Приложение (APK)](https://github.com/JagKubarev/vpn-tethering-ultra/releases/latest) ·
 [Telegram](https://t.me/kubarev_mods) ·
-[Чат](https://t.me/+LyVq9jqT-802MGIy) ·
+[Чат](https://t.me/+0PwX1WxG4wYxYTky) ·
 [4PDA](https://4pda.to/forum/index.php?showtopic=1097835) ·
 [Все настройки](docs/settings.md) ·
 [История изменений](CHANGELOG.md) ·
@@ -217,13 +217,13 @@ VPN-клиента отвечает адресом вида `240.0.0.140`. Andro
 **Где логи?**
 Основной лог — `/data/local/tmp/vpn_tether.log` (прошлый запуск — `vpn_tether.log.prev`),
 сообщения дублируются в logcat с тегом `vpn_tether`. Хвост лога виден во вкладке «Сервис»,
-там же кнопка «Отправить логи». С вопросами и логами — в [чат](https://t.me/+LyVq9jqT-802MGIy) или
+там же кнопка «Отправить логи». С вопросами и логами — в [чат](https://t.me/+0PwX1WxG4wYxYTky) или
 в [Issues](https://github.com/JagKubarev/vpn-tethering-ultra/issues) (см. [Связь](#связь)).
 
 ## Связь
 
 - [Telegram-канал](https://t.me/kubarev_mods) — новые версии и новости.
-- [Чат](https://t.me/+LyVq9jqT-802MGIy) — вопросы, обсуждение, помощь с настройкой.
+- [Чат](https://t.me/+0PwX1WxG4wYxYTky) — вопросы, обсуждение, помощь с настройкой.
 - [Issues](https://github.com/JagKubarev/vpn-tethering-ultra/issues) — сообщения об ошибках.
   Приложите файл из «Сервис → Отправить логи» и укажите версию модуля, менеджер
   (KernelSU / Magisk / APatch) и VPN-клиент.
@@ -375,7 +375,7 @@ Download the zip from [Releases](https://github.com/JagKubarev/vpn-tethering-ult
 install it in your root manager and reboot; later updates arrive through the manager. Everything is
 configured in the WebUI or in `/data/adb/vpn_tether.conf` (`KEY=value`, validated, never executed).
 The main log is `/data/local/tmp/vpn_tether.log` (logcat tag `vpn_tether`). News: [Telegram channel](https://t.me/kubarev_mods);
-questions: [chat](https://t.me/+LyVq9jqT-802MGIy); bug reports: [Issues](https://github.com/JagKubarev/vpn-tethering-ultra/issues). The interface and
+questions: [chat](https://t.me/+0PwX1WxG4wYxYTky); bug reports: [Issues](https://github.com/JagKubarev/vpn-tethering-ultra/issues). The interface and
 documentation are in Russian; the full reference is [docs/settings.md](docs/settings.md).
 
 The module's own code is licensed under **GPL-3.0**. Bundled third-party binaries: `nfqws` from
