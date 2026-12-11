@@ -743,6 +743,12 @@ details.sect > summary:active { background: var(--input); }
   <div class="btn-row eq mt8">
     <button class="btn" id="scQ">Проверить QUIC · ~30 с</button>
   </div>
+  <details data-nfqws2 style="margin-top:8px"><summary>Проверка YouTube API</summary>
+    <div class="s muted" style="font-size:13px">Стратегия против текущей на двух адресах API, по два запроса. Это настоящие запросы к YouTube: не гоняйте подряд — после стратегии с плохим профилем Google адрес может получить штраф на время.</div>
+    <select id="scApiStrategy" class="mt8" aria-label="Стратегия для проверки API"><option value="">Текущая стратегия сети</option></select>
+    <button class="btn mt8" id="scApi">Проверить · до 2 мин</button>
+    <div id="scApiResult" class="s mt8" style="white-space:pre-line" aria-live="polite"></div>
+  </details>
   <div id="scProg" class="mt8" style="font-size:14px"></div>
   <div class="seg" id="scView" role="radiogroup" aria-label="Таблица подбора" style="display:none;margin-top:10px"><button data-v="run" role="radio">Этот подбор</button><button data-v="hist" role="radio">Последние 5</button><button data-v="off" role="radio">Скрыть</button></div>
   <div id="scRes" class="mt8"></div>
@@ -1890,19 +1896,22 @@ let z2Reserve = new Set(), z2Include = false;
 // переключатель «Запасные стратегии в подборе». Прятать их совсем — их нельзя было выбрать и вручную
 const z2ResLabel = () => z2Include ? 'Запасные' : 'Запасные — в подборе не участвуют';
 function renderZ2Choices() {
-  const gen = CUR.ZAPRET2_STRATEGY;
+  const gen = CUR.ZAPRET2_STRATEGY, api = $('#scApiStrategy'), previous = api.value;
   const res = document.createElement('optgroup');
   res.label = z2ResLabel();
   z2Select.textContent = '';
+  api.length = 1;
   for (const original of z2Groups) {
     const group = original.cloneNode(false);
     for (const opt of original.children) {
       (z2Reserve.has(opt.value) ? res : group).appendChild(opt.cloneNode(true));
+      api.add(new Option(opt.text, opt.value));
     }
     if (group.children.length) z2Select.appendChild(group);
   }
   if (res.children.length) z2Select.appendChild(res);
   z2Select.value = gen;
+  api.value = previous;
   $('#z2Reserve').checked = z2Include;
 }
 $('#z2Reserve').addEventListener('change', async (ev) => {
@@ -3617,7 +3626,7 @@ $('#ytBtn').addEventListener('click', async () => {
 // = умолчанию zapret/scan.sh (SITES): поле без правок не шлём (scStart)
 const SC_DEFAULT = 'www.youtube.com i.ytimg.com youtubei.googleapis.com discord.com gateway.discord.gg x.com www.facebook.com rutracker.org www.linkedin.com ya.ru www.google.com';
 $('#scSites').value = SC_DEFAULT;
-let scTimer = null, scWasRunning = false, scSeq = 0, scStartAt = 0;
+let scTimer = null, scWasRunning = false, scSeq = 0, scStartAt = 0, scApiPending = false;
 let scCur = {};   // применённая вручную, пока статус демона не обновился: группа -> аргументы
 
 // стратегия nfqws2: «имя — автор», как в выборе
@@ -3759,22 +3768,60 @@ $('#scView').addEventListener('click', (e) => {
   scRefresh();
 });
 
+// Итог проверки API (scan.sh api): по стратегии и адресу — прошла / не прошла / замер не засчитан; запросы — под «Подробно»
+function scApiReport(text, busy) {
+  const out = $('#scApiResult');
+  const lines = text.trim().split('\n'), meta = lines.find(l => l.startsWith('M|'));
+  const kv = parseKV(lines.filter(l => !/^[MR]\|/.test(l)).join('\n'));
+  const rows = lines.filter(l => l.startsWith('R|')).map(l => l.split('|'));
+  if (busy) { out.textContent = kv.stage || 'Подготовка…'; return; }
+  if (!meta) { out.textContent = kv.state === 'error' ? (kv.msg || '') : ''; return; }
+  const [, time, net, selected, control] = meta.split('|');
+  const good = (r) => r === 'ok' || r === 'reused' || r === 'new';
+  const why = { tcp: 'нет TCP', tls: 'обрыв на TLS', nohttp: 'нет ответа' };
+  // ответ не тот (HTTP-код, сертификат, ошибка curl, сбой очереди) — не провал стратегии, а несчитанный замер
+  const verdict = (name, ip) => {
+    const rs = rows.filter(r => r[1] === name && r[2] === ip);
+    const a = rs.find(r => r[3] === '1'), b = rs.find(r => r[3] === '2');
+    if (!a || !b || rs.some(r => !good(r[4]) && !why[r[4]])) return { t: 'замер не засчитан', ok: null };
+    if (good(a[4]) && good(b[4])) return { t: 'прошла, ' + Number(a[5]).toFixed(1).replace('.', ',') + ' с', ok: true };
+    if (good(a[4])) return { t: 'первый прошёл, повтор: ' + why[b[4]], ok: false };
+    return { t: 'не прошла: ' + why[a[4]], ok: false };
+  };
+  const ips = [...new Set(rows.map(r => r[2]).filter(ip => ip && ip !== '-'))];
+  const parts = [time + ' · ' + net];
+  for (const name of [selected, control].filter(Boolean)) {
+    parts.push(name + (name === control ? ' (текущая)' : '') + ':\n' + (ips.map(ip => ip + ' — ' + verdict(name, ip).t).join('\n') || 'нет замеров'));
+  }
+  if (control && ips.some(ip => verdict(control, ip).ok === false)) parts.push('Текущая тоже не прошла — похоже на сбой сети или штраф; сравнение повторите позже.');
+  if (kv.state === 'error') parts.push(kv.msg);
+  else if (kv.state === 'running' || kv.state === 'stopped') parts.push('Проверка прервана');
+  const names = { ok: 'ответ', reused: 'ответ по тому же соединению', new: 'ответ после переподключения', tls: 'TLS не прошёл',
+    tcp: 'TCP не встал', nohttp: 'нет ответа', cert: 'ошибка сертификата', invalid: 'замер не засчитан' };
+  const detail = rows.map(([, strategy, ip, leg, result, seconds]) => strategy + ' · ' + ip + (leg === '1' ? ' · первый' : leg === '2' ? ' · повтор' : '') + ' — ' +
+    (names[result] || (result.startsWith('http-') ? 'HTTP ' + result.slice(5) : result)) + (good(result) ? ', ' + Number(seconds).toFixed(2).replace('.', ',') + ' с' : ''));
+  const wasOpen = out.querySelector('details')?.open;
+  out.innerHTML = esc(parts.join('\n')) + (detail.length ? '<details' + (wasOpen ? ' open' : '') + ' style="margin-top:6px"><summary>Подробно по запросам</summary><div style="white-space:pre-line">' + esc(detail.join('\n')) + '</div></details>' : '');
+}
 async function scRefresh() {
   // зовут и таймер, и кнопки (старт/стоп): рисует только самый свежий вызов
   const n = ++scSeq;
   clearTimeout(scTimer);
-  const [st, rs, hs] = await Promise.all([ctl('zscan-status'), ctl('zscan-results'), ctl('zscan-hist')]);
+  const [st, rs, hs, api] = await Promise.all([ctl('zscan-status'), ctl('zscan-results'), ctl('zscan-hist'), ctl('zscan-api')]);
   if (n !== scSeq) return;
   const s = parseKV(st.out);
   const running = s.alive === '1';
+  scApiReport(api.out || '', running && s.kind === 'api');
   // запущен, но pid и статуса ещё нет: до них scan.sh 4–5 раз зовёт service.sh --get, по ~1,2 с (05.12, 13T) —
   // webctl ждёт 3 с, и страница считала подбор не начавшимся (кнопки снова доступны, опрос встал)
-  const starting = !running && !s.state && Date.now() - scStartAt < 20000;
+  const starting = !running && Date.now() - scStartAt < 20000 && (scApiPending ? !/^state=/m.test(api.out || '') : !s.state);
   $('#scStop').style.display = running ? '' : 'none';
-  $('#scQuick').disabled = $('#scFull').disabled = $('#scYt').disabled = $('#scDc').disabled = $('#scQ').disabled = running || starting;
+  $('#scQuick').disabled = $('#scFull').disabled = $('#scYt').disabled = $('#scDc').disabled = $('#scQ').disabled = $('#scApi').disabled = running || starting;
   const blocked = (s.blocked || '').split(/\s+/).filter(Boolean);
   let prog = '';
-  if (s.kind === 'check') {
+  if (s.kind === 'api') {
+    prog = '';
+  } else if (s.kind === 'check') {
     prog = '<div class="st-line"><span class="dot amber"></span>Сторож проверяет текущую стратегию. Это не подбор, таблица ниже остаётся</div>';
   } else if (starting) {
     prog = '<div class="st-line"><span class="dot amber"></span>Запускается…</div>';
@@ -3789,8 +3836,8 @@ async function scRefresh() {
     prog = '<div class="st-line"><span class="dot"></span>Остановлено</div>';
   }
   const sites = s.mode === 'sites';
-  if (blocked.length && !sites) prog += '<div class="muted" style="font-size:13px;margin-top:4px">Заблокировано без обхода: ' + esc(blocked.join(', ')) + '</div>';
-  if (sites) prog += '<div class="muted" style="font-size:13px;margin-top:4px">Стратегии для отдельных сайтов: итог — во вкладке «Обход», раздел «Сайты для обхода».</div>';
+  if (s.kind !== 'api' && blocked.length && !sites) prog += '<div class="muted" style="font-size:13px;margin-top:4px">Заблокировано без обхода: ' + esc(blocked.join(', ')) + '</div>';
+  if (s.kind !== 'api' && sites) prog += '<div class="muted" style="font-size:13px;margin-top:4px">Стратегии для отдельных сайтов: итог — во вкладке «Обход», раздел «Сайты для обхода».</div>';
   $('#scProg').innerHTML = prog;
   SC_SUM = s.kind === 'check' ? '' : (s.state === 'running' || running) ? 'идёт подбор' + (+s.total ? ' · ' + s.done + ' из ' + s.total : '') : '';
   renderSums();
@@ -3874,22 +3921,28 @@ async function scRefresh() {
   scWasRunning = running;
 }
 
-async function scStart(mode) {
-  if (mode !== 'quic') scCur = {};
-  $('#scQuick').disabled = $('#scFull').disabled = $('#scYt').disabled = $('#scDc').disabled = $('#scQ').disabled = true;   // двойное нажатие — «подбор уже идёт»
+async function scStart(mode, strategy) {
+  if (mode !== 'quic' && mode !== 'api') scCur = {};
+  $('#scQuick').disabled = $('#scFull').disabled = $('#scYt').disabled = $('#scDc').disabled = $('#scQ').disabled = $('#scApi').disabled = true;   // двойное нажатие — «подбор уже идёт»
   // поле без правок — умолчание scan.sh: с явным списком подбор шёл как «сайты вручную» — без истории
   // подборов (hist_save) и с прямыми запросами к закрытым именам (05.12)
   const sites = $('#scSites').value.trim().replace(/\s+/g, ' ');
-  const r = await ctl('zscan-start ' + mode + (mode === 'yt' || mode === 'dc' || mode === 'quic' || sites === SC_DEFAULT ? '' : ' ' + q(sites)));
+  const r = await ctl('zscan-start ' + mode + (mode === 'api' ? ' ' + q(strategy) : mode === 'yt' || mode === 'dc' || mode === 'quic' || sites === SC_DEFAULT ? '' : ' ' + q(sites)));
   if (!isOk(r)) { toast(errText(r, 'Не запустился')); scRefresh(); return; }
   scStartAt = Date.now();
-  if (mode !== 'quic') $('#scRes').innerHTML = '';
+  scApiPending = mode === 'api';
+  if (mode !== 'quic' && mode !== 'api') $('#scRes').innerHTML = '';
   clearTimeout(scTimer); scTimer = setTimeout(scRefresh, 800);
 }
 $('#scQuick').addEventListener('click', () => scStart('quick'));
 $('#scFull').addEventListener('click', () => scStart('full'));
 $('#scYt').addEventListener('click', () => scStart('yt'));
 $('#scDc').addEventListener('click', () => scStart('dc'));
+$('#scApi').addEventListener('click', () => {
+  const name = $('#scApiStrategy').value || ((ST || {}).zapret2_strategy || '').replace(/\+$/, '');
+  if (!name) { toast('Выберите стратегию'); return; }
+  scStart('api', name);
+});
 $('#scQ').addEventListener('click', () => scStart('quic'));
 $('#scStop').addEventListener('click', async () => { await ctl('zscan-stop'); clearTimeout(scTimer); scTimer = setTimeout(scRefresh, 800); });
 $('#scRes').addEventListener('click', async (e) => {
@@ -4296,6 +4349,7 @@ function mockExec(cmd) {
   if (a === 'geocheck' || a.indexOf('geocheck ') === 0) return { errno: 0, out: 'H not-a-dns.quic.best\nR gpt|ok|ChatGPT|прокси 201.58.191.60, ответ за 432 мс, выход: PL\nR gemini|ok|Gemini|прокси 201.58.191.60, ответ за 485 мс\nR claude|ok|Claude|прокси 201.58.191.60, ответ за 426 мс, выход: PL\nR grok|ok|Grok|прокси 201.58.191.60, ответ за 449 мс, выход: PL\nR spotify|ok|Spotify|прокси 201.58.191.60, ответ за 727 мс\nR notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.2, из России закрыт\nR jb|warn|JetBrains|прокси 201.58.191.60, ответ за 2535 мс — медленно\nR deepl|bad|DeepL|прокси нет: сервис видит Россию (адрес 172.64.148.47)\n' };
   if (a === 'diag') return { errno: 0, out: 'R dns|warn|Подмена DNS|оператор подменяет ответы обычного DNS (2 из 3: rutracker.org:195.208.4.1) — без DoH заблокированные сайты получат заглушку\nR tcp16|ok|Обрыв на 16–64 КБ|нет: 128 КБ скачались (4 из 4)\nR wl|ok|Белые списки|нет: зарубежные сайты открываются (4 из 4)\nR tg|bad|Telegram|закрыт по IP: серверы (0 из 5) и веб-версия недоступны — только через VPN\n' };
   if (/^zevents/.test(a)) return { errno: 0, out: '2026-10-21 12:40|YOTA|сторож: стратегия работает\n2026-10-21 13:44|YOTA|сторож: стратегия не открывает заблокированные (www.youtube.com discord.com) — ищу замену\n2026-10-21 13:45|YOTA|сторож: вернул прежнюю стратегию: --dpi-desync=multisplit --dpi-desync-split-pos=1,host+1,midsld --dpi-desync-split-seqovl=1\n' };
+  if (a === 'zscan-api') return { errno: 0, out: '' };
   if (a === 'zscan-status') return { errno: 0, out: 'state=done\nmode=quick\ndone=21\ntotal=21\nstage=готово\nmsg=\nblocked=www.youtube.com i.ytimg.com discord.com gateway.discord.gg x.com www.facebook.com rutracker.org www.linkedin.com\nalive=0\n' };
   if (a === 'zscan-hist') return { errno: 0, out: [1796340142, 1796352117, 1796362917, 1796367717, 1796378517].map((t, k) =>
     ['vt_soft_crck', 'hardcorp74', 'alt', 'Uvvi2', 'MartinBacker', 'alt10', 'nzapret', 'general', 'vt_soft_crck_v6'].map((n, i) =>

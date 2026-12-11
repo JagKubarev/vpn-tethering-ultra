@@ -59,6 +59,7 @@ case "$MODE" in yt|dc) GRP=$MODE; MODE=quick ;; esac
 # сторож пишет в свои файлы: иначе через 15 минут он стирал таблицу подбора, и в
 # WebUI это выглядело как новый подбор (05.11). Замок и метки — общие
 OUTB=$OUT
+[ "$MODE" = api ] && OUT="$OUTB.api"
 [ "$MODE" = check ] && OUT=/data/local/tmp/vpn_tether_zcheck
 SITES="$2"
 SITES_ARG="$2"
@@ -308,7 +309,7 @@ ZSKIP=/data/adb/vpn_tether_zapret_altskip   # не открылись ничем
 # История подборов (WebUI, «последние 5 подборов»): ключ сети|epoch|стратегия nfqws2|открыла|сайтов|поломок|мс|не открылись
 ZSCANH=/data/adb/vpn_tether_zscan_hist
 ZAUTO=/data/adb/vpn_tether_zapret_auto.txt  # автосписок nfqws
-case "$MODE" in quick|full|check|sites|quic) ;; *) echo "scan.sh: режим quick|full|check|sites|quic|yt|dc" >&2; exit 2 ;; esac
+case "$MODE" in quick|full|check|sites|quic|api) ;; *) echo "scan.sh: режим quick|full|check|sites|quic|api|yt|dc" >&2; exit 2 ;; esac
 
 st() { # обновить файл состояния: st key=val ...
     local k
@@ -357,7 +358,10 @@ RULE_RAMP="-o $WAN -m connmark --mark $SCMARK/$SCMARK -p tcp --dport 443 -m mark
 NQPID=""
 BYPASS=0    # 1 = исключения сканера (nat OUTPUT, VPN_ZAPRET) поставлены нами
 cleanup() {
-    [ -n "$NQPID" ] && kill "$NQPID" 2>/dev/null
+    # проверка API: nfqws2 — сразу -9 и дождаться выхода, как в api_run
+    if [ "$MODE" = api ] && [ -n "$NQPID" ]; then
+        kill -9 "$NQPID" 2>/dev/null; wait "$NQPID" 2>/dev/null
+    elif [ -n "$NQPID" ]; then kill "$NQPID" 2>/dev/null; fi
     $IPT -t mangle -D POSTROUTING $RULE 2>/dev/null
     $IPT -t mangle -D POSTROUTING $RULE_RAMP 2>/dev/null
     $IPT -t mangle -F "$CHAIN_SCAN_RAMP" 2>/dev/null; $IPT -t mangle -X "$CHAIN_SCAN_RAMP" 2>/dev/null
@@ -472,10 +476,21 @@ if [ "$MODE" = sites ]; then
 fi
 
 # мимо AdGuard; основной zapret не трогает запросы сканера (по биту connmark — его ставит RULE_MK, с этого места)
+if [ "$MODE" = api ]; then
+    [ "$ENG" = nfqws2 ] && [ -x "$QC" ] && grep -q "^Gid:[[:space:]]*$SCAN_GID[[:space:]]" /proc/self/status || { st state=error msg="нужны nfqws2, curl модуля и группа сканера"; exit 1; }
+    case "$SITES_ARG" in ''|*[!A-Za-z0-9_-]*) st state=error msg="неверное имя стратегии"; exit 1 ;; esac
+    [ -s "$ZAPRET2_DIR/strategies/$SITES_ARG.conf" ] || { st state=error msg="нет файла стратегии"; exit 1; }
+fi
 BYPASS=1
 $IPT -t nat -I OUTPUT 1 -m owner $SCAN_ALL -p tcp -j RETURN
 $IPT -t mangle -I OUTPUT 1 $RULE_MK 2>/dev/null
 $IPT -t mangle -I VPN_ZAPRET 1 -m connmark --mark $SCMARK/$SCMARK -j RETURN 2>/dev/null
+
+if [ "$MODE" = api ]; then
+    . "$ZDIR/yt-api.sh"
+    api_check
+    exit $?
+fi
 
 if [ "$MODE" = quic ]; then
     quic_check

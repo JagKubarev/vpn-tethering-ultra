@@ -659,24 +659,32 @@ case "$1" in
 
     # --- подбор стратегии (zapret/scan.sh в фоне) ----------------------------
     zscan-start)
-        mode="$2"; case "$mode" in quick|full|sites|yt|dc|quic) ;; *) echo "ERR режим"; exit 1 ;; esac
+        mode="$2"; case "$mode" in quick|full|sites|yt|dc|quic|api) ;; *) echo "ERR режим"; exit 1 ;; esac
         sites=""
-        for d in $(printf '%s' "$3" | tr 'A-Z' 'a-z' | tr ',;' '  '); do
-            d=${d#http://}; d=${d#https://}; d=${d%%/*}
-            case "$d" in ''|*[!a-z0-9.-]*|*..*|.*|*.|-*) echo "ERR неверный адрес: $d"; exit 1 ;; *.*) ;; *) echo "ERR неверный адрес: $d"; exit 1 ;; esac
-            sites="$sites $d"
-        done
+        if [ "$mode" = api ]; then
+            sites=$3
+            case "$sites" in ''|*[!A-Za-z0-9_-]*) echo "ERR неверное имя стратегии"; exit 1 ;; esac
+            [ -f "$MODDIR/zapret2/strategies/$sites.conf" ] || { echo "ERR стратегия не найдена"; exit 1; }
+        else
+            for d in $(printf '%s' "$3" | tr 'A-Z' 'a-z' | tr ',;' '  '); do
+                d=${d#http://}; d=${d#https://}; d=${d%%/*}
+                case "$d" in ''|*[!a-z0-9.-]*|*..*|.*|*.|-*) echo "ERR неверный адрес: $d"; exit 1 ;; *.*) ;; *) echo "ERR неверный адрес: $d"; exit 1 ;; esac
+                sites="$sites $d"
+            done
+        fi
         # zscan_busy — с проверкой cmdline: pid от убитого (kill -9, OOM) scan.sh
         # мог достаться чужому процессу — «подбор идёт» до перезагрузки (ревью PR #20)
         if zscan_busy; then echo "ERR подбор уже идёт"; exit 1; fi
         # проверка QUIC своей таблицы не даёт — таблица подбора остаётся
-        [ "$mode" = quic ] || rm -f "$ZSCAN.status" "$ZSCAN.results" "$ZSCAN.speed"
+        [ "$mode" = api ] && rm -f "$ZSCAN.api.status" "$ZSCAN.api.results"
+        [ "$mode" = quic ] || [ "$mode" = api ] || rm -f "$ZSCAN.status" "$ZSCAN.results" "$ZSCAN.speed"
         # отдельная сессия: страница может закрыться, подбор продолжится
         setsid sh "$MODDIR/zapret/scan.sh" "$mode" "${sites# }" </dev/null >/dev/null 2>&1 &
         # ждём, пока сканер реально стартует (pid + статус), иначе первый
         # опрос страницы видел "не запущен" и переставал обновляться
+        stfile="$ZSCAN.status"; [ "$mode" = api ] && stfile="$ZSCAN.api.status"
         i=0
-        while [ $i -lt 30 ] && ! { [ -s "$ZSCAN.pid" ] && [ -s "$ZSCAN.status" ]; }; do sleep 0.1; i=$((i + 1)); done
+        while [ $i -lt 30 ] && ! { [ -s "$ZSCAN.pid" ] && [ -s "$stfile" ]; }; do sleep 0.1; i=$((i + 1)); done
         echo "OK" ;;
     zscan-stop)
         # только свой scan.sh: TERM чужому процессу с тем же pid — нет
@@ -686,8 +694,12 @@ case "$1" in
         cat "$ZSCAN.status" 2>/dev/null
         if zscan_busy; then
             echo "alive=1"
-            case "$(tr '\0' ' ' < "/proc/$(cat "$ZSCAN.pid" 2>/dev/null)/cmdline" 2>/dev/null)" in *"scan.sh check"*) echo "kind=check" ;; esac
+            case "$(tr '\0' ' ' < "/proc/$(cat "$ZSCAN.pid" 2>/dev/null)/cmdline" 2>/dev/null)" in *"scan.sh check"*) echo "kind=check" ;; *"scan.sh api "*) echo "kind=api" ;; esac
         else echo "alive=0"; fi ;;
+    zscan-api)
+        cat "$ZSCAN.api.status" 2>/dev/null
+        cat "$ZSCAN.api.results" 2>/dev/null
+        : ;;
     zscan-results)
         cat "$ZSCAN.results" 2>/dev/null
         # замер скорости: S|КБ/с|аргументы
