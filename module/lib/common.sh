@@ -6,6 +6,7 @@
 
 WARP_RESTART_FLAG=/data/local/tmp/vpn_tether_restart   # webctl restart: блок WARP и DNS телефона на выходе не снимать
 restart_flag_fresh() { [ -n "$(find "$WARP_RESTART_FLAG" -mmin -1 2>/dev/null)" ]; }   # флаг моложе минуты
+LOG_DAY=""   # дата последней строки журнала (log): при смене — строка «=== ДД.ММ.ГГГГ ===»
 
 log() {
     local msg="$*"
@@ -33,9 +34,15 @@ log() {
         if [ "$_sz" -gt 512000 ]; then
             [ -f "${LOG_FILE}.old" ] && rm -f "${LOG_FILE}.old" 2>/dev/null
             mv "$LOG_FILE" "${LOG_FILE}.old" 2>/dev/null
+            LOG_DAY=""
         fi
     fi
-    local full_msg="[$(date '+%H:%M:%S')] $msg"
+    # строка с датой — в начале журнала и при смене суток: время в строках без даты, а журнал тянется
+    # через сутки (11.12: вчерашние строки за тот же час приняли за сегодняшние)
+    local _now _day
+    _now=$(date '+%d.%m.%Y %H:%M:%S'); _day=${_now%% *}
+    [ "$_day" = "$LOG_DAY" ] || { echo "=== $_day ===" >> "$LOG_FILE"; LOG_DAY="$_day"; }
+    local full_msg="[${_now#* }] $msg"
     echo "$full_msg" >> "$LOG_FILE"
     echo "vpn_tether: $msg" > /dev/kmsg 2>/dev/null || true
     $ANDROID_LOG -t vpn_tether "$msg" 2>/dev/null || true

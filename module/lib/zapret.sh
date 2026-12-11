@@ -593,6 +593,11 @@ zapret2_strat_load() {   # файл
     { read -r Z2_BASE; read -r Z2_CUSTOM; read -r Z2_UDP; read -r Z2_QUIC; read -r Z2_TCP; read -r Z2_SYN; } <<EOF
 $_o
 EOF
+    # своего приёма на SYN нет — synack, как у vt_soft_crck/v6. 11.12 YOTA окнами по минутам не отвечает на SYN
+    # к фронтам API: в окнах SYN как есть 4/16, с synack 16/16 (обманывает ТСПУ: SYN-ACK с TTL 7 — 16/16, с TTL 4 —
+    # 6/16); чужие стратегии в эти минуты теряли соединения (стенд API: «tcp» 1–9 из 20, у стратегий с synack — 0)
+    # synack — из zapret-antidpi.lua: в своей стратегии без него nfqws2 не запустился бы
+    [ -z "$Z2_SYN" ] && case "$Z2_BASE" in *zapret-antidpi.lua*) Z2_SYN="--payload=empty --lua-desync=synack:repeats=2" ;; esac
     # имя в подделке — из конфига (ZAPRET2_FAKE_SNI), у всех стратегий одно и для демона, и для подбора. Только общий
     # профиль (сайты, API YouTube): свои профили стратегий (Google, YouTube, Discord у alt*, видео у vt_soft_crck) авторы
     # делали с подделкой Google под адреса Google — имя .рф там ТСПУ видел бы на адресе Google (ревью 18.11)
