@@ -1195,6 +1195,8 @@ net_identity_reconcile() {
     # другая точка с тем же адресом и шлюзом (handle_change её не видит) — WARP
     # проверить сразу, как при смене сети в loop.sh
     [ -n "$k" ] && [ -n "$NET_KEY" ] && { WARP_CHECK_TS=0; WARP_NETCHG=1; WARP_BAD=""; WARP_EP_FULL=0; WARP_RETRY_TS=0; }
+    # и MASQUE на российской площадке — вердикт прошлой сети (WARP_MQ_RU, lib/warp.sh); ключ не узнан — не сеть сменилась
+    [ -n "$k" ] && [ -n "$NET_KEY" ] && warp_mq_ru_reset "сменилась сеть"
     NET_KEY="$k"
     NET_LABEL="$l"
     log "Сеть: ${NET_LABEL:-не определена}${NET_KEY:+ ($NET_KEY)}"

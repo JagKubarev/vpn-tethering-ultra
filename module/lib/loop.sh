@@ -94,6 +94,15 @@ handle_change() {
             [ "$WARP_CUR" = "$WARP_MQ_NAME" ] && [ "$WARP_STATE" != off ] && \
                 { warp_down "сменилась сеть — MASQUE снова с выбранного порта"; warp_set_state off ""; }
         fi
+        # MASQUE на российской площадке или AmneziaWG вместо него (WARP_MQ_RU) — вердикт прошлой сети: здесь снова MASQUE.
+        # Живой MASQUE соединение переносит на новую сеть вместе с площадкой (06.12: поднят на DOM.ru — DME, на YOTA остался
+        # DME), поэтому на российской — заново. Только в другой сети: «WAN вернулся» той же — та же площадка, а сброс снимал бы
+        # рабочий AmneziaWG ради MASQUE, который опять увидит DME. Сеть узнана (NET_KEY) — сбрасывает net_identity_reconcile:
+        # на YOTA после обрыва и интерфейс, и шлюз новые (09–10.12: rmnet_data1 -> 2 -> 5). Не узнана — по интерфейсу и шлюзу
+        if [ -z "$NET_KEY" ] && { [ "$current_wan" != "$LAST_WAN_IFACE" ] || \
+            { [ -n "$current_gw" ] && [ -n "$LAST_WAN_GW" ] && [ "$current_gw" != "$LAST_WAN_GW" ]; }; }; then
+            warp_mq_ru_reset "сменилась сеть"
+        fi
         # та же wlan0, другая сеть (19.11, Redmi: Domru4 -> TP-Link): route_id не менялся (до 03.12 — без адреса), и проверка гео-DoH
         # без отметки шла через 21 с, на медленной новой сети признала живой гео молчащим. Отметка — минута тишины
         dns_route_changed
@@ -330,7 +339,7 @@ reload_config() {
     if [ "$s_wp0" != "$s_wp1" ]; then
         # WARP: снять, сторож поднимет заново с новым конфигом (~2с)
         warp_down "настройки"
-        WARP_BAD=""; WARP_EP_FULL=0; WARP_RETRY_TS=0; WARP_ENSURE_DONE=0; WARP_MQ_IDX=0
+        WARP_BAD=""; WARP_EP_FULL=0; WARP_RETRY_TS=0; WARP_ENSURE_DONE=0; WARP_MQ_IDX=0; WARP_MQ_RU=0
         warp_set_state off ""
     fi
     if [ "$s_wc0" != "$WARP_CHAIN" ]; then

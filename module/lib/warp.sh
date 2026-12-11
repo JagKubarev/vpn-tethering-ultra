@@ -91,6 +91,11 @@ WARP_MQ_ALT_Q="162.159.199.1 162.159.199.2"
 WARP_MQ_ALT_H="162.159.199.2"
 WARP_MQ_IDX=0                        # номер варианта в warp_mq_seq; 0 — выбранный в настройках
 WARP_MQ_VIA=""                       # как поднят сейчас: «UDP 4443» / «TCP 443» — в журнал и статус
+# MASQUE поднялся на российской площадке (WARP_RU_COLOS): на этой сети — AmneziaWG. 06.12 DOM.ru: MASQUE на всех адресах
+# (162.159.198/199.x) и способах — DME, AmneziaWG с тем же входом — HEL (Cloudflare уводит его выход из России); MASQUE,
+# поднятый через AmneziaWG (HEL), после ухода соединения напрямую оборвался и переподключился на DME — выход не перенести.
+# 0 — MASQUE; 1 — AmneziaWG вместо него; 2 — AmneziaWG не поднялся, MASQUE с российской площадкой. Сброс — смена сети, настройки
+WARP_MQ_RU=0
 
 # Адрес туннеля — только через туннель: на пакеты уже закрытых сокетов (после ss -K, смены пути) ядро отвечает
 # RST без метки и привязки, и main уводил их оператору с адресом warp0/warp1 (26.11 на 13T: 15 RST к Telegram
@@ -151,7 +156,14 @@ warp_down() {   # [причина] — пусто: молча
 # поднятый вместо Cloudflare, он шёл бы к серверу напрямую — ради чего цепочка и нужна
 # «Не менять сервер» (WARP_STICK): за какой держаться — основной (WARP_CONF), не выбран — тот, что поднимался последним
 # (ревью 25.11: без основного выключатель молча не действовал); пусто — пока ни один не поднимался, по порядку
-warp_mq_on() { [ "$WARP_ENGINE" = masque ] && [ -n "$USQUE_BIN" ]; }
+warp_mq_on() { [ "$WARP_ENGINE" = masque ] && [ -n "$USQUE_BIN" ] && [ "$WARP_MQ_RU" != 1 ]; }
+# Другая сеть — вердикт WARP_MQ_RU прошлой не в счёт: снова MASQUE (loop.sh handle_change, zapret.sh net_identity_reconcile)
+warp_mq_ru_reset() {   # причина
+    [ "$WARP_MQ_RU" != 0 ] || return 0
+    WARP_MQ_RU=0
+    [ "$WARP_STATE" != off ] && { warp_down "$1 — снова MASQUE"; warp_set_state off ""; }
+    return 0
+}
 
 warp_stick_name() {
     local n
@@ -788,7 +800,12 @@ warp_reconcile() {
             fi
             [ -n "$WARP_ENSURE_PID" ] && return 0   # конфиги ещё создаются
             if ! n=$(warp_pick); then
-                if [ -z "$(warp_conf_names)" ]; then
+                if [ "$WARP_MQ_RU" = 1 ]; then
+                    # AmneziaWG вместо MASQUE не поднялся ни один — российская площадка лучше, чем без WARP
+                    log "WARP: AmneziaWG не поднялся — обратно MASQUE (российская площадка)"
+                    WARP_MQ_RU=2; WARP_BAD=""; WARP_EP_FULL=0
+                    return 0
+                elif [ -z "$(warp_conf_names)" ]; then
                     [ "$WARP_NOTE" = "нет конфигов" ] || log "WARP: нет конфигов — создайте или импортируйте в WebUI"
                     warp_set_state fail "нет конфигов"
                 elif warp_mq_on; then
@@ -814,6 +831,8 @@ warp_reconcile() {
             # NET_KEY (адрес для сети) считает zapret_reconcile — при выключенном
             # zapret он не обновляется, и адрес новой сети лёг бы под ключ старой
             net_identity_reconcile
+            # там же сброс WARP_MQ_RU (другая сеть) — тогда MASQUE, а не взятый до него конфиг AmneziaWG
+            warp_mq_on && n="$WARP_MQ_NAME"
             warp_start "$n" && warp_set_state starting "" ;;
         starting)
             if [ "$WARP_NETCHG" = 1 ]; then
@@ -853,6 +872,16 @@ warp_reconcile() {
                     warp_mark_bad "$WARP_CUR"; warp_down; warp_set_state off ""
                 fi
             elif warp_probe; then
+                if [ "$WARP_CUR" = "$WARP_MQ_NAME" ] && [ "$WARP_MQ_RU" = 0 ] && warp_colo_ru; then
+                    # MASQUE на российской площадке — на этой сети AmneziaWG (WARP_MQ_RU); конфигов нет — остаёмся
+                    WARP_MQ_RU=1
+                    if [ -n "$(warp_conf_names)" ]; then
+                        log "WARP: MASQUE на российской площадке $WARP_COLO — на этой сети пробую AmneziaWG (у него выход бывает не в России)"
+                        warp_down; warp_set_state off ""
+                        return 0
+                    fi
+                    WARP_MQ_RU=2
+                fi
                 if [ "$WARP_CF" = 1 ] && warp_colo_ru && [ -n "$WARP_EP_Q" ]; then
                     # российская площадка — сначала остальные адреса; эта — запасная
                     log "WARP: $WARP_CUR — $WARP_EP_CUR выводит на российскую площадку $WARP_COLO (там режут Telegram и др.), пробую следующий адрес"
@@ -929,6 +958,17 @@ warp_reconcile() {
                 # и в статус; на российскую посреди работы — только предупредить
                 if [ -n "$WARP_COLO" ] && [ "$WARP_COLO" != "$WARP_COLO_UP" ]; then
                     log "WARP: площадка сменилась: ${WARP_COLO_UP:-?} -> $WARP_COLO"
+                    # MASQUE сам переподключился на российскую (06.12 13:24: YOTA -> DOM.ru, usque --always-reconnect —
+                    # DME) — как при подъёме (WARP_MQ_RU): на этой сети AmneziaWG
+                    if [ "$WARP_CUR" = "$WARP_MQ_NAME" ] && [ "$WARP_MQ_RU" = 0 ] && warp_colo_ru; then
+                        WARP_MQ_RU=1
+                        if [ -n "$(warp_conf_names)" ]; then
+                            warp_down "MASQUE на российской площадке $WARP_COLO — на этой сети пробую AmneziaWG"
+                            warp_set_state off ""
+                            return 0
+                        fi
+                        WARP_MQ_RU=2
+                    fi
                     [ "$WARP_CF" = 1 ] && warp_colo_ru && \
                         log "WARNING: WARP: российская площадка Cloudflare ($WARP_COLO) — Telegram и часть сайтов через WARP могут не открываться"
                     WARP_COLO_UP="$WARP_COLO"; phone_status_refresh
