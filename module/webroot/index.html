@@ -566,6 +566,8 @@ details.sect > summary:active { background: var(--input); }
       <optgroup label="Kubarev">
         <option value="vt_soft_crck">vt_soft_crck, по умолчанию</option>
         <option value="vt_soft_crck_v6">vt_soft_crck_v6</option>
+        <option value="vt_soft_crck_v6_nofake">vt_soft_crck_v6_nofake</option>
+        <option value="vt_soft_crck_v6_nofake_bs">vt_soft_crck_v6_nofake_bs</option>
       </optgroup>
       <optgroup label="Flowseal">
         <option value="alt">alt</option>
@@ -3658,8 +3660,16 @@ function scAggregate(text, blockedN) {
     if (f[0] === 'S') { sp[f[2]] = Math.min(+f[1], f[2] in sp ? sp[f[2]] : Infinity); return; }
     if (f.length < 6) return;
     const a = f[4], ok = +f[0], ns = +f[1], brk = +f[2], ms = +f[3];
-    const r = by[a] || (by[a] = { a, runs: 0, minOk: 1e9, maxBrk: 0, mss: [], ns, det: '' });
-    r.runs++; r.minOk = Math.min(r.minOk, ok); r.maxBrk = Math.max(r.maxBrk, brk); r.mss.push(ms); r.det = f[6] || r.det;
+    const r = by[a] || (by[a] = { a, runs: 0, minOk: 1e9, maxBrk: 0, mss: [], ns, fail: {}, raw: '' });
+    r.runs++; r.minOk = Math.min(r.minOk, ok); r.maxBrk = Math.max(r.maxBrk, brk); r.mss.push(ms);
+    // провалы по сайтам за все прогоны: «1 из 3», а не список последнего неудачного (11.12: v6_nofake «YouTube не
+    // открылся» — один тайм-аут из трёх прогонов). «nfqws: …» — ошибка запуска, не список сайтов
+    const d = f[6] || '';
+    if (/^nfqws: /.test(d)) r.raw = d;
+    else d.split(/\s+/).filter(Boolean).forEach((x) => {
+      const m = x.match(/^(.*):xb?(\d+)$/), k = m ? m[1] : x, e = r.fail[k] || (r.fail[k] = { n: 0, c: '' });
+      e.n++; if (m) e.c = m[2];
+    });
   });
   return Object.values(by).map((r) => {
     // медиана, а не среднее: 20.11 на 13T один прогон vt_soft_crck за 1201 мс (при 630 и 684) поставил её ниже nzapret
@@ -3765,6 +3775,13 @@ async function scRefresh() {
     rows.splice(0, ci + 1, ...above.filter(better), c, ...above.filter((r) => !better(r)));
   }
   const spText = (r) => !s.grp ? '' : r.sp === undefined ? ' · скорость не мерили' : r.sp ? ' · ' + Math.round(r.sp / 128) + ' Мбит/с' : ' · файл не скачался';
+  // чаще всего не открывавшиеся — первыми; при нескольких прогонах — сколько раз из скольких
+  const failText = (r) => {
+    if (r.raw) return r.raw;
+    const why = (c) => c === '28' ? ' (тайм-аут)' : c === '35' ? ' (обрыв)' : c ? ' (ошибка ' + c + ')' : '';
+    return Object.keys(r.fail).sort((x, y) => r.fail[y].n - r.fail[x].n)
+      .map((k) => k + why(r.fail[k].c) + (r.runs > 1 ? ' ' + r.fail[k].n + ' из ' + r.runs : '')).join(', ');
+  };
   const row = (r, i) => {
     const full = r.maxBrk === 0 && r.open === blocked.length && blocked.length > 0;
     const dot = r.maxBrk > 0 ? 'red' : full ? 'green' : r.open > 0 ? 'amber' : '';
@@ -3772,7 +3789,7 @@ async function scRefresh() {
     return '<div class="row wrap" style="padding:10px 0;border-top:' + (i ? '1px solid var(--line)' : '0') + '">' +
       '<span class="dot ' + dot + '"></span><div class="txt"><div class="t" style="font-size:14px">' + esc(stratLabel(r.a)) + '</div>' +
       (z2KindText(r.a) ? '<div class="s">' + esc(z2KindText(r.a)) + '</div>' : '') +
-      '<div class="s">' + esc(info) + (r.det && !full ? ' · не открылись: ' + esc(r.det.replace(/:xb?(\d+)/g, (m, c) => c === '28' ? ' (тайм-аут)' : c === '35' ? ' (обрыв)' : ' (ошибка ' + c + ')')) : '') + '</div></div>' +
+      '<div class="s">' + esc(info) + (failText(r) && !full ? ' · не открылись: ' + esc(failText(r)) : '') + '</div></div>' +
       (r.a === curA ? '<button class="btn small" disabled>Работает сейчас</button>' : r.maxBrk === 0 && r.open > 0 ? '<button class="btn small" data-apply="' + esc(r.a) + '" data-grp="' + esc(s.grp || '') + '">Применить</button>' : '') + '</div>';
   };
   // история подборов этой сети (04.12): переключатель «этот подбор / последние 5 / скрыть», выбор помнит WebUI
