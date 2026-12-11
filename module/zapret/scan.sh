@@ -175,7 +175,7 @@ quic_vid() { # скачалось ли с именем видеосервера:
 quic_rules() { # quic_rules -I|-D
     local a="$1"
     [ "$a" = -I ] && a="-I POSTROUTING 1" || a="-D POSTROUTING"
-    $IPT -t mangle $a -o "$WAN" -m connmark --mark $SCMARK/$SCMARK -p udp --dport 443 $CB_OUT -m mark ! --mark 0x40000000/0x40000000 -j NFQUEUE --queue-num $Q --queue-bypass 2>/dev/null
+    $IPT -t mangle $a -o "$WAN" -m connmark --mark $SCMARK/$SCMARK -p udp --dport 443 $CB_OUT -m mark ! --mark 0x40000000/0x40000000 $SCAN_NQ_EXCL -j NFQUEUE --queue-num $Q --queue-bypass 2>/dev/null
     [ "$1" = -I ] && a="-I OUTPUT 1" || a="-D OUTPUT"
     $IPT $a -o "$WAN" -m owner $SCAN_ALL -p udp --dport 443 -j ACCEPT 2>/dev/null
 }
@@ -342,13 +342,18 @@ grep -q '^cb=0' /data/local/tmp/vpn_tether_zcaps 2>/dev/null && { CB_OUT=""; CB_
 # демон это знает — zapret_caps own=0): правила сканера по uid 0 забирали на время проверки весь трафик
 # телефона и раздачи — в очередь кандидата, а «мимо основного обхода» снимало обход со всех.
 # Первые ответы сервера на запросы сканера — тоже в nfqws: без них не работают --wssize и autottl (3.6)
+# Пакеты, которые шлёт сам nfqws2 подбора (группа 3998), — мимо очереди, как у демона: у них тот же connmark,
+# что у запроса, а метка 0x40000000 бывает нулевой — пакет шёл бы в очередь второй раз. Только где проверка
+# owner прошла (zapret_caps own=1): на старых ядрах owner в POSTROUTING совпадает со всем
+SCAN_NQ_EXCL=""
+grep -qx 'own=1' /data/local/tmp/vpn_tether_zcaps 2>/dev/null && SCAN_NQ_EXCL="-m owner ! --gid-owner 3998"
 SCMARK=0x08000000
 RULE_MK="-o $WAN -m owner $SCAN_OWN -j CONNMARK --set-xmark $SCMARK/$SCMARK"
-RULE="-o $WAN -m connmark --mark $SCMARK/$SCMARK -p tcp --dport 443 $CB_OUT -m mark ! --mark 0x40000000/0x40000000 -j NFQUEUE --queue-num $Q --queue-bypass"
+RULE="-o $WAN -m connmark --mark $SCMARK/$SCMARK -p tcp --dport 443 $CB_OUT -m mark ! --mark 0x40000000/0x40000000 $SCAN_NQ_EXCL -j NFQUEUE --queue-num $Q --queue-bypass"
 RULE_IN="-i $WAN -p tcp --sport 443 -m connmark --mark $SCMARK/$SCMARK $CB_IN -j NFQUEUE --queue-num $Q --queue-bypass"
 # к стойкам малого окна — все исходящие пакеты (vt_wssize_ramp правит окно в каждом), без connbytes; первым
 CHAIN_SCAN_RAMP="VPN_SCAN_RAMP"
-RULE_RAMP="-o $WAN -m connmark --mark $SCMARK/$SCMARK -p tcp --dport 443 -m mark ! --mark 0x40000000/0x40000000 -j $CHAIN_SCAN_RAMP"
+RULE_RAMP="-o $WAN -m connmark --mark $SCMARK/$SCMARK -p tcp --dport 443 -m mark ! --mark 0x40000000/0x40000000 $SCAN_NQ_EXCL -j $CHAIN_SCAN_RAMP"
 NQPID=""
 BYPASS=0    # 1 = исключения сканера (nat OUTPUT, VPN_ZAPRET) поставлены нами
 cleanup() {
@@ -696,7 +701,7 @@ fi
 
 # основной zapret на запросы сканера не влияет и с ним: правило сканера стоит
 # в POSTROUTING первым, вердикт NFQUEUE завершает обход mangle
-$IPT -t mangle -I POSTROUTING 1 $RULE
+$IPT -t mangle -I POSTROUTING 1 $RULE || { st state=error msg="не удалось поставить исходящее правило очереди"; exit 1; }
 $IPT -t mangle -I PREROUTING 1 $RULE_IN 2>/dev/null
 if [ -n "$SCAN_RAMP" ]; then
     $IPT -t mangle -N "$CHAIN_SCAN_RAMP" 2>/dev/null
