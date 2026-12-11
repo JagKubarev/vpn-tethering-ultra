@@ -274,6 +274,10 @@ case "$(uname -m)" in aarch64|arm64) NQ2="$MODDIR/bin/nfqws2-arm64" ;; *) NQ2="$
 HIST2=/data/adb/vpn_tether_zapret2_hist
 if [ "$ENG" = nfqws2 ]; then
     ZAPRET2_DIR="$MODDIR/zapret2"
+    Z2_RESERVED=""
+    if [ ! -f /data/adb/vpn_tether_z2_reserve ] && [ -r "$ZAPRET2_DIR/reserve.list" ]; then
+        Z2_RESERVED=$(tr '\n' ' ' < "$ZAPRET2_DIR/reserve.list")
+    fi
     # имя в подделке — как у демона (ZAPRET2_FAKE_SNI; zapret2_strat_load подставит)
     ZAPRET2_FAKE_SNI=$(sh "$MODDIR/service.sh" --get ZAPRET2_FAKE_SNI 2>/dev/null)
     # zapret2_scan_args (zapret2_strat_load, zapret2_fool) — та же сборка стратегии, что у демона (в файле только
@@ -287,9 +291,11 @@ if [ "$ENG" = nfqws2 ]; then
         SCAN_RAMP=/data/local/tmp/vpn_tether_ytramp.list
     fi
 fi
-# все стратегии nfqws2: первой — $1 (текущая сети), дальше по имени
+# все стратегии nfqws2: первой — $1 (текущая сети), дальше по имени. Запасные (reserve.list) — мимо, кроме
+# текущей: она контроль подбора, даже если её выбрали из запасных вручную
+z2_allowed() { case " $Z2_RESERVED " in *" $1 "*) return 1 ;; *) return 0 ;; esac; }
 z2_list() {
-    { [ -n "$1" ] && echo "$1"; ls "$ZAPRET2_DIR/strategies" 2>/dev/null | sed -n 's/\.conf$//p'; } | awk '!s[$0]++'
+    { [ -n "$1" ] && echo "$1"; ls "$ZAPRET2_DIR/strategies" 2>/dev/null | sed -n 's/\.conf$//p' | awk -v reserve=" $Z2_RESERVED " 'NF && !index(reserve," " $0 " ")'; } | awk 'NF && !s[$0]++'
 }
 WAN=$(sed -n 's/^wan=//p' "$MODDIR/status" 2>/dev/null)
 IPT="iptables -w 2"
@@ -900,6 +906,7 @@ if [ "$MODE" = "sites" ]; then
             while IFS= read -r _c; do
                 [ "$_c" = @@ ] && { b=1; continue; }
                 [ "$b" = 1 ] || [ "$n" -lt 4 ] || continue
+                z2_allowed "${_c#z2:}" || continue
                 zapret2_site_tcp "${_c#z2:}" || continue
                 [ -z "$(zapret2_blob_clash "$MB" "$Z2_BASE" "$Z2_SITE")" ] || continue
                 echo "$_c"; n=$((n + 1)); [ "$n" -lt 8 ] || break
@@ -1169,6 +1176,7 @@ if [ "$MODE" = "check" ]; then
     st stage="пробую прежние стратегии"
     while IFS= read -r h; do
         a="${h%%"|"*}"; y="${h#*"|"}"; d="${y#*"|"}"; y="${y%%"|"*}"
+        [ "$ENG" != nfqws2 ] || z2_allowed "${a#z2:}" || continue
         c=$(composite "$a" "$y" "$d")
         [ -n "$a" ] && [ "$c" != "$CUR" ] || continue
         if passed "$c" "история" && passed "$c" "история"; then
@@ -1469,7 +1477,7 @@ NB=$(echo $BLOCKED | wc -w)
 # себе: только их сайты и их время, другие сайты эти стратегии не трогают.
 # Строка: "открыла|открыла_YouTube|открыла_Discord|аргументы".
 pick() { # pick gen|yt|dc
-    awk -F'|' -v nb="$NB" -v nby="$NBY" -v nbd="$NBD" -v re="$YT_RE" -v rd="$DC_RE" -v want="$1" -v eng="$ENG" '
+    awk -F'|' -v nb="$NB" -v nby="$NBY" -v nbd="$NBD" -v re="$YT_RE" -v rd="$DC_RE" -v want="$1" -v eng="$ENG" -v reserve=" $Z2_RESERVED " -v cur="$CUR" '
     $5 ~ /--new/ { next }
     # nfqws не запустился: в $7 текст ошибки, а не сайты — иначе такая
     # стратегия считалась открывшей почти всё (и YouTube целиком)
@@ -1485,6 +1493,8 @@ pick() { # pick gen|yt|dc
       if (brk > mb[a]) mb[a] = brk }
     END {
       for (a in runs) {
+        # запасные не выбираем, кроме текущей сети (выбрана вручную — может и остаться)
+        if (eng=="nfqws2" && a != cur && index(reserve, " " substr(a,4) " ")) continue
         if (mb[a] > 0 && want == "gen") continue
         # у nfqws2 YouTube и Discord — часть общей стратегии: считаем все закрытые сайты вместе
         o = (want == "yt") ? my[a] : (want == "dc") ? md[a] : (eng == "nfqws2") ? mg[a] + my[a] + md[a] : mg[a]

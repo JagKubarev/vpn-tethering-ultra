@@ -183,7 +183,16 @@ case "$1" in
         [ -f /data/local/tmp/vpn_tether_exit ] && echo "exit=$(head -n 1 /data/local/tmp/vpn_tether_exit)"
         ;;
 
+    z2-reserve)
+        case "$2" in
+            1) (umask 077; : > /data/adb/vpn_tether_z2_reserve) || exit 1 ;;
+            0) rm -f /data/adb/vpn_tether_z2_reserve || exit 1 ;;
+            *) exit 1 ;;
+        esac
+        echo OK ;;
     conf)
+        [ ! -f /data/adb/vpn_tether_z2_reserve ] || echo 'R enabled'
+        sed 's/^/R name /' "$MODDIR/zapret2/reserve.list" 2>/dev/null
         sh "$MODDIR/service.sh" --defaults 2>/dev/null | sed 's/^/D /'
         [ -f "$CONF" ] && tr -d '\r' < "$CONF" | awk '
             { sub(/#.*/, "") }
