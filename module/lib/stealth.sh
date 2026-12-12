@@ -11,6 +11,11 @@ STEALTH_STATE=""             # "" | on
 STEALTH_TICK=0
 STEALTH_FOREIGN_LOGGED=0     # сколько чужих пакетов было, когда писали в лог
 STEALTH_IFS="rmnet+ ccmni+ rev_rmnet+"
+# TTL, с которым всё уходит в мобильную сеть. 13.12: было 63 у всех (телефону ip_default_ttl 63, раздача 64 → 63) —
+# «не скрывает» на МТС и Билайне (отзывы 4PDA: шейп раздачи, PS3 без интернета, на телефоне 0,3 Мбит/с вместе с
+# nfqttl). Обычный Android шлёт 64, и nfqttl, с которым шейпа нет, выпускает всё с 64. Теперь: с исправлением TTL
+# раздачи (TTLFIX_ON) телефон — 64, раздача переписывается в 65 (после пересылки — 64); без него — прежние 63
+STEALTH_TTL=63
 RESETPROP=""
 for _r in /data/adb/ksu/bin/resetprop /data/adb/magisk/resetprop /data/adb/ap/bin/resetprop; do
     [ -x "$_r" ] && RESETPROP="$_r" && break
@@ -21,6 +26,7 @@ STEALTH_RIVALS=""           # другие включённые модули, к
 # ядре Android обычно нет (13T, 6.6 GKI). В отличие от nfqttl — только такие пакеты и из raw PREROUTING последним
 # правилом: после очереди пакет идёт дальше по mangle/nat/filter, обход, WARP и Opera его видят как обычно
 CHAIN_TTLFIX="VPN_TETHER_TTLFIX"   # raw PREROUTING -i <раздача>
+CHAIN_TTLIN="VPN_TETHER_TTLIN"     # raw PREROUTING -i <мобильная сеть>, TTL 1 к раздаче (ttlfix_in_hooks)
 TTLFIX_QNUM=205                    # наши очереди: 200 nfqws, 202–204 проверки, 205 TTL, 206 порт Telegram v6 (warp.sh)
 TTLFIX_PID_FILE=/data/local/tmp/vpn_tether_ttlfix.pid
 TTLFIX_LOG=/data/local/tmp/vpn_tether_ttlfix.log
@@ -82,7 +88,7 @@ ttlfix_start() {
     : > "$TTLFIX_LOG"
     "$NFQWS2_BIN" --qnum=$TTLFIX_QNUM --uid=0:3998 --lua-init=@"$ZAPRET2_DIR/lua/zapret-lib.lua" \
         --lua-init=@"$ZAPRET2_DIR/lua/vpn-tether.lua" --in-range=a --out-range=a --payload=all \
-        --lua-desync=vt_ttl:ttl=64 >> "$TTLFIX_LOG" 2>&1 &
+        --lua-desync=vt_ttl:ttl=65 >> "$TTLFIX_LOG" 2>&1 &
     p=$!
     sleep 0.5
     kill -0 "$p" 2>/dev/null || { log "WARNING: скрытие раздачи: nfqws2 для TTL не запустился: $(tail -n 2 "$TTLFIX_LOG" 2>/dev/null | tr '\n' ' ' | cut -c1-160)"; return 1; }
@@ -99,15 +105,18 @@ ttlfix_unhook() {
     done
 }
 # хуки — последним правилом raw PREROUTING на интерфейсах раздачи (LAST_TETHER_IFACES), не к самому телефону.
-# Только TTL больше 64 (ревью 03.12: с «не 64» traceroute с ноутбука — TTL 1, 2… — становился 64 и терял хопы).
+# TTL от 64 (13.12: и 64 — в 65, чтобы вышло 64, как у телефона; было — только больше 64) и не уже 65; меньше 64 не
+# трогаем (ревью 03.12: traceroute с ноутбука — TTL 1, 2… — становился 64 и терял хопы).
 # TCP, UDP и ICMP (ping с Windows иначе выходил с 127); в IPv6 без ICMPv6 — NDP требует hop limit 255
 ttlfix_hooks() {
     local t i x
     ttlfix_unhook
     for t in "$iptables" "$ip6tables"; do
-        [ "$t" = "$ip6tables" ] && x="-m hl --hl-lt 65" || x="-m ttl --ttl-lt 65"
+        [ "$t" = "$ip6tables" ] && x="-m hl --hl-lt 64" || x="-m ttl --ttl-lt 64"
         $t -t raw -N "$CHAIN_TTLFIX" 2>/dev/null
         $t -t raw -F "$CHAIN_TTLFIX" 2>/dev/null
+        $t -t raw -A "$CHAIN_TTLFIX" $x -j RETURN 2>/dev/null
+        [ "$t" = "$ip6tables" ] && x="-m hl --hl-eq 65" || x="-m ttl --ttl-eq 65"
         $t -t raw -A "$CHAIN_TTLFIX" $x -j RETURN 2>/dev/null
         $t -t raw -A "$CHAIN_TTLFIX" -m addrtype --dst-type LOCAL -j RETURN 2>/dev/null
         $t -t raw -A "$CHAIN_TTLFIX" -p tcp -j NFQUEUE --queue-num $TTLFIX_QNUM --queue-bypass 2>/dev/null
@@ -118,6 +127,26 @@ ttlfix_hooks() {
         done
     done
     TTLFIX_IFS="$LAST_TETHER_IFACES"
+}
+# Входящие от оператора с TTL 1 к устройствам раздачи (так МТС ломал раздачу, nfqttl это чинит): ядро при пересылке
+# их выбросило бы — в ту же очередь (TTL 65). Таких единицы. Первыми в raw PREROUTING: последним должен быть хук раздачи
+ttlfix_in_hooks() {
+    local o
+    ttlfix_in_unhook
+    $iptables -t raw -N "$CHAIN_TTLIN" 2>/dev/null
+    $iptables -t raw -F "$CHAIN_TTLIN" 2>/dev/null
+    $iptables -t raw -A "$CHAIN_TTLIN" -m addrtype --dst-type LOCAL -j RETURN 2>/dev/null
+    $iptables -t raw -A "$CHAIN_TTLIN" -j NFQUEUE --queue-num $TTLFIX_QNUM --queue-bypass 2>/dev/null
+    for o in $STEALTH_IFS; do
+        $iptables -t raw -I PREROUTING 1 -i "$o" -m ttl --ttl-lt 2 -j "$CHAIN_TTLIN" 2>/dev/null
+    done
+}
+ttlfix_in_unhook() {
+    local r
+    $iptables -t raw -S PREROUTING 2>/dev/null | grep -- "-j $CHAIN_TTLIN\$" | sed 's/^-A /-D /' | while read -r r; do
+        # shellcheck disable=SC2086
+        $iptables -t raw $r 2>/dev/null
+    done
 }
 # хуки на месте: на каждом интерфейсе в обеих таблицах и последним правилом raw PREROUTING (иначе правила
 # netd, вставшие после нашего, пакеты из очереди не увидят: вердикт очереди заканчивает таблицу)
@@ -135,6 +164,8 @@ ttlfix_hooks_ok() {
 ttlfix_off() {
     local t
     ttlfix_unhook
+    ttlfix_in_unhook
+    $iptables -t raw -F "$CHAIN_TTLIN" 2>/dev/null; $iptables -t raw -X "$CHAIN_TTLIN" 2>/dev/null
     for t in "$iptables" "$ip6tables"; do
         $t -t raw -F "$CHAIN_TTLFIX" 2>/dev/null; $t -t raw -X "$CHAIN_TTLFIX" 2>/dev/null
     done
@@ -148,8 +179,9 @@ ttlfix_on() {
         return 1
     fi
     ttlfix_pid >/dev/null || ttlfix_start || { TTLFIX_ON=0; return 1; }
+    ttlfix_in_hooks
     ttlfix_hooks
-    [ "$TTLFIX_ON" = 1 ] || log "Скрытие раздачи: TTL раздачи не 64 (Windows) переписываю в 64 (nfqws2, очередь $TTLFIX_QNUM; раздача: ${LAST_TETHER_IFACES:-пока нет})"
+    [ "$TTLFIX_ON" = 1 ] || log "Скрытие раздачи: TTL раздачи переписываю в 65 — в мобильную сеть всё уходит с 64, как у телефона (nfqws2, очередь $TTLFIX_QNUM; раздача: ${LAST_TETHER_IFACES:-пока нет})"
     TTLFIX_ON=1
 }
 # из цикла и после смены раздачи: процесс жив, хуки на текущих интерфейсах
@@ -169,13 +201,14 @@ ttlfix_reconcile() {
     elif ! ttlfix_hooks_ok; then
         log "WATCHDOG: скрытие раздачи: хук TTL пропал или не последний, ставлю заново"; ttlfix_hooks
     fi
+    $iptables -t raw -C PREROUTING -i rmnet+ -m ttl --ttl-lt 2 -j "$CHAIN_TTLIN" 2>/dev/null || ttlfix_in_hooks
 }
 
 stealth_rules_on() {
     local o
     $iptables -N "$CHAIN_TTL" 2>/dev/null
     $iptables -F "$CHAIN_TTL" 2>/dev/null
-    $iptables -A "$CHAIN_TTL" -m ttl --ttl-eq 63 -j RETURN 2>/dev/null
+    $iptables -A "$CHAIN_TTL" -m ttl --ttl-eq "$STEALTH_TTL" -j RETURN 2>/dev/null
     if [ "$TETHER_TTL_STRICT" = "1" ]; then
         $iptables -A "$CHAIN_TTL" -j REJECT --reject-with icmp-port-unreachable 2>/dev/null
     else
@@ -213,7 +246,7 @@ stealth_rules_off() {
     $iptables -F "$CHAIN_TTL" 2>/dev/null; $iptables -X "$CHAIN_TTL" 2>/dev/null
 }
 
-# сколько пакетов раздачи ушло в мобильную сеть с TTL не 63
+# сколько пакетов раздачи ушло в мобильную сеть с TTL не STEALTH_TTL
 stealth_foreign() {
     [ "$STEALTH_STATE" = "on" ] || { echo 0; return; }
     $iptables -L "$CHAIN_TTL" -v -x -n 2>/dev/null | awk 'NR > 2 && !/TTL match/ {s += $1} END {print s + 0}'
@@ -221,16 +254,19 @@ stealth_foreign() {
 
 stealth_apply() {
     if [ "$TETHER_STEALTH" = "1" ]; then
-        echo 63 > /proc/sys/net/ipv4/ip_default_ttl 2>/dev/null
-        echo 63 > /proc/sys/net/ipv6/conf/all/hop_limit 2>/dev/null
-        echo 63 > /proc/sys/net/ipv6/conf/default/hop_limit 2>/dev/null
+        # сначала исправление TTL раздачи: от него зависит, 64 или 63 (STEALTH_TTL)
+        if [ "$TETHER_TTL_FIX" = 1 ]; then ttlfix_on; else ttlfix_off; fi
+        local t0="$STEALTH_TTL"
+        if [ "$TTLFIX_ON" = 1 ]; then STEALTH_TTL=64; else STEALTH_TTL=63; fi
+        echo "$STEALTH_TTL" > /proc/sys/net/ipv4/ip_default_ttl 2>/dev/null
+        echo "$STEALTH_TTL" > /proc/sys/net/ipv6/conf/all/hop_limit 2>/dev/null
+        echo "$STEALTH_TTL" > /proc/sys/net/ipv6/conf/default/hop_limit 2>/dev/null
         [ -n "$RESETPROP" ] && "$RESETPROP" net.tethering.noprovisioning true >/dev/null 2>&1
-        if [ "$STEALTH_STATE" != "on" ]; then
+        if [ "$STEALTH_STATE" != "on" ] || [ "$t0" != "$STEALTH_TTL" ]; then
             settings put global tether_dun_required 0 >/dev/null 2>&1
-            log "Скрытие раздачи: TTL телефона 63, проверка раздачи у оператора отключена$([ -n "$RESETPROP" ] || echo ' (НЕТ resetprop — проверка не отключена)'), чужой TTL раздачи: $([ "$TETHER_TTL_STRICT" = 1 ] && echo отбиваю || echo считаю)"
+            log "Скрытие раздачи: TTL телефона $STEALTH_TTL$([ "$STEALTH_TTL" = 64 ] && echo ', раздача выходит с тем же' || echo ' (без исправления TTL раздачи: устройства с TTL 64 выходят с теми же 63)'), проверка раздачи у оператора отключена$([ -n "$RESETPROP" ] || echo ' (НЕТ resetprop — проверка не отключена)'), чужой TTL раздачи: $([ "$TETHER_TTL_STRICT" = 1 ] && echo отбиваю || echo считаю)"
         fi
         stealth_rules_on
-        if [ "$TETHER_TTL_FIX" = 1 ]; then ttlfix_on; else ttlfix_off; fi
         STEALTH_STATE="on"
         stealth_find_rivals
     elif [ "$STEALTH_STATE" = "on" ]; then
@@ -277,7 +313,7 @@ stealth_reconcile() {
     n=$(stealth_foreign)
     if [ "$n" -gt $((STEALTH_FOREIGN_LOGGED + 100)) ]; then
         [ "$STEALTH_FOREIGN_LOGGED" = 0 ] && \
-            log "WARNING: раздача: устройство выходит в мобильную сеть с TTL не 64 (Windows?) — оператор может заметить раздачу. $([ "$TTLFIX_ON" = 1 ] && echo 'TTL переписывается, но часть пакетов прошла с чужим (nfqws2 для TTL не успел или упал?)' || echo 'Включите «Исправлять TTL раздачи» или на нём: Set-NetIPv4Protocol -DefaultHopLimit 64')$([ "$TETHER_TTL_STRICT" = 1 ] && echo ' (сейчас такие пакеты отбиваются)')"
+            log "WARNING: раздача: устройство выходит в мобильную сеть с TTL не $STEALTH_TTL (Windows?) — оператор может заметить раздачу. $([ "$TTLFIX_ON" = 1 ] && echo 'TTL переписывается, но часть пакетов прошла с чужим (nfqws2 для TTL не успел или упал?)' || echo "Включите «Исправлять TTL раздачи» или на нём: Set-NetIPv4Protocol -DefaultHopLimit $((STEALTH_TTL + 1))")$([ "$TETHER_TTL_STRICT" = 1 ] && echo ' (сейчас такие пакеты отбиваются)')"
         STEALTH_FOREIGN_LOGGED=$n
         phone_status_refresh
     fi

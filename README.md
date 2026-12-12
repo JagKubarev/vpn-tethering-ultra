@@ -79,7 +79,7 @@
   по желанию — отбой кэшей оператора (GGC), замер «Скорость YouTube». QUIC, который оператор
   режет молча, у раздачи по умолчанию закрыт (браузеры сразу идут по HTTPS через обход) или
   пробивается подделкой, у YouTube и Google Play на телефоне — по переключателю.
-- **Скрытие раздачи и удобство.** `noprovisioning` и TTL 63, закрытие QUIC клиентам YouTube и выбранным
+- **Скрытие раздачи и удобство.** `noprovisioning` и TTL 64 на выходе (раздача переписывается), закрытие QUIC клиентам YouTube и выбранным
   приложениям, состояние модуля прямо в списке модулей, WebUI с проверками и журналами,
   обновление через менеджер модулей.
 
@@ -369,7 +369,7 @@ strategies and an exclusion list for banks and government services; a built-in *
 separately for the phone and for tethered devices,
 with configs generated on the phone or imported from AmneziaVPN; **YouTube helpers** for mobile
 networks (fail-fast on silent video servers, dropping slow video connections, QUIC with fake Initials
-instead of blocking); tethering stealth (TTL 63) and per-app QUIC blocking.
+instead of blocking); tethering stealth (egress TTL 64) and per-app QUIC blocking.
 
 Download the zip from [Releases](https://github.com/JagKubarev/vpn-tethering-ultra/releases/latest),
 install it in your root manager and reboot; later updates arrive through the manager. Everything is
