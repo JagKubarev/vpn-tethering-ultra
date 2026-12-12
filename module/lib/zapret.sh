@@ -873,6 +873,12 @@ zapret2_ramp_techs() {   # свои_профили профиль_TLS
             print o
         }'
 }
+# Порты MASQUE для HTTP/2, кроме 443 (его берёт общий профиль): перебор usque (WARP_MQ_PORTS) и свой порт из настроек;
+# через запятую — для --filter-tcp и multiport. Без условия на WARP_ENGINE: смена движка WARP обход не перезапускает,
+# а профиль и правило (только uid usque) без MASQUE ничего не ловят
+zapret_mq_ports() {
+    echo $WARP_MQ_PORTS $WARP_MASQUE_PORT | tr ' ' '\n' | grep -vx 443 | awk '!s[$0]++' | head -15 | tr '\n' ',' | sed 's/,$//'
+}
 zapret2_args() {
     local L="$ZAPRET2_DIR/lua" B="$ZAPRET2_DIR/blobs" S="$ZAPRET2_DIR/lists" ex="" us="" f base custom udp quic tcp syn tcpt extra ipset P=""
     grep -q '[a-z0-9]' "$ZAPRET_LIST_EXCL" 2>/dev/null && ex="--hostlist-exclude=$ZAPRET_LIST_EXCL"
@@ -935,16 +941,30 @@ zapret2_args() {
     # (подделка vt_tls с md5 + multidisorder midsld) — 0/6 и 0/6, этот — 6/6 и 6/6 (0,28 и 0,52 с); так же открывали
     # общий профиль vt_soft_crck (с synack и без) и fakedsplit с плохим seq/ack; hostfakesplit, seqovl, подделки с
     # tcp_ts или tcp_seq — 0
-    local dt dn di dpp dx dd
+    # 12.12: приём заменён на ядро vt_soft_crck_v6 (v6c — и у MASQUE ниже). Прежний встаёт на долгом соединении, а
+    # dnsproxy держит одно: стенд (4 запроса по одному соединению, паузы 10 с) — посреди соединения запрос висит 40 с:
+    # dns.google 2 из 24, cloudflare-dns.com 4 из 16, dns.zapret.moe 3 из 12; у ядра v6 — ни разу (24/24, 16/16,
+    # dns.zapret.moe 13/16 — 3 не соединились в общий сбой сети 23:20; без приёмов он 0/16). Отсюда, видимо, и
+    # «отваливается Google DNS» (Kubarev 12.12)
+    local dt dn di dpp dx dd v6c="--payload=tls_client_hello --lua-desync=fake:blob=vt_v6_stun:repeats=2:tcp_ts=-10000 --lua-desync=fake:blob=vt_v6_max:repeats=2:tcp_ts=-10000 --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1"
+    base="$base --blob=vt_v6_max:@$B/tls_clienthello_max_ru.bin --blob=vt_v6_stun:@$B/stun.bin"
     if [ "$DNS_VIA_ZAPRET" = "1" ]; then
         dt=$(zapret_doh_targets)
         dn=${dt%%"|"*}; dt=${dt#*"|"}; di=${dt%%"|"*}; dt=${dt#*"|"}; dpp=${dt%%"|"*}; dx=${dt#*"|"}
-        # тот же приём — у регистрации WARP (bypass_on в warp/warp.sh): менять вместе
-        dd="--payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2 --lua-desync=multisplit:pos=midsld"
+        dd="$v6c"
         [ -n "$dx" ] && _z2p "--filter-tcp=$dpp --hostlist-domains=$dx"
         [ -n "$dn" ] && _z2p "--filter-tcp=$dpp --filter-l7=tls $ex --hostlist-domains=$dn $dd"
         [ -n "$di" ] && _z2p "--filter-tcp=$dpp --filter-l7=tls --ipset-ip=$di $dd"
     fi
+    # MASQUE по HTTP/2 не на 443 (usque; правило очереди по его uid — в zapret_rules_on). 12.12 YOTA режет ClientHello с
+    # именем consumer-masque.cloudflareclient.com на любом порту (443, 4443, 8443 без приёмов — 0/6, TCP встаёт везде).
+    # 443 открывает общий профиль (cloudflareclient.com в user.list), а у стратегий --filter-tcp=80,443 — другие порты
+    # шли голыми, и HTTP/2 жил только на 443. Приём — ядро vt_soft_crck_v6 (подделки stun и max.ru с меткой −10000,
+    # multidisorder по имени): стенд 12.12 — туннель на 4443/8443 возит 13 из 13, ночью 17–19 Мбит/с (443 — 9–16).
+    # Прежний приём DoH (нулевая подделка с ack −66000 и разрез midsld) TLS проводит, но туннель потом встаёт (5 из 11)
+    local mqp
+    mqp=$(zapret_mq_ports)
+    [ -n "$mqp" ] && _z2p "--filter-tcp=$mqp --filter-l7=tls --hostlist-domains=cloudflareclient.com $v6c"
     # Кэши оператора (googlevideo.com на адрес вне сетей Google — YOTA 188.170.166.x) — своим профилем
     # первым: те же приёмы TLS, но ip_autottl не дальше 5 хопов. Замер 14.11 (YOTA, TTL подделки 3…64):
     # ТСПУ — между 5-м и 6-м хопом; кэш с подделкой, дошедшей до него, — 0 из 30 (autottl ставит 8:
@@ -1325,6 +1345,10 @@ zapret_rules_on() {
             zapret_ack_skip "$t" -m owner --uid-owner "$WARP_MQ_UID" --gid-owner "$DNSPROXY_GID"
             $t -t mangle -A "$CHAIN_ZAPRET" -p tcp --dport 443 -m owner --uid-owner "$WARP_MQ_UID" --gid-owner "$DNSPROXY_GID" \
                 $ZAPRET_CB_OUT -j NFQUEUE --queue-num "$ZAPRET_QNUM" --queue-bypass 2>/dev/null
+            # и другие порты MASQUE (своим профилем nfqws2 — zapret_mq_ports в zapret2_args)
+            [ "$ZAPRET_ENGINE_RUN" = nfqws2 ] && [ -n "$(zapret_mq_ports)" ] && \
+                $t -t mangle -A "$CHAIN_ZAPRET" -p tcp -m multiport --dports "$(zapret_mq_ports)" -m owner --uid-owner "$WARP_MQ_UID" \
+                    --gid-owner "$DNSPROXY_GID" $ZAPRET_CB_OUT -j NFQUEUE --queue-num "$ZAPRET_QNUM" --queue-bypass 2>/dev/null
         fi
         if [ "$ZAPRET_PHONE" = "1" ]; then
             if zapret_cap own; then

@@ -29,6 +29,7 @@ WARP_TS=0                # когда запущен / поднялся
 WARP_CHECK_TS=0          # последняя проверка трафиком (0 — проверить сейчас)
 WARP_FAILS=0             # проверок подряд без ответа
 WARP_NONET=0             # туннель молчит, и напрямую сети нет (warp_uplink) — конфиг держим
+WARP_BUSY_LOG=0          # когда последний раз писали «проверка не ответила, но туннель занят» (warp_rx_busy)
 WARP_CRASH=""            # конфиг, упавший сразу после подъёма (второй раз — в «плохие»)
 WARP_CF=0                # Endpoint — сервер Cloudflare: проверка требует warp=on
 WARP_EP0=""              # адрес из конфига (engage… — числом)
@@ -81,8 +82,8 @@ WARP_MQ_SU=""                        # как запускать от uid 1000 (
 WARP_MQ_REG_TS=0                     # когда начата регистрация (0 — не идёт)
 WARP_MQ_WARN=""                      # «MASQUE только arm64» — в журнал один раз
 # Перебор, если не поднялся (28.11): днём YOTA режет UDP 443 к Cloudflare до 0,2–2,5 Мбит/с, другие порты — 12–18;
-# сначала выбранный (WARP_MASQUE_PORT, HTTP/2 — если выбран он), дальше остальные QUIC, HTTP/2 443 и в конце — запасные
-# адреса (WARP_MQ_ALT_*)
+# сначала выбранный (WARP_MASQUE_PORT; HTTP/2 без обхода nfqws2 — сначала 443), дальше остальные QUIC, HTTP/2 443
+# и в конце — запасные адреса (WARP_MQ_ALT_*)
 WARP_MQ_PORTS="4443 443 8443 500 1701 4500 8095"   # все проверены 28.11 (13T, YOTA): подключаются
 # Запасные адреса — в конце перебора, если на адресах аккаунта (162.159.198.x) не поднялся ни один вариант: на случай
 # блока подсети. 28.11 (13T, YOTA): MASQUE по QUIC отвечает только на 162.159.198.1/.2 и 162.159.199.1/.2, по HTTP/2 —
@@ -523,9 +524,15 @@ warp_mq_hold() {   # заметка пауза_с [строка журнала] 
 warp_mq_seq() {   # варианты по порядку: q<порт> — QUIC, h<порт> — HTTP/2; @адрес — запасной вместо адреса аккаунта
     local p a out
     if [ "$WARP_MASQUE_H2" = 1 ]; then
-        # выбран HTTP/2 (UDP у оператора закрыт): сначала он на выбранном порту и на 443 (проверен 28.11), потом QUIC
-        # (ревью 28.11: без h443 при порте 4443 TCP-запасного не было вовсе); запасные адреса — HTTP/2 первым
-        out="h$WARP_MASQUE_PORT"; [ "$WARP_MASQUE_PORT" = 443 ] || out="$out h443"
+        # выбран HTTP/2 (UDP у оператора закрыт): он на выбранном порту и на 443, потом QUIC; запасные адреса — HTTP/2
+        # первым. 12.12 YOTA режет ClientHello usque по имени Cloudflare на любом порту; не на 443 его проводит только
+        # свой профиль nfqws2 (zapret_mq_ports, lib/zapret.sh). Обход не на nfqws2 — 443 первым: иначе каждый подъём
+        # ждал мёртвый выбранный порт 25 с (по умолчанию 4443 — он подобран под QUIC, UDP 443 днём — полка)
+        if [ "$WARP_MASQUE_PORT" != 443 ] && [ "$ZAPRET_STATE" = on ] && [ "$ZAPRET_RULES_ENGINE" = nfqws2 ] && zapret_cap own; then
+            out="h$WARP_MASQUE_PORT h443"
+        else
+            out="h443"; [ "$WARP_MASQUE_PORT" = 443 ] || out="$out h$WARP_MASQUE_PORT"
+        fi
         for p in $WARP_MQ_PORTS; do out="$out q$p"; done
         for a in $WARP_MQ_ALT_H; do out="$out h443@$a"; done
         for a in $WARP_MQ_ALT_Q; do out="$out q$WARP_MASQUE_PORT@$a"; done
@@ -606,6 +613,25 @@ warp_mq_start() {
     WARP_CUR="$WARP_MQ_NAME"; WARP_STATE=starting; WARP_TS=$(date +%s); WARP_CHECK_TS=0; WARP_FAILS=0; WARP_NETCHG=0; WARP_TG_TS=0
     WARP_CF=1; WARP_EP0=""; WARP_HS=1; WARP_EP_TRIED=""; WARP_EP_SILENT=""; WARP_EP_Q=""; WARP_EP_CUR=""; WARP_RU_EP=""; WARP_RU_TRY=0
     log "WARP: запускаю MASQUE (usque, $how, имя ${sni:-как у Cloudflare})$([ "$WARP_MQ_IDX" -gt 0 ] && echo " — запасной вариант $((WARP_MQ_IDX + 1)) из $(warp_mq_seq | wc -w)")"
+    return 0
+}
+
+# Проверка (warp_probe) не ответила, а по туннелю за это время пришли данные — он жив, просто забит. 12.12: загрузка
+# на Мегу через MASQUE (HTTP/2) — запрос к 1.1.1.1 стоял в очереди за файлом дольше 5 с, и за 45 мин сняты все 12
+# вариантов MASQUE, каждый живой (поднимался за 3–7 с, умирал через 1–2 мин). У мёртвого туннеля входящих нет совсем:
+# приложения только шлют повторы. Под загрузкой входящие есть всегда — хотя бы подтверждения сервера
+warp_rx_busy() {   # rx_bytes интерфейса до проверки
+    local rx d
+    [ -n "$1" ] || return 1
+    rx=$(cat /sys/class/net/$WARP_IF/statistics/rx_bytes 2>/dev/null) || return 1
+    d=$((rx - $1))
+    [ "$d" -gt 4096 ] || return 1
+    WARP_PROBE_NOTE="$WARP_PROBE_NOTE; за проверку по туннелю пришло $((d / 1024)) КБ"
+    # в журнал — не чаще раза в 10 мин: под долгой загрузкой это каждая проверка
+    if [ $(( $(date +%s) - WARP_BUSY_LOG )) -ge 600 ]; then
+        WARP_BUSY_LOG=$(date +%s)
+        log "WARP: $WARP_CUR — проверка не ответила за 5 с, но по туннелю за это время пришло $((d / 1024)) КБ — туннель занят, не снимаю"
+    fi
     return 0
 }
 
@@ -757,7 +783,7 @@ warp_reconnect() {
 
 # Сторож: каждый проход цикла; дорогое (curl) — редко
 warp_reconcile() {
-    local now n why=""
+    local now n why="" rx0
     if [ "$WARP_ENABLE" != "1" ]; then why="выключен"
     elif [ -z "$AWG_BIN" ] || [ -z "$AWG_GO_BIN" ]; then why="нет бинарей"
     elif vpn_up_now; then why="поднят VPN"
@@ -951,7 +977,8 @@ warp_reconcile() {
             warp_tg6_reconcile
             [ $((now - WARP_CHECK_TS)) -lt $WARP_CHECK_SECS ] && return 0
             WARP_CHECK_TS=$now
-            if warp_probe; then
+            rx0=$(cat /sys/class/net/$WARP_IF/statistics/rx_bytes 2>/dev/null)
+            if warp_probe || warp_rx_busy "$rx0"; then
                 { [ $WARP_FAILS -gt 0 ] || [ "$WARP_NONET" = 1 ]; } && log "WARP: $WARP_CUR снова отвечает"
                 WARP_FAILS=0; WARP_NETCHG=0; WARP_NONET=0
                 # Cloudflare перевёл на другую площадку (роуминг, маршруты) — в лог

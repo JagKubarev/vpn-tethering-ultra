@@ -138,7 +138,8 @@ bypass_on() {
     local L="$MODDIR/zapret2/lua" QF=/proc/net/netfilter/nfnetlink_queue i=0
     # демон откатился на nfqws1 (nfqws2 на этом ядре не работает, статус zapret_engine) — сразу nfqws1, как ytspeed в webctl
     if [ -x "$NQ2" ] && [ -f "$L/zapret-antidpi.lua" ] && ! grep -q '^zapret_engine=nfqws1$' "$STATUS_FILE" 2>/dev/null; then
-        # приём — как у DoH через обход (zapret2_args в lib/zapret.sh, DNS_VIA_ZAPRET): менять вместе
+        # приём — прежний у DoH через обход (zapret2_args в lib/zapret.sh). 12.12 DoH перешёл на ядро v6: этот встаёт на
+        # долгом соединении; здесь соединение одно и короткое (регистрация) — оставлен
         "$NQ2" --qnum=$Q --uid=0:3998 --bind-fix4 --lua-init=@$L/zapret-lib.lua --lua-init=@$L/zapret-antidpi.lua \
             --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello \
             --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2 --lua-desync=multisplit:pos=midsld >/dev/null 2>&1 &
