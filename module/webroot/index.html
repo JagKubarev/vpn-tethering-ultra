@@ -568,6 +568,7 @@ details.sect > summary:active { background: var(--input); }
         <option value="vt_soft_crck_v6">vt_soft_crck_v6</option>
         <option value="vt_soft_crck_v6_nofake">vt_soft_crck_v6_nofake</option>
         <option value="vt_soft_crck_v6_nofake_bs">vt_soft_crck_v6_nofake_bs</option>
+        <option value="vt_soft_crck_v6_hfs">vt_soft_crck_v6_hfs</option>
       </optgroup>
       <optgroup label="Flowseal">
         <option value="alt">alt</option>
@@ -3717,8 +3718,9 @@ function scAggregate(text, blockedN) {
     const d = f[6] || '';
     if (/^nfqws: /.test(d)) r.raw = d;
     else d.split(/\s+/).filter(Boolean).forEach((x) => {
-      const m = x.match(/^(.*):xb?(\d+)$/), k = m ? m[1] : x, e = r.fail[k] || (r.fail[k] = { n: 0, c: '' });
-      e.n++; if (m) e.c = m[2];
+      // xb — не прошёл только большой ClientHello (Kyber/MLKEM, как у Chrome и YouTube), обычный открылся
+      const m = x.match(/^(.*):x(b?)(\d+)$/), k = m ? m[1] : x, e = r.fail[k] || (r.fail[k] = { n: 0, c: '', b: '' });
+      e.n++; if (m) { e.c = m[3]; e.b = m[2]; }
     });
   });
   return Object.values(by).map((r) => {
@@ -3862,13 +3864,15 @@ async function scRefresh() {
     above.filter((r) => !better(r)).forEach((r) => { r.notBetter = true; });
     rows.splice(0, ci + 1, ...above.filter(better), c, ...above.filter((r) => !better(r)));
   }
+  // причина провала сайта в подборе: код curl; b — только большой ClientHello, обычный прошёл
+  const whyFail = (c, b) => { const w = c === '28' ? 'тайм-аут' : c === '35' ? 'обрыв' : c ? 'ошибка ' + c : '';
+    return b ? ' (' + (w || 'не прошёл') + ' на большом ClientHello, как у Chrome; обычный прошёл)' : w ? ' (' + w + ')' : ''; };
   const spText = (r) => !s.grp ? '' : r.sp === undefined ? ' · скорость не мерили' : r.sp ? ' · ' + Math.round(r.sp / 128) + ' Мбит/с' : ' · файл не скачался';
   // чаще всего не открывавшиеся — первыми; при нескольких прогонах — сколько раз из скольких
   const failText = (r) => {
     if (r.raw) return r.raw;
-    const why = (c) => c === '28' ? ' (тайм-аут)' : c === '35' ? ' (обрыв)' : c ? ' (ошибка ' + c + ')' : '';
     return Object.keys(r.fail).sort((x, y) => r.fail[y].n - r.fail[x].n)
-      .map((k) => k + why(r.fail[k].c) + (r.runs > 1 ? ' ' + r.fail[k].n + ' из ' + r.runs : '')).join(', ');
+      .map((k) => k + whyFail(r.fail[k].c, r.fail[k].b) + (r.runs > 1 ? ' ' + r.fail[k].n + ' из ' + r.runs : '')).join(', ');
   };
   const row = (r, i) => {
     const full = r.maxBrk === 0 && r.open === blocked.length && blocked.length > 0;
@@ -3896,7 +3900,7 @@ async function scRefresh() {
     let info = r.brk > 0 ? 'ломала обычные сайты в ' + r.brk + ' из ' + r.n : 'всё открыла в ' + r.clean + ' из ' + hist.total;
     if (r.n < hist.total) info += ' (в ' + (hist.total - r.n) + ' не проверялась)';
     if (r.ms) info += ' · ' + (r.ms / 1000).toFixed(1) + ' с';
-    if (r.last && r.last.miss.length) info += ' · ' + hdt(r.last.t) + ' не открылись: ' + r.last.miss.join(', ').replace(/:xb?(\d+)/g, (m, c) => c === '28' ? ' (тайм-аут)' : c === '35' ? ' (обрыв)' : ' (ошибка ' + c + ')');
+    if (r.last && r.last.miss.length) info += ' · ' + hdt(r.last.t) + ' не открылись: ' + r.last.miss.join(', ').replace(/:x(b?)(\d+)/g, (m, b, c) => whyFail(c, b));
     return '<div class="row wrap" style="padding:10px 0;border-top:' + (i ? '1px solid var(--line)' : '0') + '">' +
       '<span class="dot ' + dot + '"></span><div class="txt"><div class="t" style="font-size:14px">' + esc(stratLabel(r.a)) + '</div>' +
       '<div class="s">' + esc(info) + '</div></div>' +
