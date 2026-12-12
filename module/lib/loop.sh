@@ -412,6 +412,7 @@ cleanup_on_exit() {
     quic_block_down
     stealth_off
     dnsproxy_stop
+    dnsproxy_exempt_down   # dnsproxy_stop его больше не снимает (группа — и у WARP)
     dnsproxy_port_guard_down
     guard_down
     restore_hw_offload

@@ -149,7 +149,10 @@ dnsproxy_stop() {
     rm -f "$DNSPROXY_PID_FILE"
     DNSPROXY_SIG=""
     meta_eu_stop
-    dnsproxy_exempt_down
+    # исключение AdGuard (dnsproxy_exempt) здесь не снимаем: группа — не только dnsproxy, но и проверки WARP и своего
+    # сервера (warp_probe, warp_chain_probe: curl --interface — перехват AdGuard на 127.0.0.1 с привязкой к туннелю не
+    # соединяется), usque, проверки демона. 13.12: DNS выключили (обычный) — исключение снялось, проверки своего
+    # сервера молчали, и он снят на 6 мин при живом туннеле. Снимает выход демона (cleanup, loop.sh)
 }
 
 # PID-ы процессов, чей argv[0] — наш dnsproxy (grep и обёртки su/sh не в счёт)
@@ -205,6 +208,12 @@ META_EU_UPS_FILE="/data/local/tmp/vpn_tether_meta_upstreams"
 # приём, что адреса 57.144.x в hosts.ini magisk-zapret2)
 META_DOMAINS="instagram.com cdninstagram.com instagr.am ig.me facebook.com fbcdn.net fbsbx.com facebook.net fb.com fb.me messenger.com threads.net threads.com meta.com whatsapp.com whatsapp.net wa.me"
 DNSPROXY_META_ON=0
+# Grok (xAI) — всегда у dns.google, если гео-DoH не подключён (dnsproxy_start). 12.12 YOTA: DNS xAI отвечает по
+# подсети спрашивающего — российской 8.6.112.5/8.47.69.5, остальным (и без подсети) 104.18.x; dns.google передаёт
+# подсеть телефона, cloudflare-dns.com и DNS оператора — нет. Приложение Grok (Kubarev 12.12): с Google DoH грузится,
+# с Cloudflare DoH и обычным DNS — «не удалось загрузить». Почему 8.x пропускают, не знаем: решает xAI
+XAI_DOMAINS="x.ai grok.com"
+XAI_UPS_FILE="/data/local/tmp/vpn_tether_xai.ups"
 
 meta_eu_stop() {
     local pid
@@ -256,7 +265,8 @@ meta_eu_watchdog() {
 # именно позицию, а не наличие.
 dnsproxy_exempt() {   # [force] — без него не чаще раза в ~10с (зовут 2 раза за цикл)
     local t want
-    [ "$DNSPROXY_SU_G" = "1" ] || return 0
+    # не DNSPROXY_SU_G: его ставит dnsproxy_start, а с обычным DNS с запуска его нет — группу берут и WARP, и проверки
+    [ -n "$DNSPROXY_GID" ] && [ -n "$SUG_CMD" ] || return 0
     if [ "$1" != "force" ]; then
         DNS_EXEMPT_TICK=$((DNS_EXEMPT_TICK + 1))
         [ "$DNS_EXEMPT_TICK" -ge 10 ] || return 0
@@ -488,6 +498,15 @@ dnsproxy_start() {
         for u in $fbl; do args="$args -f $u"; done
     fi
 
+    # Grok — у dns.google (см. XAI_DOMAINS), только без VPN (через VPN подсеть не российская) и когда имена не
+    # уходят в гео-DoH (они в dns/geo.txt; при гео — его ответ, при строгом без гео — «нет адреса»)
+    rm -f "$XAI_UPS_FILE"
+    if [ "$tag" = "direct-doh" ] && [ ! -s "$DNS_GEO_FILE" ] && ! echo " $ups " | grep -q "dns\.google/"; then
+        printf '[/%s/]https://dns.google/dns-query\n' "$(echo $XAI_DOMAINS | tr ' ' '/')" > "$XAI_UPS_FILE"
+        args="$args -u $XAI_UPS_FILE"
+        meta="$meta + Grok через dns.google"
+    fi
+
     # веб-Telegram через WARP: имена с 149.154.167.99 (через WARP молчит) — на
     # живой фронтенд 149.154.167.220 (warp/telegram-web-hosts.txt, 30.10)
     local tgw="$MODULE_DIR/warp/telegram-web-hosts.txt"
@@ -613,7 +632,11 @@ apply_dns_mode() {
             DNS_STATE_IFACES="$ifaces"
             # Апстрим недоступен (белые списки, блокировка) — dnsproxy НЕ гасим:
             # DNS временно на обычный, dns_health вернёт DoH, когда оживёт.
-            if dnsproxy_probe_cold || dns_try_alt "проверка при настройке"; then
+            # Не ответил — ещё раз, до запасного: только что запущенный dnsproxy сначала ищет адрес апстрима и
+            # открывает TLS (через обход), на смене настроек ещё и правила пересобираются — 12.12 23:52 dns.google
+            # не уложился в 4 с через 8 с после старта, ушли на cloudflare-dns.com, через минуту вернулись (Kubarev:
+            # «пугает откатом на запасной»). Мёртвый апстрим так стоит лишь +4 с
+            if dnsproxy_probe_cold || dnsproxy_probe_cold || dns_try_alt "проверка при настройке"; then
                 DNS_DEGRADED=0
             else
                 dns_degrade "проверка при настройке"
@@ -672,6 +695,8 @@ DNS_FAIL_WANT=""
 DNS_FAIL_RETRY=0
 dns_watchdog() {
     local saved_sig
+    # при любом режиме DNS (см. dnsproxy_stop): AdGuard ставит свои переходы наверх
+    dnsproxy_exempt
     case "$DNS_STATE" in
         "DNAT (dnsproxy упал)")
             DNS_FAIL_RETRY=$((DNS_FAIL_RETRY + 1))
@@ -689,7 +714,6 @@ dns_watchdog() {
         dnsproxy*) ;;
         *) return 0 ;;
     esac
-    dnsproxy_exempt
     dnsproxy_alive && return 0
 
     log "WATCHDOG: dnsproxy умер, перезапускаю"
