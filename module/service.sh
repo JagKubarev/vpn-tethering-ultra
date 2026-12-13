@@ -905,8 +905,10 @@ ZAPRET_MODE=all         # list = встроенный + свой + автосп�
 ZAPRET_ENGINE=nfqws2    # nfqws2 | nfqws1
 # Стратегия nfqws2 — файл zapret2/strategies/<имя>.conf (стратегии nfqws2-android, авторы — meta.tsv);
 # нет такого файла — vt_soft_crck. ZAPRET2_ARGS — свои приёмы TCP (--payload/--lua-desync…) вместо
-# приёмов стратегии: её подделки и Lua те же
-ZAPRET2_STRATEGY=vt_soft_crck
+# приёмов стратегии: её подделки и Lua те же. По умолчанию с 13.12 — vt_soft_crck_v6: то же, что vt_soft_crck, но подделки
+# API и сайтов — STUN и ClientHello max.ru вместо ClientHello Google с именем защитник.рф (от Google в них ничего; YOTA до
+# 10.12 и DOM.ru); на YOTA подбор выбирает v6_nofake (штраф за подделки в API)
+ZAPRET2_STRATEGY=vt_soft_crck_v6
 ZAPRET2_ARGS=""
 # Имя в поддельном ClientHello стратегий nfqws2 (подделки blob=tls_google: сайты, API YouTube) — вместо
 # имени из файла стратегии; домен латиницей или punycode, пусто — как в стратегии (у vt_soft_crck — защитник.рф, с 18.11).
@@ -915,7 +917,7 @@ ZAPRET2_ARGS=""
 # ниже. 16.11 убирали («YouTube хуже» — с контрактцентр.рф), 18.11 вернули выбором в WebUI. 18.11 днём проверка сайтов
 # подряд: три .рф наравне (своя стратегия у 4–5 сайтов), www.google.com — у 23; по ощущению Kubarev гранты и
 # контрактцентр через ~5 мин тормозят YouTube, защитник — нет (не замерено; самое короткое из трёх)
-ZAPRET2_FAKE_SNI=""   # пусто — как в стратегии (у vt_soft_crck — защитник.рф в самом файле, 18.11)
+ZAPRET2_FAKE_SNI=""   # пусто — как в стратегии (у vt_soft_crck — защитник.рф в самом файле, 18.11; у v6 подделки API не tls_google)
 ZAPRET_PHONE=1         # 1 = и приложения телефона (кроме VPN-клиентов)
 # Приложения телефона мимо обхода (пакеты через пробел) — как VPN-клиенты.
 # 30.10, 4PDA: OnePlus 6 (ядро 4.9, без connbytes) — ВТБ и ОТП не ходили в сеть

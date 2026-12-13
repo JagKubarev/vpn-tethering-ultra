@@ -564,11 +564,9 @@ details.sect > summary:active { background: var(--input); }
       <div class="s">Наборы приёмов из nfqws2-android, после тире — автор. Это общая: у сети может быть своя — ниже. Под Windows на раздаче приёмы подстраиваются сами.</div></div>
     <select data-key="ZAPRET2_STRATEGY">
       <optgroup label="Kubarev">
-        <option value="vt_soft_crck">vt_soft_crck, по умолчанию</option>
-        <option value="vt_soft_crck_v6">vt_soft_crck_v6</option>
+        <option value="vt_soft_crck">vt_soft_crck</option>
+        <option value="vt_soft_crck_v6">vt_soft_crck_v6, по умолчанию</option>
         <option value="vt_soft_crck_v6_nofake">vt_soft_crck_v6_nofake</option>
-        <option value="vt_soft_crck_v6_nofake_bs">vt_soft_crck_v6_nofake_bs</option>
-        <option value="vt_soft_crck_v6_hfs">vt_soft_crck_v6_hfs</option>
       </optgroup>
       <optgroup label="Flowseal">
         <option value="alt">alt</option>
@@ -2212,7 +2210,7 @@ function renderFakeSni() {
   // что стоит в подделке у действующей стратегии (своя у сети, если есть) — от демона (status zapret2_gfake, «-» — подделки
   // нет); nfqws2 не запущен — не знаем: пункт доступен, имени в подписи нет
   const gf = ST.zapret2_gfake, own = gf && gf !== '-' ? gf : '', can = gf === undefined || gf === '' || !!own;
-  const eff = (ST.zapret2_strategy || '').replace(/\+$/, ''), other = eff && eff !== (CUR.ZAPRET2_STRATEGY || 'vt_soft_crck');
+  const eff = (ST.zapret2_strategy || '').replace(/\+$/, ''), other = eff && eff !== (CUR.ZAPRET2_STRATEGY || 'vt_soft_crck_v6');
   const v = CUR.ZAPRET2_FAKE_SNI || '';
   // два пункта (18.11): имя стратегии или свой сайт; своё — в поле, кириллицей (в конфиге — punycode)
   $('#fakeSniOwn').textContent = 'как в стратегии' + (own ? ' (' + punyToU(own) + ')' : '');
@@ -4034,7 +4032,7 @@ async function loadZ2net() {
   });
   Z2N = z;
   const e = z.list.find((x) => x.key === z.cur) || (z.curLabel ? z.list.filter((x) => x.label === z.curLabel).pop() : undefined);
-  const gen = saved('ZAPRET2_STRATEGY') || 'hardcorp74';
+  const gen = saved('ZAPRET2_STRATEGY') || 'vt_soft_crck_v6';
   $('#z2netCur').textContent = z.cur ? z.curLabel + ' · ' + netKind(z.cur) : 'не определена';
   $('#z2netInfo').textContent = !z.cur ? 'Нет Wi-Fi или мобильной сети, или модуль её ещё не видел. Работает общая стратегия.'
     : saved('ZAPRET_PER_NET') !== '1' ? 'Своя стратегия сети выключена — работает общая: ' + z2Label(gen) + '.'

@@ -798,6 +798,13 @@ wan_exit_probe() {
         [ "$(head -n 1 "$EXIT_FILE" 2>/dev/null | cut -d'|' -f1)" -gt "$ts" ] 2>/dev/null || \
             printf '%s|%s|%s|%s|%s|%s\n' "$ts" "$w" "$(sed -n 's/^ip=//p' "$f.t")" "$(sed -n 's/^loc=//p' "$f.t")" \
                 "$(cat "$f.g" 2>/dev/null)" "$(cat "$f.h" 2>/dev/null)" > "$f" && mv -f "$f" "$EXIT_FILE"
+        # Google по HTTPS ответил — метка волны этой сети (scan.sh wave_mark) устарела: снять. 13.12 после возврата с Wi-Fi
+        # на YOTA WebUI ещё 10 мин показывал «Волну» от одного тайм-аута подбора, хотя здесь Google отвечал 204
+        if [ "$(cat "$f.g" 2>/dev/null)" = 204 ] && [ -f "${ZSCAN_PID_FILE%.pid}.wave" ]; then
+            k=$(head -n 1 "${ZSCAN_PID_FILE%.pid}.wave" 2>/dev/null)
+            { [ -z "$k" ] || [ "$k" = "$(sed -n 's/^net_key=//p' "$STATUS_FILE" 2>/dev/null | head -n 1)" ]; } && \
+                rm -f "${ZSCAN_PID_FILE%.pid}.wave" && log "Google по HTTPS отвечает после смены сети — метку волны снимаю"
+        fi
         rm -f "$f" "$f.t" "$f.g" "$f.h"
     ) </dev/null >/dev/null 2>&1 &
 }

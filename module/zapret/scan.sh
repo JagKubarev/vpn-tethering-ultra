@@ -651,6 +651,13 @@ wave_mid() {
     [ "$_w443" = 000 ] || return 0
     _w80=$(curl -s -o /dev/null -m 5 --interface "$WAN" -w '%{http_code}' http://www.google.com/generate_204 2>/dev/null)
     [ "$_w80" = 204 ] || return 0
+    # второй запрос по HTTPS: 13.12 вечером после волны Google напрямую мигал (~1 попытка из 15 висела 5 с) — одна
+    # неудача останавливала подбор и ставила «Волну» в WebUI на 30 мин, а через минуту следующий подбор открывал Google.
+    # После HTTP, не сразу: открытое имя напрямую — лишний раз только когда HTTP подтвердил, что связь есть (06.11 такие
+    # прямые запросы волну и запускали)
+    sleep 3
+    _w443=$(curl -s -o /dev/null -m 5 --interface "$WAN" --capath "$CA" -w '%{http_code}' https://www.google.com/generate_204 2>/dev/null)
+    [ "$_w443" = 000 ] || return 0
     wave_mark
     # волна на повторе (_RERUN): новая строка ещё не встала на место прежней — вон, иначе в таблице две (ревью 03.12)
     [ -n "$_RERUN" ] && sed -i '$d' "$OUT.results" 2>/dev/null
@@ -926,7 +933,10 @@ if [ "$MODE" = "sites" ]; then
             while IFS= read -r _c; do
                 [ "$_c" = @@ ] && { b=1; continue; }
                 [ "$b" = 1 ] || [ "$n" -lt 4 ] || continue
-                z2_allowed "${_c#z2:}" || continue
+                # запасные — мимо только среди новых (после @@): закреплённые за сайтами и прежние стратегии сети уже
+                # проверены здесь. 13.12 в запасной ушли alt9/alt12 (Google в профиле API), а на YOTA ими открывались
+                # Instagram, WhatsApp, Facebook — их профиль сайтов (ozon.ru, stun/onetrust) Google не содержит
+                [ "$b" = 0 ] || z2_allowed "${_c#z2:}" || continue
                 zapret2_site_tcp "${_c#z2:}" || continue
                 [ -z "$(zapret2_blob_clash "$MB" "$Z2_BASE" "$Z2_SITE")" ] || continue
                 echo "$_c"; n=$((n + 1)); [ "$n" -lt 8 ] || break
