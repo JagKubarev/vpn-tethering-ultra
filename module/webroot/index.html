@@ -165,6 +165,9 @@ h2 { font-size: 17px; font-weight: 650; letter-spacing: -.005em; color: var(--te
 .badge { font-size: 11px; color: var(--accent); border: 1px solid currentColor; border-radius: 6px; padding: 0 5px; margin-left: 6px; vertical-align: 1px; }
 
 .sw { position: relative; width: 46px; height: 28px; flex: none; }
+/* на паузе модуля выключатели обхода, DNS, WARP и Opera — серые: их значение сохранено, но не действует */
+.sw.pz { opacity: .4; pointer-events: none; }
+#pauseCard.on .t { color: var(--amber); }
 .sw input { opacity: 0; position: absolute; top: -8px; right: -6px; bottom: -8px; left: -6px; inset: -8px -6px; width: calc(100% + 12px); height: calc(100% + 16px); margin: 0; z-index: 1; cursor: pointer; }
 .sw span { position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0; background: var(--field); border-radius: 14px; transition: background .15s; }
 .sw input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -542,6 +545,11 @@ details.sect > summary:active { background: var(--input); }
     <div class="txt"><div class="t">Пауза раздачи без VPN</div>
       <div class="s">Без VPN раздача ждёт его, а не переходит на «напрямую».</div></div>
     <label class="sw"><input type="checkbox" data-key="KILL_SWITCH_STRICT"><span></span></label>
+  </div>
+  <div class="row" id="pauseCard">
+    <div class="txt"><div class="t">Пауза модуля</div>
+      <div class="s" id="pauseSub"></div></div>
+    <label class="sw"><input type="checkbox" id="pauseSw" aria-label="Пауза модуля"><span></span></label>
   </div>
 </div>
 </details>
@@ -1840,6 +1848,8 @@ function renderHealth(s, w, confBad) {
     it.push('<span class="hi"><span class="dot ' + d + '"></span>' + name + '</span>');
     if (hint) hints.push('<span class="hint' + (d === 'red' ? ' red' : '') + '">' + esc(hint) + '</span>');
   };
+  // пауза модуля (VT_PAUSE): обход, DNS, WARP и Opera выключены — их точек нет, вместо них одна жёлтая
+  if (s.pause === '1') add('Пауза модуля', 'amber', 'Модуль не вмешивается в трафик: обход, DNS, WARP и Opera выключены, их настройки сохранены. Снять — «Основное» → «Пауза модуля».');
   if (s.zapret === 'on') add('Обход', 'green');
   else if (s.zapret === 'fail') add('Обход', 'red', 'Обход не запустился, повтор через минуту. Не поможет — отправьте логи (вкладка «Сервис»).');
   else if (s.zapret === 'nokernel') add('Обход', 'red', 'Ядро телефона не поддерживает обход.');
@@ -1886,7 +1896,7 @@ async function loadStatus() {
 
 // ---------------------------------------------------------------- настройки
 let DEF = {}, USR = {}, CUR = {};   // умолчания, из файла, текущие в форме
-const KEYS = ['DNSPROXY_ENABLE','DNS_DIRECT','DNS_VPN','DNS_PHONE','DNS_UPSTREAMS','DNS_FALLBACKS','DNS_GEO_UPSTREAMS','DNS_GEO_DOMAINS','DNS_GEO_STRICT','DNS_GEO_MODE','DNS_VPN_UPSTREAMS',
+const KEYS = ['VT_PAUSE','DNSPROXY_ENABLE','DNS_DIRECT','DNS_VPN','DNS_PHONE','DNS_UPSTREAMS','DNS_FALLBACKS','DNS_GEO_UPSTREAMS','DNS_GEO_DOMAINS','DNS_GEO_STRICT','DNS_GEO_MODE','DNS_VPN_UPSTREAMS',
   'DNS_BOOTSTRAP','DNS_HEALTH_INTERVAL','DNS_HEALTH_RECOVER','KILL_SWITCH','KILL_SWITCH_STRICT','NET_PROFILE_ADAPTIVE',
   'STATUS_IN_DESCRIPTION','QUIC_BLOCK_APPS','QUIC_BLOCK_YT','QUIC_YT_FAKE','ZAPRET_ENABLE','ZAPRET_ENGINE','ZAPRET2_STRATEGY','ZAPRET2_ARGS','ZAPRET2_FAKE_SNI','ZAPRET_MODE','ZAPRET_PHONE','ZAPRET_STRATEGY','ZAPRET_ARGS','ZAPRET_QUIC_BLOCK','ZAPRET_QUIC_FAKE','ZAPRET_EXCL_APPS',
   'ZAPRET_PER_NET','DNS_META_EU','DNS_META_ECS','DNS_META_UPSTREAMS','DNS_VIA_ZAPRET','YT_GGC_BLOCK','YT_DEAD_FAILFAST','YT_WSSIZE_RAMP','YT_RAMP_HOURS','YT_RETRY_MAX','ZAPRET_WATCHDOG','ZAPRET_AUTOPICK','ZAPRET_WATCHDOG_MIN',
@@ -2236,6 +2246,11 @@ function renderFakeSni() {
     : 'В общем профиле работающей стратегии нет подделки Google — имя ставить некуда.') +
     (other ? ' Сейчас в этой сети работает «' + eff + '» — подпись и имя про неё.' : '');
 }
+// «Пауза модуля» (VT_PAUSE, 14.12): демон считает выключенными обход, DNS, WARP и Opera (conf_apply_overrides),
+// а их выключатели в форме остаются как есть — сняли паузу, всё как было
+const PAUSE_KEYS = ['ZAPRET_ENABLE', 'DNSPROXY_ENABLE', 'WARP_ENABLE', 'OPERA_ENABLE'];
+const paused = () => CUR.VT_PAUSE === '1';
+const depVal = (k) => paused() && PAUSE_KEYS.includes(k) ? '0' : CUR[k];
 function renderDeps() {
   renderRoutes();
   // какие DNS спрашивать: ненужный список гасим (data-gm — режим, в котором он не нужен; data-gm2 — второй такой)
@@ -2247,7 +2262,12 @@ function renderDeps() {
   }));
   // data-depoff — настройка, которая главнее: включена — эта не действует (гасим)
   // data-dep2 — вторая нужная настройка (обе включены — строка действует)
-  $$('[data-dep]').forEach((row) => { row.classList.toggle('off', CUR[row.dataset.dep] !== '1' || (!!row.dataset.dep2 && CUR[row.dataset.dep2] !== '1') || (!!row.dataset.depoff && CUR[row.dataset.depoff] === '1')); });
+  $$('[data-dep]').forEach((row) => { row.classList.toggle('off', depVal(row.dataset.dep) !== '1' || (!!row.dataset.dep2 && depVal(row.dataset.dep2) !== '1') || (!!row.dataset.depoff && CUR[row.dataset.depoff] === '1')); });
+  // пауза модуля: выключатель и серые выключатели обхода, DNS, WARP и Opera (значения не трогаем)
+  $('#pauseSw').checked = paused(); $('#pauseCard').classList.toggle('on', paused());
+  $('#pauseSub').textContent = paused() ? 'Включена: обход, DNS, WARP, Opera и QUIC приложений выключены, их настройки сохранены. Снимите — всё вернётся как было.'
+    : 'Модуль не вмешивается в трафик — для своего обходчика (ByeDPI и т. п.) или проверки, не мешает ли он. Kill-switch и скрытие раздачи работают.';
+  PAUSE_KEYS.forEach((k) => $$('[data-key="' + k + '"]').forEach((el) => { const l = el.closest('label.sw'); if (l) l.classList.toggle('pz', paused()); }));
   renderFakeSni();
   renderOwn();
   // «Мимо туннеля» — только когда включён «весь трафик телефона» (WARP или Opera)
@@ -2404,7 +2424,7 @@ let SC_SUM = '';   // подбор идёт — его ход в итоге св
 const SUMS = {
   clients: () => CL_SUM,
   diag: () => 'проверить сайт, скорость YouTube, проверка оператора',
-  main: () => 'включено ' + ['ZAPRET_ENABLE', 'DNSPROXY_ENABLE', 'TETHER_STEALTH', 'KILL_SWITCH'].filter(isOn).length + ' из 4',
+  main: () => (paused() ? 'пауза модуля · ' : '') + 'включено ' + ['ZAPRET_ENABLE', 'DNSPROXY_ENABLE', 'TETHER_STEALTH', 'KILL_SWITCH'].filter(isOn).length + ' из 4',
   strat: () => !isOn('ZAPRET_ENABLE') ? 'обход выключен' : sumJoin([
     CUR.ZAPRET_ENGINE === 'nfqws1' ? 'nfqws1 · ' + optText('ZAPRET_STRATEGY').replace(/^\d · /, '').replace(/ — .*/, '') : 'nfqws2 · ' + (CUR.ZAPRET2_STRATEGY || ''),
     isOn('ZAPRET_PER_NET') ? 'своя для каждой сети' : '', isOn('ZAPRET_AUTOPICK') ? 'автоподбор' : '']),
@@ -3144,6 +3164,17 @@ async function chainSet(n) {
     : n + ' — после WARP: к нему через Cloudflare, напрямую ни пакета. Поднимется за несколько секунд');
   loadWarp();
 }
+// пауза — сразу, без «Применить»: в файл и демону, как каскад; неприменённые правки формы не трогает
+$('#pauseSw').addEventListener('change', async (e) => {
+  const on = e.target.checked;
+  if (busy) { toast('Подождите — применяются настройки'); e.target.checked = !on; return; }
+  const r = await ctl(on ? 'set VT_PAUSE ' + q('1') : 'unset VT_PAUSE');
+  if (!isOk(r)) { toast(errText(r, 'Не получилось')); e.target.checked = !on; return; }
+  if (on) { USR.VT_PAUSE = '1'; setCur('VT_PAUSE', '1'); } else { delete USR.VT_PAUSE; setCur('VT_PAUSE', saved('VT_PAUSE') || ''); }
+  const a = await ctl('apply');
+  toast(!isOk(a) ? 'Сохранено, применится после перезагрузки (' + errText(a, 'модуль не ответил') + ')'
+    : on ? 'Пауза: обход, DNS, WARP и Opera выключаются — несколько секунд' : 'Пауза снята: всё включается как было — несколько секунд');
+});
 $('#chainSw').addEventListener('change', (e) => {
   if (!e.target.checked) { chainSet(''); return; }
   const n = chainLast();

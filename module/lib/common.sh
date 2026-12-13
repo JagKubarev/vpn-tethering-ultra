@@ -125,6 +125,7 @@ update_status() {
         yt_ramp_on && echo "yt_ramp=$YT_RAMP_N"
         [ "$YT_DEAD_STATE" = on ] && echo "yt_front=$YT_FRONT_N"
         echo "zwd=$ZAPRET_WATCHDOG"
+        echo "pause=$VT_PAUSE"
         echo "stealth=$([ "$STEALTH_STATE" = on ] && echo on || echo off)"
         echo "stealth_strict=$TETHER_TTL_STRICT"
         echo "stealth_ttlfix=$TTLFIX_ON"
@@ -241,6 +242,8 @@ update_description() {
         case "$DNS_STATE" in dnsproxy*) d="$d · DNS: $up_host" ;; esac
     fi
     [ "$mode" = "direct" ] && [ -n "$names" ] && [ "$ZAPRET_STATE" = "on" ] && d="$d · обход DPI"
+    # пауза модуля (VT_PAUSE): видно и в списке модулей, чтобы не забыть снять
+    [ "$VT_PAUSE" = 1 ] && d="$d · ПАУЗА: обход, DNS, WARP выкл."
     d="$d · Action — переключить"
     set_description "$d"
 }
