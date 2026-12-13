@@ -421,8 +421,10 @@ case "$1" in
                         curv=$(sed -n 's/^version=//p' "$MODDIR/module.prop" 2>/dev/null)
                         curl -s -m 8 --capath "$CA" https://raw.githubusercontent.com/JagKubarev/vpn-tethering-ultra/main/update-changelog.md 2>/dev/null | \
                             tr -d '\r' | awk -v cur="$curv" '/^# v[0-9]/ { if ($2 == cur) exit; n++; if (n > 5) exit } n { print }' | \
-                            head -c 12000 > "$U.md.tmp"
-                        if [ -s "$U.md.tmp" ]; then mv -f "$U.md.tmp" "$U.md"; else rm -f "$U.md.tmp"; fi
+                            head -c 12000 > "$U.md.$$"
+                        # не скачался — без списка, а не прежний (ревью 14.12: там могла быть уже стоящая версия);
+                        # свой временный файл на процесс — фоновая проверка и «Проверить» идут одновременно
+                        if [ -s "$U.md.$$" ]; then mv -f "$U.md.$$" "$U.md"; else rm -f "$U.md.$$" "$U.md"; fi
                     else
                         rm -f "$U.md"
                     fi ;;

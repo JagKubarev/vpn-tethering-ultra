@@ -187,7 +187,7 @@ ttlfix_on() {
 # из цикла и после смены раздачи: процесс жив, хуки на текущих интерфейсах
 ttlfix_reconcile() {
     [ "$TTLFIX_ON" = 1 ] || return 0
-    local now
+    local now n
     if ! ttlfix_pid >/dev/null; then
         # не запускается (битый Lua и т. п.) — не чаще раза в 5 мин, а не на каждом такте (ревью 03.12)
         now=$(date +%s)
@@ -199,7 +199,12 @@ ttlfix_reconcile() {
     if [ "$TTLFIX_IFS" != "$LAST_TETHER_IFACES" ]; then
         # раздача только что появилась (или демон стартовал при включённой): до хука её пакеты уходили со своим TTL —
         # счётчик чужого TTL с нуля, иначе он жёлтый до перезапуска из-за первых секунд (14.12: 12 пак. за 5 с старта)
-        [ -z "$TTLFIX_IFS" ] && $iptables -Z "$CHAIN_TTL" 2>/dev/null
+        # сколько ушло до хука — в журнал: оператор их видел (ревью 14.12)
+        if [ -z "$TTLFIX_IFS" ]; then
+            n=$(stealth_foreign)
+            [ "${n:-0}" -gt 0 ] 2>/dev/null && log "Скрытие раздачи: до правки TTL ушло с чужим TTL $n пак. — счётчик с нуля"
+            $iptables -Z "$CHAIN_TTL" 2>/dev/null
+        fi
         ttlfix_hooks
     elif ! ttlfix_hooks_ok; then
         log "WATCHDOG: скрытие раздачи: хук TTL пропал или не последний, ставлю заново"; ttlfix_hooks

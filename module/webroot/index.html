@@ -1849,7 +1849,7 @@ function renderHealth(s, w, confBad) {
     if (hint) hints.push('<span class="hint' + (d === 'red' ? ' red' : '') + '">' + esc(hint) + '</span>');
   };
   // пауза модуля (VT_PAUSE): обход, DNS, WARP и Opera выключены — их точек нет, вместо них одна жёлтая
-  if (s.pause === '1') add('Пауза модуля', 'amber', 'Модуль не вмешивается в трафик: обход, DNS, WARP и Opera выключены, их настройки сохранены. Снять — «Основное» → «Пауза модуля».');
+  if (s.pause === '1') add('Пауза модуля', 'amber', 'Обход, DoH, WARP и Opera выключены, их настройки сохранены; DNS раздачи — обычный. Снять — «Основное» → «Пауза модуля».');
   if (s.zapret === 'on') add('Обход', 'green');
   else if (s.zapret === 'fail') add('Обход', 'red', 'Обход не запустился, повтор через минуту. Не поможет — отправьте логи (вкладка «Сервис»).');
   else if (s.zapret === 'nokernel') add('Обход', 'red', 'Ядро телефона не поддерживает обход.');
@@ -2265,13 +2265,13 @@ function renderDeps() {
   $$('[data-dep]').forEach((row) => { row.classList.toggle('off', depVal(row.dataset.dep) !== '1' || (!!row.dataset.dep2 && depVal(row.dataset.dep2) !== '1') || (!!row.dataset.depoff && CUR[row.dataset.depoff] === '1')); });
   // пауза модуля: выключатель и серые выключатели обхода, DNS, WARP и Opera (значения не трогаем)
   $('#pauseSw').checked = paused(); $('#pauseCard').classList.toggle('on', paused());
-  $('#pauseSub').textContent = paused() ? 'Включена: обход, DNS, WARP, Opera и QUIC приложений выключены, их настройки сохранены. Снимите — всё вернётся как было.'
-    : 'Модуль не вмешивается в трафик — для своего обходчика (ByeDPI и т. п.) или проверки, не мешает ли он. Kill-switch и скрытие раздачи работают.';
+  $('#pauseSub').textContent = paused() ? 'Включена: обход, DoH, WARP, Opera и QUIC приложений выключены, их настройки сохранены. Снимите — всё вернётся как было.'
+    : 'Выключает обход, DoH, WARP и Opera — для своего обходчика (ByeDPI и т. п.) или проверки, не мешает ли модуль. Остаются kill-switch, скрытие раздачи и обычный DNS раздачи (без VPN — 1.1.1.1).';
   PAUSE_KEYS.forEach((k) => $$('[data-key="' + k + '"]').forEach((el) => { const l = el.closest('label.sw'); if (l) l.classList.toggle('pz', paused()); }));
   renderFakeSni();
   renderOwn();
   // «Мимо туннеля» — только когда включён «весь трафик телефона» (WARP или Opera)
-  $('#waxRow').hidden = !((CUR.WARP_ENABLE === '1' && CUR.WARP_ALL_PHONE === '1') || (CUR.OPERA_ENABLE === '1' && CUR.OPERA_ALL_PHONE === '1'));
+  $('#waxRow').hidden = !((depVal('WARP_ENABLE') === '1' && CUR.WARP_ALL_PHONE === '1') || (depVal('OPERA_ENABLE') === '1' && CUR.OPERA_ALL_PHONE === '1'));
   // MASQUE: своё имя и HTTP/2; I1 у него нет — строку I1 прячем
   const mq = CUR.WARP_ENGINE === 'masque';
   $('#warpMqSniRow').hidden = !mq; $('#warpMqH2Row').hidden = !mq; $('#warpMqPortRow').hidden = !mq; $('#warpI1Row').hidden = mq;
@@ -3165,15 +3165,20 @@ async function chainSet(n) {
   loadWarp();
 }
 // пауза — сразу, без «Применить»: в файл и демону, как каскад; неприменённые правки формы не трогает
+// пока прошлое нажатие не применено — новое не принимаем: set/unset вперемешку оставили бы в файле не то (ревью 14.12)
+let pauseBusy = false;
 $('#pauseSw').addEventListener('change', async (e) => {
   const on = e.target.checked;
-  if (busy) { toast('Подождите — применяются настройки'); e.target.checked = !on; return; }
-  const r = await ctl(on ? 'set VT_PAUSE ' + q('1') : 'unset VT_PAUSE');
-  if (!isOk(r)) { toast(errText(r, 'Не получилось')); e.target.checked = !on; return; }
-  if (on) { USR.VT_PAUSE = '1'; setCur('VT_PAUSE', '1'); } else { delete USR.VT_PAUSE; setCur('VT_PAUSE', saved('VT_PAUSE') || ''); }
-  const a = await ctl('apply');
-  toast(!isOk(a) ? 'Сохранено, применится после перезагрузки (' + errText(a, 'модуль не ответил') + ')'
-    : on ? 'Пауза: обход, DNS, WARP и Opera выключаются — несколько секунд' : 'Пауза снята: всё включается как было — несколько секунд');
+  if (busy || pauseBusy) { toast('Подождите — применяются настройки'); e.target.checked = !on; return; }
+  pauseBusy = true;
+  try {
+    const r = await ctl(on ? 'set VT_PAUSE ' + q('1') : 'unset VT_PAUSE');
+    if (!isOk(r)) { toast(errText(r, 'Не получилось')); e.target.checked = !on; return; }
+    if (on) { USR.VT_PAUSE = '1'; setCur('VT_PAUSE', '1'); } else { delete USR.VT_PAUSE; setCur('VT_PAUSE', saved('VT_PAUSE') || ''); }
+    const a = await ctl('apply');
+    toast(!isOk(a) ? 'Сохранено, применится после перезагрузки (' + errText(a, 'модуль не ответил') + ')'
+      : on ? 'Пауза: обход, DNS, WARP и Opera выключаются — несколько секунд' : 'Пауза снята: всё включается как было — несколько секунд');
+  } finally { pauseBusy = false; }
 });
 $('#chainSw').addEventListener('change', (e) => {
   if (!e.target.checked) { chainSet(''); return; }
@@ -4254,7 +4259,7 @@ function applyUpdate(out) {
 }
 // окно «Вышла новая версия» (14.12): что нового — update-changelog.md (webctl update-notes), текст с GitHub
 // только экранированный: заголовки «# vX», пункты «- », **жирный** и `код`. Само показывается при открытии WebUI
-// один раз на версию («Позже» — до следующей), плашкой и «Проверить» — всегда
+// один раз на версию (закрыли — до следующей), плашкой и «Проверить» — всегда
 function mdLite(s) {
   const inl = (x) => esc(x).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
   let h = '', ul = false;
@@ -4282,13 +4287,12 @@ async function loadUpdate() {
   let skip = ''; try { skip = localStorage.getItem('vtUpdSkip') || ''; } catch (e) { /* без хранилища — покажем */ }
   if (skip !== UPD_VER) showUpdDlg(true);
 }
-$('#updGh').addEventListener('click', () => { if (UPD_URL) openLink(UPD_URL); });
-$('#updZip').addEventListener('click', () => { if (UPD_ZIP) openLink(UPD_ZIP); });
-$('#updLater').addEventListener('click', () => {
-  try { localStorage.setItem('vtUpdSkip', UPD_VER); } catch (e) { /* не запомнится */ }
-  showUpdDlg(false);
-});
-$('#updDlg').addEventListener('click', (e) => { if (e.target === $('#updDlg')) showUpdDlg(false); });
+// видел окно этой версии — само больше не покажется: «Позже», фон, «Скачать», «GitHub» (ревью 14.12)
+function updSeen() { try { localStorage.setItem('vtUpdSkip', UPD_VER); } catch (e) { /* не запомнится */ } }
+$('#updGh').addEventListener('click', () => { updSeen(); if (UPD_URL) openLink(UPD_URL); });
+$('#updZip').addEventListener('click', () => { updSeen(); if (UPD_ZIP) openLink(UPD_ZIP); });
+$('#updLater').addEventListener('click', () => { updSeen(); showUpdDlg(false); });
+$('#updDlg').addEventListener('click', (e) => { if (e.target === $('#updDlg')) { updSeen(); showUpdDlg(false); } });
 const openLink = async (u) => {
   if (!HAS_KSU) { window.open(u, '_blank', 'noopener'); return; }
   const r = await ctl('open ' + q(u));
