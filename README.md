@@ -61,18 +61,24 @@
   DNS VPN-клиента или «как без VPN» (тот же DoH, но через туннель): после выключения VPN
   сервисы с блокировкой по стране открываются сразу.
 - **Обход блокировок (zapret2/nfqws2)** для трафика мимо VPN — раздачи напрямую и приложений
-  телефона. 69 стратегий на выбор и своя по умолчанию, своя стратегия для каждой сети, подбор в WebUI
+  телефона. 73 стратегии: своя по умолчанию (`vt_soft_crck_v6`), несколько лучших — в подборе,
+  остальные — в запасе и для ручного выбора. Своя стратегия для каждой сети, подбор в WebUI
   (~6 мин), сторож, который замечает сломавшуюся стратегию (сам меняет — по переключателю «Автоподбор»),
-  отдельные стратегии для отдельных сайтов. Банки и Госуслуги
+  отдельные стратегии для отдельных сайтов (ночная проверка сайтов). Банки и Госуслуги
   обход не трогает никогда, а отдельные приложения телефона можно целиком пустить мимо обхода.
 - **WARP без VPN-клиента.** Для того, что обход не открывает (Telegram, сайты с блокировкой
-  по IP или по стране), — свой туннель WARP на AmneziaWG в режиме «напрямую». Через него идут
-  только выбранные группы: Telegram (клиенты на телефоне — целиком), по желанию Google, свои
-  домены и приложения телефона; для телефона и для раздачи — отдельными переключателями. Конфиги создаются прямо с телефона или импортируются из
-  AmneziaVPN; перестал отвечать — модуль переходит на следующий (пропавшая сеть, например в
-  метро, сбоем конфига не считается).
-  Вместо AmneziaWG можно MASQUE — как приложение 1.1.1.1, HTTP/3 к Cloudflare (usque, только arm64):
-  аккаунт модуль создаёт сам, всё остальное — так же.
+  по IP или по стране), — свой туннель WARP в режиме «напрямую»: AmneziaWG или MASQUE (как
+  приложение 1.1.1.1, HTTP/3 к Cloudflare; usque, только arm64 — аккаунт модуль создаёт сам, порт
+  подбирает сам). Через него идут только выбранные группы: Telegram (клиенты на телефоне — целиком),
+  по желанию Google, свои домены и приложения телефона; для телефона и для раздачи — отдельными
+  переключателями. Или **весь трафик**, как у VPN, с исключениями (банки, Госуслуги). Конфиги
+  создаются прямо с телефона или импортируются из AmneziaVPN; перестал отвечать — модуль переходит
+  на следующий (пропавшая сеть, например в метро, сбоем конфига не считается).
+  **Свой сервер после WARP:** свой VPN-сервер (AmneziaWG) поднимается внутри WARP — выход в нужной
+  стране, а оператор видит только Cloudflare. Если оператор отбивает весь TCP или включил белые
+  списки, а WARP проходит, модуль сам ведёт через него всё, пока напрямую снова не заработает.
+- **Запасной выход через прокси Opera** — рядом с WARP: сайты, Telegram, Google, приложения или весь
+  TCP; регион серверов на выбор. По умолчанию выключен.
 - **YouTube и Google Play на мобильном интернете.** Повтор: рвётся только зависшее соединение
   (и запрос без ответа тоже, у загрузок Play — через 2–3 с), «малое окно» серверам, которые оператор
   глушит по ответу, пустой ACK вместо обрыва простаивающего видео, отдельная стратегия для YouTube,
@@ -234,7 +240,7 @@ VPN-клиента отвечает адресом вида `240.0.0.140`. Andro
 Нумерация `X.Y.Z`: **X** — этап, **Y** — заметная функция, **Z** — исправления.
 `versionCode` = X·10000 + Y·100 + Z (3.8.1 → 30801). До 23.10.2026 у модуля было две
 нумерации (внешняя 2.x и внутренняя 3.x-hybrid) — таблица соответствия в [`CHANGELOG.md`](CHANGELOG.md).
-Теги `v1.0` … `v3.25.2`; подробности — в начале `module/service.sh` и в `CHANGELOG.md`.
+Теги `v1.0` … `v3.28.0`; подробности — в начале `module/service.sh` и в `CHANGELOG.md`.
 
 <details>
 <summary>Кратко по версиям</summary>
@@ -308,6 +314,8 @@ VPN-клиента отвечает адресом вида `240.0.0.140`. Andro
 | 3.26.0 | YouTube: застрявшие видеосерверы отбиваются сразу, пороги от задержки сети, видео в WARP от 5 Мбит/с; WARP без «полки» 2,5 Мбит/с днём; запасной DoH — первый живой, MagicDNS, «DoH через обход»; Opera: запомненный сервер, выход, обрывы в метро; старые телефоны (Android 8/9, Magisk без `su -g`); тема WebUI, автосписок обновляется без перезапуска WebUI и показывает «телефон/раздача»; имя «VPN Tether»; приложение «VPN Tether» |
 | 3.26.1 | Белый список оператора: распознаётся на любом адресе; обход, WARP, Opera и DNS ждут, а не перезапускаются по кругу; сторож не меняет стратегию; «Переподключить сеть» работает во время проверки |
 | 3.27.0 | Обход на nfqws2 (zapret2): 35 стратегий и своя `vt_soft_crck`, «Все сайты» по умолчанию; YouTube: малое окно молчащим серверам, пустой ACK при простое; Play не висит на 99%; гео-DoH только для гео-имён и проверка по ним; автоподбор выключен по умолчанию; WebUI по вкладкам |
+| 3.27.1 | 34 стратегии kinlay0 (сборка Flowseal для zapret2) — всего 70; подбор честнее (не под отказом мёртвым фронтам, проверки мимо AdGuard); гео-DNS при откате на запасной |
+| 3.28.0 | Свой сервер после WARP; MASQUE (HTTP/3, порт с перебором); имя в I1 для AmneziaWG; «весь трафик» через WARP или Opera; всё через WARP при мёртвом TCP и белых списках; Telegram на российской площадке WARP; nfqws2 v1.0.8; WebUI со сворачиваемыми разделами и «Сервисами для ИИ» |
 
 </details>
 
@@ -319,14 +327,20 @@ VPN-клиента отвечает адресом вида `240.0.0.140`. Andro
 | Компонент | Версия | Проект | Лицензия |
 |---|---|---|---|
 | `nfqws` | из zapret v72.13 | [bol-van/zapret](https://github.com/bol-van/zapret) | MIT ([`nfqws.LICENSE`](module/bin/nfqws.LICENSE)) |
-| `nfqws2`, Lua, стратегии | из nfqws2-android v3.0.0 (zapret2) | [bol-van/zapret2](https://github.com/bol-van/zapret2), [Dea1hwa1cher/nfqws2-android](https://github.com/Dea1hwa1cher/nfqws2-android) | MIT ([`zapret2/LICENSE`](module/zapret2/LICENSE), источники — [`zapret2/SOURCE.txt`](module/zapret2/SOURCE.txt)) |
+| `nfqws2` | zapret2 v1.0.8 (официальная сборка под Android) | [bol-van/zapret2](https://github.com/bol-van/zapret2) | MIT ([`zapret2/LICENSE`](module/zapret2/LICENSE), источники — [`zapret2/SOURCE.txt`](module/zapret2/SOURCE.txt)) |
+| Lua, подделки, стратегии nfqws2 | из nfqws2-android v3.0.0 и v3.1.1 | [Dea1hwa1cher/nfqws2-android](https://github.com/Dea1hwa1cher/nfqws2-android), [kinlay0/zapret2-discord-youtube-strats](https://github.com/kinlay0/zapret2-discord-youtube-strats); авторы стратегий — [`meta.tsv`](module/zapret2/strategies/meta.tsv) | MIT |
+| `opera-proxy` | v1.31.0 | [Alexey71/opera-proxy](https://github.com/Alexey71/opera-proxy) (форк Snawoot/opera-proxy) | MIT ([`opera-proxy.LICENSE`](module/bin/opera-proxy.LICENSE)) |
+| `hev-socks5-tproxy` | 2.13.1 | [heiher/hev-socks5-tproxy](https://github.com/heiher/hev-socks5-tproxy) | MIT ([`hev-socks5-tproxy.LICENSE`](module/bin/hev-socks5-tproxy.LICENSE)) |
+| `curl` (запасной, если в прошивке нет своего) | 8.23.0 с OpenSSL 3.6.5, ngtcp2 1.26.0, nghttp3 1.19.0 | [curl](https://github.com/curl/curl), [OpenSSL](https://github.com/openssl/openssl) | curl ([`curl.LICENSE`](module/bin/curl.LICENSE)), Apache-2.0 ([`openssl.LICENSE`](module/bin/openssl.LICENSE)), MIT ([`ngtcp2.LICENSE`](module/bin/ngtcp2.LICENSE), [`nghttp3.LICENSE`](module/bin/nghttp3.LICENSE)) |
 | `dnsproxy` | v0.86.0 | [AdguardTeam/dnsproxy](https://github.com/AdguardTeam/dnsproxy) | Apache-2.0 ([`dnsproxy.LICENSE`](module/bin/dnsproxy.LICENSE)) |
 | `conntrack` | v1.4.8 (статическая сборка) | conntrack-tools, [netfilter.org](https://www.netfilter.org/projects/conntrack-tools/) | GPL-2.0 ([`conntrack.LICENSE`](module/bin/conntrack.LICENSE); рецепт сборки — [`conntrack.SOURCE`](module/bin/conntrack.SOURCE), исходники — [`third_party/conntrack/`](third_party/conntrack/)) |
 | `amneziawg-go` | v3.1.20260828 | [amnezia-vpn/amneziawg-go](https://github.com/amnezia-vpn/amneziawg-go) | MIT ([`amneziawg-go.LICENSE`](module/bin/amneziawg-go.LICENSE); Go — [`golang.LICENSE`](module/bin/golang.LICENSE)) |
 | `awg` | из amneziawg-tools v3.1.20260812 | [amnezia-vpn/amneziawg-tools](https://github.com/amnezia-vpn/amneziawg-tools) | GPL-2.0 ([`awg.LICENSE`](module/bin/awg.LICENSE); сборка — [`amneziawg.SOURCE`](module/bin/amneziawg.SOURCE), исходники — [`third_party/amneziawg/`](third_party/amneziawg/)) |
 | `usque` | v4.2.1 (arm64) | [Diniboy1123/usque](https://github.com/Diniboy1123/usque) | MIT ([`usque.LICENSE`](module/bin/usque.LICENSE), [`usque.SOURCE`](module/bin/usque.SOURCE)) |
 
-Спасибо авторам zapret и zapret2 (bol-van), nfqws2-android (Dea1hwa1cher) и авторам стратегий из `meta.tsv`, dnsproxy (AdGuard), AmneziaWG (Amnezia), usque (Diniboy1123) и netfilter. Некоторые идеи подбора
+`vtpoke` и `vtgid` в `module/bin/` — свои, исходники в [`tools/vtpoke/`](tools/vtpoke/) и [`tools/vtgid/`](tools/vtgid/) (GPL-3.0).
+
+Спасибо авторам zapret и zapret2 (bol-van), nfqws2-android (Dea1hwa1cher), kinlay0 и авторам стратегий из `meta.tsv`, dnsproxy (AdGuard), AmneziaWG (Amnezia), usque (Diniboy1123), opera-proxy (Snawoot, Alexey71), hev-socks5-tproxy (heiher), curl и netfilter. Некоторые идеи подбора
 стратегий взяты из ZDT-D, byedpi (`--auto`) и zapret2 (circular), как указано в журнале
 изменений. Спасибо участникам темы на 4PDA за тесты на своих устройствах и сетях.
 
@@ -362,14 +376,17 @@ either **through the phone's VPN** (NAT into `tun*`) or **directly**, switchable
 It provides a fail-closed **kill-switch** with a rule watchdog and removes hardware/BPF tethering
 offload that could leak traffic past the VPN; **encrypted DNS** via dnsproxy (DoH) for tethered
 clients and the phone itself, with health checks, an ordered fallback chain and EU-located answers
-for Meta domains (ECS); **DPI circumvention** with zapret's `nfqws` for traffic outside the VPN —
-per-network strategies, a quick/full strategy scanner, a self-repairing watchdog, per-site
-strategies and an exclusion list for banks and government services; a built-in **WARP tunnel**
-(AmneziaWG, no VPN app needed) for selected groups — Telegram, Google, custom domains, whole apps —
-separately for the phone and for tethered devices,
-with configs generated on the phone or imported from AmneziaVPN; **YouTube helpers** for mobile
-networks (fail-fast on silent video servers, dropping slow video connections, QUIC with fake Initials
-instead of blocking); tethering stealth (egress TTL 64) and per-app QUIC blocking.
+for Meta domains (ECS), geo-unblocking DoH for AI services; **DPI circumvention** with zapret2's
+`nfqws2` (the old `nfqws` is a fallback) for traffic outside the VPN — 73 strategies with its own
+default, per-network strategies, a strategy scanner, a watchdog, nightly per-site strategies and an
+exclusion list for banks and government services; a built-in **WARP tunnel** (no VPN app needed) over
+AmneziaWG or MASQUE (HTTP/3, like the 1.1.1.1 app) for selected groups — Telegram, Google, custom
+domains, whole apps — or for all traffic, separately for the phone and for tethered devices, with
+configs generated on the phone or imported from AmneziaVPN; your **own VPN server chained inside
+WARP** (the carrier sees only Cloudflare) and automatic all-through-WARP when the carrier drops TCP or
+enables whitelists; a fallback **Opera proxy** exit; **YouTube helpers** for mobile networks (retrying
+stalled connections, a small receive window for servers the DPI kills by their reply, keep-alive ACKs,
+QUIC with fake Initials instead of blocking); tethering stealth (egress TTL 64) and per-app QUIC blocking.
 
 Download the zip from [Releases](https://github.com/JagKubarev/vpn-tethering-ultra/releases/latest),
 install it in your root manager and reboot; later updates arrive through the manager. Everything is
@@ -378,7 +395,11 @@ The main log is `/data/local/tmp/vpn_tether.log` (logcat tag `vpn_tether`). News
 questions: [chat](https://t.me/+0PwX1WxG4wYxYTky); bug reports: [Issues](https://github.com/JagKubarev/vpn-tethering-ultra/issues). The interface and
 documentation are in Russian; the full reference is [docs/settings.md](docs/settings.md).
 
-The module's own code is licensed under **GPL-3.0**. Bundled third-party binaries: `nfqws` from
+The module's own code is licensed under **GPL-3.0**. Bundled third-party binaries: `nfqws2` from
+[zapret2](https://github.com/bol-van/zapret2) v1.0.8 with Lua and strategies from
+[nfqws2-android](https://github.com/Dea1hwa1cher/nfqws2-android) (MIT), `nfqws` from
 [zapret](https://github.com/bol-van/zapret) v72.13 (MIT), [dnsproxy](https://github.com/AdguardTeam/dnsproxy)
 v0.86.0 (Apache-2.0), `conntrack` v1.4.8 from conntrack-tools (GPL-2.0), [amneziawg-go](https://github.com/amnezia-vpn/amneziawg-go)
-(MIT) and `awg` from amneziawg-tools (GPL-2.0); GPL sources are in `third_party/`.
+(MIT) and `awg` from amneziawg-tools (GPL-2.0), [usque](https://github.com/Diniboy1123/usque) (MIT),
+[opera-proxy](https://github.com/Alexey71/opera-proxy) (MIT), [hev-socks5-tproxy](https://github.com/heiher/hev-socks5-tproxy)
+(MIT) and a fallback `curl` 8.23.0 with OpenSSL (curl / Apache-2.0); GPL sources are in `third_party/`.
