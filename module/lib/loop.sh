@@ -86,7 +86,7 @@ handle_change() {
         # WARP: проверить туннель на новой сети сразу, молчит — перезапуск без
         # «трёх промахов» (warp_reconcile). «Плохие» конфиги, пул и пауза
         # прошлой сети к этой не относятся
-        WARP_CHECK_TS=0; WARP_NETCHG=1; WARP_BAD=""; WARP_EP_FULL=0; WARP_RETRY_TS=0; WARP_TG_TRIES=0; WARP_TG_YTW=0; WARP_TG_HOLD=0
+        WARP_CHECK_TS=0; WARP_NETCHG=1; WARP_BAD=""; WARP_EP_FULL=0; WARP_RETRY_TS=0
         # MASQUE на запасном варианте (UDP 443 и др.) — вердикт прошлой сети: здесь снова с выбранного порта. 04.12: запасной
         # держался до «Применить» или перезапуска демона, и на YOTA MASQUE ездил по UDP 443 (днём там полка 2,5 Мбит/с)
         if [ "$WARP_MQ_IDX" -gt 0 ]; then

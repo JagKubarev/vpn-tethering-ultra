@@ -62,11 +62,7 @@ WARP_ENSURE_AT=0         # не вышло (нет сети при загруз�
 WARP_ENSURE_BUSY=0       # 1 = ждём конца подбора: повторы каждые 30 с в журнал не пишем
 WARP_TG_SECS=300         # Telegram DC2/DC4 через туннель — проверка раз в 5 мин (warp_tg_dead)
 WARP_TG_TS=0             # последняя такая проверка (0 — на первой проверке сессии)
-WARP_TG_TRIES=0          # переподключений подряд из-за DC2/DC4
-WARP_TG_YTW=0            # откладываний подряд из-за видео YouTube в туннеле (не больше 2 = 10 мин)
-WARP_TG_MAX=5
-WARP_TG_PAUSE=1800       # не помогли WARP_TG_MAX подряд — 30 мин не переподключать
-WARP_TG_HOLD=0           # до этого времени (epoch) не переподключать
+WARP_TG_D=0              # последняя проверка: 1 — DC2/DC4 молчат, DC1 отвечает (в журнал — только смена)
 WARP_SU_G=""             # su -g работает (проверка — мимо прокси AdGuard)
 # MASQUE (WARP_ENGINE=masque, 28.11): usque вместо amneziawg-go, интерфейс тот же warp0 — маршруты, группы, свой сервер
 # после WARP и проверки — как у AmneziaWG. usque — от uid 1000 (system): от root, даже с группой 3999, AdGuard с
@@ -436,7 +432,7 @@ warp_start() {   # имя конфига
     $ip -6 route replace default dev $WARP_IF table $WARP_TABLE 2>/dev/null
     $ip rule add oif $WARP_IF lookup $WARP_TABLE pref $WARP_PREF 2>/dev/null
     $ip -6 rule add oif $WARP_IF lookup $WARP_TABLE pref $WARP_PREF 2>/dev/null
-    WARP_CUR="$n"; WARP_STATE=starting; WARP_TS=$(date +%s); WARP_CHECK_TS=0; WARP_FAILS=0; WARP_NETCHG=0; WARP_TG_TS=0
+    WARP_CUR="$n"; WARP_STATE=starting; WARP_TS=$(date +%s); WARP_CHECK_TS=0; WARP_FAILS=0; WARP_NETCHG=0; WARP_TG_TS=0; WARP_TG_D=0
     log "WARP: запускаю $n ($(sed -n 's/^[[:space:]]*Endpoint[[:space:]]*=[[:space:]]*//p' "$f" | head -1))$(
         if [ -n "$(warp_i1)" ]; then echo ", I1 $(warp_i1_label "$WARP_I1")${WARP_I1_RUN:+ (свежий)}"
         elif [ "$WARP_CF" = 1 ] && [ -n "$WARP_I1" ]; then echo ", I1 как в конфиге: нет годного I1 «$WARP_I1» (ни своего, ни готового)"; fi)"
@@ -610,7 +606,7 @@ warp_mq_start() {
     $ip rule add oif $WARP_IF lookup $WARP_TABLE pref $WARP_PREF 2>/dev/null
     $ip -6 rule add oif $WARP_IF lookup $WARP_TABLE pref $WARP_PREF 2>/dev/null
     # Cloudflare — проверка строгая (warp=on); хендшейка awg нет — сразу к проверке трафиком, адреса не перебираем
-    WARP_CUR="$WARP_MQ_NAME"; WARP_STATE=starting; WARP_TS=$(date +%s); WARP_CHECK_TS=0; WARP_FAILS=0; WARP_NETCHG=0; WARP_TG_TS=0
+    WARP_CUR="$WARP_MQ_NAME"; WARP_STATE=starting; WARP_TS=$(date +%s); WARP_CHECK_TS=0; WARP_FAILS=0; WARP_NETCHG=0; WARP_TG_TS=0; WARP_TG_D=0
     WARP_CF=1; WARP_EP0=""; WARP_HS=1; WARP_EP_TRIED=""; WARP_EP_SILENT=""; WARP_EP_Q=""; WARP_EP_CUR=""; WARP_RU_EP=""; WARP_RU_TRY=0
     log "WARP: запускаю MASQUE (usque, $how, имя ${sni:-как у Cloudflare})$([ "$WARP_MQ_IDX" -gt 0 ] && echo " — запасной вариант $((WARP_MQ_IDX + 1)) из $(warp_mq_seq | wc -w)")"
     return 0
@@ -674,7 +670,7 @@ warp_probe() {
 # сессий WARP (выход один — 104.28.244.74, FRA) TCP до них есть, а ответа нет;
 # DC1/3/5 и IPv6 тех же ДЦ живы. Аккаунты из России — в DC2/DC4: фото шли через
 # запасные узлы Telegram (142.252.58.x) по 30 КБ, веб — висел. Новая сессия —
-# лотерея (живы были 2 из 7). 0 — мертвы при живом DC1, 1 — живы или не понять
+# лотерея (живы были 2 из 7). 0 — мертвы при живом DC1, 1 — живы, 2 — молчит и DC1 (туннель забит или весь Telegram)
 warp_tg_dead() {
     local a c
     for a in 149.154.167.51 149.154.167.91 149.154.175.50; do
@@ -684,7 +680,7 @@ warp_tg_dead() {
             c=$(curl -s -o /dev/null -m 3 --interface $WARP_IF -w %{http_code} "http://$a/api" 2>/dev/null)
         fi
         # DC2 или DC4 ответил — живы; дошли до DC1 — значит, оба молчали
-        [ "$a" = 149.154.175.50 ] && { [ "${c:-000}" != 000 ]; return $?; }
+        [ "$a" = 149.154.175.50 ] && { [ "${c:-000}" != 000 ] && return 0; return 2; }
         [ "${c:-000}" != 000 ] && return 1
     done
     return 1
@@ -783,7 +779,7 @@ warp_reconnect() {
 
 # Сторож: каждый проход цикла; дорогое (curl) — редко
 warp_reconcile() {
-    local now n why="" rx0
+    local now n why="" rx0 r
     if [ "$WARP_ENABLE" != "1" ]; then why="выключен"
     elif [ -z "$AWG_BIN" ] || [ -z "$AWG_GO_BIN" ]; then why="нет бинарей"
     elif vpn_up_now; then why="поднят VPN"
@@ -931,8 +927,6 @@ warp_reconcile() {
                 fi
                 WARP_COLO_UP="$WARP_COLO"
                 WARP_TS=$(date +%s); WARP_CHECK_TS=$WARP_TS; WARP_FAILS=0
-                # переподняли из-за Telegram — проверить новую сессию через ~10 с, не через минуту
-                [ "$WARP_TG_TRIES" -gt 0 ] && WARP_CHECK_TS=$((WARP_TS - WARP_CHECK_SECS + 10))
                 warp_set_state up ""
                 warp_routes_reconcile
                 warp_tg6_reconcile
@@ -1000,42 +994,26 @@ warp_reconcile() {
                         log "WARNING: WARP: российская площадка Cloudflare ($WARP_COLO) — Telegram и часть сайтов через WARP могут не открываться"
                     WARP_COLO_UP="$WARP_COLO"; phone_status_refresh
                 fi
-                # Telegram DC2/DC4 через эту сессию — раз в WARP_TG_SECS; мертвы при
-                # живом DC1 — переподнять (новая сессия), не больше WARP_TG_MAX подряд
-                # со своим сервером после WARP Telegram идёт через него — сессия Cloudflare ни при чём; при «только свой
-                # сервер» (блок 2) через WARP он не идёт и когда цепочка не поднята — переподключать WARP незачем
-                # MASQUE — не переподключаем: аккаунт тот же, и что новая сессия даёт другой выход, не проверено, а
-                # переподключение рвёт всё, что идёт через WARP (ревью 28.11)
+                # Telegram DC2/DC4 через эту сессию — раз в WARP_TG_SECS, только в журнал. До 13.12 при мёртвых DC2/DC4
+                # и живом DC1 AWG переподнимали (до 5 раз подряд): не лечит — 13.12 на HEL одно и то же у всех трёх
+                # аккаунтов AWG и у MASQUE, волнами (19:26 мертвы, 19:5x живы), а каждое переподключение рвёт всё, что
+                # идёт через WARP, и соединения Telegram к запасным узлам (юзер 4PDA, «весь трафик через WARP»: 15 из 15).
+                # Telegram при мёртвых ДЦ сам уходит на запасные узлы (142.252.58/172.121.110/194.221.250.50) и DC5 —
+                # через WARP живы (стенд 13.12, measurements/2026-12-13-tg-warp-hel). Со своим сервером после WARP
+                # Telegram идёт через него; при «только свой сервер» (блок 2) через WARP он не идёт. MASQUE — не
+                # проверяем: проверка в цикле демона (до 9 с curl), а на MASQUE мёртвый ДЦ приложение видит сразу
+                # (соединение не встаёт); AWG-WARP подделывает рукопожатие на краю Cloudflare — запись пригодится
                 if [ "$WARP_TELEGRAM" = 1 ] && [ "$WARP_CF" = 1 ] && [ "$WARP_CUR" != "$WARP_MQ_NAME" ] && \
                    [ "$WARP_CH_STATE" != up ] && [ "$WARP_BLK_LVL" != 2 ] && \
-                   [ "$now" -ge "$WARP_TG_HOLD" ] && \
                    [ $((now - WARP_TG_TS)) -ge $WARP_TG_SECS ]; then
                     WARP_TG_TS=$now
-                    if warp_tg_dead; then
-                        WARP_TG_TRIES=$((WARP_TG_TRIES + 1))
-                        # через туннель сейчас идёт видео (отбой YouTube вёл туда адреса) —
-                        # снос оборвал бы его: 08.11 ролик висел 11 с. Попытка не в счёт.
-                        # Не больше 2 раз подряд: warp_yt_busy видит и простаивающие
-                        # соединения (conntrack держит ESTABLISHED до 2 ч) — без предела
-                        # Telegram через WARP мог не ожить вовсе (облачное ревью 08.11)
-                        if [ "$WARP_TG_YTW" -lt 2 ] && warp_yt_busy; then
-                            WARP_TG_YTW=$((WARP_TG_YTW + 1))
-                            WARP_TG_TRIES=$((WARP_TG_TRIES - 1))
-                            log "WARP: Telegram DC2/DC4 через туннель молчат, но через него идёт видео YouTube — переподключу на следующей проверке"
-                            return 0
-                        fi
-                        WARP_TG_YTW=0
-                        if [ $WARP_TG_TRIES -gt $WARP_TG_MAX ]; then
-                            log "WARP: Telegram DC2/DC4 через туннель молчат — $WARP_TG_MAX переподключений подряд не помогли, жду $((WARP_TG_PAUSE / 60)) мин"
-                            WARP_TG_TRIES=0; WARP_TG_HOLD=$((now + WARP_TG_PAUSE))
-                        else
-                            log "WARP: $WARP_CUR — Telegram DC2/DC4 (Амстердам) через туннель молчат, DC1 отвечает — переподключаю ($WARP_TG_TRIES/$WARP_TG_MAX)"
-                            warp_down "Telegram DC2/DC4 недоступны"; warp_set_state off ""
-                            return 0
-                        fi
-                    else
-                        [ $WARP_TG_TRIES -gt 0 ] && log "WARP: Telegram DC2/DC4 через туннель отвечают (переподключений: $WARP_TG_TRIES)"
-                        WARP_TG_TRIES=0; WARP_TG_YTW=0
+                    warp_tg_dead; r=$?
+                    if [ "$r" = 0 ]; then
+                        [ "$WARP_TG_D" = 1 ] || log "WARP: $WARP_CUR — Telegram DC2/DC4 (Амстердам) через туннель молчат, DC1 отвечает — туннель не трогаю, Telegram пойдёт через запасные узлы"
+                        WARP_TG_D=1
+                    elif [ "$r" = 1 ]; then
+                        [ "$WARP_TG_D" = 1 ] && log "WARP: Telegram DC2/DC4 через туннель снова отвечают"
+                        WARP_TG_D=0
                     fi
                 fi
             elif [ "$WARP_NETCHG" = 1 ]; then
@@ -1380,16 +1358,6 @@ warp_start_block() {   # [1 — второй вызов]
         WARP_RT_ALL="$WARP_ALL_PHONE$WARP_ALL_TETHER"
     fi
     warp_drop_unmarked "старт демона" "" "$tif"
-}
-
-# Через туннель идёт видео YouTube: в conntrack есть установленные соединения с обеими
-# метками — видео (YT_CTMARK, googlevideo в ClientHello) и WARP: группа Google (WARP_GOOGLE),
-# и телефон, и раздача
-warp_yt_busy() {
-    local m
-    [ -n "$CONNTRACK_BIN" ] || return 1
-    m=$(printf '0x%x' $((YT_CTMARK | WARP_MARK)))
-    $CONNTRACK_BIN -L -p tcp --mark "$m/$m" 2>/dev/null | grep -q ' ESTABLISHED '
 }
 
 warp_routes_off() {   # [force] — снять, даже если по флагу не стоят
