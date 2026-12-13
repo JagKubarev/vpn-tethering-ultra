@@ -342,6 +342,11 @@ details.sect > summary:active { background: var(--input); }
 .tile .st { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; display: flex; gap: 8px; align-items: flex-start; }
 .tile .st .dot { margin-top: 5px; }
 .tile .st b { font-weight: 600; color: var(--text); }
+/* «весь трафик» в карточке выхода (14.12): две строки с переключателями под состоянием */
+.tile .tall { border-top: 1px solid var(--line); padding-top: 4px; }
+.tile .tl { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; }
+.tile .tall.off { opacity: .45; pointer-events: none; }
+:root[data-theme="dark"] .tile .tall.off { opacity: .55; }
 .route-row .seg { margin-top: 10px; }
 .item { gap: 10px; }
 .item .txt .s { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -486,7 +491,7 @@ details.sect > summary:active { background: var(--input); }
 <div class="exitline" id="exitLine"></div>
 <div class="wavebox" id="waveBox"></div>
 
-<details class="sect" data-fold="main" open>
+<details class="sect" data-fold="main">
 <summary><div class="sx"><h2>Основное</h2><div class="sv" data-sv="main"></div></div></summary>
 <div class="card">
   <div class="row">
@@ -527,7 +532,7 @@ details.sect > summary:active { background: var(--input); }
 </div>
 </details>
 
-<details class="sect" data-fold="clients" open>
+<details class="sect" data-fold="clients">
 <summary><div class="sx"><h2>Устройства в раздаче</h2><div class="sv" data-sv="clients"></div></div></summary>
 <div class="card">
   <div id="clients"><div class="row"><div class="txt"><div class="s">Загрузка…</div></div></div></div>
@@ -547,7 +552,7 @@ details.sect > summary:active { background: var(--input); }
     <label class="sw"><input type="checkbox" data-key="ZAPRET_ENABLE" aria-label="Обход блокировок"><span></span></label>
   </div>
 </div>
-<details class="sect" data-fold="strat" open>
+<details class="sect" data-fold="strat">
 <summary><div class="sx"><h2>Стратегия</h2><div class="sv" data-sv="strat"></div></div></summary>
 <div class="card">
   <div class="tip" id="pickTip" data-nfqws1>Для лучшей работы подберите стратегию под свою сеть, отдельно для YouTube и Discord: кнопки в «Подборе стратегии» ниже.</div>
@@ -559,9 +564,35 @@ details.sect > summary:active { background: var(--input); }
       <option value="nfqws1">nfqws1 (прежний)</option>
     </select>
   </div>
+  <div class="row col" id="z2netBox" data-nfqws2>
+    <div class="txt"><div class="t">Эта сеть: <span id="z2netCur">—</span></div>
+      <div class="s" id="z2netInfo"></div></div>
+    <select id="z2netSel" aria-label="Стратегия nfqws2 для этой сети"></select>
+  </div>
+  <div class="row col" id="znetBox" data-nfqws1>
+    <div class="txt"><div class="t">Эта сеть: <span id="znetCur">—</span></div>
+      <div class="s" id="znetInfo"></div><div class="s" id="zSum" style="white-space:pre-line;margin-top:6px"></div></div>
+    <div class="s muted" style="margin-top:8px">Общая</div>
+    <select id="znetSel" aria-label="Стратегия для этой сети"></select>
+    <div class="s muted" style="margin-top:8px">YouTube</div>
+    <select id="znetYt" aria-label="Стратегия YouTube для этой сети"></select>
+    <div class="s muted" style="margin-top:8px">Discord</div>
+    <select id="znetDc" aria-label="Стратегия Discord для этой сети"></select>
+    <div id="znetMan" style="display:none;margin-top:8px">
+      <input type="text" id="znetManIn" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="--dpi-desync=..." aria-label="Параметры стратегии">
+      <button class="btn small" id="znetManOk" style="margin-top:6px">Сохранить</button>
+    </div>
+    <div class="s muted" id="znetListHead" style="font-size:13px;margin-top:12px"></div>
+    <div id="znetList"></div>
+  </div>
+  <div class="row" data-dep="ZAPRET_ENABLE">
+    <div class="txt"><div class="t">Стратегия для каждой сети</div>
+      <div class="s">Своя для каждой сети Wi-Fi и оператора, переключается сама.</div></div>
+    <label class="sw"><input type="checkbox" data-key="ZAPRET_PER_NET"><span></span></label>
+  </div>
   <div class="row col" data-dep="ZAPRET_ENABLE" data-nfqws2>
-    <div class="txt"><div class="t">Стратегия nfqws2</div>
-      <div class="s">Наборы приёмов из nfqws2-android, после тире — автор. Это общая: у сети может быть своя — ниже. Под Windows на раздаче приёмы подстраиваются сами.</div></div>
+    <div class="txt"><div class="t" id="z2StratTitle">Общая стратегия</div>
+      <div class="s"><span id="z2StratFor"></span> Наборы приёмов из nfqws2-android, после тире — автор. Под Windows на раздаче приёмы подстраиваются сами.</div></div>
     <select data-key="ZAPRET2_STRATEGY">
       <optgroup label="Kubarev">
         <option value="vt_soft_crck">vt_soft_crck</option>
@@ -677,45 +708,14 @@ details.sect > summary:active { background: var(--input); }
     </div>
   </div>
   <div class="row" data-dep="ZAPRET_ENABLE">
-    <div class="txt"><div class="t">Стратегия для каждой сети</div>
-      <div class="s">Своя для каждой сети Wi-Fi и оператора, переключается сама.</div></div>
-    <label class="sw"><input type="checkbox" data-key="ZAPRET_PER_NET"><span></span></label>
-  </div>
-  <div class="row col" id="z2netBox" data-nfqws2>
-    <div class="txt"><div class="t">Эта сеть: <span id="z2netCur">—</span></div>
-      <div class="s" id="z2netInfo"></div></div>
-    <select id="z2netSel" aria-label="Стратегия nfqws2 для этой сети"></select>
-  </div>
-  <div class="row col" id="znetBox" data-nfqws1>
-    <div class="txt"><div class="t">Эта сеть: <span id="znetCur">—</span></div>
-      <div class="s" id="znetInfo"></div><div class="s" id="zSum" style="white-space:pre-line;margin-top:6px"></div></div>
-    <div class="s muted" style="margin-top:8px">Общая</div>
-    <select id="znetSel" aria-label="Стратегия для этой сети"></select>
-    <div class="s muted" style="margin-top:8px">YouTube</div>
-    <select id="znetYt" aria-label="Стратегия YouTube для этой сети"></select>
-    <div class="s muted" style="margin-top:8px">Discord</div>
-    <select id="znetDc" aria-label="Стратегия Discord для этой сети"></select>
-    <div id="znetMan" style="display:none;margin-top:8px">
-      <input type="text" id="znetManIn" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="--dpi-desync=..." aria-label="Параметры стратегии">
-      <button class="btn small" id="znetManOk" style="margin-top:6px">Сохранить</button>
-    </div>
-    <div class="s muted" id="znetListHead" style="font-size:13px;margin-top:12px"></div>
-    <div id="znetList"></div>
-  </div>
-  <div class="row" data-dep="ZAPRET_ENABLE">
     <div class="txt"><div class="t">Автопроверка обхода</div>
       <div class="s">Раз в <span id="zwdMin">15 минут</span> проверяет закрытые сайты. Не открываются — пишет в журнал, а с «Автоподбором» сам возвращает рабочую стратегию или подбирает новую (и проверяет ещё при зависании видео). Нужна «Стратегия для каждой сети», с VPN не работает.</div></div>
     <label class="sw"><input type="checkbox" data-key="ZAPRET_WATCHDOG"><span></span></label>
   </div>
   <div class="row" data-dep="ZAPRET_ENABLE">
-    <div class="txt"><div class="t">Автоподбор</div>
-      <div class="s">Сам меняет стратегию сети. Выключено — её меняете только вы: подбор показывает таблицу, автопроверка пишет в журнал. Стратегии отдельных сайтов назначаются сами — у них свой переключатель ниже.</div></div>
+    <div class="txt"><div class="t">Автоподбор · бета</div>
+      <div class="s">Сам меняет стратегию сети. Выключено — её меняете только вы: подбор показывает таблицу, автопроверка пишет в журнал. Стратегии отдельных сайтов назначаются сами — у них свой переключатель ниже. Бета: проверка шумит (волны Google, отдельные молчащие серверы), поэтому иногда он выбирает стратегию хуже прежней.</div></div>
     <label class="sw"><input type="checkbox" data-key="ZAPRET_AUTOPICK"><span></span></label>
-  </div>
-  <div class="row" data-dep="ZAPRET_ENABLE" data-nfqws2>
-    <div class="txt"><div class="t">Запасные стратегии в подборе</div>
-      <div class="s">Слабые на проверенных сетях и те, после которых YouTube штрафует адрес. Выключено — подбор их пропускает, а вручную выбрать можно всегда: группа «Запасные» в конце списка.</div></div>
-    <label class="sw"><input type="checkbox" id="z2Reserve" aria-label="Запасные стратегии в подборе"><span></span></label>
   </div>
 </div>
 </details>
@@ -751,6 +751,11 @@ details.sect > summary:active { background: var(--input); }
   <div id="scProg" class="mt8" style="font-size:14px"></div>
   <div class="seg" id="scView" role="radiogroup" aria-label="Таблица подбора" style="display:none;margin-top:10px"><button data-v="run" role="radio">Этот подбор</button><button data-v="hist" role="radio">Последние 5</button><button data-v="off" role="radio">Скрыть</button></div>
   <div id="scRes" class="mt8"></div>
+  </div>
+  <div class="row" data-dep="ZAPRET_ENABLE" data-nfqws2>
+    <div class="txt"><div class="t">Запасные стратегии в подборе</div>
+      <div class="s">Слабые на проверенных сетях и те, после которых YouTube штрафует адрес. Выключено — подбор их пропускает, а вручную выбрать можно всегда: группа «Запасные» в конце списка.</div></div>
+    <label class="sw"><input type="checkbox" id="z2Reserve" aria-label="Запасные стратегии в подборе"><span></span></label>
   </div>
 </div>
 </details>
@@ -869,16 +874,16 @@ details.sect > summary:active { background: var(--input); }
 </details>
 
 <details class="sect" data-fold="zphone">
-<summary><div class="sx"><h2>Телефон</h2><div class="sv" data-sv="zphone"></div></div></summary>
+<summary><div class="sx"><h2>Для кого обход</h2><div class="sv" data-sv="zphone"></div></div></summary>
 <div class="card">
   <div class="row" data-dep="ZAPRET_ENABLE">
-    <div class="txt"><div class="t">Обход для самого телефона</div>
-      <div class="s">Для приложений телефона, чей трафик идёт мимо VPN. Выключено — только для раздачи.</div></div>
+    <div class="txt"><div class="t">Телефон</div>
+      <div class="s">Приложения телефона, чей трафик идёт мимо VPN. Выключено — обход только для раздачи.</div></div>
     <label class="sw"><input type="checkbox" data-key="ZAPRET_PHONE"><span></span></label>
   </div>
   <div class="row col" data-dep="ZAPRET_PHONE">
-    <div class="txt"><div class="t">Мимо обхода</div>
-      <div class="s">Без обхода, например банки. Если приложение фильтрует AdGuard, исключите его и там.</div></div>
+    <div class="txt"><div class="t">Приложения мимо обхода</div>
+      <div class="s">Приложения телефона без обхода, например банки. Если приложение фильтрует AdGuard, исключите его и там.</div></div>
     <div class="chips" id="zexChips"></div>
     <div class="mt8"><button class="btn small" id="zexAdd">Добавить приложение</button></div>
   </div>
@@ -901,8 +906,13 @@ details.sect > summary:active { background: var(--input); }
     <div class="txt"><div class="t">Зашифрованный DNS</div><div class="s" data-msub="DNSPROXY_ENABLE"></div></div>
     <label class="sw"><input type="checkbox" data-key="DNSPROXY_ENABLE" aria-label="Зашифрованный DNS"><span></span></label>
   </div>
+  <div class="row col" data-dep="DNSPROXY_ENABLE">
+    <div class="txt"><div class="t">Какие DNS спрашивать</div>
+      <div class="s" id="geoModeSub"></div></div>
+    <div class="seg" data-key="DNS_GEO_MODE" role="radiogroup" aria-label="Какие DNS спрашивать" style="margin-top:10px"><button data-v="split" role="radio">Оба</button><button data-v="off" role="radio">Обычные</button><button data-v="all" role="radio">Гео-DoH</button></div>
+  </div>
 </div>
-<details class="sect" data-fold="ai" open>
+<details class="sect" data-fold="ai">
 <summary><div class="sx"><h2>Сервисы для ИИ</h2><div class="sv" data-sv="ai"></div></div></summary>
 <div class="card">
   <div class="row col" data-dep="DNSPROXY_ENABLE">
@@ -919,7 +929,7 @@ details.sect > summary:active { background: var(--input); }
     <details class="res" id="geoChkBox" style="display:none" open><summary id="geoChkSum"></summary>
       <div class="kv" id="geoChkOut"></div></details>
   </div>
-  <div class="row col" data-dep="DNSPROXY_ENABLE" data-gm="off">
+  <div class="row col" data-dep="DNSPROXY_ENABLE">
     <div class="head">
       <div class="txt"><div class="t">Сравнить все гео-DoH</div>
         <div class="s">Каждый сервер из списка по очереди, около 5 с на сервер. Лучший — кнопкой «Первым», потом «Применить».</div></div>
@@ -933,15 +943,6 @@ details.sect > summary:active { background: var(--input); }
 <details class="sect" data-fold="dnsup">
 <summary><div class="sx"><h2>Серверы DNS</h2><div class="sv" data-sv="dnsup"></div></div></summary>
 <div class="card">
-  <div class="row col" data-dep="DNSPROXY_ENABLE">
-    <div class="txt"><div class="t">Какие DNS спрашивать</div>
-      <div class="s" id="geoModeSub"></div></div>
-    <select data-key="DNS_GEO_MODE">
-      <option value="split">Обычные + гео-DoH для ИИ</option>
-      <option value="off">Только обычные</option>
-      <option value="all">Только гео-DoH</option>
-    </select>
-  </div>
   <div class="row col" data-dep="DNSPROXY_ENABLE">
     <div class="txt"><div class="t">Серверы DNS (DoH)</div>
       <div class="s">По порядку: первый — основной, не отвечает — следующий, последним — гео-DoH. ChatGPT, Gemini, Claude и другие сервисы гео-списка спрашиваются у гео-DoH (ниже).</div></div>
@@ -1088,15 +1089,31 @@ details.sect > summary:active { background: var(--input); }
   <div class="tile">
     <div class="hd"><span class="nm">WARP</span><label class="sw"><input type="checkbox" data-key="WARP_ENABLE" aria-label="WARP"><span></span></label></div>
     <div class="st"><span class="dot" id="warpDot"></span><div><b id="warpTitle">—</b><div id="warpSub"></div><div id="warpStats" hidden></div></div></div>
+    <div class="tall" data-dep="WARP_ENABLE">
+      <div class="tl"><span>Весь трафик телефона</span><label class="sw"><input type="checkbox" data-key="WARP_ALL_PHONE" aria-label="Весь трафик телефона через WARP"><span></span></label></div>
+      <div class="tl"><span>Весь трафик раздачи</span><label class="sw"><input type="checkbox" data-key="WARP_ALL_TETHER" aria-label="Весь трафик раздачи через WARP"><span></span></label></div>
+    </div>
   </div>
   <div class="tile">
     <div class="hd"><span class="nm">Opera</span><label class="sw"><input type="checkbox" data-key="OPERA_ENABLE" aria-label="Opera"><span></span></label></div>
     <div class="st"><span class="dot" id="operaDot"></span><div><b id="operaTitle">—</b><div id="operaSub"></div></div></div>
+    <div class="tall" data-dep="OPERA_ENABLE">
+      <div class="tl"><span>Весь трафик телефона</span><label class="sw"><input type="checkbox" data-key="OPERA_ALL_PHONE" aria-label="Весь трафик телефона через Opera"><span></span></label></div>
+      <div class="tl"><span>Весь трафик раздачи</span><label class="sw"><input type="checkbox" data-key="OPERA_ALL_TETHER" aria-label="Весь трафик раздачи через Opera"><span></span></label></div>
+    </div>
   </div>
 </div>
-<div class="hint">WARP — бесплатный туннель Cloudflare, Opera — прокси браузера Opera. Работают, когда VPN на телефоне выключен: для того, что не открывает обход.</div>
+<div class="hint">WARP — бесплатный туннель Cloudflare, Opera — прокси браузера Opera. Работают, когда VPN на телефоне выключен: для того, что не открывает обход. «Весь трафик» — как VPN: все приложения телефона или всё с раздачи, а не только выбранное ниже; у Opera — только TCP (QUIC отбивается, звонки — напрямую). Включены оба — главнее WARP. Российские сайты увидят зарубежный адрес: банки и Госуслуги — в «Мимо туннеля».</div>
+<div class="card" id="waxRow" hidden>
+  <div class="row col">
+    <div class="txt"><div class="t">Мимо туннеля</div>
+      <div class="s">Приложения телефона, которые при «весь трафик» (WARP или Opera) идут напрямую. Выбранное в «Что куда идёт» (Telegram и др.) у них по-прежнему через туннель. Если приложение фильтрует AdGuard, исключите его и там: в сеть за него ходит AdGuard.</div></div>
+    <div class="chips" id="waxChips"></div>
+    <div class="mt8"><button class="btn small" id="waxAdd">Добавить приложение</button></div>
+  </div>
+</div>
 
-<details class="sect" data-fold="routes" open>
+<details class="sect" data-fold="routes">
 <summary><div class="sx"><h2>Что куда идёт</h2><div class="sv" data-sv="routes"></div></div></summary>
 <div class="card" id="routeGroups"></div>
 </details>
@@ -1147,18 +1164,8 @@ details.sect > summary:active { background: var(--input); }
 </details>
 
 <details class="sect" data-fold="alltraffic">
-<summary><div class="sx"><h2>Весь трафик</h2><div class="sv" data-sv="alltraffic"></div></div></summary>
+<summary><div class="sx"><h2>Если напрямую не работает</h2><div class="sv" data-sv="alltraffic"></div></div></summary>
 <div class="card">
-  <div class="row" data-dep="WARP_ENABLE">
-    <div class="txt"><div class="t">Весь трафик телефона через WARP</div>
-      <div class="s">Как VPN: все приложения, а не только выбранное в «Что куда идёт». Мимо — система, VPN-клиенты, «Мимо обхода» и список ниже. Банки и Госуслуги увидят зарубежный адрес — добавьте их ниже. Обход для этого трафика не нужен.</div></div>
-    <label class="sw"><input type="checkbox" data-key="WARP_ALL_PHONE"><span></span></label>
-  </div>
-  <div class="row" data-dep="WARP_ENABLE">
-    <div class="txt"><div class="t">Весь трафик раздачи через WARP</div>
-      <div class="s">Всё с ноутбука и других устройств, кроме локальной сети. Исключить сайты здесь нельзя: российские сервисы увидят зарубежный адрес.</div></div>
-    <label class="sw"><input type="checkbox" data-key="WARP_ALL_TETHER"><span></span></label>
-  </div>
   <div class="row" data-dep="WARP_ENABLE">
     <div class="txt"><div class="t">Всё через WARP, если TCP напрямую не работает</div>
       <div class="s">Бывает, что сеть режет любой TCP (сайты, DoH, Opera), а WARP по UDP жив. Тогда модуль сам пустит весь трафик телефона и раздачи и DoH через WARP, обход и Opera поставит на паузу. Напрямую снова отвечает или сменилась сеть — всё как в настройках.</div></div>
@@ -1172,22 +1179,6 @@ details.sect > summary:active { background: var(--input); }
       <option value="1">Включать сам, снимать, когда списки уберут</option>
       <option value="2">Включать сам и держать до смены сети</option>
     </select>
-  </div>
-  <div class="row" data-dep="OPERA_ENABLE">
-    <div class="txt"><div class="t">Весь трафик телефона через Opera</div>
-      <div class="s">Только TCP: QUIC отбивается (приложения перейдут на TCP), звонки и прочий UDP — напрямую. Мимо — как у WARP, список «Мимо туннеля». Включён и «весь трафик» WARP — главнее WARP; пока он не поднят, подхватит Opera, если в «Если выход не работает» не выбран блок.</div></div>
-    <label class="sw"><input type="checkbox" data-key="OPERA_ALL_PHONE"><span></span></label>
-  </div>
-  <div class="row" data-dep="OPERA_ENABLE">
-    <div class="txt"><div class="t">Весь трафик раздачи через Opera</div>
-      <div class="s">Весь TCP с устройств раздачи, кроме локальной сети; QUIC — отбить, прочий UDP — напрямую.</div></div>
-    <label class="sw"><input type="checkbox" data-key="OPERA_ALL_TETHER"><span></span></label>
-  </div>
-  <div class="row col" id="waxRow" hidden>
-    <div class="txt"><div class="t">Мимо туннеля</div>
-      <div class="s">Приложения телефона, которые при «весь трафик» (WARP или Opera) идут напрямую. Выбранное в «Что куда идёт» (Telegram и др.) у них по-прежнему через туннель. Если приложение фильтрует AdGuard, исключите его и там: в сеть за него ходит AdGuard.</div></div>
-    <div class="chips" id="waxChips"></div>
-    <div class="mt8"><button class="btn small" id="waxAdd">Добавить приложение</button></div>
   </div>
 </div>
 </details>
@@ -1335,14 +1326,14 @@ details.sect > summary:active { background: var(--input); }
 <div class="card" style="margin-top:16px">
   <div class="row wrap">
     <div class="txt"><div class="t">Сбросить настройки вкладки</div>
-      <div class="s">Вернёт умолчания «Маршруты» после «Применить»: что идёт в WARP и Opera, их настройки. Выключатели WARP и Opera и конфиги WARP не трогаются.</div></div>
+      <div class="s">Вернёт умолчания «Выходы» после «Применить»: что идёт в WARP и Opera, их настройки. Выключатели WARP и Opera и конфиги WARP не трогаются.</div></div>
     <button class="btn small bad" data-tabreset="warp">Сбросить</button>
   </div>
 </div>
 </section>
 
 <section class="tab" data-tab="tools">
-<details class="sect" data-fold="diag" open>
+<details class="sect" data-fold="diag">
 <summary><div class="sx"><h2>Диагностика</h2><div class="sv" data-sv="diag"></div></div></summary>
 <div class="card">
   <div class="row col">
@@ -1367,7 +1358,7 @@ details.sect > summary:active { background: var(--input); }
 </div>
 </details>
 
-<details class="sect" data-fold="tnet" open>
+<details class="sect" data-fold="tnet">
 <summary><div class="sx"><h2>Сеть</h2><div class="sv" data-sv="tnet"></div></div></summary>
 <div class="card">
   <div class="row col">
@@ -1415,7 +1406,7 @@ details.sect > summary:active { background: var(--input); }
 <div class="card">
   <div class="row wrap">
     <div class="txt"><div class="t">Экспорт настроек</div>
-      <div class="s" id="cfgExpRes">Настройки и свой список сайтов — файлом в «Загрузки». Конфиги WARP — на вкладке «Маршруты».</div></div>
+      <div class="s" id="cfgExpRes">Настройки и свой список сайтов — файлом в «Загрузки». Конфиги WARP — на вкладке «Выходы».</div></div>
     <button class="btn small" id="cfgExp">Сохранить в файл</button>
   </div>
   <div class="row wrap">
@@ -1468,7 +1459,7 @@ details.sect > summary:active { background: var(--input); }
 <nav class="tabbar" id="tabbar"><div class="in">
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Главная</span></button>
   <button data-tab="bypass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11l-3-3"/><path d="M20 17H9l3 3"/></svg><span>Обход</span></button>
-  <button data-tab="warp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h6"/><path d="M10 12c3 0 4-6 8-6"/><path d="M10 12c3 0 4 6 8 6"/><circle cx="19" cy="6" r="1.5"/><circle cx="19" cy="18" r="1.5"/></svg><span>Маршруты</span></button>
+  <button data-tab="warp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h6"/><path d="M10 12c3 0 4-6 8-6"/><path d="M10 12c3 0 4 6 8 6"/><circle cx="19" cy="6" r="1.5"/><circle cx="19" cy="18" r="1.5"/></svg><span>Выходы</span></button>
   <button data-tab="net"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span>DNS</span></button>
   <button data-tab="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span>Сервис</span></button>
 </div></nav>
@@ -2281,7 +2272,8 @@ function renderDeps() {
   $('#zautoRow').style.display = CUR.ZAPRET_MODE === 'all' ? 'none' : '';
   $('#z2netBox').style.display = pn && CUR.ZAPRET_ENGINE === 'nfqws2' ? '' : 'none';
   $('#znetBox').classList.toggle('off', CUR.ZAPRET_ENABLE !== '1');
-  $('#zStratTitle').textContent = pn ? 'Стратегия по умолчанию' : 'Стратегия';
+  $('#zStratTitle').textContent = pn ? 'Общая стратегия' : 'Стратегия';
+  $('#z2StratFor').textContent = pn ? 'Для сетей без своей стратегии — своя у этой сети выше.' : 'Для всех сетей.';
   $('#zwdMin').textContent = fmtMin(CUR.ZAPRET_WATCHDOG_MIN, 15);
   $('#zaltMin').textContent = fmtMin(CUR.ZAPRET_ALT_MIN, 1440);
   $('#zStratSub').textContent = pn ? 'Используется в сетях без своей стратегии.'
@@ -2402,7 +2394,7 @@ const SUMS = {
     isOn('YT_GGC_BLOCK') ? 'без кэшей оператора' : '']) || 'всё выключено',
   quic: () => sumJoin(['YouTube: ' + QUIC_SUM[quicMode(QUIC_SEG.quicYt)], 'раздача: ' + QUIC_SUM[quicMode(QUIC_SEG.quicTeth)],
     nWords('QUIC_BLOCK_APPS') ? 'приложений без QUIC: ' + nWords('QUIC_BLOCK_APPS') : '']),
-  zphone: () => sumJoin([isOn('ZAPRET_PHONE') ? 'обход и для телефона' : 'только для раздачи', nWords('ZAPRET_EXCL_APPS') ? 'мимо: ' + nWords('ZAPRET_EXCL_APPS') : '']),
+  zphone: () => sumJoin([isOn('ZAPRET_PHONE') ? 'телефон и раздача' : 'только раздача', nWords('ZAPRET_EXCL_APPS') ? 'мимо: ' + nWords('ZAPRET_EXCL_APPS') : '']),
   ai: () => CUR.DNS_GEO_MODE === 'off' ? 'гео-DoH не спрашивается' : sumJoin([geoList()[0] ? dnsName(geoList()[0]) : 'гео-DoH не задан', AI_LAST]),
   dnsup: () => CUR.DNS_GEO_MODE === 'all' ? 'не используются: всё через гео-DoH' :
     sumJoin([dnsName(upList()[0] || '—'), upList().length > upN() ? 'запасных: ' + (upList().length - upN()) : '']),
@@ -2417,11 +2409,8 @@ const SUMS = {
     isOn('WARP_ALL_PHONE') ? 'весь трафик телефона' : isOn('WARP_PHONE') ? 'телефон' : '',
     isOn('WARP_ALL_TETHER') ? 'весь трафик раздачи' : isOn('WARP_TETHER') ? 'раздача' : '',
     ['запасной путь', 'без WARP — блок', 'только свой сервер'][+CUR.WARP_STRICT || 0]]),
-  alltraffic: () => sumJoin(['WARP', 'OPERA'].map(engine => {
-    if (!isOn(engine + '_ENABLE')) return '';
-    const scopes = [isOn(engine + '_ALL_PHONE') && 'телефон', isOn(engine + '_ALL_TETHER') && 'раздача'].filter(Boolean);
-    return scopes.length ? (engine === 'WARP' ? 'WARP' : 'Opera') + ' — ' + scopes.join(' и ') : '';
-  })) || 'выключено',
+  alltraffic: () => !isOn('WARP_ENABLE') ? 'нужен WARP' : sumJoin([isOn('WARP_TCPDEAD') ? 'TCP не работает — сам' : '',
+    CUR.WARP_WL === '1' || CUR.WARP_WL === '2' ? 'белые списки — сам' : 'белые списки — подсказка']),
   ownserver: () => (CUR.WARP_CHAIN ? 'каскад: WARP → ' + CUR.WARP_CHAIN : 'каскад выключен — обычный WARP'),
   warpc: () => !isOn('WARP_ENABLE') ? 'выключен' : CUR.WARP_ENGINE === 'masque'
     ? sumJoin(['MASQUE', (isOn('WARP_MASQUE_H2') ? 'TCP ' : 'UDP ') + (CUR.WARP_MASQUE_PORT || '4443'), CUR.WARP_MASQUE_SNI || 'имя Cloudflare'])
@@ -2562,28 +2551,24 @@ function showTab(t) {
   $$('#tabbar button').forEach((b) => { b.classList.toggle('on', b.dataset.tab === t); b.setAttribute('aria-current', b.dataset.tab === t ? 'page' : 'false'); });
   try { localStorage.setItem('vtTab', t); } catch (e) { /* без хранилища — просто не запоминаем */ }
 }
-$$('#tabbar button').forEach((b) => b.addEventListener('click', () => { showTab(b.dataset.tab); document.body.scrollTo(0, 0); }));
+$$('#tabbar button').forEach((b) => b.addEventListener('click', () => { foldAll(); showTab(b.dataset.tab); document.body.scrollTo(0, 0); }));
 $$('[data-offnote]').forEach((n) => {
   n.tabIndex = 0;
-  n.addEventListener('click', () => { showTab('home'); document.body.scrollTo(0, 0); });
+  n.addEventListener('click', () => { foldAll(); showTab('home'); document.body.scrollTo(0, 0); });
   n.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); n.click(); } });
 });
 let _tab0 = 'home';
 try { _tab0 = localStorage.getItem('vtTab') || 'home'; } catch (e) { /* по умолчанию — Главная */ }
 showTab(_tab0);
-// разделы: что раскрыто/свёрнуто руками — в localStorage vtFold; по умолчанию — атрибут open в разметке
-(function () {
-  let st = {};
-  try { st = JSON.parse(localStorage.getItem('vtFold') || '{}') || {}; } catch (e) { st = {}; }
-  $$('details.sect').forEach((d) => {
-    const k = d.dataset.fold;
-    if (k in st) d.open = !!st[k];
-    // только нажатие: toggle браузер шлёт и на open из разметки — умолчания застыли бы в хранилище
-    d.querySelector(':scope > summary').addEventListener('click', () => setTimeout(() => {
-      st[k] = d.open; try { localStorage.setItem('vtFold', JSON.stringify(st)); } catch (e) { /* не запомнится */ }
-    }));
-  });
-})();
+// разделы (14.12): на вкладке раскрыт не больше одного — открыл другой, прежний свернулся; при переходе по нижней
+// панели все сворачиваются — в нескольких раскрытых легко запутаться. Что было раскрыто, не запоминается (был vtFold)
+function foldAll() { $$('details.sect[open]').forEach((d) => { d.open = false; }); }
+$$('details.sect').forEach((d) => d.addEventListener('toggle', () => {
+  if (!d.open) return;
+  const tab = d.closest('.tab');
+  $$('details.sect[open]').forEach((o) => { if (o !== d && o.closest('.tab') === tab) o.open = false; });
+}));
+try { localStorage.removeItem('vtFold'); } catch (e) { /* нет хранилища */ }
 
 // оформление: не настройка модуля (без «Применить»), а этого WebUI — в localStorage
 function themeSegSync(p) {
@@ -2786,7 +2771,7 @@ $('#revertBtn').addEventListener('click', () => {
 const TAB_KEYS_EXTRA = { net: ['DNS_DIRECT', 'DNS_UPSTREAMS', 'DNS_FALLBACKS', 'DNS_GEO_UPSTREAMS'],
   bypass: ['QUIC_BLOCK_APPS', 'ZAPRET2_FAKE_SNI', 'ZAPRET_EXCL_APPS', 'ZAPRET_WATCHDOG_MIN', 'ZAPRET_ALT_MIN'],
   warp: ['WARP_CONF', 'WARP_CHAIN', 'WARP_CHAIN_SKIP', 'WARP_ALL_EXCL', 'WARP_GOOGLE', 'WARP_TELEGRAM', 'WARP_APPS', 'WARP_DOMAINS', 'OPERA_DOMAINS', 'OPERA_TELEGRAM', 'OPERA_GOOGLE', 'OPERA_APPS'] };
-const TAB_NAMES = { net: 'DNS', bypass: 'Обход', warp: 'Маршруты' };
+const TAB_NAMES = { net: 'DNS', bypass: 'Обход', warp: 'Выходы' };
 $$('[data-tabreset]').forEach((b) => b.addEventListener('click', () => {
   if (busy) { toast('Подождите — применяются настройки'); return; }
   const t = b.dataset.tabreset, sec = $('.tab[data-tab="' + t + '"]');
@@ -2805,7 +2790,7 @@ $('#resetAll').addEventListener('click', () => {
   // операторах закрыты Telegram и 4PDA (19.11, Kubarev: нужно предупреждение)
   const on = [CUR.WARP_ENABLE === '1' && DEF.WARP_ENABLE !== '1' ? 'WARP' : '', CUR.OPERA_ENABLE === '1' && DEF.OPERA_ENABLE !== '1' ? 'Opera' : ''].filter(Boolean);
   if (!confirm('Вернуть все настройки к значениям по умолчанию?' + (on.length ? '\n\n' + on.join(' и ') + (on.length > 1 ? ' выключатся' : ' выключится') +
-    ' — то, что через ' + (on.length > 1 ? 'них' : 'него') + ' шло (Telegram, 4PDA и др.), может перестать открываться. Включить обратно — во вкладке «Маршруты».' : '') +
+    ' — то, что через ' + (on.length > 1 ? 'них' : 'него') + ' шло (Telegram, 4PDA и др.), может перестать открываться. Включить обратно — во вкладке «Выходы».' : '') +
     '\n\nСвой список сайтов, конфиги WARP и стратегии сетей останутся.')) return;
   KEYS.forEach((k) => { CUR[k] = DEF[k] || ''; }); fakeOwnPick = false; renderForm(); loadWarp();
 });
@@ -2973,7 +2958,7 @@ function operaWhere(s) {
   }
   return { EU: 'Европа', AS: 'Азия', AM: 'Америка' }[s.opera_country] || '';
 }
-// [цвет, заголовок, подпись]: плитка на вкладке «Маршруты» и строка на Главной
+// [цвет, заголовок, подпись]: плитка на вкладке «Выходы» и строка на Главной
 function operaState(s) {
   const a = (s.opera_endpoint || '').replace(/:\d+$/, '');
   const pause = s.vpn_up === '1', none = s.opera_ips === '0';
