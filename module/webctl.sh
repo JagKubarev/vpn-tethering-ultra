@@ -408,13 +408,37 @@ case "$1" in
             case "$j" in *versionCode*) ;; *) [ "$F" = 1 ] && { sleep 1; j=$(gj); } ;; esac
             v=$(echo "$j" | grep -oE '"version":"v[0-9]+\.[0-9]+\.[0-9]+"' | grep -oE 'v[0-9.]+')
             c=$(echo "$j" | grep -oE '"versionCode":[0-9]+' | grep -oE '[0-9]+$')
+            # zip — только из релизов этого репозитория (окно обновления в WebUI, кнопка «Скачать»)
+            z=$(echo "$j" | grep -oE '"zipUrl":"https://github\.com/JagKubarev/vpn-tethering-ultra/releases/download/v[0-9.]+/[A-Za-z0-9_.-]+\.zip"' | cut -d'"' -f4)
             # не ответил GitHub — прежний ответ остаётся, новая попытка через 6 ч (touch)
-            if [ -n "$v" ] && [ -n "$c" ]; then echo "$c $v" > "$U"; else touch "$U"; [ "$F" = 1 ] && { echo fail; exit 0; }; fi
+            if [ -n "$v" ] && [ -n "$c" ]; then
+                echo "$c $v $z" > "$U"
+                # есть новее — что нового (14.12, окно в WebUI): разделы update-changelog.md новее установленной
+                # версии, не больше 5 и 12 КБ; не ответил — окно покажет без списка
+                cur=$(sed -n 's/^versionCode=//p' "$MODDIR/module.prop" 2>/dev/null)
+                case "$c$cur" in ''|*[!0-9]*) ;; *)
+                    if [ "$c" -gt "$cur" ]; then
+                        curv=$(sed -n 's/^version=//p' "$MODDIR/module.prop" 2>/dev/null)
+                        curl -s -m 8 --capath "$CA" https://raw.githubusercontent.com/JagKubarev/vpn-tethering-ultra/main/update-changelog.md 2>/dev/null | \
+                            tr -d '\r' | awk -v cur="$curv" '/^# v[0-9]/ { if ($2 == cur) exit; n++; if (n > 5) exit } n { print }' | \
+                            head -c 12000 > "$U.md.tmp"
+                        if [ -s "$U.md.tmp" ]; then mv -f "$U.md.tmp" "$U.md"; else rm -f "$U.md.tmp"; fi
+                    else
+                        rm -f "$U.md"
+                    fi ;;
+                esac
+            else touch "$U"; [ "$F" = 1 ] && { echo fail; exit 0; }; fi
         fi
         cur=$(sed -n 's/^versionCode=//p' "$MODDIR/module.prop" 2>/dev/null)
-        c=""; v=""; read -r c v < "$U" 2>/dev/null
+        c=""; v=""; z=""; read -r c v z < "$U" 2>/dev/null
         case "$c$cur" in ''|*[!0-9]*) echo none; exit 0 ;; esac
-        if [ "$c" -gt "$cur" ]; then echo "new $v https://github.com/JagKubarev/vpn-tethering-ultra/releases/tag/$v"; else echo none; fi
+        if [ "$c" -gt "$cur" ]; then
+            echo "new $v https://github.com/JagKubarev/vpn-tethering-ultra/releases/tag/$v"
+            [ -n "$z" ] && echo "zip $z"
+        else echo none; fi
+        ;;
+    update-notes)   # что нового в версиях новее установленной (сохранил update): текст update-changelog.md, как есть
+        cat /data/local/tmp/vpn_tether_update.md 2>/dev/null
         ;;
     open)       # открыть ссылку автора в браузере: только https на t.me, 4pda.to и github.com
         case "$2" in

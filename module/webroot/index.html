@@ -231,6 +231,20 @@ pre.log { margin: 0; padding: 12px 14px; background: var(--input); font: 12px/1.
 .sheet .head { padding: 8px 16px 8px; }
 .sheet .head::before { content: ""; display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--field); margin: 0 auto 10px; }
 .sheet .list { overflow: auto; overscroll-behavior: contain; padding: 0 0 12px; }
+/* окно «Вышла новая версия» (14.12): по центру, список изменений прокручивается, кнопки внизу */
+.dlg-bg { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; z-index: 30; align-items: center; justify-content: center; padding: 16px; }
+.dlg-bg.show { display: flex; }
+.dlg { background: var(--card); border-radius: 20px; width: 100%; max-width: 480px; max-height: 88vh; display: flex; flex-direction: column; padding: 20px 18px 16px; gap: 12px; }
+.dlg h2 { margin: 0; font-size: 20px; text-align: center; }
+.dlg .sub { color: var(--muted); font-size: 13px; text-align: center; margin-top: -6px; }
+.dlg .notes { overflow: auto; overscroll-behavior: contain; min-height: 0; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.dlg .notes h3 { font-size: 15px; margin: 12px 0 4px; }
+.dlg .notes h3:first-child { margin-top: 0; }
+.dlg .notes ul { margin: 0; padding-left: 18px; }
+.dlg .notes li { margin: 4px 0; }
+.dlg .notes code { font-size: 12px; background: var(--input); border-radius: 4px; padding: 0 3px; }
+.dlg .btn-row { display: flex; gap: 8px; }
+.dlg .btn-row .btn { flex: 1; min-width: 0; }
 .app { display: flex; align-items: center; gap: 12px; padding: 10px 16px; min-height: 52px; cursor: pointer; }
 .app:active { background: var(--input); }
 .app img { width: 32px; height: 32px; border-radius: 8px; flex: none; }
@@ -467,8 +481,8 @@ details.sect > summary:active { background: var(--input); }
 <div class="card" id="updCard" hidden style="margin-bottom:12px">
   <div class="row wrap">
     <div class="txt"><div class="t" id="updTitle">Вышла новая версия</div>
-      <div class="s">Что нового и zip — на странице релиза. Установить: менеджер модулей → «Обновить» у модуля или «Установить из файла».</div></div>
-    <button class="btn small" id="updBtn">Открыть</button>
+      <div class="s">Что нового и zip. Установить: менеджер модулей → «Обновить» у модуля или «Установить из файла».</div></div>
+    <button class="btn small" id="updBtn">Что нового</button>
   </div>
 </div>
 <div class="card pad" id="statusCard">
@@ -1470,6 +1484,15 @@ details.sect > summary:active { background: var(--input); }
   <button class="btn primary" id="applyBtn">Применить</button>
 </div></div>
 
+<div class="dlg-bg" id="updDlg" role="dialog" aria-modal="true" aria-labelledby="updDlgTitle">
+  <div class="dlg">
+    <h2 id="updDlgTitle">Вышла новая версия</h2>
+    <div class="sub" id="updDlgSub"></div>
+    <div class="notes" id="updNotes"></div>
+    <div class="s muted" style="font-size:12px">Установить: менеджер модулей → «Обновить» у модуля или «Установить из файла» со скачанным zip, потом перезагрузка.</div>
+    <div class="btn-row"><button class="btn" id="updGh">GitHub</button><button class="btn" id="updLater">Позже</button><button class="btn primary" id="updZip">Скачать</button></div>
+  </div>
+</div>
 <div class="sheet-bg" id="sheetBg"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
   <div class="head">
@@ -3407,14 +3430,14 @@ $('#fakeSniIn').addEventListener('change', () => {
   if (raw && (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(h) || h.length > 100)) { err.textContent = 'Нужно имя сайта, например пример.рф или example.com'; err.style.display = ''; return; }
   err.style.display = 'none'; fakeOwnPick = false; setCur('ZAPRET2_FAKE_SNI', h);
 });
-$('#updBtn').addEventListener('click', () => { if (UPD_URL) openLink(UPD_URL); });
+$('#updBtn').addEventListener('click', () => { if (UPD_URL) showUpdDlg(true); });
 // «Проверить» — спросить GitHub сейчас; нашлась новая — та же кнопка открывает релиз
 $('#updCheck').addEventListener('click', async () => {
-  if (UPD_URL) { openLink(UPD_URL); return; }
+  if (UPD_URL) { showUpdDlg(true); return; }
   const b = $('#updCheck'), st = $('#updState'); b.disabled = true; b.textContent = 'Проверяю…';
   try {
     const out = ((await ctlBg('update force')).out || '').trim();
-    if (applyUpdate(out)) return;
+    if (applyUpdate(out)) { showUpdDlg(true); return; }
     st.textContent = out === 'none' ? 'Установлена последняя версия' + (ST.module_version ? ' (' + ST.module_version + ')' : '') + '.'
       : out === 'busy' ? 'Идёт подбор или проверка обхода — повторите, когда закончится.'
       : 'GitHub не ответил — попробуйте позже.';
@@ -4186,18 +4209,55 @@ async function loadLinks() {
   renderLinks();
 }
 // новая версия (webctl update: update.json из main, раз в 6 ч): плашка на Главной со ссылкой на релиз
-let UPD_URL = '';
+let UPD_URL = '', UPD_ZIP = '', UPD_VER = '';
 // ответ webctl update: плашка на Главной и строка в «Сервисе»; 1 — есть новая
 function applyUpdate(out) {
   const m = /^new (v[0-9.]+) (https:\/\/github\.com\/\S+)$/m.exec(out || '');
-  UPD_URL = m ? m[2] : '';
+  const z = /^zip (https:\/\/github\.com\/\S+\.zip)$/m.exec(out || '');
+  UPD_URL = m ? m[2] : ''; UPD_ZIP = z ? z[1] : ''; UPD_VER = m ? m[1] : '';
   if (m) $('#updTitle').textContent = 'Вышла новая версия ' + m[1];
   $('#updCard').hidden = !m;
-  $('#updCheck').textContent = m ? 'Открыть' : 'Проверить';
-  if (m) $('#updState').textContent = 'Вышла ' + m[1] + ' (у вас ' + (ST.module_version || '—') + '): страница релиза — что нового и zip.';
+  $('#updCheck').textContent = m ? 'Что нового' : 'Проверить';
+  if (m) $('#updState').textContent = 'Вышла ' + m[1] + ' (у вас ' + (ST.module_version || '—') + ').';
   return !!m;
 }
-async function loadUpdate() { applyUpdate((await ctlBg('update')).out); }
+// окно «Вышла новая версия» (14.12): что нового — update-changelog.md (webctl update-notes), текст с GitHub
+// только экранированный: заголовки «# vX», пункты «- », **жирный** и `код`. Само показывается при открытии WebUI
+// один раз на версию («Позже» — до следующей), плашкой и «Проверить» — всегда
+function mdLite(s) {
+  const inl = (x) => esc(x).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+  let h = '', ul = false;
+  (s || '').split('\n').forEach((l) => {
+    const li = /^\s*[-*] (.*)$/.exec(l), hd = /^#+ (.*)$/.exec(l);
+    if (!li && ul) { h += '</ul>'; ul = false; }
+    if (hd) h += '<h3>' + inl(hd[1]) + '</h3>';
+    else if (li) { if (!ul) { h += '<ul>'; ul = true; } h += '<li>' + inl(li[1]) + '</li>'; }
+    else if (l.trim()) h += '<p style="margin:4px 0">' + inl(l) + '</p>';
+  });
+  return h + (ul ? '</ul>' : '');
+}
+async function showUpdDlg(on) {
+  $('#updDlg').classList.toggle('show', on);
+  if (!on) return;
+  $('#updDlgTitle').textContent = 'Вышла ' + UPD_VER;
+  $('#updDlgSub').textContent = 'У вас ' + (ST.module_version || '—');
+  $('#updZip').hidden = !UPD_ZIP;
+  $('#updNotes').innerHTML = '<div class="s muted">Загружаю список изменений…</div>';
+  const n = ((await ctlBg('update-notes')).out || '').trim();
+  $('#updNotes').innerHTML = n ? mdLite(n) : '<div class="s muted">Список изменений не загрузился — он есть на странице релиза (GitHub).</div>';
+}
+async function loadUpdate() {
+  if (!applyUpdate((await ctlBg('update')).out)) return;
+  let skip = ''; try { skip = localStorage.getItem('vtUpdSkip') || ''; } catch (e) { /* без хранилища — покажем */ }
+  if (skip !== UPD_VER) showUpdDlg(true);
+}
+$('#updGh').addEventListener('click', () => { if (UPD_URL) openLink(UPD_URL); });
+$('#updZip').addEventListener('click', () => { if (UPD_ZIP) openLink(UPD_ZIP); });
+$('#updLater').addEventListener('click', () => {
+  try { localStorage.setItem('vtUpdSkip', UPD_VER); } catch (e) { /* не запомнится */ }
+  showUpdDlg(false);
+});
+$('#updDlg').addEventListener('click', (e) => { if (e.target === $('#updDlg')) showUpdDlg(false); });
 const openLink = async (u) => {
   if (!HAS_KSU) { window.open(u, '_blank', 'noopener'); return; }
   const r = await ctl('open ' + q(u));
@@ -4311,7 +4371,8 @@ function mockExec(cmd) {
   if (a === 'dnsflush') return { errno: 0, out: 'OK кэш сброшен (dnsproxy перезапущен). На ноутбуке — ещё ipconfig /flushdns' };
   if (a === 'warp-stats') { M.wrx = (M.wrx || 5e6) + 2e5; M.wup = M.wup || Date.now(); return { errno: 0, out: 'hs_age=' + (Math.floor(Date.now() / 1000) % 130) + '\nrx=' + M.wrx + '\ntx=' + Math.round(M.wrx / 9) + '\nendpoint=188.114.96.1:2408\npeer=bmXOC+hWy3/DnZ3VUUTE7y0yOZfVvcRK0Xf4cPfgyo=\nup=' + Math.round((Date.now() - M.wup) / 1000 + 2534) + '\n' }; }
   if (a === 'restart') return { errno: 0, out: 'OK' };
-  if (a === 'update' || a === 'update force') return { errno: 0, out: 'none' };
+  if (a === 'update' || a === 'update force') return { errno: 0, out: /upd/.test(location.search) ? 'new v3.29.0 https://github.com/JagKubarev/vpn-tethering-ultra/releases/tag/v3.29.0\nzip https://github.com/JagKubarev/vpn-tethering-ultra/releases/download/v3.29.0/VPN_Tethering_Ultra_v3.29.0.zip' : 'none' };
+  if (a === 'update-notes') return { errno: 0, out: '# v3.29.0\n\n- **Окно обновления:** что нового — прямо в WebUI.\n- **DNS:** режим тремя кнопками, `DNS_GEO_MODE`.\n\n# v3.28.1\n\n- Исправления <b>не</b> HTML.' };
   if (a === 'net-renew') { M.wave = 0; return { errno: 0, out: 'OK сеть переподключена, внутренний адрес новый' }; }
   if (a === 'links') return { errno: 0, out: 'tg=https://t.me/kubarev_mods\n' };
   if (a === 'warp-reconnect') return { errno: 0, out: 'OK переподключаю' };
