@@ -576,8 +576,11 @@ NS=$(wc -l < "$TMP/ips")
 # таких. Сайт засчитывается, только если открылся обоими. Не умеет curl —
 # проверяем только обычным.
 BIG=""
-# Kyber — системный curl (BoringSSL), MLKEM — свой из модуля (OpenSSL)
-for g in X25519Kyber768Draft00:X25519 X25519MLKEM768:X25519; do
+# Kyber — системный curl (BoringSSL), MLKEM — свой из модуля (OpenSSL). P-256 и P-384 — как у браузера: без них
+# сервер, который умеет только P-256 (dailymotion) или TLS 1.2 с сертификатом ECDSA P-256 (psiphon, thebell и др.
+# за Cloudflare), рвал рукопожатие и через WARP — 13.12 проверка сайтов на YOTA записывала их «ничем не открылись»
+# (с P-256 — 9 из 9; ClientHello по-прежнему в 2 сегмента)
+for g in X25519Kyber768Draft00:X25519:P-256:P-384 X25519MLKEM768:X25519:P-256:P-384; do
     curl -s -o /dev/null -m 6 --curves "$g" --interface "$WAN" --capath "$CA" https://ya.ru/ 2>/dev/null && { BIG="$g"; break; }
 done
 
