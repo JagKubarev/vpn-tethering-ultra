@@ -41,7 +41,13 @@ log() {
     # через сутки (11.12: вчерашние строки за тот же час приняли за сегодняшние)
     local _now _day
     _now=$(date '+%d.%m.%Y %H:%M:%S'); _day=${_now%% *}
-    [ "$_day" = "$LOG_DAY" ] || { echo "=== $_day ===" >> "$LOG_FILE"; LOG_DAY="$_day"; }
+    # фоновые проверки ( … ) & несут свою копию LOG_DAY: после полуночи или перевода журнала в .old строку дня мог уже
+    # написать другой процесс (дубль) или никто (новый файл без даты) — при смене дня или пустом файле сверяемся с
+    # самим файлом (ревью 14.12; grep — раз в сутки на процесс)
+    if [ "$_day" != "$LOG_DAY" ] || [ ! -s "$LOG_FILE" ]; then
+        grep -qx "=== $_day ===" "$LOG_FILE" 2>/dev/null || echo "=== $_day ===" >> "$LOG_FILE"
+        LOG_DAY="$_day"
+    fi
     local full_msg="[${_now#* }] $msg"
     echo "$full_msg" >> "$LOG_FILE"
     echo "vpn_tether: $msg" > /dev/kmsg 2>/dev/null || true

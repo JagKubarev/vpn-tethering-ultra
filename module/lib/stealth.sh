@@ -105,14 +105,16 @@ ttlfix_unhook() {
     done
 }
 # хуки — последним правилом raw PREROUTING на интерфейсах раздачи (LAST_TETHER_IFACES), не к самому телефону.
-# TTL от 64 (13.12: и 64 — в 65, чтобы вышло 64, как у телефона; было — только больше 64) и не уже 65; меньше 64 не
-# трогаем (ревью 03.12: traceroute с ноутбука — TTL 1, 2… — становился 64 и терял хопы).
+# TTL от 31 (13.12: и 64 — в 65, чтобы вышло 64, как у телефона; было — только больше 64) и не уже 65. До 30 не
+# трогаем — traceroute с ноутбука (TTL 1…30) становился бы 64 и терял хопы (ревью 03.12). 14.12: было «меньше 64 не
+# трогаем» — роутер или репитер за телефоном (ТВ-приставки, PS3 через него) выпускал 63 или 127→126, и они уходили
+# оператору с 62; nfqttl2 переписывает всё — с ним «работало», с нами нет
 # TCP, UDP и ICMP (ping с Windows иначе выходил с 127); в IPv6 без ICMPv6 — NDP требует hop limit 255
 ttlfix_hooks() {
     local t i x
     ttlfix_unhook
     for t in "$iptables" "$ip6tables"; do
-        [ "$t" = "$ip6tables" ] && x="-m hl --hl-lt 64" || x="-m ttl --ttl-lt 64"
+        [ "$t" = "$ip6tables" ] && x="-m hl --hl-lt 31" || x="-m ttl --ttl-lt 31"
         $t -t raw -N "$CHAIN_TTLFIX" 2>/dev/null
         $t -t raw -F "$CHAIN_TTLFIX" 2>/dev/null
         $t -t raw -A "$CHAIN_TTLFIX" $x -j RETURN 2>/dev/null
@@ -135,7 +137,8 @@ ttlfix_in_hooks() {
     ttlfix_in_unhook
     $iptables -t raw -N "$CHAIN_TTLIN" 2>/dev/null
     $iptables -t raw -F "$CHAIN_TTLIN" 2>/dev/null
-    $iptables -t raw -A "$CHAIN_TTLIN" -m addrtype --dst-type LOCAL -j RETURN 2>/dev/null
+    # без «адрес свой — мимо» (ревью 14.12): raw — до обратного NAT, у ответа устройству раздачи адрес ещё телефона,
+    # и такое правило пропускало всё (на 13T addrtype в ядре нет — там и работало). TTL 1 к самому телефону — единицы
     $iptables -t raw -A "$CHAIN_TTLIN" -j NFQUEUE --queue-num $TTLFIX_QNUM --queue-bypass 2>/dev/null
     for o in $STEALTH_IFS; do
         $iptables -t raw -I PREROUTING 1 -i "$o" -m ttl --ttl-lt 2 -j "$CHAIN_TTLIN" 2>/dev/null

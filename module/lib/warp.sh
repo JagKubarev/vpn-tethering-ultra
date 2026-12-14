@@ -30,6 +30,9 @@ WARP_CHECK_TS=0          # последняя проверка трафиком 
 WARP_FAILS=0             # проверок подряд без ответа
 WARP_NONET=0             # туннель молчит, и напрямую сети нет (warp_uplink) — конфиг держим
 WARP_BUSY_LOG=0          # когда последний раз писали «проверка не ответила, но туннель занят» (warp_rx_busy)
+WARP_BUSY_TS=0           # с какого времени проверки подряд не отвечают, а туннель «занят» (0 — проверка отвечала)
+WARP_BUSY_MAX=600        # дольше — «занят» не в счёт: обычный промах (ревью 14.12)
+WARP_BUSY_OVER=0         # 1 — предел вышел (в журнал уже написали)
 WARP_CRASH=""            # конфиг, упавший сразу после подъёма (второй раз — в «плохие»)
 WARP_CF=0                # Endpoint — сервер Cloudflare: проверка требует warp=on
 WARP_EP0=""              # адрес из конфига (engage… — числом)
@@ -432,7 +435,7 @@ warp_start() {   # имя конфига
     $ip -6 route replace default dev $WARP_IF table $WARP_TABLE 2>/dev/null
     $ip rule add oif $WARP_IF lookup $WARP_TABLE pref $WARP_PREF 2>/dev/null
     $ip -6 rule add oif $WARP_IF lookup $WARP_TABLE pref $WARP_PREF 2>/dev/null
-    WARP_CUR="$n"; WARP_STATE=starting; WARP_TS=$(date +%s); WARP_CHECK_TS=0; WARP_FAILS=0; WARP_NETCHG=0; WARP_TG_TS=0; WARP_TG_D=0
+    WARP_CUR="$n"; WARP_STATE=starting; WARP_TS=$(date +%s); WARP_CHECK_TS=0; WARP_FAILS=0; WARP_NETCHG=0; WARP_TG_TS=0; WARP_TG_D=0; WARP_BUSY_TS=0; WARP_BUSY_OVER=0
     log "WARP: запускаю $n ($(sed -n 's/^[[:space:]]*Endpoint[[:space:]]*=[[:space:]]*//p' "$f" | head -1))$(
         if [ -n "$(warp_i1)" ]; then echo ", I1 $(warp_i1_label "$WARP_I1")${WARP_I1_RUN:+ (свежий)}"
         elif [ "$WARP_CF" = 1 ] && [ -n "$WARP_I1" ]; then echo ", I1 как в конфиге: нет годного I1 «$WARP_I1» (ни своего, ни готового)"; fi)"
@@ -606,7 +609,7 @@ warp_mq_start() {
     $ip rule add oif $WARP_IF lookup $WARP_TABLE pref $WARP_PREF 2>/dev/null
     $ip -6 rule add oif $WARP_IF lookup $WARP_TABLE pref $WARP_PREF 2>/dev/null
     # Cloudflare — проверка строгая (warp=on); хендшейка awg нет — сразу к проверке трафиком, адреса не перебираем
-    WARP_CUR="$WARP_MQ_NAME"; WARP_STATE=starting; WARP_TS=$(date +%s); WARP_CHECK_TS=0; WARP_FAILS=0; WARP_NETCHG=0; WARP_TG_TS=0; WARP_TG_D=0
+    WARP_CUR="$WARP_MQ_NAME"; WARP_STATE=starting; WARP_TS=$(date +%s); WARP_CHECK_TS=0; WARP_FAILS=0; WARP_NETCHG=0; WARP_TG_TS=0; WARP_TG_D=0; WARP_BUSY_TS=0; WARP_BUSY_OVER=0
     WARP_CF=1; WARP_EP0=""; WARP_HS=1; WARP_EP_TRIED=""; WARP_EP_SILENT=""; WARP_EP_Q=""; WARP_EP_CUR=""; WARP_RU_EP=""; WARP_RU_TRY=0
     log "WARP: запускаю MASQUE (usque, $how, имя ${sni:-как у Cloudflare})$([ "$WARP_MQ_IDX" -gt 0 ] && echo " — запасной вариант $((WARP_MQ_IDX + 1)) из $(warp_mq_seq | wc -w)")"
     return 0
@@ -622,6 +625,17 @@ warp_rx_busy() {   # rx_bytes интерфейса до проверки
     rx=$(cat /sys/class/net/$WARP_IF/statistics/rx_bytes 2>/dev/null) || return 1
     d=$((rx - $1))
     [ "$d" -gt 4096 ] || return 1
+    # не бесконечно (ревью 14.12): данные идут, а проверка 10 мин подряд молчит — туннель полуживой (Cloudflare отдал
+    # warp=off, режется часть трафика), закачка его только прикрывает — дальше как обычный промах
+    [ "$WARP_BUSY_TS" -gt 0 ] 2>/dev/null || WARP_BUSY_TS=$(date +%s)
+    # отметка не сбрасывается до ответа проверки или нового туннеля — иначе следующий круг снова «занят», и до трёх
+    # промахов подряд дело не дошло бы; в журнал — один раз за такую полосу
+    if [ $(( $(date +%s) - WARP_BUSY_TS )) -ge "$WARP_BUSY_MAX" ]; then
+        [ "$WARP_BUSY_OVER" = 1 ] || \
+            log "WARP: $WARP_CUR — проверка не отвечает $((WARP_BUSY_MAX / 60)) мин подряд, хотя данные идут — считаю промахами"
+        WARP_BUSY_OVER=1
+        return 1
+    fi
     WARP_PROBE_NOTE="$WARP_PROBE_NOTE; за проверку по туннелю пришло $((d / 1024)) КБ"
     # в журнал — не чаще раза в 10 мин: под долгой загрузкой это каждая проверка
     if [ $(( $(date +%s) - WARP_BUSY_LOG )) -ge 600 ]; then
@@ -972,7 +986,7 @@ warp_reconcile() {
             [ $((now - WARP_CHECK_TS)) -lt $WARP_CHECK_SECS ] && return 0
             WARP_CHECK_TS=$now
             rx0=$(cat /sys/class/net/$WARP_IF/statistics/rx_bytes 2>/dev/null)
-            if warp_probe || warp_rx_busy "$rx0"; then
+            if { warp_probe && WARP_BUSY_TS=0 && WARP_BUSY_OVER=0; } || warp_rx_busy "$rx0"; then
                 { [ $WARP_FAILS -gt 0 ] || [ "$WARP_NONET" = 1 ]; } && log "WARP: $WARP_CUR снова отвечает"
                 WARP_FAILS=0; WARP_NETCHG=0; WARP_NONET=0
                 # Cloudflare перевёл на другую площадку (роуминг, маршруты) — в лог
