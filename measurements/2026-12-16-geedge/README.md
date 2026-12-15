@@ -118,7 +118,9 @@ stable.dl2.discordapp.net — 34.126.226.51, Google Cloud). Текущая на 
 nfqws2, **запасные** (reserve.list, в подбор не идут, пока запасные не включены в WebUI) — общий профиль, все сайты:
 - rostelecom — multidisorder seqovl=1, без подделок;
 - alt5 (и её профиль портов 2053/8443), fake_tls_auto_alt5 — multidisorder без подделок;
-- MartinBacker strategy=10 (circular) — подделка **после** нарезки (такой порядок не мерили);
+- ~~MartinBacker strategy=10~~ — поправка 16.12: адреса Cloudflare (104.16/14, 104.21, 162.159 …) у неё ловит свой
+  профиль `ipset_cf_full` раньше общего — подделка hcaptcha.com → multidisorder, подделка впереди. s10 — последняя в
+  circular, до неё доходит только сайт, на котором провалились s1–s9, и только вне Cloudflare. Не задета;
 - experimental_ts — только google.list.
 
 nfqws1:
