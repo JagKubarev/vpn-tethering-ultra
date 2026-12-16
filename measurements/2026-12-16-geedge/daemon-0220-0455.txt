@@ -1,0 +1,107 @@
+=== VPN Tether v3.29.0 Started Tue Dec 1
+=== VPN Tether v3.29.0 Started Tue Dec 1
+[02:19:44] WARNING: весь трафик забирает себе чужая программа через NFQUEUE (цепочка POSTROUTING, очередь 209; цепочка POSTROUTING, очередь 210; цепочка PREROUTING, очере
+[02:20:57] WAN пропал (был rmnet_data1), держу текущее состояние
+[02:20:58] WARP: свой сервер после WARP (amnezia_for_awg222) снят (WARP снят) — что шло через него, снова через WARP
+[02:20:58] WARP: туннель снят (нет сети)
+[02:21:00] WAN вернулся: rmnet_data2
+[02:21:00] Network change: iface=rmnet_data1→rmnet_data2 ip=(внутр)→(внутр) gw=(внутр)→(внутр)
+[02:21:01] conntrack: tether-subnet flows flushed (targeted)
+[02:21:03] Network state changed or force update, DNS cache flushed
+[02:21:03] State: tun= vpn=false tether=[wlan2] target=vpn profile=FAST
+[02:21:03] VPN down or disabled, switching to direct...
+[02:21:03] Setup DIRECT mode for: [wlan2]
+[02:21:03] Full cleanup...
+[02:21:03] conntrack: tether-subnet flows flushed (targeted)
+[02:21:04] BPF offload: сняты tc-фильтры Tethering [ rmnet_data2/ip rmnet_data2/ipv6 wlan2/ip wlan2/ipv6 ] — форвард раздачи только через netfilter
+[02:21:04] RPS/XPS applied to all tether interfaces
+[02:21:04] Switching to FAST profile...
+[02:21:04] FAST profile: cubic + ECN по запросу сервера
+[02:21:04] Network engine: TCP-настройки применены
+[02:21:04] Applying advanced TCP tweaks...
+[02:21:04] Advanced TCP tweaks applied
+[02:21:04] dnsproxy: маршрут сменился (wan:rmnet_data1@(внутр) -> wan:rmnet_data2@(внутр)) — перезапуск
+[02:21:04] dnsproxy остановлен (pid 23978)
+[02:21:05] dnsproxy запущен (pid 17111, gid 3999, direct-doh): https://dns.google/dns-query + Meta через ECS 185.15.56.0 + веб-Telegram на 149.154.167.220
+[02:21:05] DNS -> dnsproxy :5354 (2 rules)
+[02:21:06] Direct mode done (DNS: dnsproxy doh)
+[02:21:08] WARP: закрыто соединений телефона к адресам из WARP: 1, приложений целиком: 1 (туннель снят, блок) — приложения переподключатся сразу
+[02:21:08] WARP: запускаю MASQUE (usque, HTTP/3 по UDP 4443, имя apteka.ru)
+[02:21:13] WARP: masque поднят за 5 с (площадка HEL)
+[02:21:19] WARP: после WARP — свой сервер amnezia_for_awg222 (<свой сервер>): выход <свой сервер>, SG; напрямую к серверу ничего не идёт; мимо него — org.telegram.messe
+[03:12:14] Network change: iface=rmnet_data2→rmnet_data1 ip=(внутр)→(внутр) gw=(внутр)→(внутр)
+[03:12:14] conntrack: tether-subnet flows flushed (targeted)
+[03:12:16] Network state changed or force update, DNS cache flushed
+[03:12:16] State: tun= vpn=false tether=[wlan2] target=vpn profile=FAST
+[03:12:16] VPN down or disabled, switching to direct...
+[03:12:16] Setup DIRECT mode for: [wlan2]
+[03:12:16] Full cleanup...
+[03:12:17] conntrack: tether-subnet flows flushed (targeted)
+[03:12:17] BPF offload: сняты tc-фильтры Tethering [ rmnet_data1/ip rmnet_data1/ipv6 wlan2/ip wlan2/ipv6 ] — форвард раздачи только через netfilter
+[03:12:17] RPS/XPS applied to all tether interfaces
+[03:12:17] Switching to FAST profile...
+[03:12:17] FAST profile: cubic + ECN по запросу сервера
+[03:12:17] Network engine: TCP-настройки применены
+[03:12:17] Applying advanced TCP tweaks...
+[03:12:17] Advanced TCP tweaks applied
+[03:12:18] dnsproxy: маршрут сменился (wan:rmnet_data2@(внутр) -> wan:rmnet_data1@(внутр)) — перезапуск
+[03:12:18] dnsproxy остановлен (pid 17111)
+[03:12:18] dnsproxy запущен (pid 32384, gid 3999, direct-doh): https://dns.google/dns-query + Meta через ECS 185.15.56.0 + веб-Telegram на 149.154.167.220
+[03:12:19] DNS -> dnsproxy :5354 (2 rules)
+[03:12:19] Direct mode done (DNS: dnsproxy doh)
+[03:19:31] YouTube: 188.170.166.78 — запрос без ответа 2с (~156 Б после последних данных сервера, от сервера 419 Б) — рву соединение
+[04:03:26] WAN пропал (был rmnet_data1), держу текущее состояние
+[04:03:27] WARP: свой сервер после WARP (amnezia_for_awg222) снят (WARP снят) — что шло через него, снова через WARP
+[04:03:27] WARP: туннель снят (нет сети)
+[04:03:30] WAN вернулся: rmnet_data2
+[04:03:30] Network change: iface=rmnet_data1→rmnet_data2 ip=(внутр)→(внутр) gw=(внутр)→(внутр)
+[04:03:30] conntrack: tether-subnet flows flushed (targeted)
+[04:03:32] Network state changed or force update, DNS cache flushed
+[04:03:32] State: tun= vpn=false tether=[wlan2] target=vpn profile=FAST
+[04:03:32] VPN down or disabled, switching to direct...
+[04:03:32] Setup DIRECT mode for: [wlan2]
+[04:03:32] Full cleanup...
+[04:03:32] conntrack: tether-subnet flows flushed (targeted)
+[04:03:33] BPF offload: сняты tc-фильтры Tethering [ rmnet_data2/ip rmnet_data2/ipv6 wlan2/ip wlan2/ipv6 ] — форвард раздачи только через netfilter
+[04:03:33] RPS/XPS applied to all tether interfaces
+[04:03:33] Switching to FAST profile...
+[04:03:33] FAST profile: cubic + ECN по запросу сервера
+[04:03:33] Network engine: TCP-настройки применены
+[04:03:33] Applying advanced TCP tweaks...
+[04:03:33] Advanced TCP tweaks applied
+[04:03:33] dnsproxy: маршрут сменился (wan:rmnet_data1@(внутр) -> wan:rmnet_data2@(внутр)) — перезапуск
+[04:03:33] dnsproxy остановлен (pid 32384)
+[04:03:34] dnsproxy запущен (pid 6703, gid 3999, direct-doh): https://dns.google/dns-query + Meta через ECS 185.15.56.0 + веб-Telegram на 149.154.167.220
+[04:03:34] DNS -> dnsproxy :5354 (2 rules)
+[04:03:35] Direct mode done (DNS: dnsproxy doh)
+[04:03:37] WARP: закрыто соединений телефона к адресам из WARP: 1, приложений целиком: 1 (туннель снят, блок) — приложения переподключатся сразу
+[04:03:37] WARP: запускаю MASQUE (usque, HTTP/3 по UDP 4443, имя apteka.ru)
+[04:03:42] WARP: masque поднят за 5 с (площадка HEL)
+[04:03:48] WARP: после WARP — свой сервер amnezia_for_awg222 (<свой сервер>): выход <свой сервер>, SG; напрямую к серверу ничего не идёт; мимо него — org.telegram.messe
+[04:54:36] WAN пропал (был rmnet_data2), держу текущее состояние
+[04:54:37] WARP: свой сервер после WARP (amnezia_for_awg222) снят (WARP снят) — что шло через него, снова через WARP
+[04:54:37] WARP: туннель снят (нет сети)
+[04:54:40] WAN вернулся: rmnet_data1
+[04:54:40] Network change: iface=rmnet_data2→rmnet_data1 ip=(внутр)→(внутр) gw=(внутр)→(внутр)
+[04:54:40] conntrack: tether-subnet flows flushed (targeted)
+[04:54:42] Network state changed or force update, DNS cache flushed
+[04:54:42] State: tun= vpn=false tether=[wlan2] target=vpn profile=FAST
+[04:54:42] VPN down or disabled, switching to direct...
+[04:54:42] Setup DIRECT mode for: [wlan2]
+[04:54:42] Full cleanup...
+[04:54:43] conntrack: tether-subnet flows flushed (targeted)
+[04:54:43] BPF offload: сняты tc-фильтры Tethering [ rmnet_data1/ip rmnet_data1/ipv6 wlan2/ip wlan2/ipv6 ] — форвард раздачи только через netfilter
+[04:54:43] RPS/XPS applied to all tether interfaces
+[04:54:43] Switching to FAST profile...
+[04:54:43] FAST profile: cubic + ECN по запросу сервера
+[04:54:43] Network engine: TCP-настройки применены
+[04:54:43] Applying advanced TCP tweaks...
+[04:54:43] Advanced TCP tweaks applied
+[04:54:43] dnsproxy: маршрут сменился (wan:rmnet_data2@(внутр) -> wan:rmnet_data1@(внутр)) — перезапуск
+[04:54:43] dnsproxy остановлен (pid 6703)
+[04:54:44] dnsproxy запущен (pid 14980, gid 3999, direct-doh): https://dns.google/dns-query + Meta через ECS 185.15.56.0 + веб-Telegram на 149.154.167.220
+[04:54:44] DNS -> dnsproxy :5354 (2 rules)
+[04:54:45] Direct mode done (DNS: dnsproxy doh)
+[04:54:48] WARP: запускаю MASQUE (usque, HTTP/3 по UDP 4443, имя apteka.ru)
+[04:54:52] WARP: masque поднят за 4 с (площадка HEL)
+[04:54:58] WARP: после WARP — свой сервер amnezia_for_awg222 (<свой сервер>): выход <свой сервер>, SG; напрямую к серверу ничего не идёт; мимо него — org.telegram.messe

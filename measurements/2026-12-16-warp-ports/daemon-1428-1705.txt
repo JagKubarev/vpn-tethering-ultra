@@ -1,0 +1,91 @@
+[13:06:41] Сигнал: применить настройки (WebUI)
+[13:06:42] Настройки перечитаны: KILL_SWITCH_STRICT QUIC_BLOCK_APPS ZAPRET_MODE WARP_ENABLE WARP_CONF WARP_DOMAINS WARP_APPS QUIC_BLOCK_YT QUIC_YT_FAKE WARP_TELEGRAM ZAPRET_EXCL_APPS OPERA_ENABLE OPERA_DOMAINS OPERA_COUNTRY ZAPRET_QUIC_FAKE DNS_GEO_UPSTREAMS YT_RETRY_MAX DNS_GEO_MODE OPERA_APPS WARP_CHAIN WARP_STRICT WARP_I1 WARP_CHAIN_SKIP WARP_CHAIN_SKIP_TG WARP_ENGINE WARP_MASQUE_H2 WARP_ALL_EXCL OPERA_ALL_PHONE WARP_ALL_TETHER TETHER_TTL_FIX
+[13:06:42] Применяю: WARP — без пересборки раздачи
+[13:06:42] Config: DNSPROXY=1 KILL_SWITCH=1 STRICT=0 DNS_DIRECT=doh DNS_VPN=dnat DNS_PHONE=1 UPSTREAMS=[https://dns.google/dns-query] QUIC_BLOCK=[]/yt=1/fake=0 ZAPRET=1/all/fakeddisorder/phone=1/quic=1/qfake=0/per_net=1 META_EU=1/185.15.56.0 HEALTH=5/30s
+[13:06:42] WARP: свой сервер после WARP (amnezia_for_awg222) снят (WARP снят) — что шло через него, снова через WARP
+[13:06:43] WARP: туннель снят (настройки)
+[13:06:43] Toggle done (ack 1797397599-29448)
+[13:06:45] WARP: запускаю MASQUE (usque, HTTP/2 по TCP 4443, имя как у Cloudflare)
+[13:06:49] WARP: masque поднят за 4 с (площадка HEL)
+[13:07:00] Сигнал: применить настройки (WebUI)
+[13:07:01] Настройки перечитаны: KILL_SWITCH_STRICT QUIC_BLOCK_APPS ZAPRET_MODE WARP_ENABLE WARP_CONF WARP_DOMAINS WARP_APPS QUIC_BLOCK_YT QUIC_YT_FAKE WARP_TELEGRAM ZAPRET_EXCL_APPS OPERA_ENABLE OPERA_DOMAINS OPERA_COUNTRY ZAPRET_QUIC_FAKE DNS_GEO_UPSTREAMS YT_RETRY_MAX DNS_GEO_MODE OPERA_APPS WARP_CHAIN WARP_STRICT WARP_I1 WARP_CHAIN_SKIP WARP_CHAIN_SKIP_TG WARP_ENGINE WARP_ALL_EXCL OPERA_ALL_PHONE WARP_ALL_TETHER TETHER_TTL_FIX
+[13:07:01] Применяю: WARP — без пересборки раздачи
+[13:07:01] Config: DNSPROXY=1 KILL_SWITCH=1 STRICT=0 DNS_DIRECT=doh DNS_VPN=dnat DNS_PHONE=1 UPSTREAMS=[https://dns.google/dns-query] QUIC_BLOCK=[]/yt=1/fake=0 ZAPRET=1/all/fakeddisorder/phone=1/quic=1/qfake=0/per_net=1 META_EU=1/185.15.56.0 HEALTH=5/30s
+[13:07:01] WARP: свой сервер после WARP (amnezia_for_awg222) снят (WARP снят) — что шло через него, снова через WARP
+[13:07:01] WARP: закрыто соединений телефона к адресам из WARP: 12, приложений целиком: 9 (туннель снят, блок) — приложения переподключатся сразу
+[13:07:02] WARP: туннель снят (настройки)
+[13:07:02] Toggle done (ack 1797397617-1684)
+[13:07:02] WARP: закрыто соединений телефона к адресам из WARP: 9, приложений целиком: 9 (туннель снят, блок) — приложения переподключатся сразу
+[13:07:03] WARP: запускаю MASQUE (usque, HTTP/3 по UDP 4443, имя apteka.ru)
+[13:07:06] WARP: masque поднят за 3 с (площадка HEL)
+[13:07:07] Сигнал: применить настройки (WebUI)
+[13:07:09] Настройки перечитаны: KILL_SWITCH_STRICT QUIC_BLOCK_APPS ZAPRET_MODE WARP_ENABLE WARP_CONF WARP_DOMAINS WARP_APPS QUIC_BLOCK_YT QUIC_YT_FAKE WARP_TELEGRAM ZAPRET_EXCL_APPS OPERA_ENABLE OPERA_DOMAINS OPERA_COUNTRY ZAPRET_QUIC_FAKE DNS_GEO_UPSTREAMS YT_RETRY_MAX DNS_GEO_MODE OPERA_APPS WARP_CHAIN WARP_STRICT WARP_I1 WARP_CHAIN_SKIP WARP_CHAIN_SKIP_TG WARP_ENGINE WARP_ALL_EXCL OPERA_ALL_PHONE WARP_ALL_TETHER WARP_MASQUE_PORT TETHER_TTL_FIX
+[13:07:09] Применяю: WARP — без пересборки раздачи
+[13:07:09] Config: DNSPROXY=1 KILL_SWITCH=1 STRICT=0 DNS_DIRECT=doh DNS_VPN=dnat DNS_PHONE=1 UPSTREAMS=[https://dns.google/dns-query] QUIC_BLOCK=[]/yt=1/fake=0 ZAPRET=1/all/fakeddisorder/phone=1/quic=1/qfake=0/per_net=1 META_EU=1/185.15.56.0 HEALTH=5/30s
+[13:07:09] WARP: туннель снят (настройки)
+[13:07:09] Toggle done (ack 1797397627-6199)
+[13:07:10] WARP: запускаю MASQUE (usque, HTTP/3 по UDP 8095, имя apteka.ru)
+[13:07:27] WARP: masque поднят за 17 с (площадка HEL)
+[14:31:39] WARP: masque не отвечает, но и напрямую сети нет — конфиг не меняю
+[14:32:03] DoH молчит (2 проверки подряд: нет ответа за 4с), но и DNS оператора молчит — сети нет, DNS не трогаю
+[14:32:12] WARP: проверка «TCP мёртв / белые списки»: Яндекс молчит, зарубежные :80 молчат — но проверка через туннель не прошла (1.1.1.1 rc=28, ответ 0 Б) — режим не включаю
+[14:33:23] WAN пропал (был rmnet_data1), держу текущее состояние
+[14:33:23] WARP: свой сервер после WARP (amnezia_for_awg222) снят (WARP снят) — что шло через него, снова через WARP
+[14:33:24] WARP: туннель снят (нет сети)
+[14:33:31] WAN вернулся: rmnet_data2
+[14:33:31] Network change: iface=rmnet_data1→rmnet_data2 ip=(внутр)→(внутр) gw=(внутр)→(внутр)
+[14:33:32] conntrack: tether-subnet flows flushed (targeted)
+[14:33:34] Network state changed or force update, DNS cache flushed
+[14:33:34] State: tun= vpn=false tether=[wlan2] target=vpn profile=FAST
+[14:33:34] VPN down or disabled, switching to direct...
+[14:33:34] Setup DIRECT mode for: [wlan2]
+[14:33:34] Full cleanup...
+[14:33:34] conntrack: tether-subnet flows flushed (targeted)
+[14:33:34] BPF offload: сняты tc-фильтры Tethering [ rmnet_data2/ip rmnet_data2/ipv6 wlan2/ip wlan2/ipv6 ] — форвард раздачи только через netfilter
+[14:33:35] RPS/XPS applied to all tether interfaces
+[14:33:35] Switching to FAST profile...
+[14:33:35] FAST profile: cubic + ECN по запросу сервера
+[14:33:35] Network engine: TCP-настройки применены
+[14:33:35] Applying advanced TCP tweaks...
+[14:33:35] Advanced TCP tweaks applied
+[14:33:35] dnsproxy: маршрут сменился (wan:rmnet_data1@(внутр) -> wan:rmnet_data2@(внутр)) — перезапуск
+[14:33:37] dnsproxy остановлен (pid 25887)
+[14:33:38] dnsproxy запущен (pid 5044, gid 3999, direct-doh): https://dns.google/dns-query + Meta через ECS 185.15.56.0 + веб-Telegram на 149.154.167.220
+[14:33:38] DNS -> dnsproxy :5354 (2 rules)
+[14:33:39] Direct mode done (DNS: dnsproxy doh)
+[14:33:39] DoH снова отвечает (сеть вернулась)
+[14:33:41] WARP: закрыто соединений телефона к адресам из WARP: 1, приложений целиком: 1 (туннель снят, блок) — приложения переподключатся сразу
+[14:33:42] WARP: запускаю MASQUE (usque, HTTP/3 по UDP 8095, имя apteka.ru)
+[14:33:46] WARP: masque поднят за 4 с (площадка HEL)
+[14:34:16] DoH молчит (2 проверки подряд: нет ответа за 4с), но и DNS оператора молчит — сети нет, DNS не трогаю
+[14:34:24] WARP: проверка «TCP мёртв / белые списки»: Яндекс молчит, зарубежные :80 молчат — но проверка через туннель не прошла (1.1.1.1 rc=28, ответ 0 Б) — режим не включаю
+[14:35:02] YouTube: RTT соединений 816 мс — повтор ждёт ответа сервера 5 с (ClientHello) и 10 с (данные), обычно 1 и 3
+[14:35:18] WARP: проверка «TCP мёртв / белые списки»: Яндекс отвечает, зарубежные :80 отвечают — напрямую TCP жив, режим не нужен
+[14:35:33] DoH снова отвечает (сеть вернулась)
+[14:36:22] WARP: свой сервер после WARP (amnezia_for_awg222) не отвечает, но и напрямую сети нет — не считаю
+[14:36:33] WARP: masque не отвечает, но и напрямую сети нет — конфиг не меняю
+[14:36:52] DoH молчит (2 проверки подряд: нет ответа за 4с), но и DNS оператора молчит — сети нет, DNS не трогаю
+[14:36:56] WARP: проверка «TCP мёртв / белые списки»: Яндекс отвечает, зарубежные :80 молчат — WARP возит — 1-я проверка из 2
+[14:36:56] WARP: masque снова отвечает
+[14:37:08] WARP: свой сервер после WARP (amnezia_for_awg222) снова отвечает
+[14:37:24] DoH снова отвечает (сеть вернулась)
+[14:38:11] DoH молчит (2 проверки подряд: нет ответа за 4с), но и DNS оператора молчит — сети нет, DNS не трогаю
+[14:38:19] WARP: проверка «TCP мёртв / белые списки»: Яндекс молчит, зарубежные :80 молчат — но проверка через туннель не прошла (1.1.1.1 rc=28, ответ 0 Б) — режим не включаю
+[14:38:35] WARP: свой сервер после WARP (amnezia_for_awg222) не отвечает (1/3)
+[14:38:42] DoH снова отвечает (сеть вернулась)
+[14:38:46] WARP: свой сервер после WARP (amnezia_for_awg222) снова отвечает
+[14:40:04] opera: через Opera 77.111.246.64:443: сетей 2, приложений 2, общих CDN мимо: 0, телефон: 1, раздача: wlan2
+[14:45:02] YouTube: RTT соединений 80 мс — пороги повтора обычные (1 и 3 с)
+[16:59:16] YouTube: RTT соединений 150 мс — пороги повтора обычные (1 и 3 с)
+[17:01:53] WARP: masque — проверка не ответила за 5 с, но по туннелю за это время пришло 5 КБ — туннель занят, не снимаю
+[17:02:10] dnsproxy остановлен (pid 5044)
+[17:02:11] dnsproxy запущен (pid 8989, gid 3999, direct-doh): https://cloudflare-dns.com/dns-query + Meta через ECS 185.15.56.0 + Grok через dns.google + веб-Telegram на 149.154.167.220
+[17:02:17] dnsproxy остановлен (pid 8989)
+[17:02:18] dnsproxy запущен (pid 11297, gid 3999, direct-doh): https://dns.google/dns-query + Meta через ECS 185.15.56.0 + веб-Telegram на 149.154.167.220
+[17:02:18] WARNING: DoH-апстрим не отвечает (2 проверки подряд: нет ответа за 4с) — DNS временно обычный (оператор/VPN), проверяю раз в 30с
+[17:02:18] DNS: имена Меты — не оператору (подменяет), а 77.88.8.8, пока DoH не оживёт
+[17:02:21] WARP: проверка «TCP мёртв / белые списки»: Яндекс отвечает, зарубежные :80 отвечают — напрямую TCP жив, режим не нужен
+[17:02:48] dnsproxy остановлен (pid 11297)
+[17:02:49] dnsproxy запущен (pid 18751, gid 3999, direct-doh): https://dns.google/dns-query + Meta через ECS 185.15.56.0 + веб-Telegram на 149.154.167.220
+[17:02:53] DoH-апстрим снова отвечает — DNS обратно через dnsproxy
+[17:02:53] DNS -> dnsproxy :5354 (2 rules)

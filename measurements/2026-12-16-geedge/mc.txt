@@ -1,0 +1,55 @@
+=== старт 16.12 18:46:24 STEP=60 цели: www.facebook.com@31.13.72.36 www.facebook.com@157.240.205.35 www.instagram.com@57.144.74.34 i.instagram.com@31.13.72.53 x.com@172.66.0.227
+18:46:24 имена: www.facebook.com ecs=185.15.56.0/24: ;www.facebook.com ecs=нет: 157.240.205.35 ;www.instagram.com ecs=185.15.56.0/24: 57.144.74.34 ;www.instagram.com ecs=нет: 157.240.205.174 ;
+18:46:32 rmnet_data2 ya=406 | www.facebook@31.13.72.36 200 0.244538 | www.facebook@157.240.205.35 200 0.226659 | www.instagram@57.144.74.34 200 0.399168 | i.instagram@31.13.72.53 000 0.000000 | x@172.66.0.227 200 0.241275
+18:46:32   провал i.instagram.com@31.13.72.53: v6 000 0.000000 · без обхода 000 0.000000 · TLS example.com 000 0.000000 · HTTP Host example 000 / имя 307 · TCP ok · WARP 404 0.320206
+18:47:30 rmnet_data2 ya=406 | www.facebook@31.13.72.36 200 0.869979 | www.facebook@157.240.205.35 200 0.859493 | www.instagram@57.144.74.34 200 1.620643 | i.instagram@31.13.72.53 000 0.000000 | x@172.66.0.227 200 0.779473
+18:47:30   провал i.instagram.com@31.13.72.53: v6 000 0.000000 · без обхода 000 0.000000 · TLS example.com 404 0.545523 · HTTP Host example 301 / имя 307 · TCP ok · WARP 404 0.219368
+18:48:26 rmnet_data2 ya=406 | www.facebook@31.13.72.36 200 0.239122 | www.facebook@157.240.205.35 200 0.215113 | www.instagram@57.144.74.34 200 0.442981 | i.instagram@31.13.72.53 404 0.879269 | x@172.66.0.227 200 0.228615
+18:49:30 rmnet_data2 ya=406 | www.facebook@31.13.72.36 200 0.220988 | www.facebook@157.240.205.35 200 0.226117 | www.instagram@57.144.74.34 200 0.446808 | i.instagram@31.13.72.53 000 0.000000 | x@172.66.0.227 200 0.224997
+18:49:30   провал i.instagram.com@31.13.72.53: v6 000 0.000000 · без обхода 000 0.000000 · TLS example.com 000 0.000000 · HTTP Host example 000 / имя 307 · TCP ok · WARP 404 0.265804
+18:50:30 rmnet_data2 ya=406 | www.facebook@31.13.72.36 200 1.436440 | www.facebook@157.240.205.35 200 0.558805 | www.instagram@57.144.74.34 200 1.624807 | i.instagram@31.13.72.53 000 0.000000 | x@172.66.0.227 200 0.227695
+18:50:30   провал i.instagram.com@31.13.72.53: v6 000 0.000000 · без обхода 000 0.000000 · TLS example.com 000 0.000000 · HTTP Host example 000 / имя 307 · TCP ok · WARP 404 0.232851
+18:51:31 rmnet_data2 ya=406 | www.facebook@31.13.72.36 200 0.252289 | www.facebook@157.240.205.35 200 0.217860 | www.instagram@57.144.74.34 200 0.443111 | i.instagram@31.13.72.53 000 0.000000 | x@172.66.0.227 200 0.225145
+18:51:31   провал i.instagram.com@31.13.72.53: v6 000 0.000000 · без обхода 000 0.000000 · TLS example.com 000 0.000000 · HTTP Host example 000 / имя 307 · TCP ok · WARP 404 0.321722
+18:52:27 rmnet_data2 ya=406 | www.facebook@31.13.72.36 200 0.202057 | www.facebook@157.240.205.35 200 0.202751 | www.instagram@57.144.74.34 200 0.414357 | i.instagram@31.13.72.53 404 0.877413 | x@172.66.0.227 200 0.205628
+18:53:32 rmnet_data2 ya=406 | www.facebook@31.13.72.36 200 0.242308 | www.facebook@157.240.205.35 200 0.221100 | www.instagram@57.144.74.34 200 0.426097 | i.instagram@31.13.72.53 000 0.000000 | x@172.66.0.227 200 0.238487
+18:53:32   провал i.instagram.com@31.13.72.53: v6 000 0.000000 · без обхода 000 0.000000 · TLS example.com 000 0.000000 · HTTP Host example 000 / имя 307 · TCP ok · WARP 404 0.227174
+18:54:32 rmnet_data2 ya=406 | www.facebook@31.13.72.36 200 0.226419 | www.facebook@157.240.205.35 200 0.210456 | www.instagram@57.144.74.34 200 0.461122 | i.instagram@31.13.72.53 000 0.000000 | x@172.66.0.227 200 0.213080
+18:54:32   провал i.instagram.com@31.13.72.53: v6 000 0.000000 · без обхода 000 0.000000 · TLS example.com 000 0.000000 · HTTP Host example 000 / имя 307 · TCP ok · WARP 404 0.246875
+18:55:31 rmnet_data2 ya=406 | www.facebook@31.13.72.36 200 0.253084 | www.facebook@157.240.205.35 200 0.210396 | www.instagram@57.144.74.34 200 0.400474 | i.instagram@31.13.72.53 404 1.144724 | x@172.66.0.227 200 0.201490
+18:56:27 rmnet_data2 ya=406 | www.facebook@31.13.72.36 200 0.230320 | www.facebook@157.240.205.35 200 0.222187 | www.instagram@57.144.74.34 200 0.444210 | i.instagram@31.13.72.53 404 0.230024 | x@172.66.0.227 200 0.213595
+18:57:33 rmnet_data2 ya=406 | www.facebook@31.13.72.36 200 0.247188 | www.facebook@157.240.205.35 200 0.225952 | www.instagram@57.144.74.34 200 0.454543 | i.instagram@31.13.72.53 000 0.000000 | x@172.66.0.227 200 0.245701
+18:57:33   провал i.instagram.com@31.13.72.53: v6 000 0.000000 · без обхода 000 0.000000 · TLS example.com 000 0.000000 · HTTP Host example 000 / имя 307 · TCP ok · WARP 404 0.354058
+18:58:30 rmnet_data2 ya=406 | www.facebook@31.13.72.36 200 0.284435 | www.facebook@157.240.205.35 200 0.252177 | www.instagram@57.144.74.34 200 0.474504 | i.instagram@31.13.72.53 404 0.949237 | x@172.66.0.227 200 0.256027
+18:59:29 rmnet_data2 ya=406 | www.facebook@31.13.72.36 200 0.262556 | www.facebook@157.240.205.35 200 0.248019 | www.instagram@57.144.74.34 200 0.424076 | i.instagram@31.13.72.53 404 0.928268 | x@172.66.0.227 200 0.246921
+19:00:29 rmnet_data2 ya=406 | www.facebook@31.13.72.36 200 0.210510 | www.facebook@157.240.205.35 200 0.205318 | www.instagram@57.144.74.34 200 0.424092 | i.instagram@31.13.72.53 404 0.888208 | x@172.66.0.227 200 0.203049
+19:01:30 rmnet_data2 ya=406 | www.facebook@31.13.72.36 200 0.212429 | www.facebook@157.240.205.35 200 0.194825 | www.instagram@57.144.74.34 200 0.413527 | i.instagram@31.13.72.53 404 0.914940 | x@172.66.0.227 200 0.204392
+19:02:33 rmnet_data2 ya=406 | www.facebook@31.13.72.36 000 0.000000 | www.facebook@157.240.205.35 000 0.000000 | www.instagram@57.144.74.34 000 0.000000 | i.instagram@31.13.72.53 000 0.000000 | x@172.66.0.227 200 0.209729
+19:02:33   провал www.facebook.com@31.13.72.36: v6 000 0.000000 · без обхода 000 0.000000 · TLS example.com 000 0.000000 · HTTP Host example 000 / имя 307 · TCP ok · WARP 200 0.233467
+19:02:53   провал www.facebook.com@157.240.205.35: v6 000 0.000000 · без обхода 000 0.000000 · TLS example.com 000 0.000000 · HTTP Host example 000 / имя 307 · TCP ok · WARP 200 0.311208
+19:03:13   провал www.instagram.com@57.144.74.34: v6 000 0.000000 · без обхода 000 0.000000 · TLS example.com 000 0.000000 · HTTP Host example 000 / имя 307 · TCP ok · WARP 302 0.422981
+19:03:33   провал i.instagram.com@31.13.72.53: v6 000 0.000000 · без обхода 000 0.000000 · TLS example.com 000 0.000000 · HTTP Host example 000 / имя 307 · TCP ok · WARP 404 0.214717
+19:03:58 rmnet_data2 ya=406 | www.facebook@31.13.72.36 000 0.000000 | www.facebook@157.240.205.35 000 0.000000 | www.instagram@57.144.74.34 000 0.000000 | i.instagram@31.13.72.53 000 0.000000 | x@172.66.0.227 200 0.241135
+19:03:58   провал www.facebook.com@31.13.72.36: v6 000 0.000000 · без обхода 000 0.000000 · TLS example.com 000 0.000000 · HTTP Host example 000 / имя 307 · TCP ok · WARP 200 0.234440
+19:04:18   провал www.facebook.com@157.240.205.35: v6 000 0.000000 · без обхода 000 0.000000 · TLS example.com 000 0.000000 · HTTP Host example 000 / имя 307 · TCP ok · WARP 200 0.323732
+19:04:40   провал www.instagram.com@57.144.74.34: v6 000 0.000000 · без обхода 000 0.000000 · TLS example.com 000 0.000000 · HTTP Host example 000 / имя 307 · TCP ok · WARP 302 0.436405
+19:04:59   провал i.instagram.com@31.13.72.53: v6 000 0.000000 · без обхода 000 0.000000 · TLS example.com 000 0.000000 · HTTP Host example 000 / имя 307 · TCP ok · WARP 404 0.315363
+19:05:13 rmnet_data2 ya=406 | www.facebook@31.13.72.36 000 0.000000 | www.facebook@157.240.205.35 000 0.000000 | www.instagram@57.144.74.34 000 0.000000 | i.instagram@31.13.72.53 000 0.000000 | x@172.66.0.227 200 0.219529
+19:05:13   провал www.facebook.com@31.13.72.36: v6 000 0.000000 · без обхода 000 0.000000 · TLS example.com 000 0.000000 · HTTP Host example 000 / имя 307 · TCP ok · WARP 200 0.236718
+19:05:32   провал www.facebook.com@157.240.205.35: v6 000 0.000000 · без обхода 000 0.000000 · TLS example.com 000 0.000000 · HTTP Host example 000 / имя 307 · TCP ok · WARP 200 0.212807
+19:05:52   провал www.instagram.com@57.144.74.34: v6 000 0.000000 · без обхода 000 0.000000 · TLS example.com 000 0.000000 · HTTP Host example 000 / имя 307 · TCP ok · WARP 302 0.455860
+19:06:12   провал i.instagram.com@31.13.72.53: v6 000 0.000000 · без обхода 000 0.000000 · TLS example.com 000 0.000000 · HTTP Host example 000 / имя 307 · TCP ok · WARP 404 0.226965
+19:06:37 rmnet_data2 ya=406 | www.facebook@31.13.72.36 000 0.000000 | www.facebook@157.240.205.35 000 0.000000 | www.instagram@57.144.74.34 000 0.000000 | i.instagram@31.13.72.53 000 0.000000 | x@172.66.0.227 200 0.222844
+19:06:37   провал www.facebook.com@31.13.72.36: v6 000 0.000000 · без обхода 000 0.000000 · TLS example.com 000 0.000000 · HTTP Host example 301 / имя 307 · TCP ok · WARP 200 0.263201
+19:06:51   провал www.facebook.com@157.240.205.35: v6 200 0.218354 · без обхода 000 0.000000 · TLS example.com 400 0.173994 · HTTP Host example 301 / имя 307 · TCP ok · WARP 200 0.228742
+19:06:55   провал www.instagram.com@57.144.74.34: v6 200 0.395513 · без обхода 000 0.000000 · TLS example.com 404 0.413692 · HTTP Host example 301 / имя 307 · TCP ok · WARP 302 0.463682
+19:07:00   провал i.instagram.com@31.13.72.53: v6 000 0.000000 · без обхода 000 0.000000 · TLS example.com 404 0.202985 · HTTP Host example 301 / имя 307 · TCP ok · WARP 404 0.249132
+19:07:37 rmnet_data2 ya=406 | www.facebook@31.13.72.36 200 0.234138 | www.facebook@157.240.205.35 200 0.229561 | www.instagram@57.144.74.34 200 0.426624 | i.instagram@31.13.72.53 000 0.000000 | x@172.66.0.227 200 0.231722
+19:07:37   провал i.instagram.com@31.13.72.53: v6 000 0.000000 · без обхода 000 0.000000 · TLS example.com 000 0.000000 · HTTP Host example 000 / имя 307 · TCP ok · WARP 404 0.222608
+19:08:34 rmnet_data2 ya=406 | www.facebook@31.13.72.36 200 0.252075 | www.facebook@157.240.205.35 200 0.246490 | www.instagram@57.144.74.34 200 0.407815 | i.instagram@31.13.72.53 404 0.913549 | x@172.66.0.227 200 0.239085
+19:09:37 rmnet_data2 ya=406 | www.facebook@31.13.72.36 200 0.230194 | www.facebook@157.240.205.35 200 0.223647 | www.instagram@57.144.74.34 200 0.430799 | i.instagram@31.13.72.53 000 0.000000 | x@172.66.0.227 200 0.222529
+19:09:37   провал i.instagram.com@31.13.72.53: v6 000 0.000000 · без обхода 000 0.000000 · TLS example.com 000 0.000000 · HTTP Host example 000 / имя 307 · TCP ok · WARP 404 0.240558
+19:10:37 rmnet_data2 ya=406 | www.facebook@31.13.72.36 200 0.455617 | www.facebook@157.240.205.35 200 0.452015 | www.instagram@57.144.74.34 200 0.554644 | i.instagram@31.13.72.53 000 2.949630 | x@172.66.0.227 200 0.454453
+19:10:37   провал i.instagram.com@31.13.72.53: v6 000 0.000000 · без обхода 000 0.000000 · TLS example.com 000 0.000000 · HTTP Host example 000 / имя 307 · TCP ok · WARP 404 0.234420
+19:11:37 rmnet_data2 ya=406 | www.facebook@31.13.72.36 200 0.228283 | www.facebook@157.240.205.35 200 0.220856 | www.instagram@57.144.74.34 200 0.411743 | i.instagram@31.13.72.53 000 0.000000 | x@172.66.0.227 200 0.214775
+19:11:37   провал i.instagram.com@31.13.72.53: v6 000 0.000000 · без обхода 000 0.000000 · TLS example.com 404 0.230063 · HTTP Host example 301 / имя 307 · TCP ok · WARP 404 0.206628

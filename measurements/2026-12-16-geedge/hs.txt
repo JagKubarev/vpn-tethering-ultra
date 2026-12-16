@@ -1,0 +1,178 @@
+wan=rmnet_data1 vars=ex fb lc mc ns tab dot nowww abs eol s2h s2 s6 s2l n_d2 n_fd2 n_fds n_hfs n_fd20
+n_d2:  --filter-tcp=80 --filter-l7=http --payload=http_req --lua-desync=multidisorder:pos=method+2,midsld
+n_fd2:  --filter-tcp=80 --filter-l7=http --payload=http_req --lua-desync=fake:blob=fake_default_http:repeats=2:tcp_ts=-10000:fool=fool_nots --lua-desync=multidisorder:pos=method+2,midsld
+n_fds:  --filter-tcp=80 --filter-l7=http --payload=http_req --lua-desync=fakedsplit:pos=midsld:tcp_ts=-10000:fool=fool_nots
+n_hfs:  --filter-tcp=80 --filter-l7=http --payload=http_req --lua-desync=hostfakesplit:host=example.com:tcp_ts=-10000:fool=fool_nots
+n_fd20:  --filter-tcp=80 --filter-l7=http --payload=http_req --lua-desync=fake:blob=fake_default_http:repeats=2:tcp_ts=-10000:fool=fool_nots --lua-desync=multidisorder:pos=01,02,03,04,05,06,07,08,09,10,11,12,13,14,15,16,17,18,19
+11:59:14 1 ex www.facebook.com@157.240.205.35: HTTP/1.1 301 Moved Permanently L=example.com
+11:59:14 1 ex www.facebook.com@31.13.72.36: HTTP/1.1 301 Moved Permanently L=example.com
+11:59:14 1 ex www.instagram.com@157.240.205.174: -
+11:59:24 1 fb www.facebook.com@157.240.205.35: -
+11:59:24 1 fb www.facebook.com@31.13.72.36: -
+11:59:24 1 fb www.instagram.com@157.240.205.174: -
+11:59:34 1 lc www.facebook.com@157.240.205.35: -
+11:59:34 1 lc www.facebook.com@31.13.72.36: -
+11:59:34 1 lc www.instagram.com@157.240.205.174: -
+11:59:45 1 mc www.facebook.com@157.240.205.35: -
+11:59:45 1 mc www.facebook.com@31.13.72.36: -
+11:59:45 1 mc www.instagram.com@157.240.205.174: -
+11:59:55 1 ns www.facebook.com@157.240.205.35: -
+11:59:55 1 ns www.facebook.com@31.13.72.36: -
+11:59:55 1 ns www.instagram.com@157.240.205.174: -
+12:00:05 1 tab www.facebook.com@157.240.205.35: -
+12:00:05 1 tab www.facebook.com@31.13.72.36: -
+12:00:05 1 tab www.instagram.com@157.240.205.174: -
+12:00:15 1 dot www.facebook.com@157.240.205.35: -
+12:00:15 1 dot www.facebook.com@31.13.72.36: -
+12:00:15 1 dot www.instagram.com@157.240.205.174: -
+12:00:25 1 nowww www.facebook.com@157.240.205.35: -
+12:00:25 1 nowww www.facebook.com@31.13.72.36: -
+12:00:25 1 nowww www.instagram.com@157.240.205.174: -
+12:00:35 1 abs www.facebook.com@157.240.205.35: -
+12:00:35 1 abs www.facebook.com@31.13.72.36: -
+12:00:35 1 abs www.instagram.com@157.240.205.174: -
+12:00:43 1 eol www.facebook.com@157.240.205.35: HTTP/1.1 400 Bad Request L=
+12:00:43 1 eol www.facebook.com@31.13.72.36: HTTP/1.1 400 Bad Request L=
+12:00:43 1 eol www.instagram.com@157.240.205.174: -
+12:00:53 1 s2h www.facebook.com@157.240.205.35: -
+12:00:53 1 s2h www.facebook.com@31.13.72.36: -
+12:00:53 1 s2h www.instagram.com@157.240.205.174: -
+12:01:03 1 s2 www.facebook.com@157.240.205.35: -
+12:01:03 1 s2 www.facebook.com@31.13.72.36: -
+12:01:03 1 s2 www.instagram.com@157.240.205.174: -
+12:01:13 1 s6 www.facebook.com@157.240.205.35: -
+12:01:13 1 s6 www.facebook.com@31.13.72.36: -
+12:01:13 1 s6 www.instagram.com@157.240.205.174: -
+12:01:23 1 s2l www.facebook.com@157.240.205.35: -
+12:01:23 1 s2l www.facebook.com@31.13.72.36: -
+12:01:23 1 s2l www.instagram.com@157.240.205.174: -
+12:01:34 1 n_d2 www.facebook.com@157.240.205.35: - (оч 37)
+12:01:34 1 n_d2 www.facebook.com@31.13.72.36: - (оч 37)
+12:01:34 1 n_d2 www.instagram.com@157.240.205.174: - (оч 37)
+12:01:41 1 n_fd2 www.facebook.com@157.240.205.35: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 34)
+12:01:41 1 n_fd2 www.facebook.com@31.13.72.36: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 34)
+12:01:41 1 n_fd2 www.instagram.com@157.240.205.174: - (оч 34)
+12:01:48 1 n_fds www.facebook.com@157.240.205.35: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 32)
+12:01:48 1 n_fds www.facebook.com@31.13.72.36: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 32)
+12:01:48 1 n_fds www.instagram.com@157.240.205.174: - (оч 32)
+12:01:55 1 n_hfs www.facebook.com@157.240.205.35: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 36)
+12:01:55 1 n_hfs www.facebook.com@31.13.72.36: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 36)
+12:01:55 1 n_hfs www.instagram.com@157.240.205.174: - (оч 36)
+12:02:03 1 n_fd20 www.facebook.com@157.240.205.35: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 32)
+12:02:03 1 n_fd20 www.facebook.com@31.13.72.36: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 32)
+12:02:03 1 n_fd20 www.instagram.com@157.240.205.174: - (оч 32)
+12:02:10 2 n_fd20 www.facebook.com@157.240.205.35: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 32)
+12:02:10 2 n_fd20 www.facebook.com@31.13.72.36: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 32)
+12:02:10 2 n_fd20 www.instagram.com@157.240.205.174: - (оч 32)
+12:02:17 2 n_hfs www.facebook.com@157.240.205.35: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 33)
+12:02:17 2 n_hfs www.facebook.com@31.13.72.36: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 33)
+12:02:17 2 n_hfs www.instagram.com@157.240.205.174: - (оч 33)
+12:02:25 2 n_fds www.facebook.com@157.240.205.35: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 32)
+12:02:25 2 n_fds www.facebook.com@31.13.72.36: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 32)
+12:02:25 2 n_fds www.instagram.com@157.240.205.174: - (оч 32)
+12:02:32 2 n_fd2 www.facebook.com@157.240.205.35: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 32)
+12:02:32 2 n_fd2 www.facebook.com@31.13.72.36: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 32)
+12:02:32 2 n_fd2 www.instagram.com@157.240.205.174: - (оч 32)
+12:02:39 2 n_d2 www.facebook.com@157.240.205.35: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 32)
+12:02:39 2 n_d2 www.facebook.com@31.13.72.36: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 32)
+12:02:39 2 n_d2 www.instagram.com@157.240.205.174: - (оч 32)
+12:02:49 2 s2l www.facebook.com@157.240.205.35: -
+12:02:49 2 s2l www.facebook.com@31.13.72.36: -
+12:02:49 2 s2l www.instagram.com@157.240.205.174: -
+12:03:00 2 s6 www.facebook.com@157.240.205.35: -
+12:03:00 2 s6 www.facebook.com@31.13.72.36: -
+12:03:00 2 s6 www.instagram.com@157.240.205.174: -
+12:03:10 2 s2 www.facebook.com@157.240.205.35: -
+12:03:10 2 s2 www.facebook.com@31.13.72.36: -
+12:03:10 2 s2 www.instagram.com@157.240.205.174: -
+12:03:20 2 s2h www.facebook.com@157.240.205.35: -
+12:03:20 2 s2h www.facebook.com@31.13.72.36: -
+12:03:20 2 s2h www.instagram.com@157.240.205.174: -
+12:03:27 2 eol www.facebook.com@157.240.205.35: HTTP/1.1 400 Bad Request L=
+12:03:27 2 eol www.facebook.com@31.13.72.36: HTTP/1.1 400 Bad Request L=
+12:03:27 2 eol www.instagram.com@157.240.205.174: -
+12:03:37 2 abs www.facebook.com@157.240.205.35: -
+12:03:37 2 abs www.facebook.com@31.13.72.36: -
+12:03:37 2 abs www.instagram.com@157.240.205.174: -
+12:03:47 2 nowww www.facebook.com@157.240.205.35: -
+12:03:47 2 nowww www.facebook.com@31.13.72.36: -
+12:03:47 2 nowww www.instagram.com@157.240.205.174: -
+12:03:58 2 dot www.facebook.com@157.240.205.35: -
+12:03:58 2 dot www.facebook.com@31.13.72.36: -
+12:03:58 2 dot www.instagram.com@157.240.205.174: -
+12:04:08 2 tab www.facebook.com@157.240.205.35: -
+12:04:08 2 tab www.facebook.com@31.13.72.36: -
+12:04:08 2 tab www.instagram.com@157.240.205.174: -
+12:04:18 2 ns www.facebook.com@157.240.205.35: -
+12:04:18 2 ns www.facebook.com@31.13.72.36: -
+12:04:18 2 ns www.instagram.com@157.240.205.174: -
+12:04:28 2 mc www.facebook.com@157.240.205.35: -
+12:04:28 2 mc www.facebook.com@31.13.72.36: -
+12:04:28 2 mc www.instagram.com@157.240.205.174: -
+12:04:38 2 lc www.facebook.com@157.240.205.35: -
+12:04:38 2 lc www.facebook.com@31.13.72.36: -
+12:04:38 2 lc www.instagram.com@157.240.205.174: -
+12:04:48 2 fb www.facebook.com@157.240.205.35: -
+12:04:48 2 fb www.facebook.com@31.13.72.36: -
+12:04:48 2 fb www.instagram.com@157.240.205.174: -
+12:04:55 2 ex www.facebook.com@157.240.205.35: HTTP/1.1 301 Moved Permanently L=example.com
+12:04:56 2 ex www.facebook.com@31.13.72.36: HTTP/1.1 301 Moved Permanently L=example.com
+12:04:56 2 ex www.instagram.com@157.240.205.174: -
+12:05:03 3 ex www.facebook.com@157.240.205.35: HTTP/1.1 301 Moved Permanently L=example.com
+12:05:03 3 ex www.facebook.com@31.13.72.36: HTTP/1.1 301 Moved Permanently L=example.com
+12:05:03 3 ex www.instagram.com@157.240.205.174: -
+12:05:13 3 fb www.facebook.com@157.240.205.35: -
+12:05:13 3 fb www.facebook.com@31.13.72.36: -
+12:05:13 3 fb www.instagram.com@157.240.205.174: -
+12:05:23 3 lc www.facebook.com@157.240.205.35: -
+12:05:23 3 lc www.facebook.com@31.13.72.36: -
+12:05:23 3 lc www.instagram.com@157.240.205.174: -
+12:05:33 3 mc www.facebook.com@157.240.205.35: -
+12:05:33 3 mc www.facebook.com@31.13.72.36: -
+12:05:33 3 mc www.instagram.com@157.240.205.174: -
+12:05:43 3 ns www.facebook.com@157.240.205.35: -
+12:05:43 3 ns www.facebook.com@31.13.72.36: -
+12:05:43 3 ns www.instagram.com@157.240.205.174: -
+12:05:53 3 tab www.facebook.com@157.240.205.35: -
+12:05:53 3 tab www.facebook.com@31.13.72.36: -
+12:05:53 3 tab www.instagram.com@157.240.205.174: -
+12:06:04 3 dot www.facebook.com@157.240.205.35: -
+12:06:04 3 dot www.facebook.com@31.13.72.36: -
+12:06:04 3 dot www.instagram.com@157.240.205.174: -
+12:06:14 3 nowww www.facebook.com@157.240.205.35: -
+12:06:14 3 nowww www.facebook.com@31.13.72.36: -
+12:06:14 3 nowww www.instagram.com@157.240.205.174: -
+12:06:24 3 abs www.facebook.com@157.240.205.35: -
+12:06:24 3 abs www.facebook.com@31.13.72.36: -
+12:06:24 3 abs www.instagram.com@157.240.205.174: -
+12:06:31 3 eol www.facebook.com@157.240.205.35: HTTP/1.1 400 Bad Request L=
+12:06:31 3 eol www.facebook.com@31.13.72.36: HTTP/1.1 400 Bad Request L=
+12:06:31 3 eol www.instagram.com@157.240.205.174: -
+12:06:41 3 s2h www.facebook.com@157.240.205.35: -
+12:06:41 3 s2h www.facebook.com@31.13.72.36: -
+12:06:41 3 s2h www.instagram.com@157.240.205.174: -
+12:06:51 3 s2 www.facebook.com@157.240.205.35: -
+12:06:51 3 s2 www.facebook.com@31.13.72.36: -
+12:06:51 3 s2 www.instagram.com@157.240.205.174: -
+12:07:02 3 s6 www.facebook.com@157.240.205.35: -
+12:07:02 3 s6 www.facebook.com@31.13.72.36: -
+12:07:02 3 s6 www.instagram.com@157.240.205.174: -
+12:07:12 3 s2l www.facebook.com@157.240.205.35: -
+12:07:12 3 s2l www.facebook.com@31.13.72.36: -
+12:07:12 3 s2l www.instagram.com@157.240.205.174: -
+12:07:19 3 n_d2 www.facebook.com@157.240.205.35: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 30)
+12:07:19 3 n_d2 www.facebook.com@31.13.72.36: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 30)
+12:07:19 3 n_d2 www.instagram.com@157.240.205.174: - (оч 30)
+12:07:26 3 n_fd2 www.facebook.com@157.240.205.35: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 32)
+12:07:26 3 n_fd2 www.facebook.com@31.13.72.36: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 32)
+12:07:27 3 n_fd2 www.instagram.com@157.240.205.174: - (оч 32)
+12:07:34 3 n_fds www.facebook.com@157.240.205.35: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 36)
+12:07:34 3 n_fds www.facebook.com@31.13.72.36: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 36)
+12:07:34 3 n_fds www.instagram.com@157.240.205.174: - (оч 36)
+12:07:41 3 n_hfs www.facebook.com@157.240.205.35: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 32)
+12:07:41 3 n_hfs www.facebook.com@31.13.72.36: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 32)
+12:07:41 3 n_hfs www.instagram.com@157.240.205.174: - (оч 32)
+12:07:48 3 n_fd20 www.facebook.com@157.240.205.35: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 32)
+12:07:48 3 n_fd20 www.facebook.com@31.13.72.36: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 32)
+12:07:48 3 n_fd20 www.instagram.com@157.240.205.174: - (оч 32)
+готово 12:07:50

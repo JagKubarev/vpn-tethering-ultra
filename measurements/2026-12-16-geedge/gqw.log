@@ -1,0 +1,10 @@
+=== старт 16.12 08:32:00
+OK
+OK 1797381120-22356
+08:32:05 сторож: D ZAPRET_WATCHDOG=1
+U ZAPRET_WATCHDOG=0 status zwd=zwd=0
+OK
+OK 1797384814-13113
+09:33:34 сторож возвращён: D ZAPRET_WATCHDOG=1
+09:33:40 status zwd=zwd=0
+=== готово 16.12 10:35:33

@@ -1,0 +1,18 @@
+wan=rmnet_data1 vars=ex fb mc s6 n_d2
+n_d2:  --filter-tcp=80 --filter-l7=http --payload=http_req --lua-desync=multidisorder:pos=method+2,midsld
+11:58:15   www.facebook.com@157.240.205.35: HTTP/1.1 301 Moved Permanently L=example.com
+11:58:15   www.facebook.com@31.13.72.36: /data/local/tmp/dq1/rq.sh[5]: shift: nothing to shift
+11:58:15   www.instagram.com@157.240.205.174: /data/local/tmp/dq1/rq.sh[5]: shift: nothing to shift
+11:58:25   www.facebook.com@157.240.205.35: -
+11:58:25   www.facebook.com@31.13.72.36: /data/local/tmp/dq1/rq.sh[5]: shift: nothing to shift
+11:58:25   www.instagram.com@157.240.205.174: /data/local/tmp/dq1/rq.sh[5]: shift: nothing to shift
+11:58:35   www.facebook.com@157.240.205.35: -
+11:58:35   www.facebook.com@31.13.72.36: /data/local/tmp/dq1/rq.sh[5]: shift: nothing to shift
+11:58:35   www.instagram.com@157.240.205.174: /data/local/tmp/dq1/rq.sh[5]: shift: nothing to shift
+11:58:45   www.facebook.com@157.240.205.35: -
+11:58:45   www.facebook.com@31.13.72.36: /data/local/tmp/dq1/rq.sh[5]: shift: nothing to shift
+11:58:45   www.instagram.com@157.240.205.174: /data/local/tmp/dq1/rq.sh[5]: shift: nothing to shift
+11:58:51   www.facebook.com@157.240.205.35: HTTP/1.1 301 Moved Permanently L=www.facebook.com (оч 9)
+11:58:51   www.facebook.com@31.13.72.36: /data/local/tmp/dq1/rq.sh[5]: shift: nothing to shift (оч 9)
+11:58:51   www.instagram.com@157.240.205.174: /data/local/tmp/dq1/rq.sh[5]: shift: nothing to shift (оч 9)
+готово 11:58:52
