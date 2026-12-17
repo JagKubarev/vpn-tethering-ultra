@@ -1,0 +1,90 @@
+wan=rmnet_data2 vars=z an2 an5 an8 host=ru.wikipedia.org
+z:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=pass
+an2: --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com,gvt1.com,googleusercontent.com --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=n2:fool=fool_nots --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=80,443 --filter-l7=http,tls --payload=tls_client_he
+an5: --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com,gvt1.com,googleusercontent.com --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=n5:fool=fool_nots --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=80,443 --filter-l7=http,tls --payload=tls_client_he
+an8: --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com,gvt1.com,googleusercontent.com --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=n8:fool=fool_nots --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=80,443 --filter-l7=http,tls --payload=tls_client_he
+20:43:55 1 z очередь: пакетов 18
+R ru.wikipedia.org 1 z 185.15.59.224 404 0.119103 0.252838 0.473407 38058 0
+20:43:58 1 an2 очередь: пакетов 20
+R ru.wikipedia.org 1 an2 185.15.59.224 404 0.112926 0.271227 0.411325 38070 0
+20:44:02 1 an5 очередь: пакетов 18
+R ru.wikipedia.org 1 an5 185.15.59.224 404 0.124749 0.277483 0.444947 38076 0
+20:44:06 1 an8 очередь: пакетов 18
+R ru.wikipedia.org 1 an8 185.15.59.224 404 0.122204 0.309243 0.435911 41304 0
+20:44:09 2 an8 очередь: пакетов 18
+R ru.wikipedia.org 2 an8 185.15.59.224 404 0.144228 0.303995 0.439101 41306 0
+20:44:13 2 an5 очередь: пакетов 19
+R ru.wikipedia.org 2 an5 185.15.59.224 404 0.110982 0.259468 0.394809 32868 0
+20:44:17 2 an2 очередь: пакетов 18
+R ru.wikipedia.org 2 an2 185.15.59.224 404 0.127481 0.329576 0.519302 32872 0
+20:44:20 2 z очередь: пакетов 18
+R ru.wikipedia.org 2 z 185.15.59.224 404 0.104114 0.260857 0.394408 32882 0
+20:44:24 3 z очередь: пакетов 18
+R ru.wikipedia.org 3 z 185.15.59.224 404 0.108935 0.342340 0.480648 46372 0
+20:44:28 3 an2 очередь: пакетов 18
+R ru.wikipedia.org 3 an2 185.15.59.224 404 0.108423 0.242369 0.367992 46378 0
+20:44:31 3 an5 очередь: пакетов 18
+R ru.wikipedia.org 3 an5 185.15.59.224 404 0.114656 0.254564 0.389176 46380 0
+20:44:35 3 an8 очередь: пакетов 18
+R ru.wikipedia.org 3 an8 185.15.59.224 404 0.108772 0.259280 0.390183 49190 0
+готово 20:44:38
+wan=rmnet_data2 vars=z an2 an5 an8 host=www.cloudflare.com
+z:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=pass
+an2: --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com,gvt1.com,googleusercontent.com --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=n2:fool=fool_nots --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=80,443 --filter-l7=http,tls --payload=tls_client_he
+an5: --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com,gvt1.com,googleusercontent.com --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=n5:fool=fool_nots --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=80,443 --filter-l7=http,tls --payload=tls_client_he
+an8: --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com,gvt1.com,googleusercontent.com --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=n8:fool=fool_nots --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=80,443 --filter-l7=http,tls --payload=tls_client_he
+20:44:40 1 z очередь: пакетов 14
+R www.cloudflare.com 1 z 104.16.123.96 301 0.082820 0.177548 0.304768 44848 0
+20:44:44 1 an2 очередь: пакетов 14
+R www.cloudflare.com 1 an2 104.16.123.96 301 0.071004 0.165233 0.264174 51454 0
+20:44:47 1 an5 очередь: пакетов 14
+R www.cloudflare.com 1 an5 104.16.123.96 301 0.082768 0.175243 0.290432 51460 0
+20:44:51 1 an8 очередь: пакетов 14
+R www.cloudflare.com 1 an8 104.16.123.96 301 0.091555 0.186412 0.288067 51474 0
+20:44:55 2 an8 очередь: пакетов 14
+R www.cloudflare.com 2 an8 104.16.123.96 301 0.090844 0.194595 0.331436 41614 0
+20:44:58 2 an5 очередь: пакетов 15
+R www.cloudflare.com 2 an5 104.16.123.96 301 0.071520 0.192129 0.296423 41628 0
+20:45:02 2 an2 очередь: пакетов 14
+R www.cloudflare.com 2 an2 104.16.123.96 301 0.096694 0.205157 0.295148 41640 0
+20:45:05 2 z очередь: пакетов 14
+R www.cloudflare.com 2 z 104.16.123.96 301 0.091147 0.188105 0.293464 54218 0
+20:45:09 3 z очередь: пакетов 14
+R www.cloudflare.com 3 z 104.16.123.96 301 0.073342 0.189542 0.285489 54226 0
+20:45:12 3 an2 очередь: пакетов 14
+R www.cloudflare.com 3 an2 104.16.123.96 301 0.095782 0.204965 0.297468 54238 0
+20:45:16 3 an5 очередь: пакетов 14
+R www.cloudflare.com 3 an5 104.16.123.96 301 0.085806 0.187397 0.269849 58834 0
+20:45:19 3 an8 очередь: пакетов 14
+R www.cloudflare.com 3 an8 104.16.123.96 301 0.104044 0.207030 0.288757 58844 0
+готово 20:45:22
+wan=rmnet_data2 vars=z an2 an5 an8 host=ya.ru
+z:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=pass
+an2: --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com,gvt1.com,googleusercontent.com --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=n2:fool=fool_nots --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=80,443 --filter-l7=http,tls --payload=tls_client_he
+an5: --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com,gvt1.com,googleusercontent.com --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=n5:fool=fool_nots --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=80,443 --filter-l7=http,tls --payload=tls_client_he
+an8: --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com,gvt1.com,googleusercontent.com --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=n8:fool=fool_nots --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=80,443 --filter-l7=http,tls --payload=tls_client_he
+20:45:25 1 z очередь: пакетов 19
+R ya.ru 1 z 77.88.44.242 404 0.090785 0.189282 0.294381 39772 0
+20:45:28 1 an2 очередь: пакетов 21
+R ya.ru 1 an2 77.88.44.242 404 0.075905 0.184625 0.301407 39780 0
+20:45:32 1 an5 очередь: пакетов 19
+R ya.ru 1 an5 77.88.44.242 404 0.088081 0.190502 0.288528 39792 0
+20:45:35 1 an8 очередь: пакетов 21
+R ya.ru 1 an8 77.88.44.242 404 0.089038 0.185776 0.278054 45104 0
+20:45:39 2 an8 очередь: пакетов 20
+R ya.ru 2 an8 77.88.44.242 404 0.087880 0.197847 0.310736 45112 0
+20:45:43 2 an5 очередь: пакетов 21
+R ya.ru 2 an5 77.88.44.242 404 0.075046 0.178672 0.280195 46100 0
+20:45:46 2 an2 очередь: пакетов 22
+R ya.ru 2 an2 77.88.44.242 404 0.091700 0.195874 0.312555 46110 0
+20:45:50 2 z очередь: пакетов 20
+R ya.ru 2 z 77.88.44.242 404 0.070218 0.163738 0.279854 46126 0
+20:45:53 3 z очередь: пакетов 21
+R ya.ru 3 z 77.88.44.242 404 0.072627 0.156964 0.262502 39372 0
+20:45:57 3 an2 очередь: пакетов 21
+R ya.ru 3 an2 77.88.44.242 404 0.080519 0.192780 0.313435 39384 0
+20:46:00 3 an5 очередь: пакетов 19
+R ya.ru 3 an5 77.88.44.242 404 0.069570 0.181158 0.300427 39392 0
+20:46:04 3 an8 очередь: пакетов 21
+R ya.ru 3 an8 77.88.44.242 404 0.079021 0.175235 0.291378 60066 0
+готово 20:46:07
