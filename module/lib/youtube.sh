@@ -106,6 +106,8 @@ yt_dead_hooks_off() {
     _n=0; while [ $_n -lt 8 ] && $iptables -D FORWARD -p tcp --dport 443 -j "$CHAIN_YT_RST" 2>/dev/null; do _n=$((_n + 1)); done
     _n=0; while [ $_n -lt 8 ] && $iptables -D OUTPUT -p tcp --dport 443 --syn -j "$CHAIN_YT_FRONT" 2>/dev/null; do _n=$((_n + 1)); done
     _n=0; while [ $_n -lt 8 ] && $iptables -D FORWARD -p tcp --dport 443 --syn -j "$CHAIN_YT_FRONT" 2>/dev/null; do _n=$((_n + 1)); done
+    _n=0; while [ $_n -lt 8 ] && $iptables -D OUTPUT -p udp --dport 443 -j "$CHAIN_YT_FRONT" 2>/dev/null; do _n=$((_n + 1)); done
+    _n=0; while [ $_n -lt 8 ] && $iptables -D FORWARD -p udp --dport 443 -j "$CHAIN_YT_FRONT" 2>/dev/null; do _n=$((_n + 1)); done
     _n=0; while [ $_n -lt 8 ] && $iptables -t raw -D OUTPUT $YT_POKE_NT_M -j CT --notrack 2>/dev/null; do _n=$((_n + 1)); done
     _n=0; while [ $_n -lt 8 ] && $iptables -t raw -D OUTPUT $YT_POKE_NT_M -j NOTRACK 2>/dev/null; do _n=$((_n + 1)); done
     YT_POKE_NT=0
@@ -155,6 +157,9 @@ yt_dead_on() {
     $iptables -N "$CHAIN_YT_FRONT" 2>/dev/null
     $iptables -I OUTPUT 1 -p tcp --dport 443 --syn -j "$CHAIN_YT_FRONT" 2>/dev/null
     $iptables -I FORWARD 1 -p tcp --dport 443 --syn -j "$CHAIN_YT_FRONT" 2>/dev/null
+    # и QUIC (QUIC_YT_FAKE, ZAPRET_QUIC_FAKE): без отказа по UDP приложение висит на мёртвом адресе до своего тайм-аута
+    $iptables -I OUTPUT 1 -p udp --dport 443 -j "$CHAIN_YT_FRONT" 2>/dev/null
+    $iptables -I FORWARD 1 -p udp --dport 443 -j "$CHAIN_YT_FRONT" 2>/dev/null
     # пустой ACK раздаче (YT_POKE): пакет идёт с адресом WAN и портом после NAT — conntrack телефона своего
     # соединения в нём не узнаёт, заводит новое, и NAT меняет порт: пакет уходит мимо. Мимо conntrack — только
     # 40-байтный голый ACK с меткой модуля (так шлёт лишь vtpoke). Стенд 17.11 (t41): ответ сервера проходит
@@ -275,6 +280,7 @@ yt_front_sync() {   # now
     YT_FRONT_N=0
     for fa in $(printf '%s\n' "$YT_FRONT_LIST" | awk -v k="$k" '$1 == k { print $2 }'); do
         $iptables -A "$CHAIN_YT_FRONT" -d "$fa" -p tcp -j REJECT --reject-with tcp-reset 2>/dev/null && YT_FRONT_N=$((YT_FRONT_N + 1))
+        $iptables -A "$CHAIN_YT_FRONT" -d "$fa" -p udp -j REJECT --reject-with icmp-port-unreachable 2>/dev/null
     done
     phone_status_refresh
 }
@@ -526,10 +532,10 @@ yt_dead_scan() {
     # пустой ACK телефону — только если есть vtpoke и он не отказал (иначе обрыв простоя, как раньше)
     # (после сбоя — снова в другой сети или через 5 мин: при смене сети интерфейс бывает на миг не тот)
     [ -n "$VTPOKE_BIN" ] && { [ "${YT_POKE_FAIL:-0}" -eq 0 ] || [ "${NET_KEY:--}" != "$YT_POKE_FAIL_NET" ] || [ $((now - YT_POKE_FAIL)) -ge 300 ]; } && pk="${YT_POKE:-0}"
-    out=$($CONNTRACK_BIN -L -p tcp --dport 443 2>/dev/null | awk -v now="$now" -v after="$da" -v sa="$sa" -v hs="$YT_HS_MAX" -v sf="$YT_SEEN_FILE" -v rf="$YT_SEEN_FILE.req" -v rq="$rqe" -v gr="$YT_GRANGES" -v wip="$wip" -v zp="$ZAPRET_PHONE" -v ik="$YT_IDLE_KILL" -v cte="$YT_CT_EST" -v rr="$rrf" -v pk="$pk" -v pm="$YT_POKE_MAX" -v pt="$YT_POKE_NT" -v ps="${YT_PLAY_STALL:-0}" '
+    out=$($CONNTRACK_BIN -L -p tcp --dport 443 2>/dev/null | awk -v now="$now" -v after="$da" -v sa="$sa" -v hs="$YT_HS_MAX" -v sf="$YT_SEEN_FILE" -v rf="$YT_SEEN_FILE.req" -v rq="$rqe" -v gr="$YT_GRANGES" -v wip="$wip" -v zp="$ZAPRET_PHONE" -v ik="$YT_IDLE_KILL" -v cte="$YT_CT_EST" -v rr="$rrf" -v pk="$pk" -v pm="$YT_POKE_MAX" -v pt="$YT_POKE_NT" -v ps="${YT_PLAY_STALL:-0}" -v ys="${YT_RAMP_STALL:-0}" '
         FILENAME == gr { gs[++ng] = $1; ge[ng] = $2; next }
         FILENAME == sf { seen[$1] = $2; rep[$1] = $4; next }
-        FILENAME == rf { rbr[$1] = $2; rob0[$1] = $3; rop0[$1] = $4; rtq0[$1] = $5; rlg0[$1] = $6; ldt0[$1] = $7; lpr0[$1] = $8; lpk0[$1] = $9; next }
+        FILENAME == rf { rbr[$1] = $2; rob0[$1] = $3; rop0[$1] = $4; rtq0[$1] = $5; rlg0[$1] = $6; ldt0[$1] = $7; lpr0[$1] = $8; lpk0[$1] = $9; lpd0[$1] = $10; next }
         FILENAME == rr { if (split($1, a, "[./]") == 5) { s = ((a[1] * 256 + a[2]) * 256 + a[3]) * 256 + a[4]; rps[++nrp] = s; rpe[nrp] = s + 2 ^ (32 - a[5]) - 1 }; next }
         / (ESTABLISHED|FIN_WAIT|CLOSE_WAIT|LAST_ACK|TIME_WAIT|CLOSE) / {
             est = ($0 ~ / ESTABLISHED /)
@@ -608,15 +614,26 @@ yt_dead_scan() {
                 # когда от сервера в последний раз пришли данные (не только пустые пакеты — их шлёт и он в ответ
                 # на наш пустой ACK, YT_POKE): для простоя «без данных» ниже
                 ldt = (k in ldt0 && ldt0[k] > 0) ? ldt0[k] : now
-                if ((k in rbr) && br - rbr[k] > 60 * (pr - lpr0[k])) ldt = now
+                # и сколько пакетов от сервера было на тот момент: для «замолчало посреди ответа» на стойках малого окна ниже
+                prd = (k in lpd0 && lpd0[k] != "") ? lpd0[k] + 0 : pr
+                if ((k in rbr) && br - rbr[k] > 60 * (pr - lpr0[k])) { ldt = now; prd = pr }
                 lpk = (k in lpk0) ? lpk0[k] + 0 : 0
                 # Загрузка Play (gp) замолчала посреди куска (YT_PLAY_STALL): от сервера больше 8 КБ, потом ps с ни байта
                 # данных. Только телефону напрямую (ss -K): раздаче RST нужен повтор клиента, а тот молча ждёт
                 if (ps > 0 && est && !rlg && int(mk / 33554432) % 2 == 1 && br >= 8192 && src == wip && int(mk / 536870912) % 2 == 0 && now - ldt >= ps) {
-                    print "PSTALL", dst, now - ldt, br, sp
+                    print "PSTALL", dst, now - ldt, br, sp, "play"
                     rlg = 1
                 }
-                nr[k] = br " " rob " " rop " " rtq " " rlg " " ldt " " pr " " lpk
+                # Видео YouTube замолчало посреди ответа (YT_RAMP_STALL) — только стойки малого окна. 17.12 YOTA, шортсы без
+                # QUIC: 5 таких из 118 соединений, все к стойкам из списка (у ChatGPT на 74.125.160.210 с окном 31 из 60
+                # загрузок, без окна 0 из 60): последний сегмент полный, дальше от сервера ни пакета — и на пустой ACK
+                # (YT_POKE) тоже, а простаивающее соединение на него отвечает. Плеер ждал 10 с и закрывал сам (или бросал).
+                # Признак: от сервера больше 64 КБ, ys с без данных, пустой ACK после них ушёл ≥1 с назад — и ни пакета с тех пор
+                if (ys > 0 && est && !rlg && int(mk / 33554432) % 2 == 0 && br >= 65536 && src == wip && int(mk / 536870912) % 2 == 0 && now - ldt >= ys && lpk > ldt && now - lpk >= 1 && pr == prd) {
+                    split(dst, o, "."); n = ((o[1] * 256 + o[2]) * 256 + o[3]) * 256 + o[4]
+                    for (j = 1; j <= nrp; j++) if (n >= rps[j] && n <= rpe[j]) { print "PSTALL", dst, now - ldt, br, sp, "yt"; rlg = 1; break }
+                }
+                nr[k] = br " " rob " " rop " " rtq " " rlg " " ldt " " pr " " lpk " " prd
             }
             # видео идёт: сумма байт от видеосерверов (больше рукопожатия) — сигнал сторожу только
             # без живого видео; шелл сравнит с прошлым кругом: важен прирост, а не накопленное
@@ -641,7 +658,7 @@ yt_dead_scan() {
             # (t41, клиент в netns за NAT): после 15 с простоя умерло 0 из 36 против 15 из 36, после 60 с — 0 против 20
             if (yt && est && pk > 0 && (src == wip || (pt == 1 && rdp ~ /^[0-9]+$/)) && cte > 300 && $3 > 300 && cte - $3 >= pk && br > 80 * pr && wip != "" && rdst == wip && int(mk / 536870912) % 2 == 0 && (k in nr) && now - ldt < pm && now - lpk >= pk) {
                 print "POKE", dst, (src == wip) ? sp : rdp, wip
-                nr[k] = br " " rob " " rop " " rtq " " rlg " " ldt " " pr " " now
+                nr[k] = br " " rob " " rop " " rtq " " rlg " " ldt " " pr " " now " " prd
             }
             # Только сетям Google, не кэшу оператора (в отличие от пустого ACK — тот ничего не рвёт): кэш YOTA 15 с
             # простоя переживает (стенд 17.11: 0 из 24 умерло). И только телефону, когда vtpoke не отправляет (pk 0):
@@ -763,13 +780,18 @@ $(($now + 20)) $rqc $rqs $rqd"
             log "$rqt: наблюдение: $rqd — запрос без ответа ${rqa}с (~${rqp} Б после последних данных сервера, от сервера $rqb Б, $rqv, $rqw)"
         fi
     done
-    # загрузка Play замолчала посреди куска (PSTALL, YT_PLAY_STALL): рвём — Play откроет новое и докачает с того же места
-    for rqh in $(printf '%s\n' "$out" | awk '$1 == "PSTALL" { print $2 "_" $3 "_" $4 "_" $5 }'); do
-        rqd=${rqh%%_*}; rqh=${rqh#*_}; rqa=${rqh%%_*}; rqh=${rqh#*_}; rqb=${rqh%%_*}; rqs=${rqh#*_}
+    # загрузка Play замолчала посреди куска (PSTALL, YT_PLAY_STALL): рвём — Play откроет новое и докачает с того же места;
+    # видео YouTube со стойки малого окна (YT_RAMP_STALL) — так же, плеер перезапросит
+    for rqh in $(printf '%s\n' "$out" | awk '$1 == "PSTALL" { print $2 "_" $3 "_" $4 "_" $5 "_" $6 }'); do
+        rqd=${rqh%%_*}; rqh=${rqh#*_}; rqa=${rqh%%_*}; rqh=${rqh#*_}; rqb=${rqh%%_*}; rqh=${rqh#*_}; rqs=${rqh%%_*}; rqt=${rqh#*_}
         case "$rqd$rqa$rqb$rqs" in *[!0-9.]*|'') continue ;; esac
         ss -K -tn dst "$rqd" dport = :443 sport = :"$rqs" >/dev/null 2>&1
         YT_REQ_KILLS=$((YT_REQ_KILLS + 1))
-        log "Play: $rqd — кусок замолчал на середине (${rqa} с без данных, скачано $((rqb / 1024)) КБ) — рву, Play докачает"
+        if [ "$rqt" = yt ]; then
+            log "YouTube: $rqd — видео замолчало посреди ответа (${rqa} с без данных, на пустой ACK ни пакета, скачано $((rqb / 1024)) КБ, стойка малого окна) — рву, плеер перезапросит"
+        else
+            log "Play: $rqd — кусок замолчал на середине (${rqa} с без данных, скачано $((rqb / 1024)) КБ) — рву, Play докачает"
+        fi
     done
     # простаивающие видеосоединения телефона (YT_POKE): по пустому ACK в каждое — одним вызовом vtpoke. Интерфейс —
     # тот, где адрес WAN (в сети с CLAT IPv4 у v4-<WAN>)
