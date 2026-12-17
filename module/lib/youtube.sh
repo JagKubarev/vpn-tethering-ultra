@@ -532,7 +532,7 @@ yt_dead_scan() {
     # пустой ACK телефону — только если есть vtpoke и он не отказал (иначе обрыв простоя, как раньше)
     # (после сбоя — снова в другой сети или через 5 мин: при смене сети интерфейс бывает на миг не тот)
     [ -n "$VTPOKE_BIN" ] && { [ "${YT_POKE_FAIL:-0}" -eq 0 ] || [ "${NET_KEY:--}" != "$YT_POKE_FAIL_NET" ] || [ $((now - YT_POKE_FAIL)) -ge 300 ]; } && pk="${YT_POKE:-0}"
-    out=$($CONNTRACK_BIN -L -p tcp --dport 443 2>/dev/null | awk -v now="$now" -v after="$da" -v sa="$sa" -v hs="$YT_HS_MAX" -v sf="$YT_SEEN_FILE" -v rf="$YT_SEEN_FILE.req" -v rq="$rqe" -v gr="$YT_GRANGES" -v wip="$wip" -v zp="$ZAPRET_PHONE" -v ik="$YT_IDLE_KILL" -v cte="$YT_CT_EST" -v rr="$rrf" -v pk="$pk" -v pm="$YT_POKE_MAX" -v pt="$YT_POKE_NT" -v ps="${YT_PLAY_STALL:-0}" -v ys="${YT_RAMP_STALL:-0}" '
+    out=$($CONNTRACK_BIN -L -p tcp --dport 443 2>/dev/null | awk -v now="$now" -v after="$da" -v sa="$sa" -v hs="$YT_HS_MAX" -v sf="$YT_SEEN_FILE" -v rf="$YT_SEEN_FILE.req" -v rq="$rqe" -v gr="$YT_GRANGES" -v wip="$wip" -v zp="$ZAPRET_PHONE" -v ik="$YT_IDLE_KILL" -v cte="$YT_CT_EST" -v rr="$rrf" -v pk="$pk" -v pm="$YT_POKE_MAX" -v pt="$YT_POKE_NT" -v ps="${YT_PLAY_STALL:-0}" -v ys="${YT_RAMP_STALL:-0}" -v rpk="${YT_RAMP_POKE:-0}" '
         FILENAME == gr { gs[++ng] = $1; ge[ng] = $2; next }
         FILENAME == sf { seen[$1] = $2; rep[$1] = $4; next }
         FILENAME == rf { rbr[$1] = $2; rob0[$1] = $3; rop0[$1] = $4; rtq0[$1] = $5; rlg0[$1] = $6; ldt0[$1] = $7; lpr0[$1] = $8; lpk0[$1] = $9; lpd0[$1] = $10; next }
@@ -656,7 +656,14 @@ yt_dead_scan() {
             # 17.11 на кэше YOTA после 60 с простоя без пакета умерло 3 запроса из 24, с пакетом (15 с) — 0
             # Раздаче (pt — правило notrack стоит) — тот же пакет с адресом WAN и портом после NAT (rdp): стенд 17.11
             # (t41, клиент в netns за NAT): после 15 с простоя умерло 0 из 36 против 15 из 36, после 60 с — 0 против 20
-            if (yt && est && pk > 0 && (src == wip || (pt == 1 && rdp ~ /^[0-9]+$/)) && cte > 300 && $3 > 300 && cte - $3 >= pk && br > 80 * pr && wip != "" && rdst == wip && int(mk / 536870912) % 2 == 0 && (k in nr) && now - ldt < pm && now - lpk >= pk) {
+            # Телефону к стойке малого окна — раньше (YT_RAMP_POKE): по ответу на него YT_RAMP_STALL выше отличает
+            # мёртвое посреди ответа от живого
+            pkx = pk
+            if (yt && est && pk > rpk && rpk > 0 && src == wip) {
+                split(dst, o, "."); n = ((o[1] * 256 + o[2]) * 256 + o[3]) * 256 + o[4]
+                for (j = 1; j <= nrp; j++) if (n >= rps[j] && n <= rpe[j]) { pkx = rpk; break }
+            }
+            if (yt && est && pk > 0 && (src == wip || (pt == 1 && rdp ~ /^[0-9]+$/)) && cte > 300 && $3 > 300 && cte - $3 >= pkx && br > 80 * pr && wip != "" && rdst == wip && int(mk / 536870912) % 2 == 0 && (k in nr) && now - ldt < pm && now - lpk >= pkx) {
                 print "POKE", dst, (src == wip) ? sp : rdp, wip
                 nr[k] = br " " rob " " rop " " rtq " " rlg " " ldt " " pr " " now " " prd
             }
