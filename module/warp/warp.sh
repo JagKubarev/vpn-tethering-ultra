@@ -21,7 +21,9 @@
 # zapret2-android (идея оттуда, реализация своя): POST reg с публичным
 # ключом, PATCH warp_enabled, адреса и ключ пира — из ответа. Параметры
 # AmneziaWG (Jc/Jmin/Jmax, H1–H4, I1 из i1.txt) — как в конфигах, которые
-# годами работают на YOTA.
+# годами работают на YOTA. Jc 9 (было 5): с одним I1 перед рукопожатием 10 пакетов — 17.12 на YOTA с 6 и меньше
+# рукопожатие режется, с 7 проходит; 10 — с запасом на более широкое окно у других операторов
+# (measurements/2026-12-17-awg-junk, 2026-12-17-wiki-geedge; демон и так поднимает до WARP_PRE_PKTS, warp_wg_file).
 # I1 — поддельный QUIC Initial, по его SNI оператор опознаёт весь UDP-поток туннеля.
 # 08.11: с bag.itunes.apple.com YOTA днём резала туннель до 2,4–2,5 Мбит/с (ночью 25);
 # с apteka.ru (как в WARPv1_50/76) — 20–30 Мбит/с на тех же аккаунте и эндпоинте.
@@ -204,7 +206,7 @@ gen_one() {
         echo "Address = $v4/32${v6:+, $v6/128}"
         echo "DNS = 1.1.1.1, 1.0.0.1"
         echo "MTU = 1280"
-        echo "Jc = 5"; echo "Jmin = 100"; echo "Jmax = 200"
+        echo "Jc = 9"; echo "Jmin = 100"; echo "Jmax = 200"
         echo "H1 = 1"; echo "H2 = 2"; echo "H3 = 3"; echo "H4 = 4"
         echo "I1 = $(cat "$MODDIR/warp/i1.txt")"
         echo ""
@@ -260,10 +262,11 @@ case "$1" in
             FILENAME == "-" { i = index($0, "|"); f = substr($0, 1, i - 1); o[++no] = f; d[f] = substr($0, i + 1, 16); next }
             FNR == 1 && /^# vpn_tether: [a-z]/ { v = substr($0, 15); sub(/[^a-z].*/, "", v); src[FILENAME] = v }
             !(FILENAME in ep) && /^Endpoint[ \t]*=/ { v = $0; sub(/^Endpoint[ \t]*=[ \t]*/, "", v); ep[FILENAME] = v }
+            /^PublicKey[ \t]*=[ \t]*bmXOC\+F1FxEMF9dyiK2H5\/1SUtzH0JuVo51h2wPfgyo=/ { cf[FILENAME] = 1 }
             END {
                 for (j = 1; j <= no; j++) {
                     f = o[j]; n = f; sub(/.*\//, "", n); sub(/\.conf$/, "", n)
-                    print n "|" ep[f] "|" (src[f] != "" ? src[f] : "import") "|" d[f]
+                    print n "|" ep[f] "|" (src[f] != "" ? src[f] : "import") "|" d[f] "|" (f in cf ? "cf" : "")
                 }
             }' - "$WARP_DIR"/*.conf ;;
     import)

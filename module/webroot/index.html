@@ -2979,6 +2979,20 @@ function warpState0(s) {
       ? { d: 'red', t: 'AmneziaWG не запустился', s: 'Повтор через минуту. Если так постоянно — отправьте логи (вкладка «Сервис»)' }
       : s.warp_note === 'нет сети'
       ? { d: '', t: 'Ждёт сеть', s: 'Мимо туннеля тоже нет ответа — тот же конфиг через 30 секунд' }
+      // белые списки оператора (warp_nonet_note, WARP_WL_RETRY): конфиги не виноваты — раньше тут было «создайте новый»
+      : s.warp_note === 'белые списки'
+      ? { d: 'amber', t: 'Пауза: белые списки оператора', s: 'Оператор пропускает только разрешённое, WARP не проходит — конфиги тут ни при чём. Пробую снова раз в 5 минут' }
+      // MASQUE: причина от демона (warp_mq_hold/fail) — иначе юзер видел общий текст про конфиги и Endpoint AmneziaWG,
+      // а создание аккаунта (до минуты) — красным «не поднялся» и переключал обратно (лог юзера 13.12)
+      : s.warp_note === 'создаю аккаунт MASQUE'
+      ? { d: 'amber', t: 'Подключается', s: 'Создаю аккаунт Cloudflare для MASQUE — до минуты' }
+      : s.warp_note === 'аккаунт MASQUE не создался'
+      ? { d: 'red', t: 'MASQUE: аккаунт не создался', s: 'Регистрация у Cloudflare не прошла — причина в журнале. Повтор через 5 минут. Если так постоянно — отправьте логи (вкладка «Сервис») или выберите AmneziaWG в «Как подключаться»' }
+      : /^MASQUE: /.test(s.warp_note || '')
+      ? { d: 'red', t: 'MASQUE не запустился', s: 'Причина: ' + s.warp_note.slice(8) + '. Повтор сам. Если так постоянно — отправьте логи (вкладка «Сервис»)' }
+      // круг портов MASQUE пройден (warp_mq_next); «белые списки» и прочие пометки — не сюда
+      : s.warp_note === 'не поднялся' && CUR.WARP_ENGINE === 'masque' && CUR.WARP_STICK !== '1'
+      ? { d: 'red', t: 'MASQUE не поднялся', s: 'Cloudflare не ответил ни на одном порту. Модуль повторит сам. Если так постоянно — попробуйте «MASQUE по TCP (HTTP/2)» или AmneziaWG в «Как подключаться»' }
       : CUR.WARP_STICK === '1'
       ? { d: 'red', t: 'Не поднялся' + c, s: '«Не менять сервер»: пробую его же каждые 30 секунд' }
       : { d: 'red', t: 'Ни один конфиг не поднялся', s: 'Повтор через 5 минут. Если так постоянно — создайте новый или импортируйте конфиг с другим Endpoint' };
@@ -3117,14 +3131,15 @@ async function loadWarp() {
   const main = CUR.WARP_CONF || '', run = ST.warp === 'up' || ST.warp === 'starting' ? ST.warp_conf : '';
   const chain = CUR.WARP_CHAIN || '';
   // свой сервер (не Cloudflare) можно поставить после WARP: к нему — внутри туннеля Cloudflare (lib/warp.sh, WARP_CHAIN)
-  const ownSrv = (ep) => !/^(engage\.cloudflareclient\.com|162\.159\.|188\.114\.)/.test(ep || '');
+  // Cloudflare — по адресу или по ключу пира WARP (5-е поле warp-list: адреса бывают и 8.x, 17.12)
+  const ownSrv = (ep, cf) => cf !== 'cf' && !/^(engage\.cloudflareclient\.com|162\.159\.|188\.114\.)/.test(ep || '');
   const chainTxt = (n) => {
     if (n !== chain) return '';
     if (ST.warp_chain === 'up') return ' · после WARP, выход ' + esc(ST.warp_chain_ip || '?') + (ST.warp_chain_loc ? ' (' + esc(ST.warp_chain_loc) + ')' : '');
     if (ST.warp_chain === 'fail') return ' · после WARP: ' + esc(ST.warp_chain_note || 'не поднялся') + (ST.warp_block === '2' ? ' — пока заблокировано' : ' — пока всё через WARP');
     return ' · после WARP: ждёт WARP';
   };
-  const configRow = ([n, ep, src, dt]) =>
+  const configRow = ([n, ep, src, dt, cf]) =>
     // кнопки — под текстом: на телефоне три в ряд с текстом не помещаются
     '<div class="row col"><div class="head" style="gap:8px"><span class="dot ' + (n === run || (n === chain && ST.warp_chain === 'up') ? 'green' : '') + '"></span>' +
     '<div class="txt"><div class="t">' + esc(n) + (n === main && n !== chain ? '<span class="badge">основной</span>' : '') +
@@ -3136,11 +3151,11 @@ async function loadWarp() {
     '<div class="btn-row fill mt8">' + (n === chain || CUR.WARP_ENGINE === 'masque' ? '' : n === run
       ? '<button class="btn small" data-wre="' + esc(n) + '" aria-label="Переподключить ' + esc(n) + '">Переподключить</button>'
       : '<button class="btn small" data-wmain="' + esc(n) + '" aria-label="Подключить ' + esc(n) + '">Подключить</button>') +
-    (ownSrv(ep) || n === chain ? '<button class="btn small" data-wchain="' + esc(n) + '" aria-label="' + (n === chain ? 'Убрать ' + esc(n) + ' из цепочки' : 'Поставить ' + esc(n) + ' после WARP') + '">' +
+    (ownSrv(ep, cf) || n === chain ? '<button class="btn small" data-wchain="' + esc(n) + '" aria-label="' + (n === chain ? 'Убрать ' + esc(n) + ' из цепочки' : 'Поставить ' + esc(n) + ' после WARP') + '">' +
       (n === chain ? 'Выключить каскад' : 'После WARP') + '</button>' : '') +
     '<button class="btn small" data-wsave="' + esc(n) + '" aria-label="Сохранить ' + esc(n) + ' в Загрузки">Сохранить</button>' +
     '<button class="btn small" data-wdel="' + esc(n) + '" aria-label="Удалить ' + esc(n) + '">Удалить</button></div></div>';
-  const own = (row) => row[0] === chain || ownSrv(row[1]);
+  const own = (row) => row[0] === chain || ownSrv(row[1], row[4]);
   OWN_NAMES = rows.filter(own).map((row) => row[0]); OWN_N = OWN_NAMES.length; renderOwn();
   for (const [id, configs, empty] of [
     ['#warpList', rows.filter(row => !own(row)), 'Конфигов WARP пока нет.'],

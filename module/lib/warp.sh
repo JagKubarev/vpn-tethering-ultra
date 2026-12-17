@@ -63,6 +63,8 @@ WARP_ENSURE_PID=""
 WARP_ENSURE_DONE=0
 WARP_ENSURE_AT=0         # не вышло (нет сети при загрузке) — повтор после этого времени
 WARP_ENSURE_BUSY=0       # 1 = ждём конца подбора: повторы каждые 30 с в журнал не пишем
+WARP_PRE_PKTS=10         # перед рукопожатием с Cloudflare — не меньше стольких пакетов (I + Jc), warp_wg_file
+WARP_CF_PUB='bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo='   # ключ сервера WARP (один на всех): признак Cloudflare
 WARP_TG_SECS=300         # Telegram DC2/DC4 через туннель — проверка раз в 5 мин (warp_tg_dead)
 WARP_TG_TS=0             # последняя такая проверка (0 — на первой проверке сессии)
 WARP_TG_D=0              # последняя проверка: 1 — DC2/DC4 молчат, DC1 отвечает (в журнал — только смена)
@@ -221,15 +223,42 @@ warp_pick() {   # первый конфиг не из «плохих»; нет �
 # $2 — адрес вместо Endpoint конфига (пусто — как в конфиге), $3 — I1 вместо конфига (warp_i1); с ним
 # I2–I5 конфига (AmneziaWG 1.5 шлёт их следом, у импортированных — со своими именами) — не шлём: иначе
 # имя, по которому режут, уходило бы и после смены. У созданных модулем их нет, рукопожатию не нужны
-warp_wg_file() {   # конфиг [адрес] [I1]
-    (umask 077; awk -v ep="$2" -v i1="$3" -v sip="$MODULE_DIR/warp/sip-pair.txt" '/^[ \t]*(#|(Address|DNS|MTU|AllowedIPs|J[1-3]|Itime)[ \t]*=)/ { next }
-        i1 == "sip_pair" && /^[ \t]*\[Interface\]/ { print; while ((getline line < sip) > 0) print line; close(sip); next }
+# $4 = cf — сервер Cloudflare: перед рукопожатием не меньше WARP_PRE_PKTS пакетов (I-пакеты + Jc), не хватает — Jc
+# больше (только в .run.wg, файл конфига как есть). 17.12 YOTA (measurements/2026-12-17-awg-junk): ТСПУ решает по
+# началу UDP-потока — ≤5 пакетов 0/10, 6 — смотря какой I1 (наш 12/12, чужой QUIC 2/4, sip_pair 0/6), ≥7 — 12/12;
+# размер мусора не важен; верх — 126 пакетов (127+ 0/11, jw.sh). Порог 10, а не 7: у Geedge окно распознавания —
+# настройка (SCAN_UDP_PAYLOAD_NUM, measurements/2026-12-17-wiki-geedge), у другого оператора может быть шире.
+# Не прошло первое рукопожатие — порт закрыт насовсем, повтор с тем же мусором не спасёт.
+# Поднятый Jc — в WARP_JC_FIX («4→9») для журнала
+warp_wg_file() {   # конфиг [адрес] [I1] [cf]
+    WARP_JC_FIX=$(umask 077; awk -v ep="$2" -v i1="$3" -v cf="$4" -v need="${WARP_PRE_PKTS:-10}" -v out="$WARP_DIR/.run.wg" \
+        -v sip="$MODULE_DIR/warp/sip-pair.txt" '/^[ \t]*(#|(Address|DNS|MTU|AllowedIPs|J[1-3]|Itime)[ \t]*=)/ { next }
+        i1 == "sip_pair" && /^[ \t]*\[Interface\]/ { L[++n] = $0; ifc = n; while ((getline line < sip) > 0) { L[++n] = line; if (line ~ /^[ \t]*I[1-5][ \t]*=/) ni++ }; close(sip); next }
+        /^[ \t]*\[Interface\]/ { ifc = n + 1 }
         i1 == "sip_pair" && /^[ \t]*I[1-5][ \t]*=/ { next }
-        ep != "" && /^[ \t]*Endpoint[ \t]*=/ { print "Endpoint = " ep; next }
-        i1 != "" && /^[ \t]*I1[ \t]*=/ { print "I1 = " i1; next }
+        ep != "" && /^[ \t]*Endpoint[ \t]*=/ { L[++n] = "Endpoint = " ep; next }
+        i1 != "" && /^[ \t]*I1[ \t]*=/ { L[++n] = "I1 = " i1; ni++; next }
         i1 != "" && /^[ \t]*I[2-5][ \t]*=/ { next }
-        { print }
-        /^[ \t]*\[Peer\]/ { print "AllowedIPs = 0.0.0.0/0, ::/0" }' "$1" > "$WARP_DIR/.run.wg")
+        /^[ \t]*I[1-5][ \t]*=/ { ni++ }
+        /^[ \t]*Jc[ \t]*=/ { v = $0; sub(/^[^=]*=[ \t]*/, "", v); jc = v + 0; jl = n + 1 }
+        /^[ \t]*Jmin[ \t]*=/ { jnl = n + 1 }
+        /^[ \t]*Jmax[ \t]*=/ { v = $0; sub(/^[^=]*=[ \t]*/, "", v); jx = v + 0; jxl = n + 1 }
+        { L[++n] = $0 }
+        /^[ \t]*\[Peer\]/ { L[++n] = "AllowedIPs = 0.0.0.0/0, ::/0" }
+        END {
+            add = ""
+            if (cf == "cf" && ni + jc < need) {
+                print (jl ? jc : "нет") "→" (need - ni)
+                if (jl) L[jl] = "Jc = " (need - ni); else add = "Jc = " (need - ni)
+                # мусор без размера (нет Jmin/Jmax или Jmax < 10) — 100–200, как у генератора
+                if (jx < 10) {
+                    if (jnl) L[jnl] = "Jmin = 100"; else add = add "\nJmin = 100"
+                    if (jxl) L[jxl] = "Jmax = 200"; else add = add "\nJmax = 200"
+                    sub(/^\n/, "", add)
+                }
+            }
+            for (i = 1; i <= n; i++) { print L[i] > out; if (i == ifc && add != "") print add > out }
+        }' "$1")
 }
 
 # WARP_I1: I1 конфигов Cloudflare — поддельный QUIC Initial (или DNS-запрос, «dns_имя»: имени сайта для
@@ -361,7 +390,7 @@ warp_ep_next() {   # следующий адрес из очереди в тун
     set -- $WARP_EP_Q
     [ $# -gt 0 ] || return 1
     e="$1"; shift; WARP_EP_Q="$*"
-    warp_wg_file "$WARP_DIR/$WARP_CUR.conf" "$e" "$(warp_i1)"
+    warp_wg_file "$WARP_DIR/$WARP_CUR.conf" "$e" "$(warp_i1)" cf
     "$AWG_BIN" setconf "$WARP_IF" "$WARP_DIR/.run.wg" >> "$WARP_RUN.log" 2>&1
     rm -f "$WARP_DIR/.run.wg"
     WARP_HS=0
@@ -400,7 +429,10 @@ warp_start() {   # имя конфига
     # «ответил кто-то по дороге»); свой сервер так не скажет — ему любой ответ.
     # Cloudflare — и подбор адреса (warp_ep_step); свой сервер не трогаем.
     WARP_CF=0; WARP_EP0=""
+    # или по ключу пира: он один на весь WARP, а адреса бывают и другие (17.12 конфиг юзера на 8.39.214.8:891 шёл
+    # как свой сервер — без своего I1, Jc и перебора адресов)
     grep -qE '^[[:space:]]*Endpoint[[:space:]]*=[[:space:]]*(engage\.cloudflareclient\.com|162\.159\.|188\.114\.)' "$f" && WARP_CF=1
+    sed -n 's/^[[:space:]]*PublicKey[[:space:]]*=[[:space:]]*//p' "$f" | tr -d ' \r' | grep -qxF "$WARP_CF_PUB" && WARP_CF=1
     if [ "$WARP_CF" = 1 ]; then
         # Endpoint WARP — адресом: awg резолвит имя сам, и без DNS «Configuration
         # parsing error» записывал исправный конфиг в «плохие» (27.10 09:52)
@@ -409,7 +441,7 @@ warp_start() {   # имя конфига
         ep1=$(warp_ep_list | head -1)
     fi
     warp_i1_fresh
-    warp_wg_file "$f" "$ep1" "$(warp_i1)"
+    warp_wg_file "$f" "$ep1" "$(warp_i1)" $([ "$WARP_CF" = 1 ] && echo cf)
     "$AWG_BIN" setconf "$WARP_IF" "$WARP_DIR/.run.wg" >> "$WARP_RUN.log" 2>&1; rc=$?
     rm -f "$WARP_DIR/.run.wg"
     if [ $rc != 0 ]; then
@@ -437,8 +469,9 @@ warp_start() {   # имя конфига
     $ip -6 rule add oif $WARP_IF lookup $WARP_TABLE pref $WARP_PREF 2>/dev/null
     WARP_CUR="$n"; WARP_STATE=starting; WARP_TS=$(date +%s); WARP_CHECK_TS=0; WARP_FAILS=0; WARP_NETCHG=0; WARP_TG_TS=0; WARP_TG_D=0; WARP_BUSY_TS=0; WARP_BUSY_OVER=0
     log "WARP: запускаю $n ($(sed -n 's/^[[:space:]]*Endpoint[[:space:]]*=[[:space:]]*//p' "$f" | head -1))$(
-        if [ -n "$(warp_i1)" ]; then echo ", I1 $(warp_i1_label "$WARP_I1")${WARP_I1_RUN:+ (свежий)}"
-        elif [ "$WARP_CF" = 1 ] && [ -n "$WARP_I1" ]; then echo ", I1 как в конфиге: нет годного I1 «$WARP_I1» (ни своего, ни готового)"; fi)"
+        if [ -n "$(warp_i1)" ]; then printf '%s' ", I1 $(warp_i1_label "$WARP_I1")${WARP_I1_RUN:+ (свежий)}"
+        elif [ "$WARP_CF" = 1 ] && [ -n "$WARP_I1" ]; then printf '%s' ", I1 как в конфиге: нет годного I1 «$WARP_I1» (ни своего, ни готового)"; fi
+        [ -n "$WARP_JC_FIX" ] && printf '%s' ", Jc $WARP_JC_FIX: меньше $WARP_PRE_PKTS пакетов перед рукопожатием ТСПУ ловит")"
     WARP_HS=0; WARP_EP_TRIED=""; WARP_EP_SILENT=""; WARP_EP_Q=""; WARP_RU_EP=""; WARP_RU_TRY=0
     if [ "$WARP_CF" = 1 ]; then
         WARP_EP_Q=$(warp_ep_list | awk 'NR > 1' | tr '\n' ' ')
