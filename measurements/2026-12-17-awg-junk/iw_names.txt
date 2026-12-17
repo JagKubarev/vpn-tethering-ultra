@@ -1,0 +1,28 @@
+=== начало 17.12 17:34:29, YOTA, 162.159.192.1:4500, Jc 6, I1 свежий на попытку; Мбит/с
+17:34:38|apteka.ru|рукопожатие 0.4 с|HEL warp=on|10/10 85мс|cf 0|ovh 17
+17:34:47|samsungsds.com|рукопожатие 0.4 с|HEL warp=on|10/10 86мс|cf 0|ovh 17
+17:34:56|nist.gov|рукопожатие 0.4 с|HEL warp=on|10/10 92мс|cf 0|ovh 18
+17:35:05|vimeo.com|рукопожатие 0.4 с|HEL warp=on|10/10 82мс|cf 0|ovh 24
+17:35:13|iana.org|рукопожатие 0.4 с|HEL warp=on|10/10 153мс|cf 0|ovh 23
+17:35:25|bag.itunes.apple.com|рукопожатие 0.4 с|HEL warp=on|10/10 86мс|cf 0|ovh 2
+17:35:34|apteka.ru|рукопожатие 0.4 с|HEL warp=on|10/10 86мс|cf 0|ovh 19
+17:35:45|samsungsds.com|рукопожатие 0.4 с|HEL warp=on|10/10 89мс|cf 0|ovh 13
+17:35:54|nist.gov|рукопожатие 0.4 с|HEL warp=on|10/10 90мс|cf 0|ovh 16
+17:36:03|vimeo.com|рукопожатие 0.4 с|HEL warp=on|10/10 88мс|cf 0|ovh 23
+17:36:11|iana.org|рукопожатие 0.6 с|HEL warp=on|10/10 82мс|cf 0|ovh 23
+17:36:23|bag.itunes.apple.com|рукопожатие 0.4 с|HEL warp=on|10/10 88мс|cf 0|ovh 2
+17:36:36|apteka.ru|рукопожатие 0.4 с|HEL warp=on|10/10 97мс|cf 0|ovh 5
+17:36:47|samsungsds.com|рукопожатие 0.4 с|HEL warp=on|10/10 89мс|cf 0|ovh 12
+17:36:57|nist.gov|рукопожатие 0.4 с|HEL warp=on|10/10 89мс|cf 0|ovh 15
+17:37:08|vimeo.com|рукопожатие 0.4 с|HEL warp=on|10/10 86мс|cf 0|ovh 12
+17:37:19|iana.org|рукопожатие 0.4 с|HEL warp=on|10/10 84мс|cf 0|ovh 14
+17:37:31|bag.itunes.apple.com|рукопожатие 0.4 с|HEL warp=on|10/10 84мс|cf 0|ovh 2
+17:37:41|apteka.ru|рукопожатие 0.4 с|HEL warp=on|10/10 95мс|cf 0|ovh 15
+17:37:50|samsungsds.com|рукопожатие 0.4 с|HEL warp=on|10/10 84мс|cf 0|ovh 18
+17:38:01|nist.gov|рукопожатие 0.4 с|HEL warp=on|10/10 89мс|cf 0|ovh 13
+17:38:11|vimeo.com|рукопожатие 0.4 с|HEL warp=on|10/10 97мс|cf 0|ovh 14
+17:38:21|iana.org|рукопожатие 0.4 с|HEL warp=on|10/10 95мс|cf 0|ovh 16
+17:38:33|bag.itunes.apple.com|рукопожатие 0.4 с|HEL warp=on|10/10 93мс|cf 0|ovh 2
+=== конец 17:38:34
+
+[exited with code 0]

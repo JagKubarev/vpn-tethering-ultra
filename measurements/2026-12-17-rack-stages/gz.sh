@@ -5,10 +5,10 @@
 # вне очереди, fd30 — подделка впереди + 30 кусков. Запрос — /generate_204 с именем googlevideo.com на адрес стойки.
 [ "$(id -u)" = 0 ] || exit 1
 M=/data/adb/modules/vpn-to-hotspot-usb
-D=/data/local/tmp/gz1; O=$D/gz.txt; mkdir -p $D
+D=${D:-/data/local/tmp/gz1}; O=$D/gz.txt; mkdir -p $D
 W=$(grep '^wan=' $M/status | cut -d= -f2)
 CA=/apex/com.android.conscrypt/cacerts
-Q=211; G=3980; VG=$M/bin/vtgid-arm64; NQ=$M/bin/nfqws2-arm64
+Q=${Q:-211}; G=3980; VG=$M/bin/vtgid-arm64; NQ=$M/bin/nfqws2-arm64
 N=${N:-4}; H=${H:-rr1---sn-5go7yner.googlevideo.com}
 RACKS=${RACKS:-"173.194.151.69 173.194.160.163 173.194.160.161 173.194.164.210 173.194.164.245 173.194.6.133 74.125.104.199 74.125.104.232 74.125.108.101 74.125.110.138 74.125.110.166 74.125.111.117 74.125.111.131 74.125.154.197 74.125.99.101"}
 CB="-m connbytes --connbytes-dir=original --connbytes-mode=packets --connbytes 1:40"
@@ -47,6 +47,15 @@ vargs() {
         s1) echo "$HEAD $T --lua-desync=multisplit:pos=1" ;;
         s2) echo "$HEAD $T --lua-desync=multisplit:pos=2" ;;
         f0s1) echo "$HEAD $T --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=1" ;;
+        gv) echo "$HEAD $T --lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=rr1---sn-5go7yner.gvt1.com:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld" ;;
+        gg) echo "$HEAD $T --lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.google.com:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld" ;;
+        gs) echo "$HEAD $T --lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.gstatic.com:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld" ;;
+        g5) echo "$HEAD $T --lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=5ka.ru:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld" ;;
+        nof) echo "$HEAD $T --lua-desync=multisplit:pos=midsld" ;;
+        http) echo "$HEAD $T --lua-desync=fake:blob=fake_default_http:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld" ;;
+        quic) echo "$HEAD $T --lua-desync=fake:blob=quic_google:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld" ;;
+        stun) echo "$HEAD $T --lua-desync=fake:blob=stun_fake:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld" ;;
+        rnd) echo "$HEAD $T --lua-desync=fake:blob=0x5f635932f4d5b8fec47a3716dc92d2c47dd50bd8efa5eee1d146fedc997c5a4d6c0c55b19a3d476e1304b7f63a69d89e4b70ab3ad7d25b8ebdf29418fcbce3ae:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld" ;;
         fd30) echo "$HEAD $T --lua-desync=fake:blob=tls_max:repeats=1:tcp_ts=-10000:fool=fool_nots --lua-desync=multidisorder:pos=$P30" ;;
     esac
 }

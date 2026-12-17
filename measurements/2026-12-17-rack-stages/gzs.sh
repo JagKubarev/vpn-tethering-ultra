@@ -1,0 +1,99 @@
+#!/system/bin/sh
+# Стенд 17.12 вечер (копия gz.sh): synack с плохой суммой / TTL 7 к молчащим стойкам без малого окна. v6n — v6 без synack, v6 — как модуль (обычный synack), v6b — synack:badsum, v6t — synack TTL 7 (до ТСПУ, не до сервера).
+# (дальше — шапка gz.sh)
+# если ClientHello порезан на 30 кусков вне очереди (без подделок). Свой nfqws2 на очереди 211, gid 3980, бит 0x08000000
+# (его демон не считает ни мёртвым фронтом, ни стойкой). Варианты: z — без обхода, v6 — как модуль без окна, d30 — 30 кусков
+# вне очереди, fd30 — подделка впереди + 30 кусков. Запрос — /generate_204 с именем googlevideo.com на адрес стойки.
+[ "$(id -u)" = 0 ] || exit 1
+M=/data/adb/modules/vpn-to-hotspot-usb
+D=${D:-/data/local/tmp/gz1}; O=$D/gz.txt; mkdir -p $D
+W=$(grep '^wan=' $M/status | cut -d= -f2)
+CA=/apex/com.android.conscrypt/cacerts
+Q=${Q:-211}; G=3980; VG=$M/bin/vtgid-arm64; NQ=$M/bin/nfqws2-arm64
+N=${N:-4}; H=${H:-rr1---sn-5go7yner.googlevideo.com}
+RACKS=${RACKS:-"173.194.151.69 173.194.160.163 173.194.160.161 173.194.164.210 173.194.164.245 173.194.6.133 74.125.104.199 74.125.104.232 74.125.108.101 74.125.110.138 74.125.110.166 74.125.111.117 74.125.111.131 74.125.154.197 74.125.99.101"}
+CB="-m connbytes --connbytes-dir=original --connbytes-mode=packets --connbytes 1:40"
+MK="-o $W -m owner --uid-owner 0 --gid-owner $G -j CONNMARK --set-xmark 0x08000000/0x08000000"
+NFQ="-o $W -m connmark --mark 0x08000000/0x08000000 -m owner --gid-owner $G -p tcp --dport 443 $CB -m mark ! --mark 0x40000000/0x40000000 -j NFQUEUE --queue-num $Q --queue-bypass"
+IN="-i $W -m connmark --mark 0x08000000/0x08000000 -p tcp --sport 443 -m connbytes --connbytes-dir=reply --connbytes-mode=packets --connbytes 1:3 -j NFQUEUE --queue-num $Q --queue-bypass"
+RT="-m owner --gid-owner $G -j RETURN"
+NP=""
+clean() {
+    [ -n "$NP" ] && kill $NP 2>/dev/null
+    iptables -w 2 -t mangle -D POSTROUTING $NFQ 2>/dev/null; iptables -w 2 -t mangle -D PREROUTING $IN 2>/dev/null
+    iptables -w 2 -t mangle -D VPN_ZAPRET $RT 2>/dev/null
+    iptables -w 2 -t mangle -D OUTPUT $MK 2>/dev/null
+    iptables -w 2 -t nat -D OUTPUT -m owner --uid-owner 0 --gid-owner $G -p tcp -j RETURN 2>/dev/null
+}
+trap clean EXIT; trap 'exit 1' INT TERM HUP
+: > $O
+grep -q "^ *$Q " /proc/net/netfilter/nfnetlink_queue && { echo "очередь $Q занята" >> $O; exit 1; }
+iptables -w 2 -t nat -I OUTPUT 1 -m owner --uid-owner 0 --gid-owner $G -p tcp -j RETURN
+iptables -w 2 -t mangle -I OUTPUT 1 $MK
+iptables -w 2 -t mangle -I VPN_ZAPRET 1 $RT
+iptables -w 2 -t mangle -I POSTROUTING 1 $NFQ
+iptables -w 2 -t mangle -I PREROUTING 1 $IN
+FS=$(sh $M/service.sh --get ZAPRET2_FAKE_SNI 2>/dev/null)
+FULL=$( ( ZAPRET2_DIR="$M/zapret2"; ZAPRET2_FAKE_SNI=$FS; . $M/lib/zapret.sh; zapret2_scan_args vt_soft_crck_v6 "$Q" ) )
+[ -n "$FULL" ] || { echo "нет аргументов" >> $O; exit 1; }
+HEAD=${FULL%%--filter-tcp*}
+T="--filter-tcp=443 --filter-l7=tls --payload=tls_client_hello"
+P30=$(seq -s, 1 29)
+VARS=${VARS:-"z v6 d30 fd30"}
+vargs() {
+    case "$1" in
+        z) echo "$HEAD $T --lua-desync=pass" ;;
+        v6) echo "$FULL" ;;
+        d30) echo "$HEAD $T --lua-desync=multidisorder:pos=$P30" ;;
+        s1) echo "$HEAD $T --lua-desync=multisplit:pos=1" ;;
+        s2) echo "$HEAD $T --lua-desync=multisplit:pos=2" ;;
+        f0s1) echo "$HEAD $T --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=1" ;;
+        gv) echo "$HEAD $T --lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=rr1---sn-5go7yner.gvt1.com:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld" ;;
+        gg) echo "$HEAD $T --lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.google.com:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld" ;;
+        gs) echo "$HEAD $T --lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.gstatic.com:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld" ;;
+        g5) echo "$HEAD $T --lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=5ka.ru:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld" ;;
+        nof) echo "$HEAD $T --lua-desync=multisplit:pos=midsld" ;;
+        http) echo "$HEAD $T --lua-desync=fake:blob=fake_default_http:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld" ;;
+        quic) echo "$HEAD $T --lua-desync=fake:blob=quic_google:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld" ;;
+        stun) echo "$HEAD $T --lua-desync=fake:blob=stun_fake:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld" ;;
+        rnd) echo "$HEAD $T --lua-desync=fake:blob=0x5f635932f4d5b8fec47a3716dc92d2c47dd50bd8efa5eee1d146fedc997c5a4d6c0c55b19a3d476e1304b7f63a69d89e4b70ab3ad7d25b8ebdf29418fcbce3ae:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld" ;;
+        v6n) echo "$FULL" | sed "s/ --new --filter-tcp=443 --payload=empty --lua-desync=synack:repeats=2//" ;;
+        v6b) echo "$FULL" | sed "s/synack:repeats=2/synack:badsum:repeats=2/" ;;
+        v6t) echo "$FULL" | sed "s/synack:repeats=2/synack:ip_ttl=7:repeats=2/" ;;
+        fd30) echo "$HEAD $T --lua-desync=fake:blob=tls_max:repeats=1:tcp_ts=-10000:fool=fool_nots --lua-desync=multidisorder:pos=$P30" ;;
+    esac
+}
+echo "wan=$W vars=$VARS host=$H" >> $O
+for v in $VARS; do echo "$v: $(vargs $v | sed 's/.*vpn-tether.lua //' | cut -c1-400)" >> $O; done
+up() {
+    set -f; $NQ $1 > $D/nq.log 2>&1 & NP=$!; set +f
+    w=0; while [ $w -lt 30 ] && kill -0 $NP 2>/dev/null && ! grep -q copy_packet $D/nq.log; do sleep 0.1; w=$((w + 1)); done
+    kill -0 $NP 2>/dev/null
+}
+down() { kill $NP 2>/dev/null; wait $NP 2>/dev/null; NP=""; }
+one() {   # адрес
+    $VG $G -c "curl -s -o /dev/null -m 6 --interface $W --capath $CA --resolve $H:443:$1 -w '%{http_code} %{time_connect} %{time_appconnect} %{time_starttransfer} %{local_port}' https://$H/generate_204; echo \" \$?\"" 2>/dev/null | tr -d '\n'
+}
+pass() {   # вариант круг
+    up "$(vargs $1)" || { echo "$(date +%T) $2 $1 nfqws2 не встал: $(head -c 300 $D/nq.log)" >> $O; down; return; }
+    q0=$(awk -v q=$Q '$1 == q { print $8 }' /proc/net/netfilter/nfnetlink_queue)
+    n=0; pids=""
+    for ip in $RACKS; do n=$((n + 1)); one $ip > $D/r.$n & pids="$pids $!"; done
+    wait $pids
+    q1=$(awk -v q=$Q '$1 == q { print $8 }' /proc/net/netfilter/nfnetlink_queue)
+    echo "$(date +%T) $2 $1 очередь: пакетов $((q1 - q0))" >> $O
+    n=0
+    for ip in $RACKS; do n=$((n + 1)); echo "R $2 $1 $ip $(cat $D/r.$n)" >> $O; done
+    down
+    sleep 3
+}
+tcpdump -i $W -n -s 96 -U -w $D/gz.pcap "tcp port 443 and ($(echo $RACKS | sed 's/ / or host /g; s/^/host /'))" 2>/dev/null & TPD=$!
+RV=""; for v in $VARS; do RV="$v $RV"; done
+k=1
+while [ $k -le $N ]; do
+    if [ $((k % 2)) -eq 1 ]; then L=$VARS; else L=$RV; fi
+    for v in $L; do pass $v $k; done
+    k=$((k + 1))
+done
+kill $TPD 2>/dev/null
+echo "готово $(date +%T)" >> $O
