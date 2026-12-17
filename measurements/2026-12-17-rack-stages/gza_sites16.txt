@@ -1,0 +1,270 @@
+wan=rmnet_data2 vars=z hx16_1 hk16 v6c host=rutracker.org
+z:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=pass
+hx16_1:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=0x16:badsum:repeats=1
+hk16:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=0x16:tcp_ack=-66000:tcp_ts_up:repeats=5:fool=fool_nots
+v6c: --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com,gvt1.com,googleusercontent.com --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=80,443 --filter-l7=http,tls --payload=tls_client_hello --lua-desync=fake:blob=stun_fake:repeats=2:tcp_ts=-10000:fool=fool_nots --lua-des
+21:28:15 1 z очередь: пакетов 7
+R rutracker.org 1 z 172.67.182.196 000 0.122871 0.000000 0.000000 40808 35
+21:28:18 1 hx16_1 очередь: пакетов 7
+R rutracker.org 1 hx16_1 172.67.182.196 000 0.099148 0.000000 0.000000 40812 35
+21:28:27 1 hk16 очередь: пакетов 5
+R rutracker.org 1 hk16 172.67.182.196 000 0.000000 0.000000 0.000000 0 28
+21:28:36 1 v6c очередь: пакетов 5
+R rutracker.org 1 v6c 172.67.182.196 000 0.000000 0.000000 0.000000 0 28
+21:28:46 2 v6c очередь: пакетов 5
+R rutracker.org 2 v6c 172.67.182.196 000 0.000000 0.000000 0.000000 0 28
+21:28:55 2 hk16 очередь: пакетов 5
+R rutracker.org 2 hk16 172.67.182.196 000 0.000000 0.000000 0.000000 0 28
+21:28:58 2 hx16_1 очередь: пакетов 7
+R rutracker.org 2 hx16_1 172.67.182.196 000 0.100305 0.000000 0.000000 56772 35
+21:29:02 2 z очередь: пакетов 7
+R rutracker.org 2 z 172.67.182.196 000 0.115888 0.000000 0.000000 56786 35
+21:29:05 3 z очередь: пакетов 7
+R rutracker.org 3 z 172.67.182.196 000 0.160393 0.000000 0.000000 50134 35
+21:29:09 3 hx16_1 очередь: пакетов 7
+R rutracker.org 3 hx16_1 172.67.182.196 000 0.097498 0.000000 0.000000 50144 35
+21:29:12 3 hk16 очередь: пакетов 7
+R rutracker.org 3 hk16 172.67.182.196 000 0.095834 0.000000 0.000000 50152 35
+21:29:16 3 v6c очередь: пакетов 16
+R rutracker.org 3 v6c 172.67.182.196 403 0.175981 0.869256 1.036004 42246 0
+готово 21:29:19
+wan=rmnet_data2 vars=z hx16_1 hk16 v6c host=www.facebook.com
+z:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=pass
+hx16_1:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=0x16:badsum:repeats=1
+hk16:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=0x16:tcp_ack=-66000:tcp_ts_up:repeats=5:fool=fool_nots
+v6c: --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com,gvt1.com,googleusercontent.com --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=80,443 --filter-l7=http,tls --payload=tls_client_hello --lua-desync=fake:blob=stun_fake:repeats=2:tcp_ts=-10000:fool=fool_nots --lua-des
+21:29:22 1 z очередь: пакетов 7
+R www.facebook.com 1 z 57.144.74.1 000 0.183946 0.000000 0.000000 37388 35
+21:29:25 1 hx16_1 очередь: пакетов 7
+R www.facebook.com 1 hx16_1 57.144.74.1 000 0.189020 0.000000 0.000000 35778 35
+21:29:29 1 hk16 очередь: пакетов 7
+R www.facebook.com 1 hk16 57.144.74.1 000 0.190233 0.000000 0.000000 35792 35
+21:29:32 1 v6c очередь: пакетов 15
+R www.facebook.com 1 v6c 57.144.74.1 302 0.211057 0.439724 0.672068 35806 0
+21:29:36 2 v6c очередь: пакетов 15
+R www.facebook.com 2 v6c 57.144.74.1 302 0.179950 0.386949 0.621650 59834 0
+21:29:40 2 hk16 очередь: пакетов 7
+R www.facebook.com 2 hk16 57.144.74.1 000 0.182991 0.000000 0.000000 59838 35
+21:29:43 2 hx16_1 очередь: пакетов 7
+R www.facebook.com 2 hx16_1 57.144.74.1 000 0.196507 0.000000 0.000000 42514 35
+21:29:47 2 z очередь: пакетов 7
+R www.facebook.com 2 z 57.144.74.1 000 0.192297 0.000000 0.000000 42518 35
+21:29:50 3 z очередь: пакетов 7
+R www.facebook.com 3 z 57.144.74.1 000 0.189312 0.000000 0.000000 42524 35
+21:29:54 3 hx16_1 очередь: пакетов 7
+R www.facebook.com 3 hx16_1 57.144.74.1 000 0.205891 0.000000 0.000000 53814 35
+21:29:57 3 hk16 очередь: пакетов 7
+R www.facebook.com 3 hk16 57.144.74.1 000 0.196551 0.000000 0.000000 53820 35
+21:30:01 3 v6c очередь: пакетов 15
+R www.facebook.com 3 v6c 57.144.74.1 302 0.194798 0.412993 0.640903 53832 0
+готово 21:30:04
+wan=rmnet_data2 vars=z hx16_1 hk16 v6c host=discord.com
+z:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=pass
+hx16_1:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=0x16:badsum:repeats=1
+hk16:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=0x16:tcp_ack=-66000:tcp_ts_up:repeats=5:fool=fool_nots
+v6c: --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com,gvt1.com,googleusercontent.com --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=80,443 --filter-l7=http,tls --payload=tls_client_hello --lua-desync=fake:blob=stun_fake:repeats=2:tcp_ts=-10000:fool=fool_nots --lua-des
+21:30:12 1 z очередь: пакетов 10
+R discord.com 1 z 162.159.137.232 000 0.000000 0.000000 0.000000 48354 28
+21:30:15 1 hx16_1 очередь: пакетов 34
+R discord.com 1 hx16_1 162.159.137.232 404 0.091948 0.208688 0.461654 35164 0
+21:30:19 1 hk16 очередь: пакетов 33
+R discord.com 1 hk16 162.159.137.232 404 0.122892 0.247965 0.534616 35168 0
+21:30:23 1 v6c очередь: пакетов 32
+R discord.com 1 v6c 162.159.137.232 404 0.096861 0.200534 0.460438 52942 0
+21:30:27 2 v6c очередь: пакетов 32
+R discord.com 2 v6c 162.159.137.232 404 0.077699 0.184582 0.461767 52956 0
+21:30:31 2 hk16 очередь: пакетов 38
+R discord.com 2 hk16 162.159.137.232 404 0.086926 0.180351 0.461143 52964 0
+21:30:35 2 hx16_1 очередь: пакетов 37
+R discord.com 2 hx16_1 162.159.137.232 404 0.073122 0.169360 0.426434 55466 0
+21:30:44 2 z очередь: пакетов 10
+R discord.com 2 z 162.159.137.232 000 0.000000 0.000000 0.000000 55474 28
+21:30:53 3 z очередь: пакетов 10
+R discord.com 3 z 162.159.137.232 000 0.000000 0.000000 0.000000 57166 28
+21:30:57 3 hx16_1 очередь: пакетов 33
+R discord.com 3 hx16_1 162.159.137.232 404 0.079410 0.199626 0.467338 59510 0
+21:31:00 3 hk16 очередь: пакетов 33
+R discord.com 3 hk16 162.159.137.232 404 0.076660 0.170651 0.451905 59520 0
+21:31:04 3 v6c очередь: пакетов 32
+R discord.com 3 v6c 162.159.137.232 404 0.075911 0.180927 0.459984 46940 0
+готово 21:31:07
+wan=rmnet_data2 vars=z hx16_1 hk16 v6c host=www.linkedin.com
+z:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=pass
+hx16_1:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=0x16:badsum:repeats=1
+hk16:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=0x16:tcp_ack=-66000:tcp_ts_up:repeats=5:fool=fool_nots
+v6c: --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com,gvt1.com,googleusercontent.com --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=80,443 --filter-l7=http,tls --payload=tls_client_hello --lua-desync=fake:blob=stun_fake:repeats=2:tcp_ts=-10000:fool=fool_nots --lua-des
+21:31:09 1 z очередь: пакетов 7
+R www.linkedin.com 1 z 172.64.146.215 000 0.089536 0.000000 0.000000 45444 35
+21:31:13 1 hx16_1 очередь: пакетов 7
+R www.linkedin.com 1 hx16_1 172.64.146.215 000 0.095709 0.000000 0.000000 41890 35
+21:31:16 1 hk16 очередь: пакетов 7
+R www.linkedin.com 1 hk16 172.64.146.215 000 0.080020 0.000000 0.000000 41894 35
+21:31:20 1 v6c очередь: пакетов 31
+R www.linkedin.com 1 v6c 172.64.146.215 404 0.086905 0.187007 0.445522 41906 0
+21:31:25 2 v6c очередь: пакетов 31
+R www.linkedin.com 2 v6c 172.64.146.215 404 0.101755 0.216117 0.766963 36964 0
+21:31:28 2 hk16 очередь: пакетов 7
+R www.linkedin.com 2 hk16 172.64.146.215 000 0.099298 0.000000 0.000000 36970 35
+21:31:31 2 hx16_1 очередь: пакетов 7
+R www.linkedin.com 2 hx16_1 172.64.146.215 000 0.077161 0.000000 0.000000 36978 35
+21:31:35 2 z очередь: пакетов 7
+R www.linkedin.com 2 z 172.64.146.215 000 0.103461 0.000000 0.000000 58710 35
+21:31:38 3 z очередь: пакетов 7
+R www.linkedin.com 3 z 172.64.146.215 000 0.085175 0.000000 0.000000 58718 35
+21:31:41 3 hx16_1 очередь: пакетов 7
+R www.linkedin.com 3 hx16_1 172.64.146.215 000 0.094590 0.000000 0.000000 58722 35
+21:31:45 3 hk16 очередь: пакетов 7
+R www.linkedin.com 3 hk16 172.64.146.215 000 0.076988 0.000000 0.000000 51196 35
+21:31:49 3 v6c очередь: пакетов 31
+R www.linkedin.com 3 v6c 172.64.146.215 404 0.095526 0.205197 0.508535 51210 0
+готово 21:31:52
+wan=rmnet_data2 vars=z hx16_1 hk16 v6c host=www.instagram.com
+z:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=pass
+hx16_1:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=0x16:badsum:repeats=1
+hk16:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=0x16:tcp_ack=-66000:tcp_ts_up:repeats=5:fool=fool_nots
+v6c: --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com,gvt1.com,googleusercontent.com --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=80,443 --filter-l7=http,tls --payload=tls_client_hello --lua-desync=fake:blob=stun_fake:repeats=2:tcp_ts=-10000:fool=fool_nots --lua-des
+21:31:54 1 z очередь: пакетов 7
+R www.instagram.com 1 z 57.144.74.34 000 0.203610 0.000000 0.000000 47752 35
+21:31:58 1 hx16_1 очередь: пакетов 7
+R www.instagram.com 1 hx16_1 57.144.74.34 000 0.212341 0.000000 0.000000 47764 35
+21:32:01 1 hk16 очередь: пакетов 7
+R www.instagram.com 1 hk16 57.144.74.34 000 0.205210 0.000000 0.000000 47772 35
+21:32:06 1 v6c очередь: пакетов 31
+R www.instagram.com 1 v6c 57.144.74.34 200 0.194597 0.409457 0.736841 57456 0
+21:32:11 2 v6c очередь: пакетов 31
+R www.instagram.com 2 v6c 57.144.74.34 200 0.190010 0.415845 0.728858 57466 0
+21:32:15 2 hk16 очередь: пакетов 7
+R www.instagram.com 2 hk16 57.144.74.34 000 0.202544 0.000000 0.000000 43610 35
+21:32:18 2 hx16_1 очередь: пакетов 7
+R www.instagram.com 2 hx16_1 57.144.74.34 000 0.203631 0.000000 0.000000 43626 35
+21:32:22 2 z очередь: пакетов 7
+R www.instagram.com 2 z 57.144.74.34 000 0.231011 0.000000 0.000000 43636 35
+21:32:25 3 z очередь: пакетов 7
+R www.instagram.com 3 z 57.144.74.34 000 0.188078 0.000000 0.000000 57820 35
+21:32:29 3 hx16_1 очередь: пакетов 7
+R www.instagram.com 3 hx16_1 57.144.74.34 000 0.197853 0.000000 0.000000 57826 35
+21:32:32 3 hk16 очередь: пакетов 7
+R www.instagram.com 3 hk16 57.144.74.34 000 0.183885 0.000000 0.000000 57842 35
+21:32:37 3 v6c очередь: пакетов 31
+R www.instagram.com 3 v6c 57.144.74.34 200 0.194903 0.426984 0.699808 40900 0
+готово 21:32:40
+wan=rmnet_data2 vars=z hx16_1 hk16 v6c host=www.youtube.com
+z:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=pass
+hx16_1:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=0x16:badsum:repeats=1
+hk16:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=0x16:tcp_ack=-66000:tcp_ts_up:repeats=5:fool=fool_nots
+v6c: --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com,gvt1.com,googleusercontent.com --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=80,443 --filter-l7=http,tls --payload=tls_client_hello --lua-desync=fake:blob=stun_fake:repeats=2:tcp_ts=-10000:fool=fool_nots --lua-des
+21:32:48 1 z очередь: пакетов 10
+R www.youtube.com 1 z 142.251.153.4 000 0.000000 0.000000 0.000000 49432 28
+21:32:52 1 hx16_1 очередь: пакетов 14
+R www.youtube.com 1 hx16_1 142.251.153.4 204 0.113153 0.298193 0.384759 57894 0
+21:32:55 1 hk16 очередь: пакетов 14
+R www.youtube.com 1 hk16 142.251.153.4 204 0.092237 0.203591 0.302039 53954 0
+21:32:59 1 v6c очередь: пакетов 14
+R www.youtube.com 1 v6c 142.251.153.4 204 0.103492 0.231440 0.331011 53968 0
+21:33:02 2 v6c очередь: пакетов 14
+R www.youtube.com 2 v6c 142.251.153.4 204 0.096582 0.205135 0.297735 53970 0
+21:33:06 2 hk16 очередь: пакетов 14
+R www.youtube.com 2 hk16 142.251.153.4 204 0.103438 0.236040 0.323282 55728 0
+21:33:09 2 hx16_1 очередь: пакетов 14
+R www.youtube.com 2 hx16_1 142.251.153.4 204 0.099375 0.230871 0.329581 55736 0
+21:33:19 2 z очередь: пакетов 10
+R www.youtube.com 2 z 142.251.153.4 000 0.000000 0.000000 0.000000 36772 28
+21:33:28 3 z очередь: пакетов 10
+R www.youtube.com 3 z 142.251.153.4 000 0.000000 0.000000 0.000000 36786 28
+21:33:31 3 hx16_1 очередь: пакетов 14
+R www.youtube.com 3 hx16_1 142.251.153.4 204 0.107897 0.231695 0.366652 42680 0
+21:33:35 3 hk16 очередь: пакетов 14
+R www.youtube.com 3 hk16 142.251.153.4 204 0.108234 0.221915 0.345996 43838 0
+21:33:39 3 v6c очередь: пакетов 14
+R www.youtube.com 3 v6c 142.251.153.4 204 0.129041 0.265350 0.365062 43850 0
+готово 21:33:42
+wan=rmnet_data2 vars=z hx16_1 hk16 v6c host=cloudflare-dns.com
+z:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=pass
+hx16_1:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=0x16:badsum:repeats=1
+hk16:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=0x16:tcp_ack=-66000:tcp_ts_up:repeats=5:fool=fool_nots
+v6c: --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com,gvt1.com,googleusercontent.com --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=80,443 --filter-l7=http,tls --payload=tls_client_hello --lua-desync=fake:blob=stun_fake:repeats=2:tcp_ts=-10000:fool=fool_nots --lua-des
+21:33:44 1 z очередь: пакетов 13
+R cloudflare-dns.com 1 z 104.16.248.249 301 0.077564 0.179616 0.267707 47458 0
+21:33:47 1 hx16_1 очередь: пакетов 13
+R cloudflare-dns.com 1 hx16_1 104.16.248.249 301 0.070822 0.196111 0.273023 47470 0
+21:33:51 1 hk16 очередь: пакетов 13
+R cloudflare-dns.com 1 hk16 104.16.248.249 301 0.075440 0.187309 0.269086 47478 0
+21:33:55 1 v6c очередь: пакетов 13
+R cloudflare-dns.com 1 v6c 104.16.248.249 301 0.074733 0.183107 0.262646 51726 0
+21:33:58 2 v6c очередь: пакетов 13
+R cloudflare-dns.com 2 v6c 104.16.248.249 301 0.082536 0.200162 0.303721 51732 0
+21:34:02 2 hk16 очередь: пакетов 13
+R cloudflare-dns.com 2 hk16 104.16.248.249 301 0.073323 0.175511 0.256023 51740 0
+21:34:05 2 hx16_1 очередь: пакетов 13
+R cloudflare-dns.com 2 hx16_1 104.16.248.249 301 0.085421 0.193561 0.280611 33514 0
+21:34:09 2 z очередь: пакетов 13
+R cloudflare-dns.com 2 z 104.16.248.249 301 0.094791 0.186430 0.291119 33516 0
+21:34:12 3 z очередь: пакетов 13
+R cloudflare-dns.com 3 z 104.16.248.249 301 0.086344 0.189896 0.276224 33532 0
+21:34:16 3 hx16_1 очередь: пакетов 13
+R cloudflare-dns.com 3 hx16_1 104.16.248.249 301 0.119561 0.214249 0.308348 38536 0
+21:34:19 3 hk16 очередь: пакетов 13
+R cloudflare-dns.com 3 hk16 104.16.248.249 301 0.079522 0.181157 0.276673 38546 0
+21:34:23 3 v6c очередь: пакетов 13
+R cloudflare-dns.com 3 v6c 104.16.248.249 301 0.072858 0.174411 0.293241 44566 0
+готово 21:34:26
+wan=rmnet_data2 vars=z hx16_1 hk16 v6c host=nnmclub.to
+z:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=pass
+hx16_1:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=0x16:badsum:repeats=1
+hk16:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=0x16:tcp_ack=-66000:tcp_ts_up:repeats=5:fool=fool_nots
+v6c: --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com,gvt1.com,googleusercontent.com --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=80,443 --filter-l7=http,tls --payload=tls_client_hello --lua-desync=fake:blob=stun_fake:repeats=2:tcp_ts=-10000:fool=fool_nots --lua-des
+21:34:28 1 z очередь: пакетов 7
+R nnmclub.to 1 z 188.114.96.1 000 0.145363 0.000000 0.000000 34370 35
+21:34:31 1 hx16_1 очередь: пакетов 7
+R nnmclub.to 1 hx16_1 188.114.96.1 000 0.103414 0.000000 0.000000 34372 35
+21:34:35 1 hk16 очередь: пакетов 7
+R nnmclub.to 1 hk16 188.114.96.1 000 0.098980 0.000000 0.000000 45672 35
+21:34:39 1 v6c очередь: пакетов 16
+R nnmclub.to 1 v6c 188.114.96.1 404 0.093619 0.224800 0.359569 45680 0
+21:34:42 2 v6c очередь: пакетов 16
+R nnmclub.to 2 v6c 188.114.96.1 404 0.102656 0.261076 0.390953 45682 0
+21:34:46 2 hk16 очередь: пакетов 7
+R nnmclub.to 2 hk16 188.114.96.1 000 0.125469 0.000000 0.000000 36896 35
+21:34:49 2 hx16_1 очередь: пакетов 7
+R nnmclub.to 2 hx16_1 188.114.96.1 000 0.109483 0.000000 0.000000 36912 35
+21:34:53 2 z очередь: пакетов 7
+R nnmclub.to 2 z 188.114.96.1 000 0.100030 0.000000 0.000000 51542 35
+21:34:56 3 z очередь: пакетов 7
+R nnmclub.to 3 z 188.114.96.1 000 0.108985 0.000000 0.000000 51548 35
+21:34:59 3 hx16_1 очередь: пакетов 7
+R nnmclub.to 3 hx16_1 188.114.96.1 000 0.097735 0.000000 0.000000 51560 35
+21:35:03 3 hk16 очередь: пакетов 7
+R nnmclub.to 3 hk16 188.114.96.1 000 0.106342 0.000000 0.000000 33582 35
+21:35:06 3 v6c очередь: пакетов 16
+R nnmclub.to 3 v6c 188.114.96.1 404 0.096809 0.228507 0.360798 33596 0
+готово 21:35:09
+wan=rmnet_data2 vars=z hx16_1 hk16 v6c host=www.patreon.com
+z:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=pass
+hx16_1:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=0x16:badsum:repeats=1
+hk16:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=0x16:tcp_ack=-66000:tcp_ts_up:repeats=5:fool=fool_nots
+v6c: --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com,gvt1.com,googleusercontent.com --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=80,443 --filter-l7=http,tls --payload=tls_client_hello --lua-desync=fake:blob=stun_fake:repeats=2:tcp_ts=-10000:fool=fool_nots --lua-des
+21:35:11 1 z очередь: пакетов 7
+R www.patreon.com 1 z 104.16.25.14 000 0.125199 0.000000 0.000000 59034 35
+21:35:15 1 hx16_1 очередь: пакетов 7
+R www.patreon.com 1 hx16_1 104.16.25.14 000 0.074305 0.000000 0.000000 59176 35
+21:35:18 1 hk16 очередь: пакетов 7
+R www.patreon.com 1 hk16 104.16.25.14 000 0.222875 0.000000 0.000000 59190 35
+21:35:22 1 v6c очередь: пакетов 15
+R www.patreon.com 1 v6c 104.16.25.14 403 0.088999 0.193265 0.288126 59196 0
+21:35:25 2 v6c очередь: пакетов 16
+R www.patreon.com 2 v6c 104.16.25.14 403 0.090176 0.193964 0.320649 45932 0
+21:35:29 2 hk16 очередь: пакетов 7
+R www.patreon.com 2 hk16 104.16.25.14 000 0.082105 0.000000 0.000000 45940 35
+21:35:32 2 hx16_1 очередь: пакетов 7
+R www.patreon.com 2 hx16_1 104.16.25.14 000 0.091762 0.000000 0.000000 45942 35
+21:35:35 2 z очередь: пакетов 7
+R www.patreon.com 2 z 104.16.25.14 000 0.103362 0.000000 0.000000 46074 35
+21:35:39 3 z очередь: пакетов 7
+R www.patreon.com 3 z 104.16.25.14 000 0.075409 0.000000 0.000000 46088 35
+21:35:42 3 hx16_1 очередь: пакетов 7
+R www.patreon.com 3 hx16_1 104.16.25.14 000 0.082854 0.000000 0.000000 46096 35
+21:35:45 3 hk16 очередь: пакетов 7
+R www.patreon.com 3 hk16 104.16.25.14 000 0.087829 0.000000 0.000000 51014 35
+21:35:49 3 v6c очередь: пакетов 14
+R www.patreon.com 3 v6c 104.16.25.14 403 0.078019 0.183908 0.261427 51018 0
+готово 21:35:52
