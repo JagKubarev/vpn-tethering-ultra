@@ -682,6 +682,8 @@ zapret2_scan_args() {   # имя очередь [список_стоек]
     zapret2_strat_load "$ZAPRET2_DIR/strategies/$1.conf"
     [ -n "$3" ] && grep -qv '^0\.0\.0\.0/32$' "$3" 2>/dev/null && \
         r="--filter-tcp=443 --ipset=$3 --out-range=a --payload=all --lua-desync=vt_wssize_ramp:wsize=1:scale=1 $(zapret2_ramp_techs "$Z2_CUSTOM" "$Z2_TCP") --new "
+    # видеосерверы без своего профиля googlevideo — ядром v6, как у демона (zapret2_args)
+    case "$Z2_CUSTOM" in *googlevideo*) ;; *) r="$r--filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com $Z2_GV_CORE --new " ;; esac
     echo "--qnum=$2 --uid=0:3998 --bind-fix4 $Z2_BASE --lua-init=@$ZAPRET2_DIR/lua/vpn-tether.lua $r${Z2_CUSTOM:+$Z2_CUSTOM --new }$Z2_TCP${Z2_SYN:+ --new --filter-tcp=443 $Z2_SYN}" | zapret2_fool
 }
 # Для «Проверить QUIC» (scan.sh quic) у nfqws2: основа стратегии и её профиль QUIC
@@ -744,22 +746,6 @@ zapret2_fool() {
             t = $i
             if (t ~ /^--lua-desync=(fake|hostfakesplit|hostfakesplit_alt|fakedsplit|fakeddisorder):/ && t ~ /tcp_ts(=|_up)/) {
                 if (t ~ /tcp_seq=/ || t ~ /:fool=/) { } else if (t ~ /:badsum/) t = t ":fool=fool_nots_ack"; else t = t ":fool=fool_nots"
-            }
-            printf "%s%s", (i > 1 ? " " : ""), t
-        }
-        print ""
-    }'
-}
-# ip_autottl подделок — не дальше 5 хопов (для профиля кэшей оператора в zapret2_args)
-zapret2_ttlcap() {
-    awk '{
-        for (i = 1; i <= NF; i++) {
-            t = $i
-            if (t ~ /^--lua-desync=/ && match(t, /:ip_autottl=-?[0-9]+,[0-9]+-[0-9]+/)) {
-                s = RSTART; l = RLENGTH; a = substr(t, s, l)
-                match(a, /,[0-9]+-/); lo = substr(a, RSTART + 1, RLENGTH - 2) + 0
-                match(a, /-[0-9]+$/); hi = substr(a, RSTART + 1) + 0
-                if (hi > 5 && lo <= 5) t = substr(t, 1, s - 1) substr(a, 1, RSTART) "5" substr(t, s + l)
             }
             printf "%s%s", (i > 1 ? " " : ""), t
         }
@@ -856,17 +842,22 @@ zapret2_base_merge() {   # основа добавка
         print o
     }'
 }
+# Ядро видеопрофиля hardcorp74 / vt_soft_crck_v6: 2 нулевые подделки с плохим ack и разрез посередине имени.
+# Стратегиям без своего профиля googlevideo видео идёт с ним, а не с их общими приёмами TLS: 17.12 YOTA
+# (measurements/2026-12-17-rack-stages) подделки с www.google.com на стойках — 0/42 у alt3, alt8, exp2, simple_fake_alt
+# (с ядром 15–22/42); ≥4 нулевых подделок до ClientHello — кэш мёртв при любом имени (окно распознавания ТСПУ)
+Z2_GV_CORE="--payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2 --lua-desync=multisplit:pos=midsld"
 # Приёмы стратегии для видео — к профилю малого окна (YT_WSSIZE_RAMP): её профиль googlevideo из своих
-# (у vt_soft_crck), иначе первый профиль TLS; без фильтров выбора (порт, протокол, списки): профиль выбирается по
+# (у vt_soft_crck), иначе Z2_GV_CORE; без фильтров выбора (порт, протокол, списки): профиль выбирается по
 # адресу стойки ещё на SYN. Без --payload в начале — tls_client_hello: после vt_wssize_ramp стоит
 # --payload=all, и приёмы легли бы на каждый пакет
 zapret2_ramp_techs() {   # свои_профили профиль_TLS
-    printf '%s\n%s\n' "$1" "$2" | awk '
+    printf '%s\n%s\n' "$1" "$2" | awk -v core="$Z2_GV_CORE" '
         { n = split($0, seg, / --new /); for (i = 1; i <= n; i++) s[++m] = seg[i]; if (NR == 1) nc = m }
         END {
             p = ""
             for (i = 1; i <= nc; i++) if (s[i] ~ /googlevideo/) { p = s[i]; break }
-            if (p == "") p = s[nc + 1]
+            if (p == "") p = core
             k = split(p, t, " "); o = ""
             for (j = 1; j <= k; j++) if (t[j] !~ /^--(filter-|hostlist|ipset|name=)/) o = o (o == "" ? "" : " ") t[j]
             if (o !~ /^--payload=/) o = "--payload=tls_client_hello " o
@@ -965,20 +956,14 @@ zapret2_args() {
     local mqp
     mqp=$(zapret_mq_ports)
     [ -n "$mqp" ] && _z2p "--filter-tcp=$mqp --filter-l7=tls --hostlist-domains=cloudflareclient.com $v6c"
-    # Кэши оператора (googlevideo.com на адрес вне сетей Google — YOTA 188.170.166.x) — своим профилем
-    # первым: те же приёмы TLS, но ip_autottl не дальше 5 хопов. Замер 14.11 (YOTA, TTL подделки 3…64):
-    # ТСПУ — между 5-м и 6-м хопом; кэш с подделкой, дошедшей до него, — 0 из 30 (autottl ставит 8:
-    # обратно 9 хопов), с TTL 3–5 — 17 из 18. Всем такой потолок нельзя: youtubei.googleapis.com с TTL
-    # до 5 — 0 из 18, приложение YouTube молчало. Только у стратегий с autottl в TCP и без своего
-    # профиля googlevideo (у hardcorp74 он кэш открывает и так — 10 из 10)
-    local ggc=""
-    case "$tcp" in *ip_autottl=*)
-        case "$custom" in *googlevideo*) ;; *)
-            ggc=$(echo "$tcpt" | zapret2_ttlcap)
-            ggc=$(zapret2_add "$ggc" "--hostlist-domains=googlevideo.com --ipset-exclude=$ZAPRET_DIR/google-ipv4.txt --ipset-exclude=$ZAPRET_DIR/google-ipv6.txt") ;;
-        esac ;;
+    # Видеосерверы (googlevideo.com: стойки Google и кэши оператора, YOTA 188.170.166.x) — ядром v6 (Z2_GV_CORE),
+    # а не приёмами стратегии; только у стратегий без своего профиля googlevideo. 17.12 YOTA: ≥4 нулевых подделок
+    # до ClientHello — кэш мёртв при любом имени, tls_google на стойках с autottl — 0/126; ядро — кэш 12/12, стойки как v6.
+    # Заменяет потолок autottl 5 хопов для кэшей (14.11: ТСПУ между 5-м и 6-м хопом, подделка до кэша — 0 из 30):
+    # он не касался подделок без autottl (exp2, simple_fake_alt — стойки 0/42)
+    case "$custom" in *googlevideo*) ;; *)
+        _z2p "--filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com $Z2_GV_CORE" ;;
     esac
-    _z2p "$ggc"
     # сайты со своей стратегией (ZAPRET_ALT) — раньше общих профилей: их стратегия не открывает
     zapret2_alt_profiles "$ex" "$base"
     _z2p "$Z2_ALT_P"
