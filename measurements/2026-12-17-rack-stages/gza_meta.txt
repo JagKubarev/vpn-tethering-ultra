@@ -1,0 +1,39 @@
+wan=rmnet_data2 vars=v6c host=www.facebook.com
+v6c: --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com,gvt1.com,googleusercontent.com --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=80,443 --filter-l7=http,tls --payload=tls_client_hello --lua-desync=fake:blob=stun_fake:repeats=2:tcp_ts=-10000:fool=fool_nots --lua-des
+21:41:14 1 v6c очередь: пакетов 14
+R www.facebook.com 1 v6c 57.144.74.1 302 0.196283 0.413956 0.660909 46350 0
+21:41:18 2 v6c очередь: пакетов 14
+R www.facebook.com 2 v6c 57.144.74.1 302 0.197206 0.430078 0.649065 46364 0
+21:41:22 3 v6c очередь: пакетов 14
+R www.facebook.com 3 v6c 57.144.74.1 302 0.198875 0.413877 0.630815 46376 0
+21:41:26 4 v6c очередь: пакетов 15
+R www.facebook.com 4 v6c 57.144.74.1 302 0.212523 0.419041 0.658820 56862 0
+21:41:30 5 v6c очередь: пакетов 15
+R www.facebook.com 5 v6c 57.144.74.1 302 0.196296 0.419030 0.699260 56876 0
+готово 21:41:33
+wan=rmnet_data2 vars=v6c host=www.instagram.com
+v6c: --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com,gvt1.com,googleusercontent.com --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=80,443 --filter-l7=http,tls --payload=tls_client_hello --lua-desync=fake:blob=stun_fake:repeats=2:tcp_ts=-10000:fool=fool_nots --lua-des
+21:41:37 1 v6c очередь: пакетов 31
+R www.instagram.com 1 v6c 57.144.74.34 200 0.200189 0.428546 0.740593 55454 0
+21:41:42 2 v6c очередь: пакетов 31
+R www.instagram.com 2 v6c 57.144.74.34 200 0.191613 0.396838 0.653806 55456 0
+21:41:47 3 v6c очередь: пакетов 31
+R www.instagram.com 3 v6c 57.144.74.34 200 0.189156 0.416283 0.696294 46926 0
+21:41:53 4 v6c очередь: пакетов 31
+R www.instagram.com 4 v6c 57.144.74.34 200 0.210215 0.440378 0.709090 46936 0
+21:41:58 5 v6c очередь: пакетов 31
+R www.instagram.com 5 v6c 57.144.74.34 200 0.185240 0.394951 0.686411 35572 0
+готово 21:42:01
+wan=rmnet_data2 vars=v6c host=www.facebook.com
+v6c: --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com,gvt1.com,googleusercontent.com --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=80,443 --filter-l7=http,tls --payload=tls_client_hello --lua-desync=fake:blob=stun_fake:repeats=2:tcp_ts=-10000:fool=fool_nots --lua-des
+21:42:03 1 v6c очередь: пакетов 15
+R www.facebook.com 1 v6c 157.240.205.35 302 0.083421 0.201649 0.434376 52706 0
+21:42:07 2 v6c очередь: пакетов 15
+R www.facebook.com 2 v6c 157.240.205.35 302 0.080187 0.175862 0.307283 52718 0
+21:42:11 3 v6c очередь: пакетов 15
+R www.facebook.com 3 v6c 157.240.205.35 302 0.095809 0.218916 0.340738 52724 0
+21:42:14 4 v6c очередь: пакетов 15
+R www.facebook.com 4 v6c 157.240.205.35 302 0.093318 0.212140 0.342505 59722 0
+21:42:18 5 v6c очередь: пакетов 15
+R www.facebook.com 5 v6c 157.240.205.35 302 0.090287 0.198990 0.317145 59724 0
+готово 21:42:21
