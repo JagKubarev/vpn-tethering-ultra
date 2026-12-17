@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Стенд 17.12 вечер (копия gzj.sh): anti_throttle на кэше YOTA — число подделок или TTL. atN — подделки tls_google с autottl (-1, 3–20), N повторов, + разрез как в стратегии; ttN — то же с TTL 5. Стратегия — STRAT (по умолчанию v6). zzN — нулевая подделка 0x00000000 с autottl; gfN — tls_google без TTL (до сервера), плохой ack. v6c — v6 без synack при любой STRAT (контроль в том же прогоне).
+# Стенд 17.12 вечер (копия gzj.sh): anti_throttle на кэше YOTA — число подделок или TTL. atN — подделки tls_google с autottl (-1, 3–20), N повторов, + разрез как в стратегии; ttN — то же с TTL 5. Стратегия — STRAT (по умолчанию v6). zzN — нулевая подделка 0x00000000 с autottl; gfN — tls_google без TTL (до сервера), плохой ack. v6c — v6 без synack при любой STRAT (контроль в том же прогоне). nsN — tls_google без расширения SNI (blob $D/tls_google_nosni.bin), autottl; rsN — tls_google с tls_mod=rndsni, autottl. yN — как jN, но подделки с autottl и плохим ack вместо плохой суммы.
 # (дальше — шапка gz.sh)
 # если ClientHello порезан на 30 кусков вне очереди (без подделок). Свой nfqws2 на очереди 211, gid 3980, бит 0x08000000
 # (его демон не считает ни мёртвым фронтом, ни стойкой). Варианты: z — без обхода, v6 — как модуль без окна, d30 — 30 кусков
@@ -60,9 +60,12 @@ vargs() {
         v6c) ( ZAPRET2_DIR="$M/zapret2"; ZAPRET2_FAKE_SNI=$FS; . $M/lib/zapret.sh; zapret2_scan_args vt_soft_crck_v6 "$Q" ) | sed "s/ --new --filter-tcp=443 --payload=empty --lua-desync=synack:repeats=2//" ;;
         zz*) echo "$HEAD $T --lua-desync=fake:blob=0x00000000:ip_autottl=-1,3-20:repeats=${1#zz}:tcp_ack=-66000 --lua-desync=multisplit:pos=1,midsld:seqovl=1:seqovl_pattern=tls_google:tcp_ts_up" ;;
         gf*) echo "$HEAD $T --lua-desync=fake:blob=tls_google:repeats=${1#gf}:tcp_ack=-66000 --lua-desync=multisplit:pos=1,midsld:seqovl=1:seqovl_pattern=tls_google:tcp_ts_up" ;;
+        ns*) echo "$HEAD --blob=tls_nosni:@$D/tls_google_nosni.bin $T --lua-desync=fake:blob=tls_nosni:ip_autottl=-1,3-20:repeats=${1#ns}:tcp_ack=-66000 --lua-desync=multisplit:pos=1,midsld:seqovl=1:seqovl_pattern=tls_google:tcp_ts_up" ;;
+        rs*) echo "$HEAD $T --lua-desync=fake:blob=tls_google:tls_mod=rndsni:ip_autottl=-1,3-20:repeats=${1#rs}:tcp_ack=-66000 --lua-desync=multisplit:pos=1,midsld:seqovl=1:seqovl_pattern=tls_google:tcp_ts_up" ;;
         at*) echo "$HEAD $T --lua-desync=fake:blob=tls_google:ip_autottl=-1,3-20:repeats=${1#at}:tcp_ack=-66000 --lua-desync=multisplit:pos=1,midsld:seqovl=1:seqovl_pattern=tls_google:tcp_ts_up" ;;
         tt*) echo "$HEAD $T --lua-desync=fake:blob=tls_google:ip_ttl=5:repeats=${1#tt}:tcp_ack=-66000 --lua-desync=multisplit:pos=1,midsld:seqovl=1:seqovl_pattern=tls_google:tcp_ts_up" ;;
         a*) echo "$FULL" | sed "s/ --new --filter-tcp=443 --payload=empty --lua-desync=synack:repeats=2//; s/--payload=tls_client_hello --lua-desync=/--payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=${1#a}:fool=fool_nots --lua-desync=/" ;;
+        y*) echo "$FULL" | sed "s/ --new --filter-tcp=443 --payload=empty --lua-desync=synack:repeats=2//; s/--payload=tls_client_hello --lua-desync=/--payload=tls_client_hello --lua-desync=fake:blob=0x00000000:ip_autottl=-1,3-20:tcp_ack=-66000:repeats=${1#y} --lua-desync=/" ;;
         j*) echo "$FULL" | sed "s/ --new --filter-tcp=443 --payload=empty --lua-desync=synack:repeats=2//; s/--payload=tls_client_hello --lua-desync=/--payload=tls_client_hello --lua-desync=fake:blob=0x00000000:badsum:repeats=${1#j} --lua-desync=/" ;;
         v6n) echo "$FULL" | sed "s/ --new --filter-tcp=443 --payload=empty --lua-desync=synack:repeats=2//" ;;
         v6b) echo "$FULL" | sed "s/synack:repeats=2/synack:badsum:repeats=2/" ;;
