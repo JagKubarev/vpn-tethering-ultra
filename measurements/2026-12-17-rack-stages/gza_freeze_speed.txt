@@ -1,0 +1,29 @@
+wan=rmnet_data2 vars=aks2 hx16_1 hk16 host=rr1---sn-5go7yner.googlevideo.com
+aks2:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld
+hx16_1:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=0x16:badsum:repeats=1
+hk16:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=0x16:tcp_ack=-66000:tcp_ts_up:repeats=5:fool=fool_nots
+22:13:34 1 aks2 очередь: пакетов 39
+R 1 aks2 192.178.40.7 206 262088 28
+22:13:48 1 hx16_1 очередь: пакетов 42
+R 1 hx16_1 192.178.40.7 206 851940 28
+22:14:01 1 hk16 очередь: пакетов 38
+R 1 hk16 192.178.40.7 206 211304 28
+22:14:14 2 hk16 очередь: пакетов 38
+R 2 hk16 192.178.40.7 206 1046892 28
+22:14:27 2 hx16_1 очередь: пакетов 42
+R 2 hx16_1 192.178.40.7 206 1327028 28
+22:14:41 2 aks2 очередь: пакетов 39
+R 2 aks2 192.178.40.7 206 1603875 28
+22:14:54 3 aks2 очередь: пакетов 39
+R 3 aks2 192.178.40.7 206 1212335 28
+22:15:07 3 hx16_1 очередь: пакетов 42
+R 3 hx16_1 192.178.40.7 206 1434344 28
+22:15:17 3 hk16 очередь: пакетов 38
+R 3 hk16 192.178.40.7 206 2287559 0
+22:15:31 4 hk16 очередь: пакетов 38
+R 4 hk16 192.178.40.7 206 478309 28
+22:15:41 4 hx16_1 очередь: пакетов 42
+R 4 hx16_1 192.178.40.7 206 2392483 0
+22:15:50 4 aks2 очередь: пакетов 39
+R 4 aks2 192.178.40.7 206 2855600 0
+готово 22:15:53

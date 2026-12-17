@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Стенд 17.12 вечер (копия gzj.sh): anti_throttle на кэше YOTA — число подделок или TTL. atN — подделки tls_google с autottl (-1, 3–20), N повторов, + разрез как в стратегии; ttN — то же с TTL 5. Стратегия — STRAT (по умолчанию v6). zzN — нулевая подделка 0x00000000 с autottl; gfN — tls_google без TTL (до сервера), плохой ack. v6c — v6 без synack при любой STRAT (контроль в том же прогоне). nsN — tls_google без расширения SNI (blob $D/tls_google_nosni.bin), autottl; rsN — tls_google с tls_mod=rndsni, autottl. yN — как jN, но подделки с autottl и плохим ack вместо плохой суммы. qN — без разреза, только N нулевых подделок с плохой суммой (для имён без фильтра). s0 — только разрез midsld; qsN — N нулевых с плохой суммой + разрез midsld; akN — N нулевых с плохим ack (как у v6), без разреза (anN был ошибкой: ловился шаблоном a*); qcN — плохая сумма, байты как у начала ClientHello; qoN — плохая сумма, seq −10000. S_<имя> — стратегия модуля целиком (zapret2_scan_args, без потолка TTL). fn_<имя> — fake_default_tls с этим именем ×2 + midsld (как v6); tg2m — tls_google ×2 + midsld; tg2a — tls_google ×2 + разрез anti_throttle. aksN — ak + разрез midsld (= ядро v6 с N подделками). hx<hex>_<N> — N подделок с плохой суммой и содержимым hex, без разреза; sp<pos> — только разрез ClientHello. hk<hex> — 5 подделок с плохим ack; ho<hex> — 5 с плохой суммой и seq −10000.
+# Стенд 17.12 вечер (копия gzj.sh): anti_throttle на кэше YOTA — число подделок или TTL. atN — подделки tls_google с autottl (-1, 3–20), N повторов, + разрез как в стратегии; ttN — то же с TTL 5. Стратегия — STRAT (по умолчанию v6). zzN — нулевая подделка 0x00000000 с autottl; gfN — tls_google без TTL (до сервера), плохой ack. v6c — v6 без synack при любой STRAT (контроль в том же прогоне). nsN — tls_google без расширения SNI (blob $D/tls_google_nosni.bin), autottl; rsN — tls_google с tls_mod=rndsni, autottl. yN — как jN, но подделки с autottl и плохим ack вместо плохой суммы. qN — без разреза, только N нулевых подделок с плохой суммой (для имён без фильтра). s0 — только разрез midsld; qsN — N нулевых с плохой суммой + разрез midsld; akN — N нулевых с плохим ack (как у v6), без разреза (anN был ошибкой: ловился шаблоном a*); qcN — плохая сумма, байты как у начала ClientHello; qoN — плохая сумма, seq −10000. S_<имя> — стратегия модуля целиком (zapret2_scan_args, без потолка TTL). fn_<имя> — fake_default_tls с этим именем ×2 + midsld (как v6); tg2m — tls_google ×2 + midsld; tg2a — tls_google ×2 + разрез anti_throttle. aksN — ak + разрез midsld (= ядро v6 с N подделками). hx<hex>_<N> — N подделок с плохой суммой и содержимым hex, без разреза; sp<pos> — только разрез ClientHello. hfs — hostfakesplit google.com (v6_hfs 12.12); rw_<вариант> — он же с малым окном; URL=путь — скорость вместо /generate_204; hk<hex> — 5 подделок с плохим ack; ho<hex> — 5 с плохой суммой и seq −10000.
 # (дальше — шапка gz.sh)
 # если ClientHello порезан на 30 кусков вне очереди (без подделок). Свой nfqws2 на очереди 211, gid 3980, бит 0x08000000
 # (его демон не считает ни мёртвым фронтом, ни стойкой). Варианты: z — без обхода, v6 — как модуль без окна, d30 — 30 кусков
@@ -42,6 +42,8 @@ P30=$(seq -s, 1 29)
 VARS=${VARS:-"z v6 d30 fd30"}
 vargs() {
     case "$1" in
+        hfs) echo "$HEAD $T --lua-desync=hostfakesplit:host=google.com:tcp_ts=-1000:tcp_md5:repeats=2" ;;
+        rw_*) x=$(vargs ${1#rw_}); echo "$HEAD --filter-tcp=443 --out-range=a --payload=all --lua-desync=vt_wssize_ramp:wsize=1:scale=1 ${x#*--payload=tls_client_hello }" | sed "s|vt_wssize_ramp:wsize=1:scale=1 |&--payload=tls_client_hello |" ;;
         hk*) echo "$HEAD $T --lua-desync=fake:blob=0x${1#hk}:tcp_ack=-66000:tcp_ts_up:repeats=5:fool=fool_nots" ;;
         ho*) echo "$HEAD $T --lua-desync=fake:blob=0x${1#ho}:badsum:tcp_seq=-10000:repeats=5" ;;
         hx*) x=${1#hx}; echo "$HEAD $T --lua-desync=fake:blob=0x${x%_*}:badsum:repeats=${x#*_}" ;;
@@ -97,6 +99,8 @@ up() {
 }
 down() { kill $NP 2>/dev/null; wait $NP 2>/dev/null; NP=""; }
 one() {   # адрес
+    # URL — скорость: до 16 МБ за 10 с с этого адреса (Host dl.google.com, имя в TLS — $H)
+    [ -n "$URL" ] && { $VG $G -c "curl -s -k -o /dev/null -m 10 -r 0-16777215 --interface $W --resolve $H:443:$1 -H 'Host: dl.google.com' -w '%{http_code} %{speed_download}' https://$H$URL; echo \" \$?\"" 2>/dev/null; return; }
     $VG $G -c "curl -s -o /dev/null -m 6 --interface $W --capath $CA --resolve $H:443:$1 -w '%{http_code} %{time_connect} %{time_appconnect} %{time_starttransfer} %{local_port}' https://$H/generate_204; echo \" \$?\"" 2>/dev/null | tr -d '\n'
 }
 pass() {   # вариант круг

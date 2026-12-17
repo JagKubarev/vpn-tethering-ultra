@@ -1,0 +1,28 @@
+wan=rmnet_data2 vars=aks2 hfs host=rr1---sn-5go7yner.googlevideo.com
+aks2:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld
+hfs:  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=hostfakesplit:host=google.com:tcp_ts=-1000:tcp_md5:repeats=2
+22:10:29 1 aks2 очередь: пакетов 83
+R 1 aks2 192.178.40.7 206 2272407 0
+22:10:40 1 hfs очередь: пакетов 0
+R 1 hfs 192.178.40.7 206 2147656 0
+22:10:53 2 hfs очередь: пакетов 8
+R 2 hfs 192.178.40.7 000 0 28
+22:11:06 2 aks2 очередь: пакетов 39
+R 2 aks2 192.178.40.7 206 101761 28
+22:11:19 3 aks2 очередь: пакетов 39
+R 3 aks2 192.178.40.7 206 1752658 0
+22:11:32 3 hfs очередь: пакетов 8
+R 3 hfs 192.178.40.7 000 0 28
+22:11:46 4 hfs очередь: пакетов 8
+R 4 hfs 192.178.40.7 000 0 28
+22:11:53 4 aks2 очередь: пакетов 39
+R 4 aks2 192.178.40.7 206 4120170 0
+22:12:01 5 aks2 очередь: пакетов 39
+R 5 aks2 192.178.40.7 206 3604023 0
+22:12:14 5 hfs очередь: пакетов 8
+R 5 hfs 192.178.40.7 000 0 28
+22:12:27 6 hfs очередь: пакетов 8
+R 6 hfs 192.178.40.7 000 0 28
+22:12:40 6 aks2 очередь: пакетов 39
+R 6 aks2 192.178.40.7 206 99117 28
+готово 22:12:44
