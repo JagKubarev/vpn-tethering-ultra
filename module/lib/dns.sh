@@ -214,6 +214,13 @@ DNSPROXY_META_ON=0
 # с Cloudflare DoH и обычным DNS — «не удалось загрузить». Почему 8.x пропускают, не знаем: решает xAI
 XAI_DOMAINS="x.ai grok.com"
 XAI_UPS_FILE="/data/local/tmp/vpn_tether_xai.ups"
+# Российские имена — у Яндекс DNS (DNS_RU, dnsproxy_start), шифрованно. Сертификат у него GlobalSign — встроенных в
+# dnsproxy корней не хватает, он проходит с SSL_CERT_DIR (хранилище Android, dnsproxy_spawn); 18.12 без него —
+# «unknown authority» (это был стенд без переменной, не сертификат Минцифры). По адресу (в сертификате есть и 77.88.8.8,
+# и 77.88.8.1): с именем dnsproxy спрашивал его у всех DNS_BOOTSTRAP разом, и отменённые сыпались в журнал ошибками
+RU_DOMAINS="ru xn--p1ai su"
+RU_UPSTREAMS="tls://77.88.8.8 tls://77.88.8.1 https://77.88.8.8/dns-query https://77.88.8.1/dns-query"
+RU_UPS_FILE="/data/local/tmp/vpn_tether_ru.ups"
 
 meta_eu_stop() {
     local pid
@@ -505,6 +512,14 @@ dnsproxy_start() {
         printf '[/%s/]https://dns.google/dns-query\n' "$(echo $XAI_DOMAINS | tr ' ' '/')" > "$XAI_UPS_FILE"
         args="$args -u $XAI_UPS_FILE"
         meta="$meta + Grok через dns.google"
+    fi
+
+    # .ru, .рф, .su — у Яндекс DNS (DNS_RU), только без VPN: у публичных DoH платёжные страницы банков бывают «без адреса»
+    rm -f "$RU_UPS_FILE"
+    if [ "$DNS_RU" = 1 ] && [ "$tag" = "direct-doh" ]; then
+        printf '[/%s/]%s\n' "$(echo $RU_DOMAINS | tr ' ' '/')" "$RU_UPSTREAMS" > "$RU_UPS_FILE"
+        args="$args -u $RU_UPS_FILE"
+        meta="$meta + .ru через Яндекс DNS"
     fi
 
     # веб-Telegram через WARP: имена с 149.154.167.99 (через WARP молчит) — на
