@@ -9,7 +9,7 @@ M=/data/adb/modules/vpn-to-hotspot-usb
 D=${D:-/data/local/tmp/gz3}; O=$D/gzw.txt; mkdir -p $D
 W=$(grep '^wan=' $M/status | cut -d= -f2)
 CA=/apex/com.android.conscrypt/cacerts
-Q=${Q:-213}; G=${G:-3982}; VG=$M/bin/vtgid-arm64; NQ=$M/bin/nfqws2-arm64
+Q=${Q:-213}; G=${G:-3982}; VG=$M/bin/vtgid-arm64; NQ=${NQ:-$M/bin/nfqws2-arm64}
 N=${N:-4}; H=${H:-rr1---sn-5go7yner.googlevideo.com}
 CB="-m connbytes --connbytes-dir=original --connbytes-mode=packets --connbytes 1:40"; [ -n "$URL" ] && CB=""
 MK="-o $W -m owner --uid-owner 0 --gid-owner $G -j CONNMARK --set-xmark 0x08000000/0x08000000"
