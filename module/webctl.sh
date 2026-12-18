@@ -570,6 +570,9 @@ case "$1" in
                     # аренда истекла, трафика нет — ушёл (ядро держит STALE часами);
                     # нет аренды в журнале (статический IP, журнал прокрутился) — показываем
                     if ((m in ex) && now > 0 && ex[m] + 0 < now && st[m] !~ /REACHABLE|DELAY|PROBE/ && !c[ip[m]] && !bl[m]) continue
+                    # Wi-Fi: устройства нет среди станций точки доступа и соединений нет — ушло, даже если аренда
+                    # выпала из журнала DHCP (17.12: две безымянные STALE-записи часами после отключения)
+                    if ((ifc[m] in wif) && !(m in wd) && !c[ip[m]] && !bl[m]) continue
                     d = ""; u = ""
                     if (m in wd) { d = wd[m]; u = wu[m] }
                     else if (!(ifc[m] in wif) && nif[ifc[m]] == 1 && (ifc[m] in idn)) { d = idn[ifc[m]]; u = iup[ifc[m]] }

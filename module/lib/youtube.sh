@@ -108,6 +108,8 @@ yt_dead_hooks_off() {
     _n=0; while [ $_n -lt 8 ] && $iptables -D FORWARD -p tcp --dport 443 --syn -j "$CHAIN_YT_FRONT" 2>/dev/null; do _n=$((_n + 1)); done
     _n=0; while [ $_n -lt 8 ] && $iptables -D OUTPUT -p udp --dport 443 -j "$CHAIN_YT_FRONT" 2>/dev/null; do _n=$((_n + 1)); done
     _n=0; while [ $_n -lt 8 ] && $iptables -D FORWARD -p udp --dport 443 -j "$CHAIN_YT_FRONT" 2>/dev/null; do _n=$((_n + 1)); done
+    _n=0; while [ $_n -lt 8 ] && $iptables -D OUTPUT -p udp --dport 443 -j "$CHAIN_YT_RAMPQ" 2>/dev/null; do _n=$((_n + 1)); done
+    _n=0; while [ $_n -lt 8 ] && $iptables -D FORWARD -p udp --dport 443 -j "$CHAIN_YT_RAMPQ" 2>/dev/null; do _n=$((_n + 1)); done
     _n=0; while [ $_n -lt 8 ] && $iptables -t raw -D OUTPUT $YT_POKE_NT_M -j CT --notrack 2>/dev/null; do _n=$((_n + 1)); done
     _n=0; while [ $_n -lt 8 ] && $iptables -t raw -D OUTPUT $YT_POKE_NT_M -j NOTRACK 2>/dev/null; do _n=$((_n + 1)); done
     YT_POKE_NT=0
@@ -160,6 +162,10 @@ yt_dead_on() {
     # и QUIC (QUIC_YT_FAKE, ZAPRET_QUIC_FAKE): без отказа по UDP приложение висит на мёртвом адресе до своего тайм-аута
     $iptables -I OUTPUT 1 -p udp --dport 443 -j "$CHAIN_YT_FRONT" 2>/dev/null
     $iptables -I FORWARD 1 -p udp --dport 443 -j "$CHAIN_YT_FRONT" 2>/dev/null
+    # QUIC к стойкам малого окна (YT_RAMP_QUIC): цепочку заполнит yt_ramp_chain
+    $iptables -N "$CHAIN_YT_RAMPQ" 2>/dev/null
+    $iptables -I OUTPUT 1 -p udp --dport 443 -j "$CHAIN_YT_RAMPQ" 2>/dev/null
+    $iptables -I FORWARD 1 -p udp --dport 443 -j "$CHAIN_YT_RAMPQ" 2>/dev/null
     # пустой ACK раздаче (YT_POKE): пакет идёт с адресом WAN и портом после NAT — conntrack телефона своего
     # соединения в нём не узнаёт, заводит новое, и NAT меняет порт: пакет уходит мимо. Мимо conntrack — только
     # 40-байтный голый ACK с меткой модуля (так шлёт лишь vtpoke). Стенд 17.11 (t41): ответ сервера проходит
@@ -207,6 +213,7 @@ yt_dead_off() {
     yt_dead_hooks_off
     $iptables -F "$CHAIN_YT_RST" 2>/dev/null; $iptables -X "$CHAIN_YT_RST" 2>/dev/null
     $iptables -F "$CHAIN_YT_FRONT" 2>/dev/null; $iptables -X "$CHAIN_YT_FRONT" 2>/dev/null
+    $iptables -F "$CHAIN_YT_RAMPQ" 2>/dev/null; $iptables -X "$CHAIN_YT_RAMPQ" 2>/dev/null
     YT_FRONT_LIST=""; YT_FRONT_DEAD=""; YT_FRONT_N=0; YT_FRONT_KEY=""; YT_FRONT_HOLD=0; YT_FRONT_HOLD_KEY=""; YT_GDATA_SUM=""
     # и файлы прежнего отбоя (до 15.11)
     rm -f "$YT_SEEN_FILE" "$YT_SEEN_FILE.new" "$YT_SEEN_FILE.req" "$YT_SEEN_FILE.req.new" "$YT_GRANGES" \
@@ -285,6 +292,42 @@ yt_front_sync() {   # now
     phone_status_refresh
 }
 
+# --- YT_HOLD_MAX: googlevideo.com напрямую до запуска nfqws — DROP (см. service.sh) ---------------
+# Весь TCP 443 со строкой googlevideo.com (без connbytes: повторы ClientHello тоже), только напрямую — VPN и WARP мимо.
+# Ставит старт демона и выход при перезапуске (restart_flag_fresh), снимает yt_hold_check: обход включился или срок
+yt_hold_on() {
+    [ "$ZAPRET_ENABLE" = 1 ] && [ "${YT_HOLD_MAX:-0}" -gt 0 ] || return 0
+    $iptables -N "$CHAIN_YT_HOLD" 2>/dev/null
+    $iptables -F "$CHAIN_YT_HOLD" 2>/dev/null
+    $iptables -A "$CHAIN_YT_HOLD" -o tun+ -j RETURN 2>/dev/null
+    $iptables -A "$CHAIN_YT_HOLD" -o warp+ -j RETURN 2>/dev/null
+    # ядро без string — нечем узнать имя, удержания нет
+    $iptables -A "$CHAIN_YT_HOLD" -p tcp --dport 443 -m string --string googlevideo.com --algo bm -j DROP 2>/dev/null || { yt_hold_off; return 0; }
+    $iptables -C OUTPUT -p tcp --dport 443 -j "$CHAIN_YT_HOLD" 2>/dev/null || \
+        { [ "$ZAPRET_PHONE" = 1 ] && $iptables -I OUTPUT 1 -p tcp --dport 443 -j "$CHAIN_YT_HOLD" 2>/dev/null; }
+    $iptables -C FORWARD -p tcp --dport 443 -j "$CHAIN_YT_HOLD" 2>/dev/null || \
+        $iptables -I FORWARD 1 -p tcp --dport 443 -j "$CHAIN_YT_HOLD" 2>/dev/null
+    YT_HOLD_TS=$(date +%s)
+}
+yt_hold_off() {
+    local _n=0
+    while [ $_n -lt 8 ] && $iptables -D OUTPUT -p tcp --dport 443 -j "$CHAIN_YT_HOLD" 2>/dev/null; do _n=$((_n + 1)); done
+    _n=0; while [ $_n -lt 8 ] && $iptables -D FORWARD -p tcp --dport 443 -j "$CHAIN_YT_HOLD" 2>/dev/null; do _n=$((_n + 1)); done
+    $iptables -F "$CHAIN_YT_HOLD" 2>/dev/null; $iptables -X "$CHAIN_YT_HOLD" 2>/dev/null
+    YT_HOLD_TS=0
+}
+# из цикла (zapret_reconcile): обход включился — снять; не включился за YT_HOLD_MAX — тоже (видео без обхода лучше, чем никакого)
+yt_hold_check() {
+    [ "$YT_HOLD_TS" -gt 0 ] || return 0
+    if [ "$ZAPRET_STATE" = on ] && zapret_alive; then
+        log "YouTube: обход включился через $(( $(date +%s) - YT_HOLD_TS )) с — googlevideo снова пускаю"
+        yt_hold_off
+    elif [ $(( $(date +%s) - YT_HOLD_TS )) -ge "${YT_HOLD_MAX:-60}" ]; then
+        log "YouTube: обход не включился за ${YT_HOLD_MAX:-60} с — googlevideo пускаю без него"
+        yt_hold_off
+    fi
+}
+
 # --- YT_WSSIZE_RAMP: малое окно для молчащих стоек (см. service.sh) -------------------
 yt_ramp_on() { [ "$YT_WSSIZE_RAMP" = 1 ] && [ "$YT_DEAD_FAILFAST" = 1 ] && [ "$ZAPRET_ENGINE_RUN" = nfqws2 ]; }
 # цепочка CHAIN_YT_RAMP по списку текущей сети: все исходящие пакеты к стойкам — в nfqws2 (без
@@ -293,10 +336,18 @@ yt_ramp_chain() {
     local n
     $iptables -t mangle -N "$CHAIN_YT_RAMP" 2>/dev/null
     $iptables -t mangle -F "$CHAIN_YT_RAMP" 2>/dev/null
+    # QUIC к тем же стойкам — отказ (YT_RAMP_QUIC); через VPN и WARP — мимо
+    $iptables -N "$CHAIN_YT_RAMPQ" 2>/dev/null
+    $iptables -F "$CHAIN_YT_RAMPQ" 2>/dev/null
     yt_ramp_on || return 0
+    if [ "${YT_RAMP_QUIC:-0}" = 1 ]; then
+        $iptables -A "$CHAIN_YT_RAMPQ" -o tun+ -j RETURN 2>/dev/null
+        $iptables -A "$CHAIN_YT_RAMPQ" -o warp+ -j RETURN 2>/dev/null
+    fi
     for n in $(grep -v '^0\.0\.0\.0/32$' "$YT_RAMP_RUN" 2>/dev/null); do
         case "$n" in *[!0-9./]*|'') continue ;; esac
         $iptables -t mangle -A "$CHAIN_YT_RAMP" -d "$n" -j NFQUEUE --queue-num "$ZAPRET_QNUM" --queue-bypass 2>/dev/null
+        [ "${YT_RAMP_QUIC:-0}" = 1 ] && $iptables -A "$CHAIN_YT_RAMPQ" -d "$n" -p udp -j REJECT --reject-with icmp-port-unreachable 2>/dev/null
     done
 }
 # список текущей сети (YT_RAMP_RUN) из YT_RAMP_FILE — записи моложе YT_RAMP_HOURS; из файла удаляю старше

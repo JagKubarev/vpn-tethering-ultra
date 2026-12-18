@@ -1329,6 +1329,10 @@ warp_kill_each() {   # "фильтр" "только uid" "кроме uid" [uid �
             if ((o == "  " || index(o, " " u " ")) && !index(x, " " u " ")) print $4 "|" $5 }'); do
         lp=${l%%|*}; p=${l#*|}
         a=${p%:*}; a=${a#[}; a=${a%]}
+        # сокет Java-приложения — v6 с адресом v4 внутри ([::ffff:31.13.72.34]); «::ffff:…» ss не разбирает («does not
+        # look like a port») и не закрывал ничего, а по голому v4 такой сокет находит (18.12: Facebook, push Google и
+        # Яндекс Музыка остались мимо WARP после «весь трафик телефона», закрылись только 7 сокетов с чистым v4)
+        a=${a#::ffff:}
         ss -K -tn state established state syn-sent dst "$a" dport = ":${p##*:}" sport = ":${lp##*:}" 2>/dev/null | \
             awk 'NR > 1' | grep -q . && n=$((n + 1))
     done

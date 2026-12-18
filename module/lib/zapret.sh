@@ -1564,6 +1564,7 @@ zapret_whitelist_check() {
 # Каждая итерация цикла. Дорогое (dumpsys, stat пакетов) — раз в ~30с.
 zapret_reconcile() {
     local args excl
+    yt_hold_check
     # возможности ядра — и при выключенном zapret: по файлу их берут проверка
     # сайта и регистрация WARP (ядро без connbytes, ревью 27.10)
     [ -n "$ZAPRET_CAPS" ] || zapret_caps

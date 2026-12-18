@@ -86,7 +86,10 @@ ttlfix_start() {
     local p
     ttlfix_kill
     : > "$TTLFIX_LOG"
-    "$NFQWS2_BIN" --qnum=$TTLFIX_QNUM --uid=0:3998 --lua-init=@"$ZAPRET2_DIR/lua/zapret-lib.lua" \
+    # --reasm-disable: без него nfqws2 держал ClientHello / QUIC Initial из нескольких пакетов (Kyber) до сборки и
+    # отправлял их сам — из OUTPUT, без метки WARP: в «весь трафик раздачи» QUIC ноутбука уходил напрямую (новая запись
+    # conntrack — из OUTPUT, вся связь мимо WARP); 18.12 за 90 с: 43 UDP и 24 TCP пакета ноутбука из OUTPUT, 25 новых связей
+    "$NFQWS2_BIN" --qnum=$TTLFIX_QNUM --uid=0:3998 --reasm-disable --lua-init=@"$ZAPRET2_DIR/lua/zapret-lib.lua" \
         --lua-init=@"$ZAPRET2_DIR/lua/vpn-tether.lua" --in-range=a --out-range=a --payload=all \
         --lua-desync=vt_ttl:ttl=65 >> "$TTLFIX_LOG" 2>&1 &
     p=$!

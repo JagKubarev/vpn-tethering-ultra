@@ -411,6 +411,7 @@ cleanup_on_exit() {
     # zapret_down зовёт quic_block_apply — снимать QUIC после него, иначе REJECT остаётся
     zapret_down
     quic_block_down
+    yt_hold_off
     stealth_off
     dnsproxy_stop
     dnsproxy_exempt_down   # dnsproxy_stop его больше не снимает (группа — и у WARP)
