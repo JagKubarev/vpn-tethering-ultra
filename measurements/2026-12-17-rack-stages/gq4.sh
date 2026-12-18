@@ -32,7 +32,7 @@ pass() {   # вариант круг
 }
 k=1
 while [ $k -le $N ]; do
-    if [ $((k % 2)) -eq 1 ]; then L="raw dec mod"; else L="mod dec raw"; fi
+    if [ -n "$VARS" ]; then L=$VARS; elif [ $((k % 2)) -eq 1 ]; then L="raw dec mod"; else L="mod dec raw"; fi
     for v in $L; do pass $v $k; done
     k=$((k + 1))
 done
