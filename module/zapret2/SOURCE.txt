@@ -17,3 +17,8 @@ fool_nots_ack для соединений без метки времени TCP (
 github.com/bol-van/zapret2/releases/tag/v1.0.8, binaries/android-*; lua_compat_ver 6, как у прежних — Lua не менялись):
 sha256 android-arm64 3fc9311a033df370838f644c1fa864bcaab92cc145bccfabbbd7a0de346a7739
 sha256 android-arm   88491f0fc6c2b0d9e31f75a9e5ab38fcb7a3dfd46856820c0a0c884061e8e4b1
+
+18.12.2026 бинарники nfqws2 (bin/nfqws2-arm64, bin/nfqws2-arm) — официальная сборка zapret2 v1.0.9 (bol-van,
+github.com/bol-van/zapret2/releases/tag/v1.0.9, binaries/android-*; lua_compat_ver 6 — Lua не менялись):
+sha256 android-arm64 d64a6df602f3b155435df9bf12d5270de8c42b2733d4fed639829aa916baa654
+sha256 android-arm   56194e618ddbb9b83dd5faf63b9f1645d39a4799f0ec922d0d48a5c5b825038e
