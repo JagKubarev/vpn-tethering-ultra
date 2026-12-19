@@ -139,6 +139,7 @@ update_status() {
         echo "stealth_rivals=$STEALTH_RIVALS"
         echo "nfq_rivals=$NFQ_RIVALS"
         [ -s "$YT_GPROBE_FILE" ] && echo "gprobe=$(cat "$YT_GPROBE_FILE")"
+        [ "${YT_QWAVE_UNTIL:-0}" -gt "$(date +%s)" ] && echo "qwave=1" && echo "qwave_adg=$YT_QWAVE_ADG"
         echo "stealth_rival_rules=$STEALTH_RIVAL_RULES"
         echo "phone_dns=$PHONE_DNS_ON"
         echo "dns_phone_enabled=$DNS_PHONE"
