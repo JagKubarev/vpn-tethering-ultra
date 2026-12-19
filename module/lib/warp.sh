@@ -92,6 +92,11 @@ WARP_MQ_PORTS="4443 443 8443 500 1701 4500 8095"   # все проверены 2
 WARP_MQ_ALT_Q="162.159.199.1 162.159.199.2"
 WARP_MQ_ALT_H="162.159.199.2"
 WARP_MQ_IDX=0                        # номер варианта в warp_mq_seq; 0 — выбранный в настройках
+# 19.12 YOTA ночью: UDP-порты MASQUE жили 4–47 мин и замолкали, новый порт поднимался за 3 с — похоже, режут сам поток, а
+# не порт. Перебор за 2 ч спустил MASQUE с 8095 до HTTP/2 по TCP 443 (8-й вариант), и там он остался до утра. Теперь:
+WARP_MQ_SAME=0                       # 1 — после трёх промахов уже переподключались на том же варианте (дальше — следующий)
+WARP_MQ_BACK=3600                    # с: на запасном варианте столько — пробовать снова выбранный, когда туннель простаивает
+WARP_MQ_RX=""                        # rx warp0 на прошлой проверке — простой туннеля для возврата
 WARP_MQ_VIA=""                       # как поднят сейчас: «UDP 4443» / «TCP 443» — в журнал и статус
 # MASQUE поднялся на российской площадке (WARP_RU_COLOS): на этой сети — AmneziaWG. 06.12 DOM.ru: MASQUE на всех адресах
 # (162.159.198/199.x) и способах — DME, AmneziaWG с тем же входом — HEL (Cloudflare уводит его выход из России); MASQUE,
@@ -1022,6 +1027,17 @@ warp_reconcile() {
             if { warp_probe && WARP_BUSY_TS=0 && WARP_BUSY_OVER=0; } || warp_rx_busy "$rx0"; then
                 { [ $WARP_FAILS -gt 0 ] || [ "$WARP_NONET" = 1 ]; } && log "WARP: $WARP_CUR снова отвечает"
                 WARP_FAILS=0; WARP_NETCHG=0; WARP_NONET=0
+                WARP_MQ_SAME=0
+                # MASQUE на запасном варианте давно (WARP_MQ_BACK) и туннель простаивает (за проверку меньше 64 КБ) —
+                # снова выбранный: иначе он держался бы на запасном до смены сети, «Применить» или перезапуска
+                if [ "$WARP_CUR" = "$WARP_MQ_NAME" ] && [ "$WARP_MQ_IDX" -gt 0 ] && [ $((now - WARP_TS)) -ge "$WARP_MQ_BACK" ] && \
+                   [ -n "$WARP_MQ_RX" ] && [ -n "$rx0" ] && [ $((rx0 - WARP_MQ_RX)) -lt 65536 ]; then
+                    log "WARP: MASQUE на запасном варианте ($WARP_MQ_VIA) $(( (now - WARP_TS) / 60 )) мин, туннель простаивает — пробую снова выбранный"
+                    WARP_MQ_IDX=0; WARP_MQ_RX=""
+                    warp_down "MASQUE снова с выбранного варианта"; warp_set_state off ""
+                    return 0
+                fi
+                WARP_MQ_RX="$rx0"
                 # Cloudflare перевёл на другую площадку (роуминг, маршруты) — в лог
                 # и в статус; на российскую посреди работы — только предупредить
                 if [ -n "$WARP_COLO" ] && [ "$WARP_COLO" != "$WARP_COLO_UP" ]; then
@@ -1096,7 +1112,12 @@ warp_reconcile() {
                 # после сбоя — проверять чаще: 3 подряд ≈ полминуты
                 WARP_CHECK_TS=$((now - WARP_CHECK_SECS + 10))
                 log "WARP: $WARP_CUR не отвечает ($WARP_FAILS/3)"
-                if [ $WARP_FAILS -ge 3 ] && [ "$WARP_CUR" = "$WARP_MQ_NAME" ] && warp_mq_next; then
+                # MASQUE: сначала то же самое заново (новое соединение QUIC, новый порт телефона), потом — следующий вариант
+                if [ $WARP_FAILS -ge 3 ] && [ "$WARP_CUR" = "$WARP_MQ_NAME" ] && [ "$WARP_MQ_SAME" = 0 ]; then
+                    WARP_MQ_SAME=1; WARP_MQ_RX=""
+                    warp_down "не отвечает — MASQUE переподключаю на том же варианте"; warp_set_state off ""
+                elif [ $WARP_FAILS -ge 3 ] && [ "$WARP_CUR" = "$WARP_MQ_NAME" ] && warp_mq_next; then
+                    WARP_MQ_SAME=0; WARP_MQ_RX=""
                     warp_down "не отвечает — MASQUE пробую на следующем порту"; warp_set_state off ""
                 elif [ $WARP_FAILS -ge 3 ]; then
                     warp_mark_bad "$WARP_CUR"; warp_down "не отвечает"; warp_set_state off ""
