@@ -1010,6 +1010,12 @@ YT_RAMP_QUIC=1
 # штраф за открытое имя (не доказано). Снимается, когда обход включился, или через YT_HOLD_MAX с. 0 — выключено
 YT_HOLD_MAX=60
 YT_HOLD_TS=0            # когда поставлен (0 — нет)
+# Первую отправку ClientHello с googlevideo.com напрямую (только телефон) — DROP, ядро повторит через ~0,25 с. 18.12 YOTA
+# (measurements/2026-12-18-freeze2s): видео обрывалось через ~2 с после установки TCP, если ClientHello шёл сразу за
+# рукопожатием — кэш 188.170.166.77 23/130 загрузок, с паузой 0,3–0,9 с — 1/180; стойка с малым окном 6/11 против 0/24.
+# 302 и «TLS прошёл, ответа нет» на молчащих стойках пауза не лечит. Цена — ~0,25 с на новое соединение. 0 — выключено
+YT_CH_DELAY=1
+YT_CHD_MARK=0x00800000  # connmark: первая отправка уже отброшена (выше 0xfffff — младшие биты у netd)
 # Простаивающее видеосоединение (16.11, проба): прямое к серверу Google, YT_IDLE_KILL с ни пакета ни в одну
 # сторону — рвём заранее (телефону ss -K; с 17.11 — только когда не отправляет vtpoke, раздаче — никогда), чтобы плеер взял новое, а не
 # ждал ответа по старому. 16.11 YOTA: после простоя запрос в том же соединении остаётся без ответа (даже без
@@ -1814,6 +1820,8 @@ YT_FRONT_HOLD_KEY=""    # сеть (NET_KEY), где была волна: в д�
 CHAIN_YT_RAMP="VPN_YT_RAMP"     # mangle: все исходящие пакеты к стойкам малого окна — в nfqws2 (YT_WSSIZE_RAMP)
 CHAIN_YT_RAMPQ="VPN_YT_RAMPQ"   # filter OUTPUT/FORWARD: QUIC к стойкам малого окна — отказ (YT_RAMP_QUIC)
 CHAIN_YT_HOLD="VPN_YT_HOLD"     # filter OUTPUT/FORWARD: googlevideo.com напрямую до запуска nfqws — DROP (YT_HOLD_MAX)
+CHAIN_YT_CHD="VPN_YT_CHD"       # mangle OUTPUT: первая отправка ClientHello с googlevideo.com — DROP (YT_CH_DELAY)
+CHAIN_YT_CHD1="VPN_YT_CHD1"     # её действие: пометка соединения YT_CHD_MARK и DROP
 YT_RAMP_FILE="/data/adb/vpn_tether_ytramp"         # "сеть|стойка/28|epoch" — молчащие стойки по сетям, YT_RAMP_HOURS, до 128 на сеть
 YT_RAMP_RUN="/data/local/tmp/vpn_tether_ytramp.list"   # стойки текущей сети для --ipset nfqws2 (всегда есть 0.0.0.0/32)
 YT_RAMP_DEAD=""         # "адрес время" — первое молчание адреса (yt_ramp_hit)

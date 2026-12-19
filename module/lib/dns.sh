@@ -1154,6 +1154,8 @@ dns_try_alt() {     # 0 = перешли на запасной DoH и он от�
             DNS_ALT_LAST=$now
             DNS_ALT_SINCE=$now
             [ "$early" != 0 ] && DNS_ALT_SINCE=$((now - hold + 60))
+            # молчит Google DoH — что именно у Google молчит (yt_google_probe: HTTPS / QUIC / HTTP / Яндекс)
+            case " $DNS_UPSTREAMS " in *dns.google*) yt_google_probe "DoH dns.google молчит" ;; esac
             DNS_ALT_OKS=0
             phone_status_refresh
             return 0

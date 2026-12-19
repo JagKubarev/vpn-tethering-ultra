@@ -110,6 +110,7 @@ yt_dead_hooks_off() {
     _n=0; while [ $_n -lt 8 ] && $iptables -D FORWARD -p udp --dport 443 -j "$CHAIN_YT_FRONT" 2>/dev/null; do _n=$((_n + 1)); done
     _n=0; while [ $_n -lt 8 ] && $iptables -D OUTPUT -p udp --dport 443 -j "$CHAIN_YT_RAMPQ" 2>/dev/null; do _n=$((_n + 1)); done
     _n=0; while [ $_n -lt 8 ] && $iptables -D FORWARD -p udp --dport 443 -j "$CHAIN_YT_RAMPQ" 2>/dev/null; do _n=$((_n + 1)); done
+    _n=0; while [ $_n -lt 8 ] && $iptables -t mangle -D OUTPUT -p tcp --dport 443 -m owner ! --uid-owner 0 -j "$CHAIN_YT_CHD" 2>/dev/null; do _n=$((_n + 1)); done
     _n=0; while [ $_n -lt 8 ] && $iptables -t raw -D OUTPUT $YT_POKE_NT_M -j CT --notrack 2>/dev/null; do _n=$((_n + 1)); done
     _n=0; while [ $_n -lt 8 ] && $iptables -t raw -D OUTPUT $YT_POKE_NT_M -j NOTRACK 2>/dev/null; do _n=$((_n + 1)); done
     YT_POKE_NT=0
@@ -182,6 +183,7 @@ yt_dead_on() {
     case "$YT_CT_EST" in ''|*[!0-9]*) YT_CT_EST=0 ;; esac
     [ "$ZAPRET_PHONE" = "1" ] && $iptables -t mangle -I OUTPUT 1 $YT_MARK_OUT 2>/dev/null && \
         $iptables -t mangle -I OUTPUT 1 $YT_MARK_OUT_G 2>/dev/null
+    [ "$ZAPRET_PHONE" = "1" ] && yt_chd_on
     # пометка не встала — не «on»: иначе сторож zapret ставил бы правила по кругу
     if ! $iptables -t mangle -C FORWARD $YT_MARK_FWD 2>/dev/null; then
         YT_DEAD_FAILS=$((YT_DEAD_FAILS + 1))
@@ -214,6 +216,7 @@ yt_dead_off() {
     $iptables -F "$CHAIN_YT_RST" 2>/dev/null; $iptables -X "$CHAIN_YT_RST" 2>/dev/null
     $iptables -F "$CHAIN_YT_FRONT" 2>/dev/null; $iptables -X "$CHAIN_YT_FRONT" 2>/dev/null
     $iptables -F "$CHAIN_YT_RAMPQ" 2>/dev/null; $iptables -X "$CHAIN_YT_RAMPQ" 2>/dev/null
+    yt_chd_off
     YT_FRONT_LIST=""; YT_FRONT_DEAD=""; YT_FRONT_N=0; YT_FRONT_KEY=""; YT_FRONT_HOLD=0; YT_FRONT_HOLD_KEY=""; YT_GDATA_SUM=""
     # и файлы прежнего отбоя (до 15.11)
     rm -f "$YT_SEEN_FILE" "$YT_SEEN_FILE.new" "$YT_SEEN_FILE.req" "$YT_SEEN_FILE.req.new" "$YT_GRANGES" \
@@ -221,6 +224,44 @@ yt_dead_off() {
         /data/local/tmp/vpn_tether_ytrecheck.* /data/local/tmp/vpn_tether_ytsprobe.*
     YT_DEAD_STATE=""; YT_STUCK=""; YT_IDLE_LIST=""
     YT_DEAD_MODE=""; YT_RETRY_CNT=""; YT_RETRY_KILLS=0; YT_RETRY_RJ=""; YT_RETRY_RSTS=0; YT_RAMP_DEAD=""; YT_RAMP_BAD=""
+}
+
+# Что именно у Google молчит (19.12 YOTA, новый адрес): в волну режут TLS по TCP по адресу — с любым именем, — а QUIC и HTTP
+# к тем же адресам отвечают (так Chrome и работает, а приложение без QUIC — нет). По волне фронтов и уходу DoH с dns.google —
+# запросы к www.google.com по HTTPS, QUIC (если curl модуля умеет HTTP/3) и HTTP и к ya.ru: в фоне, не чаще раза в 10 мин,
+# только через WAN, от группы dnsproxy (мимо AdGuard). Итог — строкой в журнал и в YT_GPROBE_FILE («время https quic http ya»)
+YT_GPROBE_TS=0
+YT_GPROBE_FILE="/data/local/tmp/vpn_tether_gprobe"
+yt_google_probe() {   # повод
+    local now
+    now=$(date +%s)
+    [ $((now - YT_GPROBE_TS)) -ge 600 ] && [ -n "$CURL_BIN" ] && [ -n "$LAST_WAN_IFACE" ] || return 0
+    YT_GPROBE_TS=$now
+    (
+        g() {   # curl url [формат] — код ответа, 000 — нет ответа
+            local f="$3" cmd
+            [ -n "$f" ] || f='%{http_code}'
+            cmd="$1 -s -k -o /dev/null -m 4 --interface $LAST_WAN_IFACE -w $f $2"
+            if [ -n "$SUG_CMD" ] && [ -n "$DNSPROXY_GID" ]; then $SUG_CMD "$DNSPROXY_GID" -c "$cmd" 2>/dev/null; else eval "$cmd" 2>/dev/null; fi
+        }
+        ok() { [ -n "$1" ] && [ "$1" != 000 ] && [ "$1" != - ] && [ "$1" != rst ]; }
+        yn() { if ok "$1"; then echo да; elif [ "$1" = - ]; then echo "не проверить"; elif [ "$1" = rst ]; then echo "не проверить (адрес в нашем отказе)"; else echo нет; fi; }
+        # адрес HTTPS-запроса в нашем отказе мёртвым фронтам — ответил бы наш же RST: «не проверить», а не «нет»
+        hs=$(g "$CURL_BIN" https://www.google.com/generate_204 "'%{http_code} %{remote_ip}'"); hip=${hs#* }; hs=${hs%% *}
+        ok "$hs" || ! printf '%s\n' "$YT_FRONT_LIST" | awk -v a="$hip" '$2 == a { f = 1 } END { exit !f }' || hs=rst
+        ht=$(g "$CURL_BIN" http://www.google.com/generate_204)
+        q=-
+        "$MODULE_DIR/bin/curl" --version 2>/dev/null | grep -q HTTP3 && q=$(g "$MODULE_DIR/bin/curl --http3-only" https://www.google.com/generate_204)
+        ya=$(g "$CURL_BIN" https://ya.ru/)
+        if ok "$hs"; then v="HTTPS отвечает — волна прошла или задела не все адреса"
+        elif [ "$hs" = rst ]; then v="HTTPS не проверить: $hip у нас в отказе мёртвым фронтам"
+        elif ok "$q" && ok "$ht"; then v="режут TLS по TCP: по QUIC Google работает (Chrome, YouTube по QUIC)"
+        elif ok "$ht"; then v="режут TLS по TCP, QUIC тоже не прошёл"
+        elif ok "$ya"; then v="Google молчит целиком, остальная сеть есть"
+        else v="не отвечает и Яндекс — похоже, связи нет вовсе"; fi
+        echo "$(date +%s) ${hs:-000} ${q:-000} ${ht:-000} ${ya:-000}" > "$YT_GPROBE_FILE"
+        log_bg "Google ($1): HTTPS — $(yn "$hs"), QUIC — $(yn "$q"), HTTP — $(yn "$ht"), Яндекс — $(yn "$ya") → $v"
+    ) < /dev/null > /dev/null 2>&1 &
 }
 
 # --- Мёртвые фронты (YT_DEAD_FAILFAST): быстрый отказ, по сети, на YT_FRONT_TTL ------------------
@@ -256,6 +297,8 @@ $1 $2"
         YT_FRONT_LIST=$(printf '%s\n' "$YT_FRONT_LIST" | awk -v k="$k" 'NF == 3 && $1 != k')
         log "YouTube: молчат сразу несколько адресов Google ($((p + 1)) за 2 мин, последний $1) — похоже на волну ТСПУ, а не на мёртвый адрес: отказы сети сняты, 10 мин новых не ставлю"
         YT_FRONT_KEY=""; yt_front_sync "$2"
+        # после yt_front_sync: отказы этой сети уже сняты из цепочки — проверку не отобьёт наш RST
+        yt_google_probe "волна фронтов"
         return 0
     fi
     [ "$(printf '%s\n' "$YT_FRONT_LIST" | awk -v k="$k" '$1 == k' | wc -l)" -lt 16 ] || return 0
@@ -286,10 +329,42 @@ yt_front_sync() {   # now
     $iptables -A "$CHAIN_YT_FRONT" -m connmark --mark 0x08000000/0x08000000 -j RETURN 2>/dev/null
     YT_FRONT_N=0
     for fa in $(printf '%s\n' "$YT_FRONT_LIST" | awk -v k="$k" '$1 == k { print $2 }'); do
+        # только TCP: 19.12 YOTA (новый адрес, волна) youtubei.googleapis.com на 172.217.114.4 и .116.4 по TCP молчал, а по
+        # QUIC отвечал 204 — так Chrome и живёт в волну. Отказ по UDP (с 17.12) отрезал приложению этот путь; видеостойкам
+        # QUIC режет отдельно CHAIN_YT_RAMPQ (там он и правда мёртв)
         $iptables -A "$CHAIN_YT_FRONT" -d "$fa" -p tcp -j REJECT --reject-with tcp-reset 2>/dev/null && YT_FRONT_N=$((YT_FRONT_N + 1))
-        $iptables -A "$CHAIN_YT_FRONT" -d "$fa" -p udp -j REJECT --reject-with icmp-port-unreachable 2>/dev/null
     done
     phone_status_refresh
+}
+
+# --- YT_CH_DELAY: первая отправка ClientHello с googlevideo.com — DROP (см. service.sh) -------------
+# Хук из yt_dead_on (снимает yt_dead_hooks_off), только телефон: у раздачи connmark стирает tether_unblock. Пакеты 3–6
+# соединения (ClientHello из одного или двух сегментов) со строкой googlevideo.com, пока у соединения нет YT_CHD_MARK:
+# пометить и отбросить — повтор ядра (через ~0,25 с, тот же сегмент) уже с пометкой и уходит в nfqws как обычно.
+# uid 0 (nfqws, проверки модуля) мимо, VPN (tun) и WARP (connmark WARP_MARK) мимо. Ядро без string/connbytes/connmark — правило не встанет, без паузы
+yt_chd_on() {
+    [ "$YT_CH_DELAY" = 1 ] || return 0
+    $iptables -t mangle -N "$CHAIN_YT_CHD1" 2>/dev/null; $iptables -t mangle -F "$CHAIN_YT_CHD1" 2>/dev/null
+    # и видеометку (YT_CTMARK) сразу: её ставит YT_MARK_OUT только в пакетах 1–6, а с паузой (повтор, проба хвоста у
+    # ClientHello из двух сегментов) имя могло прийти позже — 19.12 14:33–14:37 четыре видеостойки ушли в отказ фронтов
+    $iptables -t mangle -A "$CHAIN_YT_CHD1" -j CONNMARK --set-xmark "$YT_CHD_MARK/$YT_CHD_MARK" 2>/dev/null || { yt_chd_off; return 0; }
+    $iptables -t mangle -A "$CHAIN_YT_CHD1" -j CONNMARK --set-xmark "$YT_CTMARK/$YT_CTMARK" 2>/dev/null
+    $iptables -t mangle -A "$CHAIN_YT_CHD1" -j DROP 2>/dev/null
+    $iptables -t mangle -N "$CHAIN_YT_CHD" 2>/dev/null; $iptables -t mangle -F "$CHAIN_YT_CHD" 2>/dev/null
+    $iptables -t mangle -A "$CHAIN_YT_CHD" -o tun+ -j RETURN 2>/dev/null
+    # WARP — по метке соединения: свою метку пакету WARP ставит ниже в этом же mangle OUTPUT, и на warp0 пакет уходит
+    # уже после нас — «-o warp+» здесь ещё не совпадает (ревью 19.12)
+    $iptables -t mangle -A "$CHAIN_YT_CHD" -m connmark --mark "${WARP_MARK:-0x20000000}/${WARP_MARK:-0x20000000}" -j RETURN 2>/dev/null
+    $iptables -t mangle -A "$CHAIN_YT_CHD" -m connmark --mark "$YT_CHD_MARK/$YT_CHD_MARK" -j RETURN 2>/dev/null
+    $iptables -t mangle -A "$CHAIN_YT_CHD" -m connbytes --connbytes 3:6 --connbytes-dir original --connbytes-mode packets \
+        -m string --string googlevideo.com --algo bm -j "$CHAIN_YT_CHD1" 2>/dev/null || { yt_chd_off; return 0; }
+    $iptables -t mangle -I OUTPUT 1 -p tcp --dport 443 -m owner ! --uid-owner 0 -j "$CHAIN_YT_CHD" 2>/dev/null
+}
+yt_chd_off() {
+    local _n=0
+    while [ $_n -lt 8 ] && $iptables -t mangle -D OUTPUT -p tcp --dport 443 -m owner ! --uid-owner 0 -j "$CHAIN_YT_CHD" 2>/dev/null; do _n=$((_n + 1)); done
+    $iptables -t mangle -F "$CHAIN_YT_CHD" 2>/dev/null; $iptables -t mangle -X "$CHAIN_YT_CHD" 2>/dev/null
+    $iptables -t mangle -F "$CHAIN_YT_CHD1" 2>/dev/null; $iptables -t mangle -X "$CHAIN_YT_CHD1" 2>/dev/null
 }
 
 # --- YT_HOLD_MAX: googlevideo.com напрямую до запуска nfqws — DROP (см. service.sh) ---------------
