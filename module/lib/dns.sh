@@ -221,6 +221,12 @@ XAI_UPS_FILE="/data/local/tmp/vpn_tether_xai.ups"
 RU_DOMAINS="ru xn--p1ai su"
 RU_UPSTREAMS="tls://77.88.8.8 tls://77.88.8.1 https://77.88.8.8/dns-query https://77.88.8.1/dns-query"
 RU_UPS_FILE="/data/local/tmp/vpn_tether_ru.ups"
+# Яндекс молчит (dns_ru_check) — строку .ru из dnsproxy убираем: иначе dnsproxy перебирал бы 4 его адреса по очереди (DoT
+# ждёт подключения 10 с, --timeout на это не действует, DoH 3 с) и до запасных доходил через ~26 с на каждое новое имя —
+# у Android запрос к тому времени уже сдался (стенд 19.12 с мёртвыми адресами: 29 с, затем «using fallback»)
+DNS_RU_DOWN=0           # 1 — Яндекс не ответил, .ru через основной DoH
+DNS_RU_TS=0             # время последней проверки; 0 — проверить в ближайший проход (в журнале dnsproxy ошибки Яндекса)
+DNS_RU_OKS=0            # ответов подряд, пока DNS_RU_DOWN=1 (вернуть строку — после двух)
 
 meta_eu_stop() {
     local pid
@@ -516,7 +522,7 @@ dnsproxy_start() {
 
     # .ru, .рф, .su — у Яндекс DNS (DNS_RU), только без VPN: у публичных DoH платёжные страницы банков бывают «без адреса»
     rm -f "$RU_UPS_FILE"
-    if [ "$DNS_RU" = 1 ] && [ "$tag" = "direct-doh" ]; then
+    if [ "$DNS_RU" = 1 ] && [ "$DNS_RU_DOWN" != 1 ] && [ "$tag" = "direct-doh" ]; then
         printf '[/%s/]%s\n' "$(echo $RU_DOMAINS | tr ' ' '/')" "$RU_UPSTREAMS" > "$RU_UPS_FILE"
         args="$args -u $RU_UPS_FILE"
         meta="$meta + .ru через Яндекс DNS"
@@ -1467,6 +1473,45 @@ dns_wan_gone() {
     # любой глобальный адрес: при CLAT у самого WAN нет IPv4
     [ -n "$LAST_WAN_IFACE" ] && ! $ip addr show "$LAST_WAN_IFACE" scope global 2>/dev/null | grep -q "inet"
 }
+# Яндекс DNS (DNS_RU) отвечает? Проверка — по ошибкам Яндекса в журнале dnsproxy (DNS_RU_TS=0), при старте и, пока он
+# молчит, раз в минуту. Не ответил ни один из двух адресов дважды подряд — dnsproxy без строки .ru (имена — основному DoH
+# с его запасными); ответил два раза подряд — строку вернуть. Только без VPN (строка есть только в direct-doh), не в откате
+# DoH и не без сети: тогда dnsproxy не используется или молчит всё
+# Свой, не dns_doh_alive: Яндекс отвечает DoH только по HTTP/2, а у curl телефона и модуля его нет — на HTTP/1.1 сервер
+# закрывает соединение (curl: «Empty reply from server», 19.12). Это и есть «жив»: TLS с проверкой сертификата прошёл и
+# сервер на месте; блок ТСПУ — тишина, сброс или обрыв TLS. Проверить нечем (нет curl) — «жив»: строку не трогаем
+dns_ru_alive() {
+    local a code ca=/apex/com.android.conscrypt/cacerts
+    [ -n "$CURL_BIN" ] || return 0
+    [ -d "$ca" ] || ca=/system/etc/security/cacerts
+    for a in 77.88.8.8 77.88.8.1; do
+        if [ "$DNSPROXY_SU_G" = "1" ]; then
+            code=$($SUG_CMD "$DNSPROXY_GID" -c "$CURL_BIN -s -o /dev/null -m 4 --capath $ca -w '%{http_code} %{errormsg}' 'https://$a/dns-query?dns=AAABAAABAAAAAAAAAnlhAnJ1AAABAAE'" 2>/dev/null)
+        else
+            code=$($CURL_BIN -s -o /dev/null -m 4 --capath $ca -w '%{http_code} %{errormsg}' "https://$a/dns-query?dns=AAABAAABAAAAAAAAAnlhAnJ1AAABAAE" 2>/dev/null)
+        fi
+        case "$code" in 200*|*"Empty reply"*) return 0 ;; esac
+    done
+    return 1
+}
+dns_ru_check() {   # now
+    [ "$DNS_RU" = 1 ] && [ "$DNS_DEGRADED" = 0 ] && [ "$DNS_NONET" != 1 ] || return 0
+    case "$DNSPROXY_SIG" in "direct-doh|"*) ;; *) return 0 ;; esac
+    if [ "$DNS_RU_DOWN" = 1 ]; then [ $(($1 - DNS_RU_TS)) -ge 60 ] || return 0
+    else [ "$DNS_RU_TS" = 0 ] || return 0; fi
+    DNS_RU_TS=$1
+    if [ "$DNS_RU_DOWN" = 1 ]; then
+        if dns_ru_alive; then DNS_RU_OKS=$((DNS_RU_OKS + 1)); else DNS_RU_OKS=0; fi
+        [ "$DNS_RU_OKS" -ge 2 ] || return 0
+        DNS_RU_DOWN=0; DNS_RU_OKS=0
+        dnsproxy_restart "Яндекс DNS снова отвечает" quiet
+        log "Яндекс DNS снова отвечает — .ru, .рф, .su опять через него (dnsproxy перезапущен, кэш пустой)"
+    elif ! dns_ru_alive && ! dns_ru_alive; then
+        DNS_RU_DOWN=1; DNS_RU_OKS=0
+        dnsproxy_restart "Яндекс DNS молчит" quiet
+        log "WARNING: Яндекс DNS не отвечает (77.88.8.8 и 77.88.8.1, 2 проверки) — .ru, .рф, .su через основной DoH, проверка раз в минуту"
+    fi
+}
 dns_health() {
     local now period sz
     dns_geo_block_sync
@@ -1485,9 +1530,14 @@ dns_health() {
     # «сети нет» (DNS_NONET) — «exchange failed» сыплются на каждый запрос клиентов:
     # не повод проверять в каждом проходе цикла (проверка там до ~17 с)
     if [ "$DNS_DEGRADED" = "0" ] && [ "$DNS_NONET" != 1 ] && [ "$sz" -gt "$DNS_LOG_SEEN" ] 2>/dev/null; then
-        tail -c $((sz - DNS_LOG_SEEN)) "$DNSPROXY_LOG" 2>/dev/null | grep -q "exchange failed" && DNS_HEALTH_LAST=0
+        if tail -c $((sz - DNS_LOG_SEEN)) "$DNSPROXY_LOG" 2>/dev/null | grep -q "exchange failed"; then
+            DNS_HEALTH_LAST=0
+            # ошибки и у Яндекса (строка .ru) — проверить его сейчас
+            tail -c $((sz - DNS_LOG_SEEN)) "$DNSPROXY_LOG" 2>/dev/null | grep -q "exchange failed.*upstream=[a-z]*://77\.88\.8\.[18]" && DNS_RU_TS=0
+        fi
     fi
     DNS_LOG_SEEN="$sz"
+    dns_ru_check "$now"
 
     period="$DNS_HEALTH_INTERVAL"
     [ "$DNS_DEGRADED" = "1" ] && [ "$DNS_FAST_RECHECK" != "1" ] && period="$DNS_HEALTH_RECOVER"

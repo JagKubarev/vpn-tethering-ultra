@@ -1613,6 +1613,58 @@ warp_all_moved() {
     fi
 }
 
+# Приложения со своим выходом (WARP_APPS и клиенты Telegram целиком в WARP, OPERA_APPS) — мимо AdGuard: его root-прокси перенаправляет их TCP к себе (nat ADGUARD_OUTPUT), а наружу соединяется уже от своего uid —
+# метки по uid приложения на нём нет, и трафик шёл напрямую, а не в WARP/Opera (фильтрацию для них в AdGuard
+# приходилось выключать руками). RETURN в начало его цепочек nat и filter (там его REJECT QUIC), v4 и v6 — пока выход
+# стоит. DNS (порт 53) — по-прежнему через AdGuard: реклама по DNS у этих приложений режется. «Весь трафик» (WARP_ALL_*,
+# OPERA_ALL_*) — нет: это был бы AdGuard выключенный для всех. «Мимо своего сервера» (WARP_CHAIN_SKIP) — только если
+# приложение и так целиком в WARP: у того, что идёт в WARP лишь по адресам групп, AdGuard не фильтровал бы ничего (ревью
+# 19.12). AdGuard пересоздаёт цепочки — сверка раз в 30 с. Первый вызов подбирает наши правила прошлого запуска (вид
+# «! --dport 53 … -j RETURN», у самого AdGuard таких нет — 19.12): демон, убитый без выхода, оставил бы их навсегда
+ADG_APPS_ON=""          # uid, у которых наши RETURN стоят
+ADG_APPS_TS=0
+adg_apps_sync() {   # [off]
+    local want="" u t tb now
+    now=$(date +%s)
+    if [ "$ADG_APPS_TS" = 0 ]; then   # первый вызов: хвост прошлого запуска
+        ADG_APPS_ON=$(for t in "$iptables" "$ip6tables"; do for tb in nat filter; do
+                $t -t $tb -S ADGUARD_OUTPUT 2>/dev/null
+            done; done | sed -n 's/.*! --dport 53 -m owner --uid-owner \([0-9]*\) -j RETURN$/\1/p' | sort -un | tr '\n' ' ')
+        ADG_APPS_ON="${ADG_APPS_ON% }"
+    fi
+    if [ "$1" != off ]; then
+        [ "$WARP_RT_ON" = 1 ] && want="$WARP_APP_UIDS"
+        [ -n "$OPERA_RULES_SIG" ] && want="$want $OPERA_APP_UIDS"
+        want=$(echo $want | tr ' ' '\n' | grep -E '^[0-9]+$' | sort -un | tr '\n' ' '); want="${want% }"
+        [ -z "$want$ADG_APPS_ON" ] && { ADG_APPS_TS=$now; return 0; }
+        [ "$want" = "$ADG_APPS_ON" ] && [ $((now - ADG_APPS_TS)) -lt 30 ] && return 0
+    elif [ -z "$ADG_APPS_ON" ]; then ADG_APPS_TS=$now; return 0
+    fi
+    ADG_APPS_TS=$now
+    for t in "$iptables" "$ip6tables"; do
+        [ -n "$t" ] || continue
+        for tb in nat filter; do
+            $t -t $tb -L ADGUARD_OUTPUT -n >/dev/null 2>&1 || continue
+            for u in $ADG_APPS_ON; do
+                case " $want " in *" $u "*) continue ;; esac
+                $t -t $tb -D ADGUARD_OUTPUT -p tcp ! --dport 53 -m owner --uid-owner "$u" -j RETURN 2>/dev/null
+                $t -t $tb -D ADGUARD_OUTPUT -p udp ! --dport 53 -m owner --uid-owner "$u" -j RETURN 2>/dev/null
+            done
+            for u in $want; do
+                $t -t $tb -C ADGUARD_OUTPUT -p tcp ! --dport 53 -m owner --uid-owner "$u" -j RETURN 2>/dev/null || \
+                    $t -t $tb -I ADGUARD_OUTPUT 1 -p tcp ! --dport 53 -m owner --uid-owner "$u" -j RETURN 2>/dev/null
+                $t -t $tb -C ADGUARD_OUTPUT -p udp ! --dport 53 -m owner --uid-owner "$u" -j RETURN 2>/dev/null || \
+                    $t -t $tb -I ADGUARD_OUTPUT 1 -p udp ! --dport 53 -m owner --uid-owner "$u" -j RETURN 2>/dev/null
+            done
+        done
+    done
+    if [ "$want" != "$ADG_APPS_ON" ] && $iptables -t nat -L ADGUARD_OUTPUT -n >/dev/null 2>&1; then
+        if [ -n "$want" ]; then log "AdGuard: приложения с выходом через WARP/Opera — мимо его фильтрации (DNS — через него; uid: $want)"
+        else log "AdGuard: приложения WARP/Opera снова через его фильтрацию"; fi
+    fi
+    ADG_APPS_ON="$want"
+}
+
 # Из цикла, пока туннель поднят: пересобрать, если что-то поменялось
 warp_routes_reconcile() {
     local now sig tif
@@ -2057,7 +2109,9 @@ WARP_CH_SKIP_PREF=2975     # uid из WARP_CHAIN_SKIP + метка WARP -> WARP_
 WARP_CH_SKIP_ON=""         # «<список>|<сети Telegram 0/1>|<uid>» — для них стоят правила мимо своего сервера; пусто — не стоят
 WARP_CH_SKIP_UIDS=""       # uid этих правил: их сокеты при смене своего сервера не трогаем (путь не менялся)
 WARP_CH_SKIP_TS=0          # uid пересчитываем раз в 30 с: переустановка меняет uid (как WARP_APP_TS)
-WARP_CH_SKIP_WARN=""       # отказ ip rule uidrange — в журнал один раз
+WARP_CH_SKIP_WARN=""       # не встала цепочка VPN_WARP_SKIP — в журнал один раз
+WARP_SKIP_MARK=0x00200000  # бит пакетов приложений «мимо своего сервера» (выше меток Android 0xfffff; не connmark)
+CHAIN_WARP_SKIP="VPN_WARP_SKIP"   # mangle OUTPUT: этот бит по uid
 WARP_KILL_KEEP=""          # warp_kill_sockets: uid, чьи сокеты не трогать (на время вызова)
 WARP_CH_MTU=1200           # MTU warp0 1280 минус заголовки WireGuard (80)
 WARP_CH_MSS=1160
@@ -2129,8 +2183,10 @@ warp_chain_skip_uids() {
 }
 warp_chain_skip_set() {   # [- — только снять | uid, уже посчитанные]
     local u uids _n=0
-    local tg m
+    local tg m m2
     while [ $_n -lt 128 ] && $ip rule del pref $WARP_CH_SKIP_PREF 2>/dev/null; do _n=$((_n + 1)); done
+    _n=0; while [ $_n -lt 8 ] && $iptables -t mangle -D OUTPUT -j "$CHAIN_WARP_SKIP" 2>/dev/null; do _n=$((_n + 1)); done
+    $iptables -t mangle -F "$CHAIN_WARP_SKIP" 2>/dev/null; $iptables -t mangle -X "$CHAIN_WARP_SKIP" 2>/dev/null
     WARP_CH_SKIP_ON=""; WARP_CH_SKIP_UIDS=""
     [ "$1" = - ] && return 0
     if [ $# -gt 0 ]; then uids=$1; else uids=$(warp_chain_skip_uids); fi
@@ -2140,12 +2196,24 @@ warp_chain_skip_set() {   # [- — только снять | uid, уже пос�
             $ip rule add to "$m" fwmark $WARP_MARK/$WARP_MARK lookup $WARP_TABLE pref $WARP_CH_SKIP_PREF 2>/dev/null
         done
     fi
-    for u in $uids; do
-        $ip rule add uidrange "$u-$u" fwmark $WARP_MARK/$WARP_MARK lookup $WARP_TABLE pref $WARP_CH_SKIP_PREF 2>/dev/null && continue
-        # ядро или ip без uidrange — список молча не действовал бы
-        [ -n "$WARP_CH_SKIP_WARN" ] || log "WARNING: WARP: правило по uid ($u) не встало — «мимо своего сервера» не работает (ip rule uidrange)"
-        WARP_CH_SKIP_WARN=1
-    done
+    # по биту метки, не ip rule uidrange: 19.12 (13T, ядро 6.6) правило по uid стояло и `ip route get … uid` отвечало
+    # warp0, но пакеты, перемаршрутизированные после метки WARP в mangle, шли в warp1 — Telegram Web и Baidu выходили
+    # через свой сервер. Бит в mangle OUTPUT по uid (каждому пакету, connmark не нужен) + одно правило на обе метки
+    if [ -n "$uids" ]; then
+        $iptables -t mangle -N "$CHAIN_WARP_SKIP" 2>/dev/null; $iptables -t mangle -F "$CHAIN_WARP_SKIP"
+        m=0
+        for u in $uids; do
+            $iptables -t mangle -A "$CHAIN_WARP_SKIP" -m owner --uid-owner "$u" -j MARK --set-xmark $WARP_SKIP_MARK/$WARP_SKIP_MARK || m=1
+        done
+        $iptables -t mangle -C OUTPUT -j "$CHAIN_WARP_SKIP" 2>/dev/null || $iptables -t mangle -I OUTPUT 1 -j "$CHAIN_WARP_SKIP" || m=1
+        m2=$(printf '0x%08x' $((WARP_MARK | WARP_SKIP_MARK)))
+        $ip rule add fwmark $m2/$m2 lookup $WARP_TABLE pref $WARP_CH_SKIP_PREF 2>/dev/null || m=1
+        # список молча не действовал бы
+        if [ "$m" = 1 ] && [ -z "$WARP_CH_SKIP_WARN" ]; then
+            log "WARNING: WARP: правила «мимо своего сервера» не встали (uid $uids) — эти приложения идут через свой сервер"
+            WARP_CH_SKIP_WARN=1
+        fi
+    fi
     WARP_CH_SKIP_ON="$WARP_CHAIN_SKIP|$tg|$uids"; WARP_CH_SKIP_UIDS="$uids"; WARP_CH_SKIP_TS=$(date +%s)
 }
 

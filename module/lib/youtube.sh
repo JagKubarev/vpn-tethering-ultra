@@ -223,7 +223,7 @@ yt_dead_off() {
     yt_chd_off
     $iptables -t mangle -F "$CHAIN_YT_GQ" 2>/dev/null; $iptables -t mangle -X "$CHAIN_YT_GQ" 2>/dev/null
     YT_QWAVE_UNTIL=0
-    YT_FRONT_LIST=""; YT_FRONT_DEAD=""; YT_FRONT_N=0; YT_FRONT_KEY=""; YT_FRONT_HOLD=0; YT_FRONT_HOLD_KEY=""; YT_GDATA_SUM=""
+    YT_FRONT_LIST=""; YT_FRONT_DEAD=""; YT_FRONT_N=0; YT_FRONT_KEY=""; YT_FRONT_HOLD=0; YT_FRONT_HOLD_KEY=""; YT_FRONT_WAVE_HM=""; YT_GDATA_SUM=""
     # и файлы прежнего отбоя (до 15.11)
     rm -f "$YT_SEEN_FILE" "$YT_SEEN_FILE.new" "$YT_SEEN_FILE.req" "$YT_SEEN_FILE.req.new" "$YT_GRANGES" \
         /data/local/tmp/vpn_tether_ytdead /data/local/tmp/vpn_tether_ytdead.tmp "$YT_SEEN_FILE.udp" "$YT_SEEN_FILE.udp.new" \
@@ -350,9 +350,18 @@ $1 $2"
     # Волна с живым QUIC (YT_QWAVE_UNTIL, yt_qwave_check) — отказы по TCP не снимаем, а ставим дальше: приложение с RST
     # сразу уходит на QUIC, а не висит на молчащем TCP (19.12: Play и Google Play Services по 45 пакетов на 1 ответ)
     if [ "$p" -ge 2 ] && [ "$2" -ge "$YT_QWAVE_UNTIL" ]; then
-        YT_FRONT_HOLD=$(($2 + 600)); YT_FRONT_HOLD_KEY="$k"; YT_FRONT_DEAD=""
-        YT_FRONT_LIST=$(printf '%s\n' "$YT_FRONT_LIST" | awk -v k="$k" 'NF == 3 && $1 != k')
-        log "YouTube: молчат сразу несколько адресов Google ($((p + 1)) за 2 мин, последний $1) — похоже на волну ТСПУ, а не на мёртвый адрес: отказы сети сняты, 10 мин новых не ставлю"
+        # Снова волна в той же сети до 10 мин после конца паузы — это та же волна, а не новая: 19.12 YOTA одна волна
+        # 18:19–21:00 в журнале шла «волнами» каждые 10–13 мин — пауза 600 с кончалась, за 9–371 с молчали ещё 3 адреса.
+        # Тогда пауза 30 мин: реже ставить и снимать отказы, пока волна не прошла
+        if [ "$k" = "$YT_FRONT_HOLD_KEY" ] && [ "$YT_FRONT_HOLD" -gt 0 ] && [ $(($2 - YT_FRONT_HOLD)) -le 600 ]; then
+            YT_FRONT_HOLD=$(($2 + 1800)); YT_FRONT_DEAD=""
+            YT_FRONT_LIST=$(printf '%s\n' "$YT_FRONT_LIST" | awk -v k="$k" 'NF == 3 && $1 != k')
+            log "YouTube: волна Google продолжается (с $YT_FRONT_WAVE_HM; снова $((p + 1)) адреса за 2 мин, последний $1) — отказы сети сняты, 30 мин новых не ставлю"
+        else
+            YT_FRONT_HOLD=$(($2 + 600)); YT_FRONT_HOLD_KEY="$k"; YT_FRONT_DEAD=""; YT_FRONT_WAVE_HM=$(date +%H:%M)
+            YT_FRONT_LIST=$(printf '%s\n' "$YT_FRONT_LIST" | awk -v k="$k" 'NF == 3 && $1 != k')
+            log "YouTube: молчат сразу несколько адресов Google ($((p + 1)) за 2 мин, последний $1) — похоже на волну ТСПУ, а не на мёртвый адрес: отказы сети сняты, 10 мин новых не ставлю"
+        fi
         YT_FRONT_KEY=""; yt_front_sync "$2"
         # после yt_front_sync: отказы этой сети уже сняты из цепочки — проверку не отобьёт наш RST
         yt_google_probe "волна фронтов"
@@ -394,6 +403,20 @@ yt_front_sync() {   # now
         $iptables -A "$CHAIN_YT_FRONT" -d "$fa" -p tcp -j REJECT --reject-with tcp-reset 2>/dev/null && YT_FRONT_N=$((YT_FRONT_N + 1))
     done
     phone_status_refresh
+}
+# Сменился адрес или WAN (loop.sh, net_diff): отказы, пауза после волны и режим «волна с живым QUIC» — вердикт прошлого адреса.
+# ТСПУ YOTA наказывает адрес (смена адреса лечит волну), а NET_KEY при «Переподключить сеть» тот же: без сброса новый адрес
+# до 30 мин жил бы без отказов, со старыми отказами и с «волна продолжается» от прошлого (ревью 19.12). Правило AdGuard
+# снимет yt_qwave_adg на следующем проходе; старый итог проверки (YT_QWAVE_SEEN) режим не вернёт
+yt_front_netchg() {
+    local now
+    now=$(date +%s)
+    # в журнал — только если было что снимать: истёкшие пауза и режим остаются в переменных прошлым временем (ревью 19.12)
+    if [ -n "$YT_FRONT_LIST$YT_FRONT_DEAD" ] || [ "$YT_FRONT_HOLD" -gt "$now" ] || [ "$YT_QWAVE_UNTIL" -gt "$now" ]; then
+        log "YouTube: сменилась сеть или адрес — отказы фронтам Google, пауза после волны и режим «волна с живым QUIC» прошлого адреса сняты"
+    fi
+    YT_FRONT_LIST=""; YT_FRONT_DEAD=""; YT_FRONT_HOLD=0; YT_FRONT_HOLD_KEY=""; YT_FRONT_WAVE_HM=""; YT_QWAVE_UNTIL=0
+    YT_FRONT_KEY=""; yt_front_sync "$now"
 }
 
 # --- YT_CH_DELAY: первая отправка ClientHello с googlevideo.com — DROP (см. service.sh) -------------

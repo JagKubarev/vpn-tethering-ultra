@@ -78,6 +78,7 @@ handle_change() {
         # FORCE_UPDATE (полная пересборка с hard-окном) на КАЖДЫЙ переход
         # Wi-Fi <-> мобилка. Смену tun (реконнект VPN) ловит apply_state.
         log "Network change (VPN mode, без пересборки): iface=$LAST_WAN_IFACE→$current_wan ip=$LAST_WAN_IP→$current_wan_ip"
+        yt_front_netchg   # отказы и волна YouTube — прошлого адреса
         $ip route flush cache 2>/dev/null || true
         VPN_DNS_CACHE=""
         VPN_DNS_CACHE_TIME=0
@@ -108,6 +109,7 @@ handle_change() {
         dns_route_changed
         # «TCP напрямую мёртв» — вердикт прошлой сети: здесь проверить заново
         warp_td_off "сменилась сеть"; WARP_TD_LAST=0; WARP_TD_HITS=0; WARP_TD_LNOTE=""
+        yt_front_netchg   # отказы и волна YouTube — прошлого адреса
         flush_conntrack
         $ip route flush cache 2>/dev/null || true
         ndc resolver flushdefaultif 2>/dev/null || true
@@ -421,6 +423,7 @@ cleanup_on_exit() {
     block_down
     warp_down "выход"
     opera_down quiet
+    adg_apps_sync off
     # в конце: zapret_down -> phone_status_refresh -> update_status писал
     # описание заново («Раздача через VPN…» после выхода демона)
     [ "$STATUS_IN_DESCRIPTION" = "1" ] && set_description "$MODULE_DESC_DEFAULT"
@@ -492,6 +495,7 @@ monitor_loop() {
         zapret_sites_check
         warp_reconcile
         opera_reconcile
+        adg_apps_sync   # приложения WARP/Opera — мимо AdGuard
         # WebUI «Переподключить» (webctl warp-reconnect ждёт, пока файл исчезнет).
         # После warp_reconcile: если VPN поднялся в этом круге, туннель уже снят и
         # переподключать нечего (до — поднимали бы его на секунды через tun)
