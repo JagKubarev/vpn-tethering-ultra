@@ -845,8 +845,9 @@ zapret2_base_merge() {   # основа добавка
 # Ядро видеопрофиля hardcorp74 / vt_soft_crck_v6: 2 нулевые подделки с плохим ack и разрез посередине имени.
 # Стратегиям без своего профиля googlevideo видео идёт с ним, а не с их общими приёмами TLS: 17.12 YOTA
 # (measurements/2026-12-17-rack-stages) подделки с www.google.com на стойках — 0/42 у alt3, alt8, exp2, simple_fake_alt
-# (с ядром 15–22/42); ≥4 нулевых подделок до ClientHello — кэш мёртв при любом имени (окно распознавания ТСПУ)
-Z2_GV_CORE="--payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2 --lua-desync=multisplit:pos=midsld"
+# (с ядром 15–22/42); ≥4 нулевых подделок до ClientHello — кэш мёртв при любом имени (окно распознавания ТСПУ).
+# 20.12: подделки со сдвигом seq вместо плохого ack — без паузы перед ClientHello (как у vt_soft_crck_v6, см. там и yt_chd_need)
+Z2_GV_CORE="--payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_seq=-10000:repeats=2 --lua-desync=multisplit:pos=midsld"
 # Приёмы стратегии для видео — к профилю малого окна (YT_WSSIZE_RAMP): её профиль googlevideo из своих
 # (у vt_soft_crck), иначе Z2_GV_CORE; без фильтров выбора (порт, протокол, списки): профиль выбирается по
 # адресу стойки ещё на SYN. Без --payload в начале — tls_client_hello: после vt_wssize_ramp стоит
@@ -1698,7 +1699,7 @@ zapret_reconcile() {
         # Был включён (смена стратегии, nfqws умер) — правила на месте, их
         # не трогаем: пока nfqws перезапускался, --queue-bypass пропускал пакеты
         # (подделка QUIC — по новым аргументам: профиль UDP мог появиться или уйти)
-        if [ "$ZAPRET_STATE" = "on" ]; then quic_block_apply; phone_status_refresh; else ZAPRET_STATE="starting"; fi
+        if [ "$ZAPRET_STATE" = "on" ]; then quic_block_apply; yt_chd_redo; phone_status_refresh; else ZAPRET_STATE="starting"; fi
     fi
 
     # правила: впервые / сменились исключения / хук снесли (netd пересобрал

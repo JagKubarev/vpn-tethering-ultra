@@ -424,8 +424,27 @@ yt_front_netchg() {
 # соединения (ClientHello из одного или двух сегментов) со строкой googlevideo.com, пока у соединения нет YT_CHD_MARK:
 # пометить и отбросить — повтор ядра (через ~0,25 с, тот же сегмент) уже с пометкой и уходит в nfqws как обычно.
 # uid 0 (nfqws, проверки модуля) мимо, VPN (tun) и WARP (connmark WARP_MARK) мимо. Ядро без string/connbytes/connmark — правило не встанет, без паузы
+# Пауза нужна, если видеопрофиль обхода — с прежними подделками (плохой ack) или обход на nfqws1. 20.12 подделки со сдвигом
+# seq (vt_soft_crck_v6, Z2_GV_CORE) обрыв на 2-й секунде снимают сами: 0/180 без паузы против 26/180 у прежних. Профиль —
+# из аргументов запущенного nfqws2 (ZAPRET_ARGS_RUN): от --hostlist-domains=googlevideo до следующего --new — свой профиль
+# стратегии или ядро; не Z2_CUSTOM — его перезаписывают стратегии сайтов (ZAPRET_ALT), загруженные после основной (ревью 20.12)
+yt_chd_need() {
+    local p
+    [ "$ZAPRET_ENGINE_RUN" = nfqws2 ] || return 0
+    p=${ZAPRET_ARGS_RUN#*--hostlist-domains=googlevideo}
+    [ "$p" = "$ZAPRET_ARGS_RUN" ] && return 0   # видеопрофиля нет — с паузой, как было
+    p=${p%% --new *}
+    case "$p" in *tcp_seq=-10000*) return 1 ;; esac
+    return 0
+}
+# nfqws перезапущен с другими аргументами (стратегия из WebUI, своя для сети), а правила обхода не пересобирались — пауза
+# по новому видеопрофилю: иначе оставалась бы от прежней стратегии (ревью 20.12)
+yt_chd_redo() {
+    [ "$YT_DEAD_STATE" = on ] && [ "$ZAPRET_PHONE" = 1 ] || return 0
+    yt_chd_off; yt_chd_on
+}
 yt_chd_on() {
-    [ "$YT_CH_DELAY" = 1 ] || return 0
+    [ "$YT_CH_DELAY" = 1 ] && yt_chd_need || return 0
     $iptables -t mangle -N "$CHAIN_YT_CHD1" 2>/dev/null; $iptables -t mangle -F "$CHAIN_YT_CHD1" 2>/dev/null
     # и видеометку (YT_CTMARK) сразу: её ставит YT_MARK_OUT только в пакетах 1–6, а с паузой (повтор, проба хвоста у
     # ClientHello из двух сегментов) имя могло прийти позже — 19.12 14:33–14:37 четыре видеостойки ушли в отказ фронтов
