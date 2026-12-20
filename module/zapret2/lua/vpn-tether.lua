@@ -145,3 +145,20 @@ function vt_ttl(ctx, desync)
 		return VERDICT_MODIFY
 	end
 end
+
+-- QUIC MASQUE (usque): подделка Initial перед первым пакетом, имя — из файла. Демон меняет его при неудачном подъёме
+-- (lib/warp.sh, warp_mq_fake_next) без перезапуска nfqws2: файл читается на каждом новом соединении MASQUE (их мало).
+-- 20.12 YOTA: без подделки 0 из 13, с www.google.com, ya.ru, ozon.ru — 2 из 2 (25–31 Мбит/с)
+-- arg: blob=<по умолчанию>, file=<путь>; в файле — имя блоба вида vt_mq_q*; файла нет или имя чужое — blob
+function vt_mq_fake(ctx, desync)
+	if not desync.arg.vt_def then desync.arg.vt_def = desync.arg.blob end
+	local b = desync.arg.vt_def
+	local f = desync.arg.file and io.open(desync.arg.file, "r")
+	if f then
+		local n = f:read("*l"); f:close()
+		if n and n:match("^vt_mq_q[%w_]+$") and blob_exist(desync, n) then b = n end
+	end
+	desync.arg.blob = b
+	return fake(ctx, desync)
+end
+

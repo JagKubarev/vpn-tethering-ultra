@@ -495,7 +495,7 @@ monitor_loop() {
         zapret_sites_check
         warp_reconcile
         opera_reconcile
-        adg_apps_sync   # приложения WARP/Opera — мимо AdGuard
+        adg_apps_sync   # приложения WARP/Opera и «мимо обхода» — мимо AdGuard
         # WebUI «Переподключить» (webctl warp-reconnect ждёт, пока файл исчезнет).
         # После warp_reconcile: если VPN поднялся в этом круге, туннель уже снят и
         # переподключать нечего (до — поднимали бы его на секунды через tun)

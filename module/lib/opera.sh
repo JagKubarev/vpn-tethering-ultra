@@ -69,6 +69,16 @@ OPERA_DOM_SKIP=0
 OPERA_NETS=0            # сколько сетей и приложений в правилах (для WebUI)
 OPERA_DOM_RETRY=15      # повтор пустого DNS: 30, 60, 120… 600 с — цикл демона ждёт ответ
 OPERA_V6_OK=""          # 0 = ip6tables не работает, IPv6 не трогать и не проверять
+# Адрес:порт, куда Opera не соединилась, — на OPERA_NODIR_SECS напрямую (все порты, кроме 80/443). 20.12: приложение 4pda
+# сначала идёт на 185.236.9.171:993 и уходит на 443, только если соединение не встаёт; hev принимает TCP сразу, а
+# opera-proxy потом получает от сервера 500 — приложение раз в ~10 с снова шло на 993 и висело. Напрямую 993 молчит,
+# через 5 с — 443 через Opera. Так же 22/25/465/587: Opera их не пускает (502). Признак — строка opera-proxy
+# «connect to АДРЕС:ПОРТ failed, bad response from upstream proxy server: 500|502»; 80/443 — нет: там отказ обычно разовый.
+# Другие ответы (407, 503…) — сбой самого сервера Opera, не адреса: «весь трафик» ушёл бы мимо Opera (ревью 20.12)
+OPERA_NODIR=""          # «адрес:порт:до_когда» через пробел
+OPERA_NODIR_SEEN=""     # адрес:порт, о которых уже писали в журнал за этот запуск демона
+OPERA_NODIR_SECS=600
+OPERA_LOG_POS=0         # сколько байт журнала opera-proxy уже прочитано
 OPERA_V6_SIG=""         # что стоит в IPv6: сотни вызовов ip6tables — только при смене
 OPERA_RULE_ERR=""       # почему не встали правила
 OPERA_HEV_WHY=""        # почему не встал hev-socks5-tproxy (для журнала)
@@ -385,6 +395,9 @@ opera_rules_on() {
         # «127.0.0.1:33611» как адрес сайта (502 на всё, приложение молчит)
         echo "-A $CHAIN_OPERA_IN -i lo ! -d 127.0.0.0/8 -p tcp -m mark --mark $OPERA_MARK/$OPERA_MARK $tp"
         for i in "$@"; do echo "-A $CHAIN_OPERA_IN -i $i -p tcp -j $CHAIN_OPERA_TP"; done
+        for m in $(opera_nodir_list); do
+            echo "-A $CHAIN_OPERA_TP -p tcp -d ${m%:*} --dport ${m##*:} -j RETURN"
+        done
         if [ -n "$*" ] && [ "$OPERA_ALL_TETHER" = "1" ]; then
             # весь TCP раздачи — кроме локальных сетей (WebUI и DNS телефона, локалка клиента)
             echo "-A $CHAIN_OPERA_TP -p tcp -d 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10,169.254.0.0/16 -j RETURN"
@@ -396,6 +409,9 @@ opera_rules_on() {
         # в правило -i lo выше — приложение висит в SYN-SENT (05.11). addrtype в ядре нет
         echo "-A $CHAIN_OPERA_OUT -o lo -j MARK --set-xmark 0x0/$OPERA_MARK"
         echo "-A $CHAIN_OPERA_OUT -o lo -j RETURN"
+        for m in $(opera_nodir_list); do
+            echo "-A $CHAIN_OPERA_OUT -p tcp -d ${m%:*} --dport ${m##*:} -j RETURN"
+        done
         echo "-A $CHAIN_OPERA_OUT -d 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10,169.254.0.0/16,224.0.0.0/4 -j RETURN"
         # сам opera-proxy, nfqws и dnsproxy — мимо, иначе петля
         for u in $OPERA_GID $ZAPRET_GID $DNSPROXY_GID; do echo "-A $CHAIN_OPERA_OUT -m owner --gid-owner $u -j RETURN"; done
@@ -584,6 +600,42 @@ opera_down() {   # [quiet | nonet — тихо и с адресами сайто
     phone_status_refresh
 }
 
+# адрес:порт из OPERA_NODIR без срока
+opera_nodir_list() {
+    local e
+    for e in $OPERA_NODIR; do echo "${e%:*}"; done
+}
+
+# Новые строки журнала opera-proxy: куда Opera не соединилась — в OPERA_NODIR; истёкшее — вон
+opera_nodir_check() {
+    local s new="" e ap code out="" now
+    now=$(date +%s)
+    s=$(wc -c < "$OPERA_LOG" 2>/dev/null) || s=0
+    # журнал обнулили (новый запуск) или обрезали (opera_log_trim) — старое не перечитывать
+    [ "${s:-0}" -lt "$OPERA_LOG_POS" ] && OPERA_LOG_POS=$s
+    if [ "${s:-0}" -gt "$OPERA_LOG_POS" ]; then
+        new=$(tail -c +$((OPERA_LOG_POS + 1)) "$OPERA_LOG" 2>/dev/null | head -c 65536 | \
+            grep -oE 'connect to [0-9]+\.[0-9]+\.[0-9]+\.[0-9]+:[0-9]+ failed, bad response from upstream proxy server: 50[02]' | \
+            sed 's/^connect to \([^ ]*\) failed.*: \([0-9]*\)$/\1 \2/' | grep -vE ':(80|443) ' | sort -u)
+        OPERA_LOG_POS=$s
+    fi
+    for e in $OPERA_NODIR; do
+        [ "${e##*:}" -gt "$now" ] && out="$out $e"
+    done
+    [ -n "$new" ] && while read -r ap code; do
+        [ -n "$ap" ] || continue
+        out=$(for e in $out; do [ "${e%:*}" = "$ap" ] || echo "$e"; done | tr '\n' ' ')
+        out="$out $ap:$((now + OPERA_NODIR_SECS))"
+        case " $OPERA_NODIR_SEEN " in *" $ap "*) ;; *)
+            OPERA_NODIR_SEEN="$OPERA_NODIR_SEEN $ap"
+            log "opera: $ap — Opera не соединяется (ответ $code), $((OPERA_NODIR_SECS / 60)) мин напрямую: приложение уйдёт на запасной порт" ;;
+        esac
+    done <<EOF
+$new
+EOF
+    OPERA_NODIR=$(echo $out)
+}
+
 opera_log_trim() {
     local f s
     for f in "$OPERA_LOG" "$OPERA_HEV_LOG"; do
@@ -730,7 +782,8 @@ opera_reconcile() {
     # раздача — только в режиме «напрямую»: TPROXY забирает пакет до FORWARD, и
     # в blocked клиенты вышли бы мимо kill-switch
     [ "$VPN_TETHER_MODE" = "off" ] && { [ "$OPERA_TETHER" = "1" ] || [ "$OPERA_ALL_TETHER" = "1" ]; } && ifaces="$LAST_TETHER_IFACES"
-    sig="$OPERA_TELEGRAM$OPERA_GOOGLE$OPERA_PHONE|$ifaces|$OPERA_EXCL|$OPERA_APP_UIDS|$OPERA_DOM_IPS|$OPERA_ALL_PHONE$OPERA_ALL_TETHER|$OPERA_ALL_X"
+    opera_nodir_check
+    sig="$OPERA_TELEGRAM$OPERA_GOOGLE$OPERA_PHONE|$ifaces|$OPERA_EXCL|$OPERA_APP_UIDS|$OPERA_DOM_IPS|$OPERA_ALL_PHONE$OPERA_ALL_TETHER|$OPERA_ALL_X|$(opera_nodir_list | tr '\n' ' ')"
     [ "$sig" = "$OPERA_RULES_SIG" ] && { [ "$OPERA_TICK" != 0 ] || opera_rules_ok; } && return 0
     # без opera_rules_off: цепочки перезаполняются на месте, ip rule и таблица стоят —
     # новый адрес одного сайта не рвёт соединения других

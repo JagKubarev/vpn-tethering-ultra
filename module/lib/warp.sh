@@ -38,6 +38,7 @@ WARP_CF=0                # Endpoint — сервер Cloudflare: проверк�
 WARP_EP0=""              # адрес из конфига (engage… — числом)
 WARP_EP_FILE=$WARP_DIR/.endpoints   # «сеть|адрес» — рабочий адрес Cloudflare для сети
 WARP_EP_FULL=0           # конфигов за круг, не давших хендшейк ни на одном адресе пула
+WARP_EP_NOTR=0           # 1 — у этого конфига уже был шаг к следующему адресу при «рукопожатие есть, трафика нет»
 WARP_EP_TRIED=""         # адреса, уже испробованные этим конфигом
 WARP_EP_SILENT=""        # из них не давшие хендшейк (для лога «молчали»)
 WARP_EP_Q=""             # ещё не испробованные
@@ -98,6 +99,14 @@ WARP_MQ_SAME=0                       # 1 — после трёх промахо�
 WARP_MQ_BACK=3600                    # с: на запасном варианте столько — пробовать снова выбранный, когда туннель простаивает
 WARP_MQ_RX=""                        # rx warp0 на прошлой проверке — простой туннеля для возврата
 WARP_MQ_VIA=""                       # как поднят сейчас: «UDP 4443» / «TCP 443» — в журнал и статус
+# Имя для HTTP/2 по TCP. 20.12 YOTA: с именем Cloudflare (consumer-masque.cloudflareclient.com) TLS не проходит (0/4), с чужим
+# поднимается мимо обхода: www.apple.com 4/4, www.microsoft.com 3/4, www.google.com 3/4 (22–32 Мбит/с, HEL; список имён —
+# warpscout find-sni). Неудача — следующее по кругу; с каким поднялся — то и остаётся (файл в /data/adb). Последним cf — имя
+# Cloudflare (без -s), на сети, где чужие имена не возят (28.11 с apteka.ru — «Connected» без трафика); обхода у него нет
+# (RETURN по адресу в lib/zapret.sh) — где имя Cloudflare режут, он не поможет, там и так работают чужие. Ру-имена — на случай,
+# если начнут резать зарубежные: 20.12 ya.ru, ozon.ru, mail.ru 4/4 (18–26 Мбит/с); vk.ru, gosuslugi.ru, 5ka.ru, sberbank.ru — 0/4
+WARP_MQ_H2SNIS="www.apple.com www.microsoft.com www.google.com ya.ru ozon.ru mail.ru cf"
+WARP_MQ_H2SNI_FILE="/data/adb/vpn_tether_mq_h2sni"
 # MASQUE поднялся на российской площадке (WARP_RU_COLOS): на этой сети — AmneziaWG. 06.12 DOM.ru: MASQUE на всех адресах
 # (162.159.198/199.x) и способах — DME, AmneziaWG с тем же входом — HEL (Cloudflare уводит его выход из России); MASQUE,
 # поднятый через AmneziaWG (HEL), после ухода соединения напрямую оборвался и переподключился на DME — выход не перенести.
@@ -212,6 +221,7 @@ warp_mark_bad() {
     local e keep=""
     for e in $WARP_BAD; do [ "${e%:*}" = "$1" ] || keep="$keep $e"; done
     WARP_BAD="${keep# } $1:$(date +%s)"
+    WARP_I1_ALT_N=0; WARP_I1_TRY=""   # откат имени I1 — заново, когда брак истечёт
 }
 
 warp_pick() {   # первый конфиг не из «плохих»; нет — код 1
@@ -278,15 +288,56 @@ i1_valid() {   # I1 — только из тегов AmneziaWG
     [ -z "$(printf '%s' "$1" | sed -e 's/<b 0x[0-9a-fA-F][0-9a-fA-F]*>//g' -e 's/<r [0-9][0-9]*>//g' -e 's/<[ct]>//g')" ]
 }
 WARP_I1_RUN=""           # свежий I1 этого подъёма туннеля (warp_i1_fresh); пусто — из файла
+# Откат имени в I1. 20.12 YOTA: с apteka.ru (у созданных конфигов), max.ru, fd.oneme.ru, SIP, DNS-запросом — на 4500, 2408,
+# 500 рукопожатие есть, данных нет (жив только 1701); с ya.ru, www.google.com, ozon.ru — 16–36 Мбит/с на любом порту (нужен
+# настоящий QUIC Initial с «пропускаемым» именем первым пакетом и ≥7 пакетов до рукопожатия; vk.com — 2,7 Мбит/с). «Рукопожатие
+# есть, трафика нет» — тот же конфиг заново со следующим именем (поверх WARP_I1, по кругу с самой настройкой). Пробуемое —
+# в памяти (WARP_I1_TRY); в файл — только то, с которым туннель поднялся (ревью: неудачное оставалось бы на все конфиги
+# Cloudflare вместо их I1). Сменили WARP_I1 в WebUI — записанное не действует, пока откат снова не понадобится
+WARP_I1_ALTS="ya.ru www.google.com ozon.ru"
+WARP_I1_ALT_FILE="/data/adb/vpn_tether_warp_i1"   # «WARP_I1:запасное имя»; пусто после «:» — сама настройка
+WARP_I1_ALT_N=0; WARP_I1_TRY=""                   # шагов отката подряд (до подъёма); имя этого шага, пусто — настройка
+WARP_I1_ALT_CONF=""                               # «конфиг|сеть» прошлого подъёма: другой — откат с начала
+warp_i1_name() {   # имя I1 сейчас: идёт откат — его шаг; иначе запасное из файла при этой же настройке, иначе WARP_I1
+    local s a f
+    [ "$WARP_I1_ALT_N" -gt 0 ] && { echo "${WARP_I1_TRY:-$WARP_I1}"; return 0; }
+    s=$(head -n 1 "$WARP_I1_ALT_FILE" 2>/dev/null); a=${s#*:}
+    if [ "${s%%:*}" = "$WARP_I1" ] && [ -n "$a" ]; then
+        for f in $WARP_I1_ALTS; do [ "$f" = "$a" ] && { echo "$a"; return 0; }; done
+    fi
+    echo "$WARP_I1"
+}
+warp_i1_alt_next() {   # 0 — записано следующее имя (поднимать тот же конфиг заново), 1 — все имена уже пробовали
+    local cur f l="" n=0 next=""
+    for f in $WARP_I1_ALTS; do [ "$f" = "$WARP_I1" ] || l="$l $f"; done
+    # счётчик не сбрасываем: иначе после шага по адресам откат шёл бы по кругу и конфиг не браковался
+    # (сброс — при подъёме, другом конфиге или сети и браке)
+    [ "$WARP_I1_ALT_N" -lt $(echo $l | wc -w) ] || return 1
+    cur=$(warp_i1_name)
+    for f in $l; do
+        [ "$n" = 1 ] && { next="$f"; break; }
+        [ "$f" = "$cur" ] && n=1
+    done
+    # сейчас сама настройка — первое запасное; после последнего запасного next пуст — снова настройка
+    [ "$n" = 1 ] || { next=${l# }; next=${next%% *}; }
+    WARP_I1_ALT_N=$((WARP_I1_ALT_N + 1)); WARP_I1_TRY="$next"
+    return 0
+}
+warp_i1_alt_keep() {   # туннель поднялся: имя шага отката — в файл; откат закончен
+    [ "$WARP_I1_ALT_N" -gt 0 ] && echo "$WARP_I1:$WARP_I1_TRY" > "$WARP_I1_ALT_FILE"
+    WARP_I1_ALT_N=0; WARP_I1_TRY=""
+}
+warp_i1_note() { local n; n=$(warp_i1_name); [ -n "$n" ] && warp_i1_label "$n" || echo "как в конфиге"; }
 warp_i1() {
-    local v f
-    [ "$WARP_CF" = 1 ] && [ -n "$WARP_I1" ] || return 0
-    if [ "$WARP_I1" = sip_pair ]; then
+    local v f nm
+    nm=$(warp_i1_name)
+    [ "$WARP_CF" = 1 ] && [ -n "$nm" ] || return 0
+    if [ "$nm" = sip_pair ]; then
         [ -s "$MODULE_DIR/warp/sip-pair.txt" ] && echo sip_pair
         return 0
     fi
     [ -n "$WARP_I1_RUN" ] && { echo "$WARP_I1_RUN"; return 0; }
-    for f in "$WARP_DIR/i1/$WARP_I1.txt" "$MODULE_DIR/warp/i1/$WARP_I1.txt"; do   # свой испорчен — готовый
+    for f in "$WARP_DIR/i1/$nm.txt" "$MODULE_DIR/warp/i1/$nm.txt"; do   # свой испорчен — готовый
         v=$(head -1 "$f" 2>/dev/null | tr -d '\r')
         i1_valid "$v" && { echo "$v"; return 0; }
     done
@@ -301,20 +352,20 @@ warp_i1() {
 # зашифрованного QUIC случайное тегом <r> не вставить; свежий — только с новым подъёмом туннеля
 WARP_I1_RUN_NAME=""; WARP_I1_RUN_TS=0; WARP_I1_ERR=""
 warp_i1_fresh() {
-    local src o r e now
-    now=$(date +%s)
-    [ "$WARP_CF" = 1 ] && [ -n "$WARP_I1" ] && [ -n "$NFQWS2_BIN" ] && [ -f "$MODULE_DIR/warp/i1gen.lua" ] || { WARP_I1_RUN=""; return 0; }
-    case "$WARP_I1" in dns_*|sip_pair) WARP_I1_RUN=""; return 0 ;; esac
-    [ -n "$WARP_I1_RUN" ] && [ "$WARP_I1_RUN_NAME" = "$WARP_I1" ] && [ $((now - WARP_I1_RUN_TS)) -lt 60 ] && return 0
+    local src o r e now nm
+    now=$(date +%s); nm=$(warp_i1_name)
+    [ "$WARP_CF" = 1 ] && [ -n "$nm" ] && [ -n "$NFQWS2_BIN" ] && [ -f "$MODULE_DIR/warp/i1gen.lua" ] || { WARP_I1_RUN=""; return 0; }
+    case "$nm" in dns_*|sip_pair) WARP_I1_RUN=""; return 0 ;; esac
+    [ -n "$WARP_I1_RUN" ] && [ "$WARP_I1_RUN_NAME" = "$nm" ] && [ $((now - WARP_I1_RUN_TS)) -lt 60 ] && return 0
     WARP_I1_RUN=""
     src=$(warp_i1)
     case "$src" in "<b 0x"*">") ;; *) return 0 ;; esac
     # shellcheck disable=SC2086
-    o=$($TIMEOUT_CMD "$NFQWS2_BIN" --intercept=0 --uid=0:3998 --lua-init="I1_NAME='$WARP_I1' I1_SRC='$src'" \
+    o=$($TIMEOUT_CMD "$NFQWS2_BIN" --intercept=0 --uid=0:3998 --lua-init="I1_NAME='$nm' I1_SRC='$src'" \
         --lua-init=@"$MODULE_DIR/warp/i1gen.lua" 2>&1)
     r=$(printf '%s\n' "$o" | grep '^<b 0x' | head -1)
     if i1_valid "$r"; then
-        WARP_I1_RUN="$r"; WARP_I1_RUN_NAME="$WARP_I1"; WARP_I1_RUN_TS=$now; WARP_I1_ERR=""
+        WARP_I1_RUN="$r"; WARP_I1_RUN_NAME="$nm"; WARP_I1_RUN_TS=$now; WARP_I1_ERR=""
         return 0
     fi
     e=$(printf '%s\n' "$o" | grep '^ERR ' | head -1)
@@ -359,11 +410,23 @@ warp_ep_kick() {   # адрес — пробуем его с этого моме
 # для журнала: сервер молчит или отвечает, но трафик не идёт (свой сервер так
 # не проверяется при подъёме — без этого «нет трафика» значило и то, и другое)
 warp_hs_note() {
-    local hs tr n="рукопожатия нет"
+    local hs tr n="рукопожатия нет" a pr ct
     if [ "$WARP_CUR" = "$WARP_MQ_NAME" ]; then
         # у usque своего «show» нет — последняя строка его журнала
         hs=$(grep -v 'Hop Limit' "$WARP_MQ_DIR/usque.log" 2>/dev/null | tail -1 | cut -c 25-140)
-        echo "usque: ${hs:-журнал пуст}${WARP_PROBE_NOTE:+; $WARP_PROBE_NOTE}"
+        # отвечал ли сервер: пакеты к нему и от него по conntrack (20.12: после перезапуска пять портов подряд —
+        # только «Establishing MASQUE connection», не понять, глушат ли QUIC по дороге или сервер отвечает, а туннель не встаёт)
+        a=$(grep -o 'Establishing MASQUE connection to [0-9.]*:[0-9]*' "$WARP_MQ_DIR/usque.log" 2>/dev/null | tail -1); a=${a##* }
+        if [ -n "$a" ] && [ -n "$CONNTRACK_BIN" ]; then
+            pr=udp; case "$WARP_MQ_VIA" in TCP*) pr=tcp ;; esac
+            ct=$("$CONNTRACK_BIN" -L -p $pr -d "${a%:*}" --dport "${a##*:}" 2>/dev/null | awk '
+                /dport=/ { k++; if (/UNREPLIED/) u++; n = 0
+                           for (i = 1; i <= NF; i++) if ($i ~ /^packets=/) { n++; v = substr($i, 9); if (n == 1) o += v; else r += v; c = 1 } }
+                END { if (!k) print "записи conntrack нет"
+                      else if (c) printf "к серверу %d пак., от него %d\n", o, r
+                      else printf "записей conntrack %d, без ответа %d\n", k, u }')
+        fi
+        echo "usque: ${hs:-журнал пуст}${WARP_PROBE_NOTE:+; $WARP_PROBE_NOTE}${ct:+; $ct}"
         return 0
     fi
     hs=$("$AWG_BIN" show $WARP_IF latest-handshakes 2>/dev/null | awk '{print $2; exit}')
@@ -445,6 +508,8 @@ warp_start() {   # имя конфига
         case "$WARP_EP0" in engage.cloudflareclient.com:*) WARP_EP0="162.159.192.1:${WARP_EP0##*:}" ;; esac
         ep1=$(warp_ep_list | head -1)
     fi
+    # до сборки I1: другой конфиг или другая сеть (ревью: на новой сети достались бы только оставшиеся имена) — откат с начала
+    [ "$WARP_I1_ALT_CONF" = "$n|$NET_KEY" ] || { WARP_I1_ALT_CONF="$n|$NET_KEY"; WARP_I1_ALT_N=0; WARP_I1_TRY=""; }
     warp_i1_fresh
     warp_wg_file "$f" "$ep1" "$(warp_i1)" $([ "$WARP_CF" = 1 ] && echo cf)
     "$AWG_BIN" setconf "$WARP_IF" "$WARP_DIR/.run.wg" >> "$WARP_RUN.log" 2>&1; rc=$?
@@ -474,10 +539,10 @@ warp_start() {   # имя конфига
     $ip -6 rule add oif $WARP_IF lookup $WARP_TABLE pref $WARP_PREF 2>/dev/null
     WARP_CUR="$n"; WARP_STATE=starting; WARP_TS=$(date +%s); WARP_CHECK_TS=0; WARP_FAILS=0; WARP_NETCHG=0; WARP_TG_TS=0; WARP_TG_D=0; WARP_BUSY_TS=0; WARP_BUSY_OVER=0
     log "WARP: запускаю $n ($(sed -n 's/^[[:space:]]*Endpoint[[:space:]]*=[[:space:]]*//p' "$f" | head -1))$(
-        if [ -n "$(warp_i1)" ]; then printf '%s' ", I1 $(warp_i1_label "$WARP_I1")${WARP_I1_RUN:+ (свежий)}"
-        elif [ "$WARP_CF" = 1 ] && [ -n "$WARP_I1" ]; then printf '%s' ", I1 как в конфиге: нет годного I1 «$WARP_I1» (ни своего, ни готового)"; fi
+        if [ -n "$(warp_i1)" ]; then printf '%s' ", I1 $(warp_i1_note)${WARP_I1_RUN:+ (свежий)}"
+        elif [ "$WARP_CF" = 1 ] && [ -n "$(warp_i1_name)" ]; then printf '%s' ", I1 как в конфиге: нет годного I1 «$(warp_i1_name)» (ни своего, ни готового)"; fi
         [ -n "$WARP_JC_FIX" ] && printf '%s' ", Jc $WARP_JC_FIX: меньше $WARP_PRE_PKTS пакетов перед рукопожатием ТСПУ ловит")"
-    WARP_HS=0; WARP_EP_TRIED=""; WARP_EP_SILENT=""; WARP_EP_Q=""; WARP_RU_EP=""; WARP_RU_TRY=0
+    WARP_HS=0; WARP_EP_TRIED=""; WARP_EP_SILENT=""; WARP_EP_Q=""; WARP_RU_EP=""; WARP_RU_TRY=0; WARP_EP_NOTR=0
     if [ "$WARP_CF" = 1 ]; then
         WARP_EP_Q=$(warp_ep_list | awk 'NR > 1' | tr '\n' ' ')
         warp_ep_kick "$ep1"
@@ -590,6 +655,41 @@ warp_mq_next() {
     return 1
 }
 
+# Подделка перед QUIC MASQUE (lib/zapret.sh, ZAPRET_MQ_FAKES): неудачный подъём — следующее имя по кругу, порт — как
+# раньше, следующий; с каким поднялся — то и остаётся (файл в /data/adb, и после перезапуска). 20.12 YOTA без подделки
+# пропускал только 1701; запасные имена — на случай, если начнут резать и подделку с www.google.com
+warp_mq_fake_next() {
+    local cur n=0 f first="" next=""
+    case "$WARP_MQ_VIA" in UDP*) ;; TCP*) warp_mq_h2sni_next; return 0 ;; *) return 0 ;; esac
+    [ "$ZAPRET_STATE" = on ] && [ "$ZAPRET_RULES_ENGINE" = nfqws2 ] && zapret_cap cb || return 0
+    cur=$(head -n 1 "$ZAPRET_MQ_FAKE_FILE" 2>/dev/null)
+    for f in $ZAPRET_MQ_FAKES; do
+        [ -z "$first" ] && first="$f"
+        [ "$n" = 1 ] && { next="$f"; break; }
+        [ "${f%%:*}" = "${cur:-vt_mq_q0}" ] && n=1
+    done
+    next=${next:-$first}
+    echo "${next%%:*}" > "$ZAPRET_MQ_FAKE_FILE"
+    log "WARP: MASQUE — подделка перед QUIC теперь с именем ${next##*:}"
+}
+warp_mq_h2sni() {   # имя для HTTP/2 сейчас: из файла, если оно в списке, иначе первое
+    local cur f
+    cur=$(head -n 1 "$WARP_MQ_H2SNI_FILE" 2>/dev/null)
+    for f in $WARP_MQ_H2SNIS; do [ "$f" = "$cur" ] && { echo "$f"; return 0; }; done
+    echo "${WARP_MQ_H2SNIS%% *}"
+}
+warp_mq_h2sni_next() {
+    local cur f n=0 next=""
+    cur=$(warp_mq_h2sni)
+    for f in $WARP_MQ_H2SNIS; do
+        [ "$n" = 1 ] && { next="$f"; break; }
+        [ "$f" = "$cur" ] && n=1
+    done
+    next=${next:-${WARP_MQ_H2SNIS%% *}}
+    echo "$next" > "$WARP_MQ_H2SNI_FILE"
+    log "WARP: MASQUE — имя для HTTP/2 теперь $([ "$next" = cf ] && echo "как у Cloudflare" || echo "$next")"
+}
+
 warp_mq_fail() {   # то же, но туннель уже начали поднимать — снять
     warp_down; warp_mq_hold "$@"
 }
@@ -613,13 +713,13 @@ warp_mq_start() {
     [ -n "$a4" ] || { warp_mq_fail "MASQUE: в аккаунте нет адреса" $WARP_RETRY_SECS "в $WARP_MQ_CONF нет адреса ipv4"; return 1; }
     $ip tuntap add dev $WARP_IF mode tun user $WARP_MQ_UID 2>/dev/null || {
         warp_mq_fail "MASQUE: нет tun" 60 "не создать $WARP_IF (ip tuntap)"; return 1; }
-    # вариант из перебора (warp_mq_seq); HTTP/2 — только с именем Cloudflare: с чужим (apteka.ru) TLS по TCP
-    # Cloudflare принимает, «Connected», но трафик не возит (28.11 13T: с apteka.ru — 0, без имени — 17,5 Мбит/с днём)
+    # вариант из перебора (warp_mq_seq); HTTP/2 — со своим именем (warp_mq_h2sni). 28.11 13T: с apteka.ru «Connected», но
+    # трафика нет, без имени — 17,5 Мбит/с; 20.12 без имени TLS не проходит, с www.apple.com и др. — 22–32 Мбит/с
     v=$(warp_mq_seq | tr ' ' '\n' | sed -n "$((WARP_MQ_IDX + 1))p"); [ -n "$v" ] || { WARP_MQ_IDX=0; v=$(warp_mq_seq | cut -d' ' -f1); }
     addr=""; case "$v" in *@*) addr=${v#*@}; v=${v%@*} ;; esac
     port=${v#?}
     case "$v" in
-        h*) h2=" --http2"; sni=""; how="HTTP/2 по TCP $port"; WARP_MQ_VIA="TCP $port" ;;
+        h*) h2=" --http2"; sni=$(warp_mq_h2sni); [ "$sni" = cf ] && sni=""; how="HTTP/2 по TCP $port"; WARP_MQ_VIA="TCP $port" ;;
         *)  how="HTTP/3 по UDP $port"; WARP_MQ_VIA="UDP $port" ;;
     esac
     # копия аккаунта для usque; запасной адрес — вместо адресов из аккаунта (и QUIC, и HTTP/2)
@@ -978,7 +1078,7 @@ warp_reconcile() {
                     warp_ep_save "$WARP_EP_CUR"
                 fi
                 WARP_COLO_UP="$WARP_COLO"
-                WARP_TS=$(date +%s); WARP_CHECK_TS=$WARP_TS; WARP_FAILS=0
+                WARP_TS=$(date +%s); WARP_CHECK_TS=$WARP_TS; WARP_FAILS=0; warp_i1_alt_keep
                 warp_set_state up ""
                 warp_routes_reconcile
                 warp_tg6_reconcile
@@ -997,7 +1097,21 @@ warp_reconcile() {
                 elif [ $WARP_FAILS -ge 3 ] && [ "$WARP_CUR" = "$WARP_MQ_NAME" ] && warp_mq_next; then
                     # MASQUE: следующий порт (или HTTP/2) сразу, конфиг не бракуем
                     log "WARP: MASQUE ($WARP_MQ_VIA) — нет трафика через туннель ($(warp_hs_note)), пробую следующий вариант"
+                    warp_mq_fake_next
                     warp_down; warp_set_state off ""
+                elif [ $WARP_FAILS -ge 3 ] && [ "$WARP_CF" = 1 ] && [ "$WARP_CUR" != "$WARP_MQ_NAME" ] && \
+                     grep -q '^[[:space:]]*I1[[:space:]]*=' "$WARP_DIR/$WARP_CUR.conf" 2>/dev/null && warp_i1_alt_next; then
+                    # рукопожатие есть, трафика нет — сначала другое имя в I1 (WARP_I1_ALTS), тот же конфиг свежим процессом
+                    # (ТСПУ решает по началу потока); имена кончились — шаг к следующему адресу ниже, потом брак
+                    log "WARP: $WARP_CUR — рукопожатие есть, трафика нет ($(warp_hs_note)), пробую I1 $(warp_i1_note)"
+                    warp_down; warp_set_state off ""
+                elif [ $WARP_FAILS -ge 3 ] && [ "$WARP_CF" = 1 ] && [ "$WARP_CUR" != "$WARP_MQ_NAME" ] && \
+                     [ "$WARP_EP_NOTR" = 0 ] && [ -n "$WARP_EP_Q" ]; then
+                    # 20.12 YOTA: на 4500, 2408, 500 рукопожатие проходит, а потом сервер молчит; жив только 1701 (первым в
+                    # warp/endpoints.txt). Адреса перебираются лишь без рукопожатия — здесь один шаг к следующему, потом брак
+                    WARP_EP_NOTR=1; WARP_FAILS=0
+                    log "WARP: $WARP_CUR — через $WARP_EP_CUR рукопожатие есть, трафика нет ($(warp_hs_note)), пробую ${WARP_EP_Q%% *}"
+                    warp_ep_next
                 elif [ $WARP_FAILS -ge 3 ]; then
                     log "WARP: $WARP_CUR — нет трафика через туннель ($(warp_hs_note)), беру следующий"
                     warp_mark_bad "$WARP_CUR"; warp_down; warp_set_state off ""
@@ -1619,12 +1733,15 @@ warp_all_moved() {
 # стоит. DNS (порт 53) — по-прежнему через AdGuard: реклама по DNS у этих приложений режется. «Весь трафик» (WARP_ALL_*,
 # OPERA_ALL_*) — нет: это был бы AdGuard выключенный для всех. «Мимо своего сервера» (WARP_CHAIN_SKIP) — только если
 # приложение и так целиком в WARP: у того, что идёт в WARP лишь по адресам групп, AdGuard не фильтровал бы ничего (ревью
-# 19.12). AdGuard пересоздаёт цепочки — сверка раз в 30 с. Первый вызов подбирает наши правила прошлого запуска (вид
+# 19.12). «Мимо обхода» (ZAPRET_EXCL_APPS), пока обход телефона работает — тоже: через AdGuard их трафик шёл в обход от
+# его uid и RETURN по uid приложения в VPN_ZAPRET не срабатывал (19.12, MAX: 0 пакетов через AdGuard, 11 мимо); uid < 10000
+# — нет (RETURN системе = AdGuard выключен для неё, и в VPN_ZAPRET их нет, как в zapret_vpn_uids). AdGuard пересоздаёт
+# цепочки — сверка раз в 30 с. Первый вызов подбирает наши правила прошлого запуска (вид
 # «! --dport 53 … -j RETURN», у самого AdGuard таких нет — 19.12): демон, убитый без выхода, оставил бы их навсегда
 ADG_APPS_ON=""          # uid, у которых наши RETURN стоят
 ADG_APPS_TS=0
 adg_apps_sync() {   # [off]
-    local want="" u t tb now
+    local want="" u t tb now p
     now=$(date +%s)
     if [ "$ADG_APPS_TS" = 0 ]; then   # первый вызов: хвост прошлого запуска
         ADG_APPS_ON=$(for t in "$iptables" "$ip6tables"; do for tb in nat filter; do
@@ -1635,6 +1752,12 @@ adg_apps_sync() {   # [off]
     if [ "$1" != off ]; then
         [ "$WARP_RT_ON" = 1 ] && want="$WARP_APP_UIDS"
         [ -n "$OPERA_RULES_SIG" ] && want="$want $OPERA_APP_UIDS"
+        if [ "$ZAPRET_STATE" = on ] && [ "$ZAPRET_PHONE" = 1 ]; then
+            for p in $ZAPRET_EXCL_APPS; do
+                u=$(pkg_uid "$p"); case "$u" in ''|*[!0-9]*) continue ;; esac
+                [ "$u" -ge 10000 ] && want="$want $u"
+            done
+        fi
         want=$(echo $want | tr ' ' '\n' | grep -E '^[0-9]+$' | sort -un | tr '\n' ' '); want="${want% }"
         [ -z "$want$ADG_APPS_ON" ] && { ADG_APPS_TS=$now; return 0; }
         [ "$want" = "$ADG_APPS_ON" ] && [ $((now - ADG_APPS_TS)) -lt 30 ] && return 0
@@ -1659,8 +1782,8 @@ adg_apps_sync() {   # [off]
         done
     done
     if [ "$want" != "$ADG_APPS_ON" ] && $iptables -t nat -L ADGUARD_OUTPUT -n >/dev/null 2>&1; then
-        if [ -n "$want" ]; then log "AdGuard: приложения с выходом через WARP/Opera — мимо его фильтрации (DNS — через него; uid: $want)"
-        else log "AdGuard: приложения WARP/Opera снова через его фильтрацию"; fi
+        if [ -n "$want" ]; then log "AdGuard: приложения с выходом через WARP/Opera и «мимо обхода» — мимо его фильтрации (DNS — через него; uid: $want)"
+        else log "AdGuard: приложения WARP/Opera и «мимо обхода» снова через его фильтрацию"; fi
     fi
     ADG_APPS_ON="$want"
 }

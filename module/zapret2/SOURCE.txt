@@ -22,3 +22,6 @@ sha256 android-arm   88491f0fc6c2b0d9e31f75a9e5ab38fcb7a3dfd46856820c0a0c884061e
 github.com/bol-van/zapret2/releases/tag/v1.0.9, binaries/android-*; lua_compat_ver 6 — Lua не менялись):
 sha256 android-arm64 d64a6df602f3b155435df9bf12d5270de8c42b2733d4fed639829aa916baa654
 sha256 android-arm   56194e618ddbb9b83dd5faf63b9f1645d39a4799f0ec922d0d48a5c5b825038e
+20.12.2026 blobs/quic_initial_ya_ru.bin и quic_initial_ozon_ru.bin — свои (VPN Tether): quic_initial_www_google_com.bin с
+другим именем в ClientHello (Initial расшифрован, имя заменено, зашифрован заново; размер тот же, 1200 байт). Подделки
+перед QUIC MASQUE (функция vt_mq_fake в lua/vpn-tether.lua).

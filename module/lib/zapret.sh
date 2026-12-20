@@ -870,6 +870,14 @@ zapret2_ramp_techs() {   # свои_профили профиль_TLS
 zapret_mq_ports() {
     echo $WARP_MQ_PORTS $WARP_MASQUE_PORT | tr ' ' '\n' | grep -vx 443 | awk '!s[$0]++' | head -15 | tr '\n' ',' | sed 's/,$//'
 }
+# Порты MASQUE для QUIC — все, с 443: перебор usque (WARP_MQ_PORTS) и свой порт из настроек
+zapret_mq_uports() {
+    echo $WARP_MQ_PORTS $WARP_MASQUE_PORT | tr ' ' '\n' | grep -E '^[0-9]+$' | awk '!s[$0]++' | head -15 | tr '\n' ',' | sed 's/,$//'
+}
+ZAPRET_MQ_NET="162.159.198.0/23"   # адреса QUIC MASQUE: 198.1, .2, 199.1, .2 (WARP_MQ_ALT_Q)
+# подделки перед QUIC MASQUE по очереди отката (warp_mq_fake_next): блоб:файл:имя («|» в ${x%%|*} mksh понимает как «или»); выбранный — в ZAPRET_MQ_FAKE_FILE
+ZAPRET_MQ_FAKES="vt_mq_q0:quic_initial_www_google_com.bin:www.google.com vt_mq_q1:quic_initial_ya_ru.bin:ya.ru vt_mq_q2:quic_initial_ozon_ru.bin:ozon.ru"
+ZAPRET_MQ_FAKE_FILE="/data/adb/vpn_tether_mq_fake"
 zapret2_args() {
     local L="$ZAPRET2_DIR/lua" B="$ZAPRET2_DIR/blobs" S="$ZAPRET2_DIR/lists" ex="" us="" f base custom udp quic tcp syn tcpt extra ipset P=""
     grep -q '[a-z0-9]' "$ZAPRET_LIST_EXCL" 2>/dev/null && ex="--hostlist-exclude=$ZAPRET_LIST_EXCL"
@@ -956,6 +964,15 @@ zapret2_args() {
     local mqp
     mqp=$(zapret_mq_ports)
     [ -n "$mqp" ] && _z2p "--filter-tcp=$mqp --filter-l7=tls --hostlist-domains=cloudflareclient.com $v6c"
+    # QUIC MASQUE (usque) — одна подделка Initial с www.google.com перед первым пакетом. 20.12 YOTA: на 8095, 4443, 443,
+    # 8443, 500, 4500 рукопожатие QUIC проходит, а после запроса туннеля сервер замолкает — 0 из 13 на всех адресах и
+    # именах, жив только 1701. Стенд (второй usque, отдельный аккаунт): с подделкой 8095 6/6 (×1, ×3, ×8), 4443 и 500
+    # 1/1, на nfqws2 26–27 Мбит/с; подделка с vk.com — 2,5 Мбит/с (полка по имени), с 5ka.ru и пустая — 0. Без autottl:
+    # подделку сервер отбрасывает сам. Только адреса MASQUE (ZAPRET_MQ_NET): в эту очередь идёт и QUIC раздачи.
+    # Имя — по очереди отката (ZAPRET_MQ_FAKES; vt_mq_fake в vpn-tether.lua читает выбранное из файла)
+    mqp=$(zapret_mq_uports)
+    [ -n "$mqp" ] && _z2p "--filter-udp=$mqp --ipset-ip=$ZAPRET_MQ_NET --filter-l7=quic --payload=quic_initial --lua-desync=vt_mq_fake:blob=vt_mq_q0:file=$ZAPRET_MQ_FAKE_FILE:repeats=1"
+    for f in $ZAPRET_MQ_FAKES; do f=${f%:*}; base="$base --blob=${f%%:*}:@$B/${f#*:}"; done
     # Видеосерверы (googlevideo.com: стойки Google и кэши оператора, YOTA 188.170.166.x) — ядром v6 (Z2_GV_CORE),
     # а не приёмами стратегии; только у стратегий без своего профиля googlevideo. 17.12 YOTA: ≥4 нулевых подделок
     # до ClientHello — кэш мёртв при любом имени, tls_google на стойках с autottl — 0/126; ядро — кэш 12/12, стойки как v6.
@@ -1316,6 +1333,12 @@ zapret_rules_on() {
         # адреса, порты), остальное nfqws пропускает как есть. Кроме порта 80: от этой группы идёт
         # проверка белых списков (zapret_http_ok, «мимо обхода»), а у nfqws2 порт 80 — в hardcorp74
         # shellcheck disable=SC2086
+        # 20.12: HTTP/2 MASQUE (usque: uid 1000, группа dnsproxy) к его адресам теперь с чужим именем (www.apple.com,
+        # lib/warp.sh WARP_MQ_H2SNIS) — без обхода проходит (4/4), а обход ломал его на 443 (0/3). До правила DoH ниже:
+        # оно берёт весь TCP этой группы. Сеть — и адреса из аккаунта, и запасной 162.159.199.2
+        [ "$t" = "$iptables" ] && [ -n "$DNSPROXY_GID" ] && [ -n "$WARP_MQ_UID" ] && zapret_cap own && \
+            $t -t mangle -A "$CHAIN_ZAPRET" -p tcp -d "$ZAPRET_MQ_NET" -m owner --uid-owner "$WARP_MQ_UID" \
+                --gid-owner "$DNSPROXY_GID" -j RETURN 2>/dev/null
         # его пустые ACK без connbytes — мимо (zapret_ack_skip; общее правило ниже, после стоек малого окна, сюда не успевает)
         [ "$DNS_VIA_ZAPRET" = "1" ] && [ -n "$DNSPROXY_GID" ] && zapret_cap own && \
             zapret_ack_skip "$t" -m owner --gid-owner "$DNSPROXY_GID"
@@ -1325,7 +1348,8 @@ zapret_rules_on() {
         # MASQUE по HTTP/2 (usque: uid 1000, группа dnsproxy — lib/warp.sh): его ClientHello с именем Cloudflare — через
         # обход, как у сайта из списка (cloudflareclient.com в user.list): подделки до ТСПУ, имя порезано. Раньше это
         # выходило только с DNS_VIA_ZAPRET (то же правило по группе), без него usque шёл голым (03.12); и при обходе
-        # только для раздачи — MASQUE возит и её. QUIC MASQUE не трогаем: там имя и так своё (WARP_MASQUE_SNI)
+        # только для раздачи — MASQUE возит и её. QUIC MASQUE — первые 6 пакетов к его адресам (подделка — профилем
+        # nfqws2 в zapret2_args, 20.12); без connbytes в очередь шёл бы весь туннель — тогда нет
         if [ -n "$DNSPROXY_GID" ] && [ -n "$WARP_MQ_UID" ] && zapret_cap own; then
             zapret_ack_skip "$t" -m owner --uid-owner "$WARP_MQ_UID" --gid-owner "$DNSPROXY_GID"
             $t -t mangle -A "$CHAIN_ZAPRET" -p tcp --dport 443 -m owner --uid-owner "$WARP_MQ_UID" --gid-owner "$DNSPROXY_GID" \
@@ -1334,6 +1358,11 @@ zapret_rules_on() {
             [ "$ZAPRET_ENGINE_RUN" = nfqws2 ] && [ -n "$(zapret_mq_ports)" ] && \
                 $t -t mangle -A "$CHAIN_ZAPRET" -p tcp -m multiport --dports "$(zapret_mq_ports)" -m owner --uid-owner "$WARP_MQ_UID" \
                     --gid-owner "$DNSPROXY_GID" $ZAPRET_CB_OUT -j NFQUEUE --queue-num "$ZAPRET_QNUM" --queue-bypass 2>/dev/null
+            [ "$t" = "$iptables" ] && [ "$ZAPRET_ENGINE_RUN" = nfqws2 ] && zapret_cap cb && [ -n "$(zapret_mq_uports)" ] && \
+                $t -t mangle -A "$CHAIN_ZAPRET" -p udp -d "$ZAPRET_MQ_NET" -m multiport --dports "$(zapret_mq_uports)" \
+                    -m owner --uid-owner "$WARP_MQ_UID" --gid-owner "$DNSPROXY_GID" \
+                    -m connbytes --connbytes-dir=original --connbytes-mode=packets --connbytes 1:6 \
+                    -j NFQUEUE --queue-num "$ZAPRET_QNUM" --queue-bypass 2>/dev/null
         fi
         if [ "$ZAPRET_PHONE" = "1" ]; then
             if zapret_cap own; then

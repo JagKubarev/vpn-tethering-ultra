@@ -1271,15 +1271,17 @@ details.sect > summary:active { background: var(--input); }
   </div>
   <div class="row col" data-dep="WARP_ENABLE" id="warpI1Row">
     <div class="txt"><div class="t">Профиль подключения AmneziaWG</div>
-      <div class="s">Первые пакеты перед рукопожатием с Cloudflare. Можно выбрать QUIC с именем сайта, DNS-запрос или пару пакетов SIP.</div></div>
+      <div class="s">Первые пакеты перед рукопожатием с Cloudflare. Можно выбрать QUIC с именем сайта, DNS-запрос или пару пакетов SIP. Рукопожатие есть, а трафика нет — модуль сам пробует ya.ru, www.google.com, ozon.ru.</div></div>
     <select data-key="WARP_I1" aria-label="Профиль подключения AmneziaWG">
-      <option value="">Как в конфиге (у созданных — apteka.ru)</option>
+      <option value="">Как в конфиге (у созданных — ya.ru)</option>
       <option value="sip_pair">SIP (I1 + I2)</option>
       <option value="apteka.ru">apteka.ru</option>
       <option value="max.ru">max.ru</option>
       <option value="web.max.ru">web.max.ru</option>
       <option value="fd.oneme.ru">fd.oneme.ru</option>
       <option value="ya.ru">ya.ru</option>
+      <option value="www.google.com">www.google.com</option>
+      <option value="ozon.ru">ozon.ru</option>
       <option value="dns_ya.ru">DNS-запрос ya.ru</option>
       <option value="dns_mtdd.ru">DNS-запрос mtdd.ru</option>
     </select>

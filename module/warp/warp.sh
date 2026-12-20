@@ -208,7 +208,8 @@ gen_one() {
         echo "MTU = 1280"
         echo "Jc = 9"; echo "Jmin = 100"; echo "Jmax = 200"
         echo "H1 = 1"; echo "H2 = 2"; echo "H3 = 3"; echo "H4 = 4"
-        echo "I1 = $(cat "$MODDIR/warp/i1.txt")"
+        # 20.12 YOTA: с apteka.ru (warp/i1.txt — образец для i1gen) данных нет на всех портах, кроме 1701; с ya.ru — есть
+        echo "I1 = $(cat "$MODDIR/warp/i1/ya.ru.txt" 2>/dev/null || cat "$MODDIR/warp/i1.txt")"
         echo ""
         echo "[Peer]"
         echo "PublicKey = $ppub"
