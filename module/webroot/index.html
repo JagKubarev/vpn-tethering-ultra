@@ -2684,13 +2684,13 @@ function xmasApply() {
   $('#xmasSw').checked = on;
   document.documentElement.classList.toggle('xmas', on);
   if (!on || $('#xmasG').firstChild) return;
-  // лампочки — на ширину экрана (по 34 px), снежинки — 18 штук в случайных местах, медленно: 30–45 с на экран (9–17 и 18–30 мельтешили)
+  // лампочки — на ширину экрана (по 34 px), снежинки — 10 штук в случайных местах, медленно: 30–45 с на экран (9–17 и 18–30 мельтешили), мелкие и бледные — чтобы не отвлекали
   const g = $('#xmasG'), sn = $('#xmasS'), w = Math.max(window.innerWidth, 320);
   for (let i = 0; i < Math.ceil(w / 34) + 1; i++) g.appendChild(document.createElement('span'));
-  for (let i = 0; i < 18; i++) {
-    const f = document.createElement('i'), z = 3 + Math.random() * 3, d = 30 + Math.random() * 15;
+  for (let i = 0; i < 10; i++) {
+    const f = document.createElement('i'), z = 2 + Math.random() * 2, d = 30 + Math.random() * 15;
     f.style.cssText = 'left:' + (Math.random() * 100).toFixed(1) + '%;width:' + z.toFixed(1) + 'px;height:' + z.toFixed(1) + 'px;opacity:'
-      + (0.45 + Math.random() * 0.35).toFixed(2) + ';animation-duration:' + d.toFixed(1) + 's;animation-delay:-' + (Math.random() * d).toFixed(1) + 's';
+      + (0.25 + Math.random() * 0.25).toFixed(2) + ';animation-duration:' + d.toFixed(1) + 's;animation-delay:-' + (Math.random() * d).toFixed(1) + 's';
     sn.appendChild(f);
   }
 }
