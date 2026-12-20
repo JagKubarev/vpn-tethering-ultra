@@ -74,7 +74,9 @@ OPERA_V6_OK=""          # 0 = ip6tables не работает, IPv6 не тро�
 # opera-proxy потом получает от сервера 500 — приложение раз в ~10 с снова шло на 993 и висело. Напрямую 993 молчит,
 # через 5 с — 443 через Opera. Так же 22/25/465/587: Opera их не пускает (502). Признак — строка opera-proxy
 # «connect to АДРЕС:ПОРТ failed, bad response from upstream proxy server: 500|502»; 80/443 — нет: там отказ обычно разовый.
-# Другие ответы (407, 503…) — сбой самого сервера Opera, не адреса: «весь трафик» ушёл бы мимо Opera (ревью 20.12)
+# Другие ответы (407, 503…) — сбой самого сервера Opera, не адреса: «весь трафик» ушёл бы мимо Opera (ревью 20.12).
+# В режиме «весь трафик» (OPERA_ALL_PHONE — телефону, OPERA_ALL_TETHER — раздаче) напрямую не пускаем: там выход только
+# через Opera, мимо него ничего не должно уходить (Kubarev 20.12), — приложение повисит на таком порту, как до правки
 OPERA_NODIR=""          # «адрес:порт:до_когда» через пробел
 OPERA_NODIR_SEEN=""     # адрес:порт, о которых уже писали в журнал за этот запуск демона
 OPERA_NODIR_SECS=600
@@ -395,7 +397,7 @@ opera_rules_on() {
         # «127.0.0.1:33611» как адрес сайта (502 на всё, приложение молчит)
         echo "-A $CHAIN_OPERA_IN -i lo ! -d 127.0.0.0/8 -p tcp -m mark --mark $OPERA_MARK/$OPERA_MARK $tp"
         for i in "$@"; do echo "-A $CHAIN_OPERA_IN -i $i -p tcp -j $CHAIN_OPERA_TP"; done
-        for m in $(opera_nodir_list); do
+        [ "$OPERA_ALL_TETHER" = "1" ] || for m in $(opera_nodir_list); do
             echo "-A $CHAIN_OPERA_TP -p tcp -d ${m%:*} --dport ${m##*:} -j RETURN"
         done
         if [ -n "$*" ] && [ "$OPERA_ALL_TETHER" = "1" ]; then
@@ -409,7 +411,7 @@ opera_rules_on() {
         # в правило -i lo выше — приложение висит в SYN-SENT (05.11). addrtype в ядре нет
         echo "-A $CHAIN_OPERA_OUT -o lo -j MARK --set-xmark 0x0/$OPERA_MARK"
         echo "-A $CHAIN_OPERA_OUT -o lo -j RETURN"
-        for m in $(opera_nodir_list); do
+        [ "$OPERA_ALL_PHONE" = "1" ] || for m in $(opera_nodir_list); do
             echo "-A $CHAIN_OPERA_OUT -p tcp -d ${m%:*} --dport ${m##*:} -j RETURN"
         done
         echo "-A $CHAIN_OPERA_OUT -d 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10,169.254.0.0/16,224.0.0.0/4 -j RETURN"
@@ -628,7 +630,13 @@ opera_nodir_check() {
         out="$out $ap:$((now + OPERA_NODIR_SECS))"
         case " $OPERA_NODIR_SEEN " in *" $ap "*) ;; *)
             OPERA_NODIR_SEEN="$OPERA_NODIR_SEEN $ap"
-            log "opera: $ap — Opera не соединяется (ответ $code), $((OPERA_NODIR_SECS / 60)) мин напрямую: приложение уйдёт на запасной порт" ;;
+            if [ "$OPERA_ALL_PHONE" = "1" ] && [ "$OPERA_ALL_TETHER" = "1" ]; then
+                log "opera: $ap — Opera не соединяется (ответ $code); весь трафик через Opera — напрямую не пускаю"
+            else
+                log "opera: $ap — Opera не соединяется (ответ $code), $((OPERA_NODIR_SECS / 60)) мин напрямую$(
+                    [ "$OPERA_ALL_PHONE" = "1" ] && echo " (только раздаче: телефон — весь трафик через Opera)"
+                    [ "$OPERA_ALL_TETHER" = "1" ] && echo " (только телефону: раздача — весь трафик через Opera)"): приложение уйдёт на запасной порт"
+            fi ;;
         esac
     done <<EOF
 $new
