@@ -287,6 +287,9 @@ details > summary::after { border-color: currentColor; }
 /* Вся шапка остаётся кнопкой в обоих состояниях. */
 details.sect { margin-top: 18px; }
 details.sect + details.sect { margin-top: 8px; }
+/* открытый раздел заголовком — к верху экрана (как отступ страницы сверху; с гирляндой — под неё) */
+details.sect { scroll-margin-top: calc(env(safe-area-inset-top) + 12px); }
+.xmas details.sect { scroll-margin-top: calc(env(safe-area-inset-top) + 26px); }
 details.sect > summary { padding: 12px 16px; min-height: 56px; gap: 8px; background: var(--card); border-radius: 16px; color: var(--text); }
 details.sect > summary .sx { min-width: 0; flex: 1 1 auto; }
 details.sect > summary h2 { margin: 0; font-size: 16px; }
@@ -2688,6 +2691,10 @@ $$('details.sect').forEach((d) => d.addEventListener('toggle', () => {
   if (!d.open) return;
   const tab = d.closest('.tab');
   $$('details.sect[open]').forEach((o) => { if (o !== d && o.closest('.tab') === tab) o.open = false; });
+  // 21.12: прежний раздел свернулся — страница прыгала, и открытый оказывался где придётся: его заголовок — наверх.
+  // Через кадр: высота свёрнутого уже пересчитана
+  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  requestAnimationFrame(() => d.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' }));
 }));
 try { localStorage.removeItem('vtFold'); } catch (e) { /* нет хранилища */ }
 
