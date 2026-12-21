@@ -43,6 +43,7 @@
 #   webctl.sh warp-list|warp-gen [N]|warp-import ИМЯ BASE64|warp-del ИМЯ|warp-export ИМЯ|warp-save ИМЯ|warp-saveall
 #   webctl.sh warp-i1gen ИМЯ|warp-i1list|warp-i1del ИМЯ   свой I1 для WARP_I1 (имя в поддельном QUIC Initial)
 #   webctl.sh warp-stats              туннель: последнее рукопожатие и трафик (awg show)
+#   webctl.sh chain-seg               каскад по участкам: пинг и скорость через WARP и через свой сервер
 #   webctl.sh warp-reconnect          тот же конфиг заново (новая сессия Cloudflare)
 #   webctl.sh warp-mq-reset           новый аккаунт MASQUE: старый удалить, демон создаст новый при подъёме
 #                                     конфиги WARP (AmneziaWG) — см. warp/warp.sh
@@ -1352,6 +1353,50 @@ case "$1" in
             ru=$(a1 "$n" "")
             echo "host $n ${eu:--} ${ru:--}"
         done
+        ;;
+
+    chain-seg)
+        # Замер каскада по участкам (21.12, по Ozymandias 2.1.3): где тормозит — сам WARP или свой сервер. Пинг: телефон →
+        # Cloudflare через warp0, → свой сервер через warp0, → Cloudflare через warp1 (вся цепочка); скорость — 8 МБ через
+        # warp0 и через warp1. Только по туннелям (--interface, ping -I): оператору и раздаче ничего. 21.12 YOTA, FRA → SG:
+        # WARP 107 мс и 11,3 Мбит/с, до сервера 267 мс, цепочка 319 мс и 7,1 Мбит/с (по 2 МБ). 8 МБ, а не 2 (ревью 21.12):
+        # 2 МБ одним потоком при пинге 320 мс — ~7 кругов разгона TCP, потолок ~7 Мбит/с при любом канале
+        [ "$(sed -n 's/^warp_chain=//p' "$STATUS_FILE" 2>/dev/null)" = up ] && [ -d /sys/class/net/warp0 ] && [ -d /sys/class/net/warp1 ] || \
+            { echo "ERR каскад не поднят: замер — когда WARP и свой сервер работают"; exit 1; }
+        CURL=$(command -v curl) || { echo "ERR нет curl"; exit 1; }
+        G=3999; VG="$MODDIR/bin/vtgid-arm"; case "$(uname -m)" in aarch64|arm64) VG="$MODDIR/bin/vtgid-arm64" ;; esac
+        if su 0 -g $G -c true 2>/dev/null; then asg() { su 0 -g $G -c "$1" 2>/dev/null; }
+        elif [ -x "$VG" ] && "$VG" $G -c true 2>/dev/null; then asg() { "$VG" $G -c "$1" 2>/dev/null; }
+        else asg() { sh -c "$1" 2>/dev/null; }; fi
+        # средний пинг, мс (целое) или пусто
+        pavg() { ping -c 4 -i 0.3 -W 2 -I "$1" "$2" 2>/dev/null | tail -n 1 | sed -n 's#.*= [0-9.]*/\([0-9.]*\)/.*#\1#p' | awk '{ printf "%d", $1 + 0.5 }'; }
+        # Мбит/с по 8 МБ: байты / (всё время − TLS), с одним знаком; пусто — не докачалось (30 с — от 2,2 Мбит/с)
+        spd() {
+            asg "$CURL -s -k -m 30 --connect-timeout 5 --speed-time 5 --speed-limit 1024 -o /dev/null --interface $1 --resolve speed.cloudflare.com:443:162.159.140.220 -w '%{size_download} %{time_total} %{time_appconnect}' 'https://speed.cloudflare.com/__down?bytes=8000000'" | \
+                awk '$1 >= 8000000 && $2 > $3 { printf "%.1f", $1 * 8 / ($2 - $3) / 1000000 }'
+        }
+        sv=$(/system/bin/ip rule show pref 2970 2>/dev/null | sed -n 's/.*to \([0-9.]*\) .*/\1/p' | head -n 1)
+        rw=$(pavg warp0 1.1.1.1); rs=""; [ -n "$sv" ] && rs=$(pavg warp0 "$sv"); rc=$(pavg warp1 1.1.1.1)
+        sw=$(spd warp0); sc=$(spd warp1)
+        mb() { echo "$1" | tr . ,; }
+        mbs() { if [ -n "$1" ]; then echo "$(mb "$1") Мбит/с"; else echo "8 МБ не докачались"; fi; }
+        echo "R warp|$([ -n "$rw" ] && [ -n "$sw" ] && echo ok || echo warn)|До Cloudflare через WARP|пинг ${rw:-нет ответа}${rw:+ мс} · $(mbs "$sw")"
+        if [ -n "$rs" ]; then echo "R srv|ok|До своего сервера через WARP|пинг $rs мс$([ -n "$rw" ] && echo " (+$((rs - rw)) мс к WARP)")"
+        else echo "R srv|info|До своего сервера через WARP|на пинг не отвечает — участок не разделить"; fi
+        echo "R chain|$([ -n "$rc" ] && [ -n "$sc" ] && echo ok || echo warn)|Через свой сервер до Cloudflare|пинг ${rc:-нет ответа}${rc:+ мс} · $(mbs "$sc")"
+        [ -n "$rs" ] && [ -n "$rc" ] && [ "$rc" -ge "$rs" ] && echo "R leg|info|Свой сервер → Cloudflare|пинг ~$((rc - rs)) мс"
+        # где тормозит: сам WARP медленный — сервер не поможет; цепочка вдвое медленнее WARP — узкое место за WARP, но если и
+        # пинг цепочки вдвое больше — один поток на длинном пути медленнее сам по себе (far): виноват не сервер, а расстояние
+        v=$(awk -v w="$sw" -v c="$sc" -v pw="$rw" -v pc="$rc" 'BEGIN { if (w == "" || c == "") print "?"; else if (w < 3) print "warp"
+            else if (c < w / 2) { if (pw != "" && pc != "" && pc >= 2 * pw) printf "far %d %.1f", w / c + 0.5, pc / pw; else printf "srv %d", w / c + 0.5 }
+            else printf "ok %d", c * 100 / w + 0.5 }')
+        case "$v" in
+            warp) echo "R verdict|warn|Где тормозит|сам WARP ($(mb "$sw") Мбит/с) — свой сервер после него быстрее не сделает" ;;
+            far*) set -- $v; echo "R verdict|info|Где тормозит|через свой сервер в $2 раза медленнее, но и пинг в $(mb "$3") раза больше — одному потоку на длинном пути столько и выходит; быстрее — сервер ближе к площадке WARP" ;;
+            srv*) echo "R verdict|warn|Где тормозит|за WARP: через свой сервер в ${v#srv } раза медленнее$([ -n "$rs" ] && [ -n "$rw" ] && [ $((rs - rw)) -ge 150 ] && echo ", до сервера от площадки WARP +$((rs - rw)) мс") — путь WARP → сервер или сам сервер" ;;
+            ok*) echo "R verdict|ok|Где тормозит|сильного провала нет: через свой сервер ${v#ok }% скорости WARP" ;;
+            *) echo "R verdict|info|Где тормозит|не понять: замер скорости не докачался" ;;
+        esac
         ;;
 
     warp-stats)

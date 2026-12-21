@@ -2304,6 +2304,8 @@ WARP_CH_FAILS=0
 WARP_CH_NONET=0            # не отвечал без связи (метро) — промахи не считали
 WARP_CH_RETRY_TS=0
 WARP_CH_CHECK_TS=0
+WARP_CH_BULK_TS=0          # последняя докачка 256 КБ через цепочку (warp_chain_bulk): при подъёме и раз в час
+WARP_CH_GOT=0              # сколько пришло при неудачной докачке
 # «Если выход не работает» (WARP_STRICT): запрет для метки WARP сразу за выходом, который защищаем. Выход жив —
 # трафик уходит в него раньше (правило выше), упал — его таблица пуста или правило снято, и трафик упирается в
 # запрет, а не идёт дальше: 2978 — за своим сервером (2977), до WARP (2979); 2981 — за WARP (2979/2980), до netd
@@ -2401,7 +2403,7 @@ warp_chain_down() {   # [причина] — пусто: молча
     # жив, и при WARP_STRICT=2 эти приложения иначе на время упирались бы в запрет (26.11: ~3 с на каждый сбой);
     # снимаем, когда свой сервер выключен, сменён или снят WARP. Пусто и правил не ставили — хвост убитого демона
     case "$1" in
-        ''|"туннель пропал"|"не отвечает") [ -n "$WARP_CH_SKIP_ON" ] || warp_chain_skip_set - ;;
+        ''|"туннель пропал"|"не отвечает"|"не докачивает") [ -n "$WARP_CH_SKIP_ON" ] || warp_chain_skip_set - ;;
         *) warp_chain_skip_set - ;;
     esac
     [ -n "$WARP_CH_PID" ] && kill "$WARP_CH_PID" 2>/dev/null
@@ -2447,6 +2449,41 @@ warp_chain_probe() {
         if [ "$WARP_SU_G" = "1" ]; then out=$($SUG_CMD "$DNSPROXY_GID" -c "$cmd" 2>/dev/null); else out=$(eval "$cmd" 2>/dev/null); fi
         case "$out" in ''|000) ;; *) return 0 ;; esac
     done
+    return 1
+}
+
+# Докачка 256 КБ через туннель (21.12, по Ozymandias 2.1.3: «Connected» и короткий ответ — ещё не выход). trace проходит и
+# там, где длинный поток глохнет (MTU цепочки, заморозка потока). speed.cloudflare.com — по адресу, без DNS: Cloudflare отдаёт
+# свой сайт с любого своего адреса. 21.12 YOTA: WARP 1,0 с, цепочка через SG 1,8 с; тайм-аут 8 с (живой цепочке хватит и
+# 256 Кбит/с), 4 с без данных — обрыв: проверка идёт в цикле демона, при сбое — не дольше ~24 с на три загрузки (ревью 21.12).
+# warp_bulk <интерфейс> -> 0 докачал; 1 TLS был, ответ 200, а 256 КБ не пришли; 2 не проверить: TLS нет (это ловит trace)
+# или ответ не 200 — отказ или лимит Cloudflare адресу своего сервера, не обрыв потока (ревью 21.12). WARP_BULK_GOT — байт
+WARP_BULK_GOT=0
+warp_bulk() {
+    local cmd="$CURL_BIN -s -k -m 8 --connect-timeout 4 --speed-time 4 --speed-limit 1024 -o /dev/null --interface $1 --resolve speed.cloudflare.com:443:162.159.140.220 -w '%{size_download} %{time_appconnect} %{http_code}' 'https://speed.cloudflare.com/__down?bytes=262144'" out
+    if [ "$WARP_SU_G" = "1" ]; then out=$($SUG_CMD "$DNSPROXY_GID" -c "$cmd" 2>/dev/null); else out=$(eval "$cmd" 2>/dev/null); fi
+    set -- $out
+    case "$1" in ''|*[!0-9]*) WARP_BULK_GOT=0 ;; *) WARP_BULK_GOT=$1 ;; esac
+    [ "$3" = 200 ] || return 2
+    [ "$WARP_BULK_GOT" -ge 262144 ] && return 0
+    case "$2" in *[1-9]*) return 1 ;; esac
+    return 2
+}
+# Цепочка докачивает? 1 — нет (дважды), а сам WARP докачивает: виноват свой сервер или путь к нему. WARP тоже не докачивает
+# или не проверить — цепочку не снимаем, второй раз её не качаем: без неё было бы так же. Не проверить — как «да»
+warp_chain_bulk() {
+    local rc
+    warp_bulk $WARP_CH_IF; rc=$?
+    [ $rc = 1 ] || return 0
+    WARP_CH_GOT=$WARP_BULK_GOT
+    warp_bulk $WARP_IF; rc=$?
+    if [ $rc != 0 ]; then
+        log "WARP: через свой сервер ($WARP_CHAIN) 256 КБ не докачались ($((WARP_CH_GOT / 1024)) КБ), но и через сам WARP $([ $rc = 1 ] && echo 'тоже' || echo 'не проверить') — свой сервер не снимаю"
+        return 0
+    fi
+    warp_bulk $WARP_CH_IF; rc=$?
+    [ $rc = 1 ] || return 0
+    WARP_CH_GOT=$WARP_BULK_GOT
     return 1
 }
 
@@ -2497,6 +2534,8 @@ warp_chain_up() {
     if ! warp_chain_probe; then warp_chain_down; warp_chain_fail "рукопожатие есть, трафика нет"; return 1; fi
     $iptables -t mangle -I POSTROUTING 1 -o $WARP_CH_IF -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss $WARP_CH_MSS 2>/dev/null
     $iptables -t mangle -I PREROUTING 1 -i $WARP_CH_IF -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss $WARP_CH_MSS 2>/dev/null
+    if ! warp_chain_bulk; then warp_chain_down; warp_chain_fail "ответ есть, а 256 КБ не докачались (пришло $((WARP_CH_GOT / 1024)) КБ)"; return 1; fi
+    WARP_CH_BULK_TS=$(date +%s)
     warp_chain_skip_set
     $ip rule add fwmark $WARP_MARK/$WARP_MARK lookup $WARP_CH_TABLE pref $WARP_CH_MARK_PREF 2>/dev/null
     WARP_CH_STATE=up; WARP_CH_FAILS=0; WARP_CH_CHECK_TS=$(date +%s); WARP_CH_NOTE=""; WARP_CH_WAIT=$WARP_CH_RETRY; WARP_CH_NAME="$WARP_CHAIN"
@@ -2567,6 +2606,11 @@ warp_chain_reconcile() {
             if warp_chain_probe; then
                 [ $WARP_CH_FAILS -gt 0 ] || [ "$WARP_CH_NONET" = 1 ] && log "WARP: свой сервер после WARP ($WARP_CHAIN) снова отвечает"
                 WARP_CH_FAILS=0; WARP_CH_NONET=0
+                # раз в час — докачка: короткий ответ проходит и там, где длинный поток глохнет
+                if [ $((now - WARP_CH_BULK_TS)) -ge 3600 ]; then
+                    WARP_CH_BULK_TS=$now
+                    warp_chain_bulk || { warp_chain_down "не докачивает"; warp_chain_fail "ответ есть, а 256 КБ не докачались (пришло $((WARP_CH_GOT / 1024)) КБ)"; }
+                fi
             elif [ "$ZAPRET_WL" != 1 ] && ! warp_uplink; then
                 # молчит и связь мимо туннеля (метро) — сервер не виноват: промах не считаем, проверяем чаще; как у WARP.
                 # 25.11 в метро цепочка дошла до 2/3 только из-за обрывов, при длинном — ушла бы в паузу до 30 мин.

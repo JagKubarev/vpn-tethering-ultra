@@ -1200,6 +1200,15 @@ details.sect > summary:active { background: var(--input); }
       <div class="s" id="chainSub"></div></div>
     <label class="sw"><input type="checkbox" id="chainSw" aria-label="Каскад через свой сервер"><span></span></label>
   </div>
+  <!-- 21.12: где тормозит каскад — webctl chain-seg, только по туннелям -->
+  <div class="row col" id="chainSegRow">
+    <div class="head">
+      <div class="txt"><div class="t">Замер по участкам</div>
+        <div class="s">Пинг и скорость отдельно через WARP и через свой сервер — видно, кто тормозит. Около 15 с и 16 МБ трафика.</div></div>
+      <button class="btn small" id="chainSegBtn">Замерить</button>
+    </div>
+    <div class="kv" id="chainSegOut" style="display:none"></div>
+  </div>
   <div id="activeOwnConfigs"></div>
   <div class="row col" data-dep="WARP_ENABLE" id="wcsRow">
     <div class="txt"><div class="t">Через WARP без своего сервера</div>
@@ -2497,6 +2506,7 @@ function renderOwn() {
   const failRule = $('#warpFailRule'), failSlot = $(ownActive ? '#ownSettings' : '#warpFailSlot');
   if (failRule.parentNode !== failSlot) failSlot.appendChild(failRule);
   $('#chainSw').checked = !!ch;
+  $('#chainSegRow').hidden = !ownActive;
   const last = chainLast();
   $('#chainSub').textContent = ch ? 'WARP → ' + ch + ' → сайт. Выключить — то, что идёт в WARP, пойдёт обычным WARP; настройки ниже сохранятся.'
     : 'Выключен: всё, что идёт в WARP, — обычным WARP. ' + (last ? 'Включить — снова через ' + last + '.' : 'Включить — кнопкой «После WARP» у нужного сервера ниже.');
@@ -3547,6 +3557,19 @@ $('#diagBtn').addEventListener('click', async () => {
     o.innerHTML = rows.length ? rows.map((f) => kvRow(esc(f[2] || f[0]), esc(f.slice(3).join('|')), col[f[1]] || '')).join('')
       : kvRow('Ошибка', esc((r.out || 'нет ответа').replace(/^ERR /, '')), 'red');
   } finally { b.disabled = false; b.textContent = 'Проверить ещё раз'; }
+});
+// каскад по участкам (webctl chain-seg): строки «R id|ok|Название|подробно», как у проверки оператора
+$('#chainSegBtn').addEventListener('click', async () => {
+  const b = $('#chainSegBtn'), o = $('#chainSegOut');
+  b.disabled = true; b.textContent = 'Замеряю… (~15 с)';
+  o.style.display = ''; o.innerHTML = kvRow('Идёт замер', 'пинг и 8 МБ через WARP и через свой сервер', '');
+  try {
+    const r = await ctlBg('chain-seg');
+    const rows = (r.out || '').split('\n').filter((l) => l.indexOf('R ') === 0).map((l) => l.slice(2).split('|'));
+    const col = { ok: 'green', warn: 'amber', bad: 'red', info: '' };
+    o.innerHTML = rows.length ? rows.map((f) => kvRow(esc(f[2] || f[0]), esc(f.slice(3).join('|')), col[f[1]] || '')).join('')
+      : kvRow('Не получилось', esc((r.out || 'нет ответа').trim().replace(/^ERR /, '')), 'red');
+  } finally { b.disabled = false; b.textContent = 'Ещё раз'; }
 });
 // u — адрес гео-DoH (выбор «Через …»): спрашиваем прямо его; без u — DNS модуля, как получит телефон
 let geoChkBusy = false, aiAllBusy = false;
@@ -4614,6 +4637,8 @@ function mockExec(cmd) {
     return r;
   }
   if (a === 'geocheck' || a.indexOf('geocheck ') === 0) return { errno: 0, out: 'H not-a-dns.quic.best\nR gpt|ok|ChatGPT|прокси 201.58.191.60, ответ за 432 мс, выход: PL\nR gemini|ok|Gemini|прокси 201.58.191.60, ответ за 485 мс\nR claude|ok|Claude|прокси 201.58.191.60, ответ за 426 мс, выход: PL\nR grok|ok|Grok|прокси 201.58.191.60, ответ за 449 мс, выход: PL\nR spotify|ok|Spotify|прокси 201.58.191.60, ответ за 727 мс\nR notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.2, из России закрыт\nR jb|warn|JetBrains|прокси 201.58.191.60, ответ за 2535 мс — медленно\nR deepl|bad|DeepL|прокси нет: сервис видит Россию (адрес 172.64.148.47)\n' };
+  if (a === 'chain-seg') return { errno: 0, out: 'R warp|ok|До Cloudflare через WARP|пинг 119 мс · 17,0 Мбит/с\nR srv|ok|До своего сервера через WARP|пинг 262 мс (+143 мс к WARP)\n' +
+    'R chain|ok|Через свой сервер до Cloudflare|пинг 313 мс · 9,7 Мбит/с\nR leg|info|Свой сервер → Cloudflare|пинг ~51 мс\nR verdict|ok|Где тормозит|сильного провала нет: через свой сервер 57% скорости WARP\n' };
   if (a === 'diag') return { errno: 0, out: 'R dns|warn|Подмена DNS|оператор подменяет ответы обычного DNS (2 из 3: rutracker.org:195.208.4.1) — без DoH заблокированные сайты получат заглушку\nR tcp16|ok|Обрыв на 16–64 КБ|нет: 128 КБ скачались (4 из 4)\nR wl|ok|Белые списки|нет: зарубежные сайты открываются (4 из 4)\nR tg|bad|Telegram|закрыт по IP: серверы (0 из 5) и веб-версия недоступны — только через VPN\n' };
   if (/^zevents/.test(a)) return { errno: 0, out: '2026-10-21 12:40|YOTA|сторож: стратегия работает\n2026-10-21 13:44|YOTA|сторож: стратегия не открывает заблокированные (www.youtube.com discord.com) — ищу замену\n2026-10-21 13:45|YOTA|сторож: вернул прежнюю стратегию: --dpi-desync=multisplit --dpi-desync-split-pos=1,host+1,midsld --dpi-desync-split-seqovl=1\n' };
   if (a === 'zscan-api') return { errno: 0, out: '' };
