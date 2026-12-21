@@ -1255,10 +1255,12 @@ details.sect > summary:active { background: var(--input); }
 <div class="card">
   <div class="row col" data-dep="WARP_ENABLE" id="warpEngRow">
     <div class="txt"><div class="t">Как подключаться</div>
-      <div class="s">AmneziaWG — конфиги ниже. MASQUE — как приложение 1.1.1.1: HTTP/3 к Cloudflare, свой аккаунт модуль создаёт сам; часто быстрее и с меньшей задержкой. Если один медленный или не подключается — попробуйте другой. Свой сервер после WARP работает с обоими.</div></div>
-    <select data-key="WARP_ENGINE">
-      <option value="awg">AmneziaWG (WireGuard)</option>
-      <option value="masque">MASQUE (HTTP/3)</option>
+      <div class="s">AmneziaWG — конфиги ниже. MASQUE — как приложение 1.1.1.1, свой аккаунт модуль создаёт сам: по QUIC (HTTP/3) часто быстрее и с меньшей задержкой; по TCP (HTTP/2) — если оператор режет UDP к Cloudflare, задержка обычно больше. Если один медленный или не подключается — попробуйте другой. Свой сервер после WARP работает с любым.</div></div>
+    <!-- два ключа в одном списке: WARP_ENGINE и WARP_MASQUE_H2 (renderForm, warpEngSel ниже) -->
+    <select id="warpEngSel" aria-label="Как подключаться">
+      <option value="awg">AmneziaWG (WireGuard · UDP)</option>
+      <option value="masque">MASQUE (HTTP/3 · QUIC)</option>
+      <option value="masque_h2">MASQUE (HTTP/2 · TCP)</option>
     </select>
   </div>
   <div class="row col" data-dep="WARP_ENABLE" id="warpMqSniRow" hidden>
@@ -1290,11 +1292,6 @@ details.sect > summary:active { background: var(--input); }
       <option value="4500">4500</option>
       <option value="8095">8095</option>
     </select>
-  </div>
-  <div class="row" data-dep="WARP_ENABLE" id="warpMqH2Row" hidden>
-    <div class="txt"><div class="t">MASQUE по TCP (HTTP/2)</div>
-      <div class="s">Если оператор режет UDP к Cloudflare: тот же туннель через TCP (порт — выше), всегда с именем Cloudflare. Задержка обычно больше, чем по UDP.</div></div>
-    <label class="sw"><input type="checkbox" data-key="WARP_MASQUE_H2"><span></span></label>
   </div>
   <div class="row col" data-dep="WARP_ENABLE" id="warpI1Row">
     <div class="txt"><div class="t">Профиль подключения AmneziaWG</div>
@@ -1709,8 +1706,11 @@ function renderTop(s, names, exTxt, exOld) {
 
 // usque только на arm64: на armv7 модуль берёт AmneziaWG — пункт выключен, с пояснением (статус warp_mq)
 function warpMqOpt() {
-  const o = $('[data-key=WARP_ENGINE] option[value=masque]');
-  if (o) { const no = ST.warp_mq === '0'; o.disabled = no; o.textContent = 'MASQUE (HTTP/3)' + (no ? ' — только arm64' : ''); }
+  const no = ST.warp_mq === '0';
+  [['masque', 'MASQUE (HTTP/3 · QUIC)'], ['masque_h2', 'MASQUE (HTTP/2 · TCP)']].forEach(([v, t]) => {
+    const o = $('#warpEngSel option[value=' + v + ']');
+    if (o) { o.disabled = no; o.textContent = t + (no ? ' — только arm64' : ''); }
+  });
 }
 function renderStatus(s) {
   ST = s;
@@ -2024,6 +2024,7 @@ function renderForm() {
     }
   });
   $('#directDoh').checked = CUR.DNS_DIRECT !== 'plain';
+  $('#warpEngSel').value = CUR.WARP_ENGINE !== 'masque' ? 'awg' : CUR.WARP_MASQUE_H2 === '1' ? 'masque_h2' : 'masque';
   renderDnsLists();
   renderChips();
   renderDeps();
@@ -2322,7 +2323,8 @@ function renderDeps() {
   $('#waxRow').hidden = !((depVal('WARP_ENABLE') === '1' && CUR.WARP_ALL_PHONE === '1') || (depVal('OPERA_ENABLE') === '1' && CUR.OPERA_ALL_PHONE === '1'));
   // MASQUE: своё имя и HTTP/2; I1 у него нет — строку I1 прячем
   const mq = CUR.WARP_ENGINE === 'masque';
-  $('#warpMqSniRow').hidden = !mq; $('#warpMqH2Row').hidden = !mq; $('#warpMqPortRow').hidden = !mq; $('#warpI1Row').hidden = mq;
+  // по TCP (HTTP/2) имя своё, по кругу (WARP_MQ_H2SNIS) — «Имя для MASQUE» там не действует
+  $('#warpMqSniRow').hidden = !mq || CUR.WARP_MASQUE_H2 === '1'; $('#warpMqPortRow').hidden = !mq; $('#warpI1Row').hidden = mq;
   const importBox = $('#configImport'), importSlot = $(mq ? '#ownConfigs' : '#awgImportSlot');
   if (importBox.parentNode !== importSlot) importSlot.appendChild(importBox);
   $('#warpStickRow').hidden = mq; $('#warpCfg').hidden = mq;
@@ -2504,7 +2506,8 @@ const SUMS = {
     CUR.WARP_WL === '1' || CUR.WARP_WL === '2' ? 'белые списки — сам' : 'белые списки — подсказка']),
   ownserver: () => (CUR.WARP_CHAIN ? 'каскад: WARP → ' + CUR.WARP_CHAIN : 'каскад выключен — обычный WARP'),
   warpc: () => !isOn('WARP_ENABLE') ? 'выключен' : CUR.WARP_ENGINE === 'masque'
-    ? sumJoin(['MASQUE', (isOn('WARP_MASQUE_H2') ? 'TCP ' : 'UDP ') + (CUR.WARP_MASQUE_PORT || '4443'), CUR.WARP_MASQUE_SNI || 'имя Cloudflare'])
+    ? (isOn('WARP_MASQUE_H2') ? sumJoin(['MASQUE', 'HTTP/2 · TCP ' + (CUR.WARP_MASQUE_PORT || '4443'), 'имя по кругу'])
+      : sumJoin(['MASQUE', 'QUIC ' + (CUR.WARP_MASQUE_PORT || '4443'), CUR.WARP_MASQUE_SNI || 'имя Cloudflare']))
     : sumJoin(['AmneziaWG', 'профиль: ' + optText('WARP_I1').replace(/ \(.*\)$/, '').replace(/^Как /, 'как '), isOn('WARP_STICK') ? 'не менять сервер' : '']),
   opera: () => !isOn('OPERA_ENABLE') ? 'выключена' : sumJoin([{ EU: 'Европа', AS: 'Азия', AM: 'Америка' }[CUR.OPERA_COUNTRY] || 'Европа',
     isOn('OPERA_ALL_PHONE') ? 'весь TCP телефона' : isOn('OPERA_PHONE') ? 'телефон' : '', isOn('OPERA_ALL_TETHER') ? 'весь TCP раздачи' : isOn('OPERA_TETHER') ? 'раздача' : '']),
@@ -2703,6 +2706,12 @@ $('#xmasSw').addEventListener('change', (e) => {
 xmasApply();
 
 $('#directDoh').addEventListener('change', (e) => setCur('DNS_DIRECT', e.target.checked ? 'doh' : 'plain'));
+// «Как подключаться»: AWG / MASQUE по QUIC / по TCP — в конфиге WARP_ENGINE и WARP_MASQUE_H2, как раньше
+$('#warpEngSel').addEventListener('change', (e) => {
+  const v = e.target.value;
+  CUR.WARP_MASQUE_H2 = v === 'masque_h2' ? '1' : '0';
+  setCur('WARP_ENGINE', v === 'awg' ? 'awg' : 'masque');
+});
 
 
 // ---------------------------------------------------------------- QUIC: приложения
@@ -2890,7 +2899,7 @@ $('#revertBtn').addEventListener('click', () => {
 // сброс вкладки: её поля (data-key внутри) и то, что в ней рисуется списками и выбором приложений — к умолчаниям
 const TAB_KEYS_EXTRA = { net: ['DNS_DIRECT', 'DNS_UPSTREAMS', 'DNS_FALLBACKS', 'DNS_GEO_UPSTREAMS'],
   bypass: ['QUIC_BLOCK_APPS', 'ZAPRET2_FAKE_SNI', 'ZAPRET_EXCL_APPS', 'ZAPRET_WATCHDOG_MIN', 'ZAPRET_ALT_MIN'],
-  warp: ['WARP_CONF', 'WARP_CHAIN', 'WARP_CHAIN_SKIP', 'WARP_ALL_EXCL', 'WARP_GOOGLE', 'WARP_TELEGRAM', 'WARP_APPS', 'WARP_DOMAINS', 'OPERA_DOMAINS', 'OPERA_TELEGRAM', 'OPERA_GOOGLE', 'OPERA_APPS'] };
+  warp: ['WARP_ENGINE', 'WARP_MASQUE_H2', 'WARP_CONF', 'WARP_CHAIN', 'WARP_CHAIN_SKIP', 'WARP_ALL_EXCL', 'WARP_GOOGLE', 'WARP_TELEGRAM', 'WARP_APPS', 'WARP_DOMAINS', 'OPERA_DOMAINS', 'OPERA_TELEGRAM', 'OPERA_GOOGLE', 'OPERA_APPS'] };
 const TAB_NAMES = { net: 'DNS', bypass: 'Обход', warp: 'Выходы' };
 $$('[data-tabreset]').forEach((b) => b.addEventListener('click', () => {
   if (busy) { toast('Подождите — применяются настройки'); return; }
