@@ -1146,6 +1146,7 @@ warp_reconcile() {
                 { [ $WARP_FAILS -gt 0 ] || [ "$WARP_NONET" = 1 ]; } && log "WARP: $WARP_CUR снова отвечает"
                 WARP_FAILS=0; WARP_NETCHG=0; WARP_NONET=0
                 WARP_MQ_SAME=0
+                warp_hist_tick "$now"
                 # MASQUE на запасном варианте давно (WARP_MQ_BACK) и туннель простаивает (за проверку меньше 64 КБ) —
                 # снова выбранный: иначе он держался бы на запасном до смены сети, «Применить» или перезапуска
                 if [ "$WARP_CUR" = "$WARP_MQ_NAME" ] && [ "$WARP_MQ_IDX" -gt 0 ] && [ $((now - WARP_TS)) -ge "$WARP_MQ_BACK" ] && \
@@ -2485,6 +2486,35 @@ warp_chain_bulk() {
     [ $rc = 1 ] || return 0
     WARP_CH_GOT=$WARP_BULK_GOT
     return 1
+}
+
+# История скорости (21.12, по Ozymandias 2.1.3 — замеры выхода по расписанию): раз в час, пока WARP отвечает, 1 МБ с
+# speed.cloudflare.com через WARP и, если поднят, через свой сервер. Строка «время|площадка|сеть|WARP кбит/с|мс|свой
+# сервер кбит/с|мс» («-» — не докачал или не поднят) в WARP_HIST, 7 дней (200 строк), WebUI рисует график. 1 МБ, а не
+# 256 КБ: одним потоком 256 КБ не разгоняются — любая скорость выше ~4 Мбит/с выглядела бы одинаково; у 1 МБ потолок
+# ~12 Мбит/с через WARP и ~4 через свой сервер (по пингу), день с ночью на одном пути сравнить можно. ~48 МБ в сутки.
+# В фоне: до 2 × 15 с curl не держат цикл демона; первый замер — через 2 мин после подъёма WARP. Только при
+# WARP_SPEED_HIST=1 (по умолчанию выкл., ревью 21.12): ~24–48 МБ в сутки съели бы пакет на тарифе с лимитом
+WARP_HIST=/data/adb/vpn_tether_speed_hist
+WARP_HIST_TS=0
+# warp_speed <интерфейс> -> «кбит/с мс» (мс — TCP-рукопожатие через туннель, ~1 круг) или «- -»
+warp_speed() {
+    local cmd="$CURL_BIN -s -k -m 15 --connect-timeout 5 --speed-time 5 --speed-limit 1024 -o /dev/null --interface $1 --resolve speed.cloudflare.com:443:162.159.140.220 -w '%{size_download} %{time_total} %{time_appconnect} %{time_connect} %{http_code}' 'https://speed.cloudflare.com/__down?bytes=1000000'" out
+    if [ "$WARP_SU_G" = "1" ]; then out=$($SUG_CMD "$DNSPROXY_GID" -c "$cmd" 2>/dev/null); else out=$(eval "$cmd" 2>/dev/null); fi
+    echo "$out" | awk '$5 == 200 && $1 >= 1000000 && $2 > $3 { printf "%d %d\n", $1 * 8 / ($2 - $3) / 1000, $4 * 1000 + 0.5; ok = 1 } END { if (!ok) print "- -" }'
+}
+warp_hist_tick() {   # now
+    [ "$WARP_SPEED_HIST" = 1 ] || return 0
+    [ $(($1 - WARP_HIST_TS)) -ge 3600 ] && [ $(($1 - WARP_TS)) -ge 120 ] || return 0
+    WARP_HIST_TS=$1
+    local ch="" colo="${WARP_COLO_UP:-$WARP_COLO}" nk="$NET_KEY"
+    [ "$WARP_CH_STATE" = up ] && [ -d /sys/class/net/$WARP_CH_IF ] && ch=$WARP_CH_IF
+    (
+        w=$(warp_speed $WARP_IF); c="- -"; [ -n "$ch" ] && c=$(warp_speed $ch)
+        set -- $w $c
+        echo "$WARP_HIST_TS|${colo:--}|${nk:--}|$1|$2|$3|$4" >> "$WARP_HIST"
+        [ "$(wc -l < "$WARP_HIST")" -gt 220 ] && { tail -n 200 "$WARP_HIST" > "$WARP_HIST.tmp" && mv -f "$WARP_HIST.tmp" "$WARP_HIST"; }
+    ) </dev/null >/dev/null 2>&1 &
 }
 
 warp_chain_up() {

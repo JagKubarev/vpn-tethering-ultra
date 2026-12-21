@@ -338,6 +338,11 @@ details.sect > summary:active { background: var(--input); }
 .seg button { flex: 1; min-width: 0; appearance: none; border: 0; background: transparent; border-radius: 9px; min-height: 38px; padding: 0 8px; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .seg button.on { background: var(--card); color: var(--text); font-weight: 650; box-shadow: 0 0 0 1px var(--line); }
 .seg button:disabled { opacity: .45; cursor: default; }
+.sph { margin-top: 10px; }
+.sph svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sph svg text { font: 9px system-ui, sans-serif; fill: var(--muted); }
+.sph .lg { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+.sph .lg i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
 .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .seg.mode { margin-top: 16px; }
 .seg.mode button { min-height: 44px; font-weight: 600; }
@@ -1254,6 +1259,23 @@ details.sect > summary:active { background: var(--input); }
 </div>
 </details>
 
+<!-- 21.12: история скорости (демон раз в час качает 1 МБ, webctl speed-hist) -->
+<details class="sect" data-fold="speedhist" id="speedHist">
+<summary><div class="sx"><h2>Скорость WARP по часам</h2><div class="sv" data-sv="speedhist"></div></div></summary>
+<div class="card">
+  <div class="row" data-dep="WARP_ENABLE">
+    <div class="txt"><div class="t">Замерять раз в час</div>
+      <div class="s">1 МБ через WARP и через свой сервер — около 24–48 МБ трафика в сутки. Видно, в какие часы оператор режет скорость.</div></div>
+    <label class="sw"><input type="checkbox" data-key="WARP_SPEED_HIST" aria-label="Замерять скорость WARP раз в час"><span></span></label>
+  </div>
+  <div class="row col">
+    <div class="seg" id="sphSeg" role="radiogroup" aria-label="За какой срок"><button data-d="1" role="radio" class="on" aria-checked="true">Сутки</button><button data-d="7" role="radio" aria-checked="false">Неделя</button></div>
+    <div id="sphChart" class="sph"></div>
+    <div class="s" id="sphNote"></div>
+  </div>
+</div>
+</details>
+
 <details class="sect" data-fold="warp">
 <summary><div class="sx"><h2>WARP: для кого</h2><div class="sv" data-sv="warp"></div></div></summary>
 <div class="card">
@@ -1991,7 +2013,7 @@ const KEYS = ['VT_PAUSE','DNSPROXY_ENABLE','DNS_DIRECT','DNS_VPN','DNS_PHONE','D
   'STATUS_IN_DESCRIPTION','QUIC_BLOCK_APPS','QUIC_BLOCK_YT','QUIC_YT_FAKE','ZAPRET_ENABLE','ZAPRET_ENGINE','ZAPRET2_STRATEGY','ZAPRET2_ARGS','ZAPRET2_FAKE_SNI','ZAPRET_MODE','ZAPRET_PHONE','ZAPRET_STRATEGY','ZAPRET_ARGS','ZAPRET_QUIC_BLOCK','ZAPRET_QUIC_FAKE','ZAPRET_EXCL_APPS',
   'ZAPRET_PER_NET','DNS_META_EU','DNS_META_ECS','DNS_META_UPSTREAMS','DNS_VIA_ZAPRET','YT_GGC_BLOCK','YT_DEAD_FAILFAST','YT_WSSIZE_RAMP','YT_RAMP_HOURS','YT_RETRY_MAX','ZAPRET_WATCHDOG','ZAPRET_AUTOPICK','ZAPRET_WATCHDOG_MIN',
   'TETHER_STEALTH','TETHER_TTL_STRICT','TETHER_TTL_FIX','ZAPRET_ALT','ZAPRET_ALT_MIN','ZAPRET_AUTO_FAIL',
-  'WARP_ENABLE','WARP_CONF','WARP_I1','WARP_ENGINE','WARP_MASQUE_SNI','WARP_MASQUE_PORT','WARP_MASQUE_H2','WARP_CHAIN','WARP_CHAIN_SKIP','WARP_CHAIN_SKIP_TG','WARP_STRICT','WARP_STICK','WARP_GOOGLE','WARP_TELEGRAM','WARP_APPS','WARP_DOMAINS','WARP_PHONE','WARP_TETHER','WARP_ALL_PHONE','WARP_ALL_TETHER','WARP_TCPDEAD','WARP_WL','WARP_ALL_EXCL','OPERA_ALL_PHONE','OPERA_ALL_TETHER','OPERA_ENABLE','OPERA_API_PROXY','OPERA_COUNTRY','OPERA_DOMAINS','OPERA_TELEGRAM','OPERA_GOOGLE','OPERA_APPS','OPERA_PHONE','OPERA_TETHER'];   // = CONF_KEYS в service.sh
+  'WARP_ENABLE','WARP_SPEED_HIST','WARP_CONF','WARP_I1','WARP_ENGINE','WARP_MASQUE_SNI','WARP_MASQUE_PORT','WARP_MASQUE_H2','WARP_CHAIN','WARP_CHAIN_SKIP','WARP_CHAIN_SKIP_TG','WARP_STRICT','WARP_STICK','WARP_GOOGLE','WARP_TELEGRAM','WARP_APPS','WARP_DOMAINS','WARP_PHONE','WARP_TETHER','WARP_ALL_PHONE','WARP_ALL_TETHER','WARP_TCPDEAD','WARP_WL','WARP_ALL_EXCL','OPERA_ALL_PHONE','OPERA_ALL_TETHER','OPERA_ENABLE','OPERA_API_PROXY','OPERA_COUNTRY','OPERA_DOMAINS','OPERA_TELEGRAM','OPERA_GOOGLE','OPERA_APPS','OPERA_PHONE','OPERA_TETHER'];   // = CONF_KEYS в service.sh
 // интервал в минутах человеческим языком: 15 -> «15 минут», 180 -> «3 часа»
 function fmtMin(v, def) {
   const m = +v || def;
@@ -2518,6 +2540,7 @@ let CL_SUM = '';   // итог «Устройств в раздаче» (loadCli
 let SC_SUM = '';   // подбор идёт — его ход в итоге свёрнутого «Подбора стратегии» (scRefresh)   // итог последней проверки сервисов через DNS модуля: «работают 7 из 8»
 const SUMS = {
   clients: () => CL_SUM,
+  speedhist: () => !isOn('WARP_SPEED_HIST') ? 'выключено' : SPH_SUM || 'замеров пока нет — раз в час, пока WARP работает',
   diag: () => 'проверить сайт, скорость YouTube, проверка оператора',
   main: () => (paused() ? 'пауза модуля · ' : '') + 'включено ' + ['ZAPRET_ENABLE', 'DNSPROXY_ENABLE', 'TETHER_STEALTH', 'KILL_SWITCH'].filter(isOn).length + ' из 4',
   strat: () => !isOn('ZAPRET_ENABLE') ? 'обход выключен' : sumJoin([
@@ -3571,6 +3594,89 @@ $('#chainSegBtn').addEventListener('click', async () => {
       : kvRow('Не получилось', esc((r.out || 'нет ответа').trim().replace(/^ERR /, '')), 'red');
   } finally { b.disabled = false; b.textContent = 'Ещё раз'; }
 });
+// История скорости WARP (21.12, по Ozymandias 2.1.3): строки «время|площадка|сеть|WARP кбит/с|мс|свой сервер кбит/с|мс»
+// из демона (warp_hist_tick, 1 МБ раз в час). Только текущая сеть: Wi-Fi и мобильная вместе сбивали бы картину
+let SPH = [], SPH_DAYS = 1, SPH_SUM = '';
+const sphMb = (k) => (k / 1000).toFixed(k < 10000 ? 1 : 0).replace('.', ',');
+async function loadSpeedHist() {
+  const r = await ctl('speed-hist');
+  SPH = (r.out || '').split('\n').map((l) => l.split('|')).filter((f) => f.length >= 7 && /^\d+$/.test(f[0]))
+    .map((f) => ({ t: +f[0], colo: f[1], net: f[2], w: /^\d+$/.test(f[3]) ? +f[3] : null, c: /^\d+$/.test(f[5]) ? +f[5] : null, cOn: f[5] !== '-' || f[6] !== '-' }));
+  const mine = SPH.filter((x) => x.net === (ST.net_key || '-')), last = mine[mine.length - 1];
+  SPH_SUM = !mine.length ? (SPH.length ? 'в этой сети замеров пока нет' : '')
+    : 'последний ' + new Date(last.t * 1000).toTimeString().slice(0, 5) + ': ' + (last.w === null ? 'не докачал' : sphMb(last.w) + ' Мбит/с');
+  renderSums();
+  drawSpeedHist();
+}
+function drawSpeedHist() {
+  const el = $('#sphChart'), note = $('#sphNote');
+  if (!el) return;
+  const now = Date.now() / 1000, from = now - SPH_DAYS * 86400;
+  const a = SPH.filter((x) => x.net === (ST.net_key || '-') && x.t >= from);
+  if (!a.length) { el.innerHTML = ''; note.textContent = !isOn('WARP_SPEED_HIST') ? 'Замеры выключены.' : SPH_SUM ? SPH_SUM[0].toUpperCase() + SPH_SUM.slice(1) + '.' : 'Замеров пока нет: первый — через пару минут после включения, дальше раз в час.'; return; }
+  const W = 320, H = 90, L = 26, B = 14, vals = a.flatMap((x) => [x.w, x.c]).filter((v) => v !== null);
+  const top = Math.max(2000, ...vals) * 1.1;
+  const x = (t) => (L + (W - L) * (t - from) / (now - from)).toFixed(1), y = (v) => (H - B - (H - B - 4) * v / top).toFixed(1);
+  // линия рвётся, где замера не было больше 1,5 ч или он не докачал
+  const line = (k, col) => {
+    const segs = []; let cur = [], pt = 0;
+    a.forEach((p) => {
+      if (p[k] === null || (cur.length && p.t - pt > 5400)) { if (cur.length) segs.push(cur); cur = []; }
+      if (p[k] !== null) { cur.push(x(p.t) + ',' + y(p[k])); pt = p.t; }
+    });
+    if (cur.length) segs.push(cur);
+    return segs.map((q) => q.length > 1 ? '<polyline points="' + q.join(' ') + '" fill="none" stroke="' + col + '" stroke-width="1.8" stroke-linejoin="round"/>'
+      : '<circle cx="' + q[0].split(',')[0] + '" cy="' + q[0].split(',')[1] + '" r="2" fill="' + col + '"/>').join('');
+  };
+  // шкала: 0, середина, верх; по низу — часы (сутки) или дни (неделя)
+  let grid = '';
+  [0, top / 2, top / 1.1].forEach((v) => {
+    grid += '<line x1="' + L + '" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--line)" stroke-width="' + (v ? 0.5 : 1) + '"/>' +
+      '<text x="' + (L - 4) + '" y="' + (+y(v) + 3) + '" text-anchor="end">' + (v ? sphMb(v) : '0') + '</text>';
+  });
+  const d0 = new Date(from * 1000);
+  if (SPH_DAYS === 1) {
+    for (let h = Math.ceil(from / 3600) * 3600; h < now; h += 3600) {
+      const hh = new Date(h * 1000).getHours();
+      if (hh % 6) continue;
+      grid += '<line x1="' + x(h) + '" x2="' + x(h) + '" y1="4" y2="' + (H - B) + '" stroke="var(--line)" stroke-width="0.5"/><text x="' + x(h) + '" y="' + (H - 3) + '" text-anchor="middle">' + String(hh).padStart(2, '0') + ':00</text>';
+    }
+  } else {
+    const dn = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+    for (let d = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1).getTime() / 1000; d < now; d += 86400) {
+      grid += '<line x1="' + x(d) + '" x2="' + x(d) + '" y1="4" y2="' + (H - B) + '" stroke="var(--line)" stroke-width="0.5"/><text x="' + x(d + 43200) + '" y="' + (H - 3) + '" text-anchor="middle">' + dn[new Date(d * 1000).getDay()] + '</text>';
+    }
+  }
+  // не докачал через WARP — красная черта по низу
+  const miss = a.filter((p) => p.w === null).map((p) => '<line x1="' + x(p.t) + '" x2="' + x(p.t) + '" y1="' + (H - B - 5) + '" y2="' + (H - B) + '" stroke="var(--red)" stroke-width="2"/>').join('');
+  const hasC = a.some((p) => p.cOn);
+  el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Скорость WARP по часам">' + grid + miss +
+    line('w', 'var(--accent)') + (hasC ? line('c', 'var(--green)') : '') + '</svg>' +
+    '<div class="lg"><span><i style="background:var(--accent)"></i>WARP</span>' + (hasC ? '<span><i style="background:var(--green)"></i>через свой сервер</span>' : '') +
+    (miss ? '<span><i style="background:var(--red)"></i>не докачал</span>' : '') + '<span>Мбит/с</span></div>';
+  // итог: днём против ночи (WARP), средняя через свой сервер, сколько не докачалось
+  const avg = (v) => v.length ? Math.round(v.reduce((t, q) => t + q, 0) / v.length) : null;
+  const hr = (p) => new Date(p.t * 1000).getHours();
+  const ws = a.filter((p) => p.w !== null), day = avg(ws.filter((p) => hr(p) >= 10 && hr(p) < 19).map((p) => p.w)),
+    night = avg(ws.filter((p) => hr(p) < 7).map((p) => p.w)), cs = avg(a.filter((p) => p.c !== null).map((p) => p.c));
+  const parts = [];
+  if (day !== null && night !== null) parts.push('WARP днём (10–19 ч) в среднем ' + sphMb(day) + ' Мбит/с, ночью (0–7 ч) ' + sphMb(night));
+  else if (ws.length) parts.push('WARP в среднем ' + sphMb(avg(ws.map((p) => p.w))) + ' Мбит/с');
+  if (cs !== null) parts.push('через свой сервер ' + sphMb(cs));
+  const nm = a.filter((p) => p.w === null).length;
+  if (nm) parts.push('не докачал ' + nm + ' из ' + a.length);
+  // потолок 1 МБ одним потоком (~12 Мбит/с через WARP, ~4 через свой сервер) — сравнивать часы, а не с тестом скорости
+  note.textContent = (parts.length ? parts.join(', ') + '. ' : '') + '1 МБ раз в час, только эта сеть (' + a.length +
+    '). Быстрее ~12 Мбит/с замер не покажет — сравнивайте часы между собой.';
+}
+$('#speedHist').addEventListener('toggle', () => { if ($('#speedHist').open) loadSpeedHist(); });
+$('#sphSeg').addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('button[data-d]'); if (!b) return;
+  SPH_DAYS = +b.dataset.d;
+  document.querySelectorAll('#sphSeg button').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on ? 'true' : 'false'); });
+  drawSpeedHist();
+});
+setTimeout(() => { loadSpeedHist().catch(() => {}); }, 3000);
 // u — адрес гео-DoH (выбор «Через …»): спрашиваем прямо его; без u — DNS модуля, как получит телефон
 let geoChkBusy = false, aiAllBusy = false;
 async function runGeoCheck(u) {
@@ -4637,6 +4743,16 @@ function mockExec(cmd) {
     return r;
   }
   if (a === 'geocheck' || a.indexOf('geocheck ') === 0) return { errno: 0, out: 'H not-a-dns.quic.best\nR gpt|ok|ChatGPT|прокси 201.58.191.60, ответ за 432 мс, выход: PL\nR gemini|ok|Gemini|прокси 201.58.191.60, ответ за 485 мс\nR claude|ok|Claude|прокси 201.58.191.60, ответ за 426 мс, выход: PL\nR grok|ok|Grok|прокси 201.58.191.60, ответ за 449 мс, выход: PL\nR spotify|ok|Spotify|прокси 201.58.191.60, ответ за 727 мс\nR notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.2, из России закрыт\nR jb|warn|JetBrains|прокси 201.58.191.60, ответ за 2535 мс — медленно\nR deepl|bad|DeepL|прокси нет: сервис видит Россию (адрес 172.64.148.47)\n' };
+  if (a === 'speed-hist') {
+    // неделя по часам: днём WARP режут до ~2,5 Мбит/с, ночью ~20; свой сервер ~4; изредка не докачал
+    const now = Math.floor(Date.now() / 3600000) * 3600, out = [];
+    for (let t = now - 7 * 86400 + 600; t < Date.now() / 1000; t += 3600) {
+      const h = new Date(t * 1000).getHours(), day = h >= 9 && h < 20, r = Math.random();
+      const w = r < 0.04 ? '-' : Math.round((day ? 2200 + Math.random() * 900 : 9000 + Math.random() * 4000));
+      out.push(t + '|FRA|' + (ST.net_key || 'mobile:25011') + '|' + w + '|' + (w === '-' ? '-' : 105 + Math.round(Math.random() * 20)) + '|' + Math.round(3000 + Math.random() * 1200) + '|' + (310 + Math.round(Math.random() * 30)));
+    }
+    return { errno: 0, out: out.join('\n') + '\n' };
+  }
   if (a === 'chain-seg') return { errno: 0, out: 'R warp|ok|До Cloudflare через WARP|пинг 119 мс · 17,0 Мбит/с\nR srv|ok|До своего сервера через WARP|пинг 262 мс (+143 мс к WARP)\n' +
     'R chain|ok|Через свой сервер до Cloudflare|пинг 313 мс · 9,7 Мбит/с\nR leg|info|Свой сервер → Cloudflare|пинг ~51 мс\nR verdict|ok|Где тормозит|сильного провала нет: через свой сервер 57% скорости WARP\n' };
   if (a === 'diag') return { errno: 0, out: 'R dns|warn|Подмена DNS|оператор подменяет ответы обычного DNS (2 из 3: rutracker.org:195.208.4.1) — без DoH заблокированные сайты получат заглушку\nR tcp16|ok|Обрыв на 16–64 КБ|нет: 128 КБ скачались (4 из 4)\nR wl|ok|Белые списки|нет: зарубежные сайты открываются (4 из 4)\nR tg|bad|Telegram|закрыт по IP: серверы (0 из 5) и веб-версия недоступны — только через VPN\n' };

@@ -44,6 +44,7 @@
 #   webctl.sh warp-i1gen ИМЯ|warp-i1list|warp-i1del ИМЯ   свой I1 для WARP_I1 (имя в поддельном QUIC Initial)
 #   webctl.sh warp-stats              туннель: последнее рукопожатие и трафик (awg show)
 #   webctl.sh chain-seg               каскад по участкам: пинг и скорость через WARP и через свой сервер
+#   webctl.sh speed-hist              история скорости WARP (демон, 1 МБ раз в час): «время|площадка|сеть|кбит/с|мс|…»
 #   webctl.sh warp-reconnect          тот же конфиг заново (новая сессия Cloudflare)
 #   webctl.sh warp-mq-reset           новый аккаунт MASQUE: старый удалить, демон создаст новый при подъёме
 #                                     конфиги WARP (AmneziaWG) — см. warp/warp.sh
@@ -1442,6 +1443,11 @@ case "$1" in
             ok*) echo "R verdict|ok|Где тормозит|сильного провала нет: через свой сервер ${v#ok }% скорости WARP" ;;
             *) echo "R verdict|info|Где тормозит|не понять: замер скорости не докачался" ;;
         esac
+        ;;
+
+    speed-hist)
+        # история скорости WARP и своего сервера (lib/warp.sh warp_hist_tick): WebUI рисует график по часам
+        tail -n 200 /data/adb/vpn_tether_speed_hist 2>/dev/null
         ;;
 
     warp-stats)
