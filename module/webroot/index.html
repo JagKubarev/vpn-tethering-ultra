@@ -302,6 +302,11 @@ details.sect > summary:active { background: var(--input); }
 #aiAll .row.item { padding-left: 0; padding-right: 0; }
 #aiAll .t { display: flex; align-items: center; gap: 8px; }
 #aiAll .best { font-size: 12px; color: var(--green); font-weight: 600; }
+/* строка сервера раскрывается: что с каждым сервисом */
+#aiAll .aiTog { cursor: pointer; }
+#aiAll .aiTog .t::after { content: ""; flex: none; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: translateY(-3px) rotate(45deg); }
+#aiAll .aiTog[aria-expanded="true"] .t::after { transform: translateY(1px) rotate(-135deg); }
+#aiAll .aiSvc { border-top: 0; margin-top: 0; padding: 0 0 14px; }
 .aiFirst { margin-top: 10px; }
 .hint { color: var(--muted); font-size: 13px; margin: 8px 4px 0; }
 .tipbox { margin-top: 8px; padding: 8px 10px; border-left: 3px solid var(--accent); border-radius: 6px; background: var(--input); color: var(--text); font-size: 13px; line-height: 1.45; }
@@ -3585,22 +3590,32 @@ function geoFirst(u) {
 }
 // «Сравнить все гео-DoH»: geocheck через каждый по очереди, итог «N из M» и кнопка «Первым»
 let AI_RES = {};   // адрес гео-DoH -> итог; по адресу, а не номеру: список могут переставить после сравнения
+const AI_OPEN = new Set();   // раскрытые строки (адреса) — переживают перерисовку на каждом шаге
+let AI_DRAW = [[], -1];      // с чем рисовали последний раз — перерисовать при раскрытии
 const geoCount = (out) => {
   const rows = (out || '').split('\n').filter((l) => l.indexOf('R ') === 0).map((l) => l.slice(2).split('|')).filter((f) => !['vpn', 'via'].includes(f[0]));
-  return { ok: rows.filter((f) => f[1] === 'ok').length, n: rows.length, bad: rows.filter((f) => f[1] !== 'ok').map((f) => f[2] || f[0]) };
+  return { ok: rows.filter((f) => f[1] === 'ok').length, n: rows.length, bad: rows.filter((f) => f[1] !== 'ok').map((f) => f[2] || f[0]),
+    svc: rows.map((f) => [f[2] || f[0], f[1], f.slice(3).join('|')]) };
 };
 function drawAiAll(list, cur) {   // cur — номер проверяемого сейчас, -1 — сравнение закончено
-  const best = Math.max(0, ...Object.values(AI_RES).map((r) => r.ok));
+  AI_DRAW = [list, cur];
+  const best = Math.max(0, ...Object.values(AI_RES).map((r) => r.ok)), col = { ok: 'green', warn: 'amber', bad: 'red' };
   $('#aiAll').innerHTML = list.map((u, i) => {
-    const r = AI_RES[u], first = u === geoList()[0];
+    const r = AI_RES[u], first = u === geoList()[0], can = !!(r && r.n), open = can && AI_OPEN.has(u);
     const dot = !r ? '' : r.n && r.ok === r.n ? 'green' : r.ok ? 'amber' : 'red';
     const sub = r ? (r.n ? 'работают ' + r.ok + ' из ' + r.n + (r.bad.length ? ' · нет: ' + r.bad.slice(0, 3).join(', ') + (r.bad.length > 3 ? '…' : '') : '') : 'не ответил')
       : i === cur ? 'проверяю…' : cur < 0 ? 'не проверялся' : 'ждёт';
-    return '<div class="row item"><div class="txt"><div class="t">' + (dot ? '<span class="dot ' + dot + '"></span>' : '') + esc(dnsName(u)) +
+    return '<div class="row item"><div class="txt' + (can ? ' aiTog" role="button" tabindex="0" aria-expanded="' + open + '" data-aiopen="' + esc(u) + '"' : '"') +
+      '><div class="t">' + (dot ? '<span class="dot ' + dot + '"></span>' : '') + esc(dnsName(u)) +
       (r && r.ok && r.ok === best && cur < 0 ? '<span class="best">лучший</span>' : '') + '</div><div class="s">' + esc((first ? 'первый · ' : '') + sub) + '</div></div>' +
-      (first ? '' : '<button class="btn small" data-aifirst="' + esc(u) + '"' + (cur >= 0 ? ' disabled' : '') + '>Первым</button>') + '</div>';
+      (first ? '' : '<button class="btn small" data-aifirst="' + esc(u) + '"' + (cur >= 0 ? ' disabled' : '') + '>Первым</button>') + '</div>' +
+      (open ? '<div class="kv aiSvc">' + r.svc.map((f) => kvRow(esc(f[0]), esc(f[2] || (f[1] === 'ok' ? 'работает' : 'нет')), col[f[1]] || '')).join('') + '</div>' : '');
   }).join('');
 }
+const aiToggle = (t, kb) => {
+  const u = t.dataset.aiopen; AI_OPEN.has(u) ? AI_OPEN.delete(u) : AI_OPEN.add(u); drawAiAll(...AI_DRAW);
+  if (kb) { const n = [...$$('#aiAll [data-aiopen]')].find((x) => x.dataset.aiopen === u); if (n) n.focus(); }   // строку нарисовали заново
+};
 $('#aiAllBtn').addEventListener('click', async () => {
   if (aiAllBusy || geoChkBusy) { toast('Идёт проверка — подождите'); return; }
   const b = $('#aiAllBtn'), list = geoList();
@@ -3614,7 +3629,11 @@ $('#aiAllBtn').addEventListener('click', async () => {
     }
   } finally { aiAllBusy = false; b.disabled = false; b.textContent = 'Ещё раз'; drawAiAll(geoList(), -1); }
 });
+$('#aiAll').addEventListener('keydown', (e) => {
+  const t = e.target.closest('[data-aiopen]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); aiToggle(t, true); }
+});
 $('#aiAll').addEventListener('click', (e) => {
+  const t = e.target.closest('[data-aiopen]'); if (t) { aiToggle(t); return; }
   const x = e.target.closest('[data-aifirst]'); if (!x || x.disabled) return;
   geoFirst(x.dataset.aifirst);
   drawAiAll(geoList(), -1);
