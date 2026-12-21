@@ -794,11 +794,11 @@ details.sect > summary:active { background: var(--input); }
   <div class="s muted" style="font-size:13px;margin-top:2px">Ищет рабочую стратегию для этой сети по сайтам ниже, в фоне. При сбое автопроверка запускает его сама.</div>
   <textarea id="scSites" rows="3" aria-label="Сайты для подбора" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
   <div class="btn-row eq mt8">
-    <button class="btn" id="scQuick"><span data-nfqws1>Быстрый · ~2 мин</span><span data-nfqws2>Подобрать стратегию · ~6 мин</span></button>
+    <button class="btn" id="scQuick"><span data-nfqws1>Быстрый · ~2 мин</span><span data-nfqws2>Подобрать стратегию · <span id="z2PickT">~2,5 мин</span></span></button>
     <button class="btn" id="scFull" data-nfqws1>Полный · ~7 мин</button>
     <button class="btn" id="scStop" style="display:none">Остановить</button>
   </div>
-  <div class="s muted" style="font-size:13px;margin-top:10px" data-nfqws2>У nfqws2 подбор пробует все стратегии: около 6 минут, на старых телефонах дольше. YouTube и Discord отдельно не подбираются.</div>
+  <div class="s muted" style="font-size:13px;margin-top:10px" data-nfqws2><span id="z2PickNote">Подбор пробует основные стратегии, на старых телефонах дольше.</span> YouTube и Discord отдельно не подбираются.</div>
   <div data-nfqws1>
   <div class="s muted" style="font-size:13px;margin-top:10px">YouTube и Discord часто лучше работают со своей стратегией: подберите и примените лучшую из таблицы. Общая не меняется, замер — до 110 МБ.</div>
   <div class="btn-row eq mt8">
@@ -2030,6 +2030,24 @@ let z2Reserve = new Set(), z2Include = false;
 // Запасные (zapret2/reserve.list) в списках всегда, но своей группой в конце: подбор их пропускает, пока выключен
 // переключатель «Запасные стратегии в подборе». Прятать их совсем — их нельзя было выбрать и вручную
 const z2ResLabel = () => z2Include ? 'Запасные' : 'Запасные — в подборе не участвуют';
+// Время подбора nfqws2 — по числу стратегий, что он пробует: основные, а с переключателем «Запасные» — все; текущая
+// стратегия идёт первой, даже если запасная (scan.sh z2_names). ~18 с на стратегию: 13.12 три подбора по 8 стратегий
+// подряд кончились через 148, 156 и 162 с. Было «~6 мин» с 20.11, когда пробовались все 34 (21.12)
+const plN = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c;
+const z2Min = (n) => { const m = (20 + n * 18) / 60; return (m < 10 ? String(Math.max(1, Math.round(m * 2) / 2)).replace('.', ',') : Math.round(m / 5) * 5) + ' мин'; };
+function z2PickTime() {
+  const all = [...new Set(z2Groups.flatMap((g) => Array.from(g.children, (o) => o.value)))];
+  const n = z2Include ? all.length : all.filter((v) => !z2Reserve.has(v)).length + (z2Reserve.has(CUR.ZAPRET2_STRATEGY) ? 1 : 0);
+  return { n, all: all.length, t: '~' + z2Min(n) };
+}
+function renderZ2Time() {
+  const p = z2PickTime(), w = plN(p.n, 'стратегию', 'стратегии', 'стратегий');
+  $('#z2PickT').textContent = p.t;
+  $('#z2PickNote').textContent = z2Include
+    ? 'Подбор пробует все ' + p.n + ' ' + w + ', с запасными: около ' + z2Min(p.n) + ', на старых телефонах дольше.'
+    : 'Подбор пробует ' + (z2Reserve.has(CUR.ZAPRET2_STRATEGY) ? (p.n - 1) + ' основных и текущую' : p.n + ' основных ' + w) + ': около ' + z2Min(p.n) + ', на старых телефонах дольше.' +
+      (p.all > p.n ? ' С запасными — все ' + p.all + ', около ' + z2Min(p.all) + '.' : '');
+}
 function renderZ2Choices() {
   const gen = CUR.ZAPRET2_STRATEGY, api = $('#scApiStrategy'), previous = api.value;
   const res = document.createElement('optgroup');
@@ -2048,6 +2066,7 @@ function renderZ2Choices() {
   z2Select.value = gen;
   api.value = previous;
   $('#z2Reserve').checked = z2Include;
+  renderZ2Time();
 }
 $('#z2Reserve').addEventListener('change', async (ev) => {
   const box = ev.target, on = box.checked;
@@ -2546,7 +2565,7 @@ const SUMS = {
   strat: () => !isOn('ZAPRET_ENABLE') ? 'обход выключен' : sumJoin([
     CUR.ZAPRET_ENGINE === 'nfqws1' ? 'nfqws1 · ' + optText('ZAPRET_STRATEGY').replace(/^\d · /, '').replace(/ — .*/, '') : 'nfqws2 · ' + (CUR.ZAPRET2_STRATEGY || ''),
     isOn('ZAPRET_PER_NET') ? 'своя для каждой сети' : '', isOn('ZAPRET_AUTOPICK') ? 'автоподбор' : '']),
-  pick: () => SC_SUM || (CUR.ZAPRET_ENGINE === 'nfqws1' ? 'быстрый ~2 мин, полный ~7 мин, YouTube, Discord' : 'перебор всех стратегий, ~6 мин'),
+  pick: () => SC_SUM || (CUR.ZAPRET_ENGINE === 'nfqws1' ? 'быстрый ~2 мин, полный ~7 мин, YouTube, Discord' : 'перебор ' + z2PickTime().n + ' ' + plN(z2PickTime().n, 'стратегии', 'стратегий', 'стратегий') + ', ' + z2PickTime().t),
   zsites: () => {
     const n = $('#zlist').value.split(/\s+/).filter(Boolean).length;
     return sumJoin([CUR.ZAPRET_MODE === 'all' ? 'все сайты' : 'из списков и автосписка', n ? 'свои: ' + n : '', isOn('ZAPRET_ALT') ? 'отдельные стратегии' : '']);
