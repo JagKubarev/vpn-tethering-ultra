@@ -1,0 +1,695 @@
+WARP-проверка: colo=FRA warp=on 
+1 sync.bezmezhau.com d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+1 sync.bezmezhau.com d R gpt|ok|ChatGPT|прокси 5.83.158.204, ответ за 391 мс, выход: NL
+1 sync.bezmezhau.com d R gemini|ok|Gemini|прокси 185.236.9.171, ответ за 1240 мс
+1 sync.bezmezhau.com d R claude|ok|Claude|прокси 185.236.9.171, ответ за 763 мс, выход: NL
+1 sync.bezmezhau.com d R grok|ok|Grok|прокси 194.110.174.253, ответ за 578 мс, выход: NL
+1 sync.bezmezhau.com d R spotify|ok|Spotify|прокси 46.183.16.72, ответ за 716 мс
+1 sync.bezmezhau.com d R notion|ok|Notion|прокси 185.236.9.171, ответ за 616 мс, выход: NL
+1 sync.bezmezhau.com d R jb|ok|JetBrains|прокси 46.183.16.72, ответ за 877 мс
+1 sync.bezmezhau.com d R deepl|ok|DeepL|прокси 46.183.16.72, ответ за 747 мс, выход: NL
+1 sync.bezmezhau.com d rc 0
+1 sync.bezmezhau.com w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+1 sync.bezmezhau.com w R gpt|ok|ChatGPT|прокси 5.83.158.204, ответ за 643 мс, выход: NL
+1 sync.bezmezhau.com w R gemini|ok|Gemini|прокси 185.236.9.171, ответ за 1286 мс
+1 sync.bezmezhau.com w R claude|ok|Claude|прокси 185.236.9.171, ответ за 653 мс, выход: NL
+1 sync.bezmezhau.com w R grok|ok|Grok|прокси 194.110.174.253, ответ за 644 мс, выход: NL
+1 sync.bezmezhau.com w R spotify|ok|Spotify|прокси 46.183.16.72, ответ за 729 мс
+1 sync.bezmezhau.com w R notion|ok|Notion|прокси 185.236.9.171, ответ за 730 мс, выход: NL
+1 sync.bezmezhau.com w R jb|ok|JetBrains|прокси 46.183.16.72, ответ за 821 мс
+1 sync.bezmezhau.com w R deepl|ok|DeepL|прокси 46.183.16.72, ответ за 719 мс, выход: NL
+1 sync.bezmezhau.com w rc 0
+1 sync.bezmezhau.com T 12
+1 d.webshiftvpn.ru d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+1 d.webshiftvpn.ru d R gpt|warn|ChatGPT|прокси 31.31.207.68, ответ за 3281 мс, выход: NL — медленно
+1 d.webshiftvpn.ru d R gemini|ok|Gemini|прокси 31.31.207.68, ответ за 1045 мс
+1 d.webshiftvpn.ru d R claude|ok|Claude|прокси 31.31.207.68, ответ за 617 мс, выход: NL
+1 d.webshiftvpn.ru d R grok|ok|Grok|прокси 31.31.207.68, ответ за 686 мс, выход: NL
+1 d.webshiftvpn.ru d R spotify|ok|Spotify|прокси 31.31.207.68, ответ за 938 мс
+1 d.webshiftvpn.ru d R notion|warn|Notion|прокси 31.31.207.68, ответ за 2312 мс, выход: NL — медленно
+1 d.webshiftvpn.ru d R jb|ok|JetBrains|прокси 31.31.207.68, ответ за 666 мс
+1 d.webshiftvpn.ru d R deepl|ok|DeepL|прокси 31.31.207.68, ответ за 675 мс, выход: NL
+1 d.webshiftvpn.ru d rc 0
+1 d.webshiftvpn.ru w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+1 d.webshiftvpn.ru w R gpt|ok|ChatGPT|прокси 31.31.207.68, ответ за 1772 мс, выход: NL
+1 d.webshiftvpn.ru w R gemini|ok|Gemini|прокси 31.31.207.68, ответ за 1850 мс
+1 d.webshiftvpn.ru w R claude|ok|Claude|прокси 31.31.207.68, ответ за 1449 мс, выход: NL
+1 d.webshiftvpn.ru w R grok|ok|Grok|прокси 31.31.207.68, ответ за 973 мс, выход: NL
+1 d.webshiftvpn.ru w R spotify|ok|Spotify|прокси 31.31.207.68, ответ за 1057 мс
+1 d.webshiftvpn.ru w R notion|ok|Notion|прокси 31.31.207.68, ответ за 1674 мс, выход: NL
+1 d.webshiftvpn.ru w R jb|ok|JetBrains|прокси 31.31.207.68, ответ за 1670 мс
+1 d.webshiftvpn.ru w R deepl|ok|DeepL|прокси 31.31.207.68, ответ за 1007 мс, выход: NL
+1 d.webshiftvpn.ru w rc 0
+1 d.webshiftvpn.ru T 14
+1 dns.magicdns.ru d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+1 dns.magicdns.ru d R gpt|ok|ChatGPT|прокси 109.120.187.249, ответ за 505 мс, выход: FI
+1 dns.magicdns.ru d R gemini|ok|Gemini|прокси 109.120.187.249, ответ за 752 мс
+1 dns.magicdns.ru d R claude|ok|Claude|прокси 109.120.187.249, ответ за 509 мс, выход: FI
+1 dns.magicdns.ru d R grok|ok|Grok|прокси 109.120.187.249, ответ за 485 мс, выход: FI
+1 dns.magicdns.ru d R spotify|bad|Spotify|адрес 217.144.190.216 не отвечает
+1 dns.magicdns.ru d R notion|ok|Notion|прокси 109.120.187.249, ответ за 503 мс, выход: FI
+1 dns.magicdns.ru d R jb|ok|JetBrains|прокси 109.120.187.249, ответ за 557 мс
+1 dns.magicdns.ru d R deepl|ok|DeepL|прокси 109.120.187.249, ответ за 502 мс, выход: FI
+1 dns.magicdns.ru d rc 0
+1 dns.magicdns.ru w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+1 dns.magicdns.ru w R gpt|ok|ChatGPT|прокси 109.120.187.249, ответ за 700 мс, выход: FI
+1 dns.magicdns.ru w R gemini|ok|Gemini|прокси 109.120.187.249, ответ за 1228 мс
+1 dns.magicdns.ru w R claude|ok|Claude|прокси 109.120.187.249, ответ за 812 мс, выход: FI
+1 dns.magicdns.ru w R grok|ok|Grok|прокси 109.120.187.249, ответ за 719 мс, выход: FI
+1 dns.magicdns.ru w R spotify|warn|Spotify|адрес 217.144.190.216 — не похоже на прокси гео-DoH, проверить нечем
+1 dns.magicdns.ru w R notion|ok|Notion|прокси 109.120.187.249, ответ за 759 мс, выход: FI
+1 dns.magicdns.ru w R jb|ok|JetBrains|прокси 109.120.187.249, ответ за 822 мс
+1 dns.magicdns.ru w R deepl|ok|DeepL|прокси 109.120.187.249, ответ за 807 мс, выход: FI
+1 dns.magicdns.ru w rc 0
+1 dns.magicdns.ru T 18
+1 doh.fuckingspeedtest.com d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+1 doh.fuckingspeedtest.com d R gpt|ok|ChatGPT|прокси 147.45.157.50, ответ за 1212 мс, выход: NL
+1 doh.fuckingspeedtest.com d R gemini|ok|Gemini|прокси 147.45.157.50, ответ за 1436 мс
+1 doh.fuckingspeedtest.com d R claude|ok|Claude|прокси 147.45.157.50, ответ за 1189 мс, выход: NL
+1 doh.fuckingspeedtest.com d R grok|ok|Grok|прокси 147.45.157.50, ответ за 1314 мс, выход: NL
+1 doh.fuckingspeedtest.com d R spotify|ok|Spotify|прокси 147.45.157.50, ответ за 1273 мс
+1 doh.fuckingspeedtest.com d R notion|ok|Notion|прокси 147.45.157.50, ответ за 1294 мс, выход: NL
+1 doh.fuckingspeedtest.com d R jb|ok|JetBrains|прокси 147.45.157.50, ответ за 1359 мс
+1 doh.fuckingspeedtest.com d R deepl|ok|DeepL|прокси 147.45.157.50, ответ за 1215 мс, выход: NL
+1 doh.fuckingspeedtest.com d rc 0
+1 doh.fuckingspeedtest.com w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+1 doh.fuckingspeedtest.com w R gpt|ok|ChatGPT|прокси 147.45.157.50, ответ за 1701 мс, выход: NL
+1 doh.fuckingspeedtest.com w R gemini|warn|Gemini|прокси 147.45.157.50, ответ за 2112 мс — медленно
+1 doh.fuckingspeedtest.com w R claude|ok|Claude|прокси 147.45.157.50, ответ за 1588 мс, выход: NL
+1 doh.fuckingspeedtest.com w R grok|ok|Grok|прокси 147.45.157.50, ответ за 1698 мс, выход: NL
+1 doh.fuckingspeedtest.com w R spotify|ok|Spotify|прокси 147.45.157.50, ответ за 1792 мс
+1 doh.fuckingspeedtest.com w R notion|ok|Notion|прокси 147.45.157.50, ответ за 1576 мс, выход: NL
+1 doh.fuckingspeedtest.com w R jb|ok|JetBrains|прокси 147.45.157.50, ответ за 1827 мс
+1 doh.fuckingspeedtest.com w R deepl|ok|DeepL|прокси 147.45.157.50, ответ за 1561 мс, выход: NL
+1 doh.fuckingspeedtest.com w rc 0
+1 doh.fuckingspeedtest.com T 16
+1 free.pereval.top d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+1 free.pereval.top d R gpt|ok|ChatGPT|прокси 144.31.159.147, ответ за 382 мс, выход: DE
+1 free.pereval.top d R gemini|ok|Gemini|прокси 144.31.159.147, ответ за 656 мс
+1 free.pereval.top d R claude|ok|Claude|прокси 144.31.159.147, ответ за 369 мс, выход: DE
+1 free.pereval.top d R grok|ok|Grok|прокси 144.31.159.147, ответ за 373 мс, выход: DE
+1 free.pereval.top d R spotify|bad|Spotify|прокси нет: настоящий адрес 151.101.3.42, из России закрыт
+1 free.pereval.top d R notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.16, из России закрыт
+1 free.pereval.top d R jb|warn|JetBrains|адрес 151.247.25.123 — не похоже на прокси гео-DoH, проверить нечем
+1 free.pereval.top d R deepl|ok|DeepL|прокси 144.31.159.147, ответ за 374 мс, выход: DE
+1 free.pereval.top d rc 0
+1 free.pereval.top w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+1 free.pereval.top w R gpt|ok|ChatGPT|прокси 45.91.138.24, ответ за 857 мс, выход: US
+1 free.pereval.top w R gemini|ok|Gemini|прокси 45.91.138.24, ответ за 1385 мс
+1 free.pereval.top w R claude|ok|Claude|прокси 45.91.138.24, ответ за 983 мс, выход: US
+1 free.pereval.top w R grok|ok|Grok|прокси 45.91.138.24, ответ за 852 мс, выход: US
+1 free.pereval.top w R spotify|bad|Spotify|прокси нет: настоящий адрес 151.101.3.42, из России закрыт
+1 free.pereval.top w R notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.16, из России закрыт
+1 free.pereval.top w R jb|warn|JetBrains|адрес 151.247.25.123 — не похоже на прокси гео-DoH, проверить нечем
+1 free.pereval.top w R deepl|ok|DeepL|прокси 45.91.138.24, ответ за 911 мс, выход: US
+1 free.pereval.top w rc 0
+1 free.pereval.top T 12
+1 dns.geodema.love d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+1 dns.geodema.love d R gpt|ok|ChatGPT|прокси 2.27.169.10, ответ за 410 мс, выход: GB
+1 dns.geodema.love d R gemini|bad|Gemini|прокси нет: настоящий адрес 142.251.155.2, из России закрыт
+1 dns.geodema.love d R claude|ok|Claude|прокси 2.27.169.10, ответ за 433 мс, выход: GB
+1 dns.geodema.love d R grok|ok|Grok|прокси 2.27.169.10, ответ за 426 мс, выход: GB
+1 dns.geodema.love d R spotify|ok|Spotify|прокси 2.27.169.10, ответ за 482 мс
+1 dns.geodema.love d R notion|ok|Notion|прокси 2.27.169.10, ответ за 434 мс, выход: GB
+1 dns.geodema.love d R jb|bad|JetBrains|прокси нет: настоящий адрес 108.156.22.60, из России закрыт
+1 dns.geodema.love d R deepl|ok|DeepL|прокси 2.27.169.10, ответ за 436 мс, выход: GB
+1 dns.geodema.love d rc 0
+1 dns.geodema.love w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+1 dns.geodema.love w R gpt|ok|ChatGPT|прокси 2.27.169.10, ответ за 612 мс, выход: GB
+1 dns.geodema.love w R gemini|bad|Gemini|прокси нет: настоящий адрес 142.251.151.2, из России закрыт
+1 dns.geodema.love w R claude|ok|Claude|прокси 2.27.169.10, ответ за 457 мс, выход: GB
+1 dns.geodema.love w R grok|ok|Grok|прокси 2.27.169.10, ответ за 577 мс, выход: GB
+1 dns.geodema.love w R spotify|ok|Spotify|прокси 2.27.169.10, ответ за 551 мс
+1 dns.geodema.love w R notion|ok|Notion|прокси 2.27.169.10, ответ за 455 мс, выход: GB
+1 dns.geodema.love w R jb|bad|JetBrains|прокси нет: настоящий адрес 3.163.224.95, из России закрыт
+1 dns.geodema.love w R deepl|ok|DeepL|прокси 2.27.169.10, ответ за 655 мс, выход: GB
+1 dns.geodema.love w rc 0
+1 dns.geodema.love T 12
+1 dns.dagami.ru d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+1 dns.dagami.ru d R gpt|warn|ChatGPT|прокси 91.218.247.249, ответ за 4627 мс, выход: US — медленно
+1 dns.dagami.ru d R gemini|warn|Gemini|прокси 91.218.247.249, ответ за 5316 мс — медленно
+1 dns.dagami.ru d R claude|bad|Claude|адрес 179.254.186.80 не отвечает
+1 dns.dagami.ru d R grok|ok|Grok|прокси 91.218.247.249, ответ за 1022 мс, выход: US
+1 dns.dagami.ru d R spotify|warn|Spotify|прокси 91.218.247.249, ответ за 3283 мс — медленно
+1 dns.dagami.ru d R notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.2, из России закрыт
+1 dns.dagami.ru d R jb|warn|JetBrains|адрес 143.204.160.48 — не похоже на прокси гео-DoH, проверить нечем
+1 dns.dagami.ru d R deepl|ok|DeepL|прокси 89.169.35.124, ответ за 625 мс, выход: FI
+1 dns.dagami.ru d rc 0
+1 dns.dagami.ru w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+1 dns.dagami.ru w R gpt|ok|ChatGPT|прокси 91.218.247.249, ответ за 1505 мс, выход: US
+1 dns.dagami.ru w R gemini|warn|Gemini|прокси 91.218.247.249, ответ за 5590 мс — медленно
+1 dns.dagami.ru w R claude|ok|Claude|прокси 179.254.186.80, ответ за 1096 мс, выход: US
+1 dns.dagami.ru w R grok|ok|Grok|прокси 91.218.247.249, ответ за 1226 мс, выход: US
+1 dns.dagami.ru w R spotify|ok|Spotify|прокси 91.218.247.249, ответ за 1850 мс
+1 dns.dagami.ru w R notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.1, из России закрыт
+1 dns.dagami.ru w R jb|warn|JetBrains|адрес 18.238.176.77 — не похоже на прокси гео-DoH, проверить нечем
+1 dns.dagami.ru w R deepl|ok|DeepL|прокси 89.169.35.124, ответ за 600 мс, выход: FI
+1 dns.dagami.ru w rc 0
+1 dns.dagami.ru T 19
+1 dns.semqka.xyz d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+1 dns.semqka.xyz d R gpt|ok|ChatGPT|прокси 2.27.106.187, ответ за 1146 мс, выход: NL
+1 dns.semqka.xyz d R gemini|ok|Gemini|прокси 2.27.106.187, ответ за 1439 мс
+1 dns.semqka.xyz d R claude|ok|Claude|прокси 2.27.106.187, ответ за 1236 мс, выход: NL
+1 dns.semqka.xyz d R grok|ok|Grok|прокси 2.27.106.187, ответ за 1284 мс, выход: NL
+1 dns.semqka.xyz d R spotify|warn|Spotify|адрес 151.101.207.42 — не похоже на прокси гео-DoH, проверить нечем
+1 dns.semqka.xyz d R notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.1, из России закрыт
+1 dns.semqka.xyz d R jb|warn|JetBrains|адрес 54.192.97.47 — не похоже на прокси гео-DoH, проверить нечем
+1 dns.semqka.xyz d R deepl|bad|DeepL|прокси нет: настоящий адрес 104.18.39.209, из России закрыт
+1 dns.semqka.xyz d rc 0
+1 dns.semqka.xyz w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+1 dns.semqka.xyz w R gpt|warn|ChatGPT|прокси 2.27.106.187, ответ за 4153 мс, выход: NL — медленно
+1 dns.semqka.xyz w R gemini|bad|Gemini|нет адреса: гео-DoH молчит или не даёт адрес
+1 dns.semqka.xyz w R claude|warn|Claude|прокси 2.27.106.187, ответ за 5417 мс, выход: NL — медленно
+1 dns.semqka.xyz w R grok|warn|Grok|прокси 2.27.106.187, ответ за 4248 мс, выход: NL — медленно
+1 dns.semqka.xyz w R spotify|bad|Spotify|нет адреса: гео-DoH молчит или не даёт адрес
+1 dns.semqka.xyz w R notion|bad|Notion|нет адреса: гео-DoH молчит или не даёт адрес
+1 dns.semqka.xyz w R jb|warn|JetBrains|адрес 54.192.97.126 — не похоже на прокси гео-DoH, проверить нечем
+1 dns.semqka.xyz w R deepl|bad|DeepL|прокси нет: настоящий адрес 104.18.39.209, из России закрыт
+1 dns.semqka.xyz w rc 0
+1 dns.semqka.xyz T 30
+1 dns.zapret.moe d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+1 dns.zapret.moe d R gpt|ok|ChatGPT|прокси 147.45.157.50, ответ за 1307 мс, выход: NL
+1 dns.zapret.moe d R gemini|ok|Gemini|прокси 147.45.157.50, ответ за 1842 мс
+1 dns.zapret.moe d R claude|ok|Claude|прокси 147.45.157.50, ответ за 1303 мс, выход: NL
+1 dns.zapret.moe d R grok|ok|Grok|прокси 147.45.157.50, ответ за 1424 мс, выход: NL
+1 dns.zapret.moe d R spotify|ok|Spotify|прокси 147.45.157.50, ответ за 1234 мс
+1 dns.zapret.moe d R notion|ok|Notion|прокси 147.45.157.50, ответ за 1344 мс, выход: NL
+1 dns.zapret.moe d R jb|ok|JetBrains|прокси 147.45.157.50, ответ за 1493 мс
+1 dns.zapret.moe d R deepl|ok|DeepL|прокси 147.45.157.50, ответ за 1326 мс, выход: NL
+1 dns.zapret.moe d rc 0
+1 dns.zapret.moe w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+1 dns.zapret.moe w R gpt|ok|ChatGPT|прокси 147.45.157.50, ответ за 1576 мс, выход: NL
+1 dns.zapret.moe w R gemini|ok|Gemini|прокси 147.45.157.50, ответ за 1951 мс
+1 dns.zapret.moe w R claude|ok|Claude|прокси 147.45.157.50, ответ за 1602 мс, выход: NL
+1 dns.zapret.moe w R grok|ok|Grok|прокси 147.45.157.50, ответ за 1641 мс, выход: NL
+1 dns.zapret.moe w R spotify|ok|Spotify|прокси 147.45.157.50, ответ за 1526 мс
+1 dns.zapret.moe w R notion|ok|Notion|прокси 147.45.157.50, ответ за 1611 мс, выход: NL
+1 dns.zapret.moe w R jb|ok|JetBrains|прокси 147.45.157.50, ответ за 1780 мс
+1 dns.zapret.moe w R deepl|ok|DeepL|прокси 147.45.157.50, ответ за 1453 мс, выход: NL
+1 dns.zapret.moe w rc 0
+1 dns.zapret.moe T 14
+1 cf.dns-ai.ru d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+1 cf.dns-ai.ru d R gpt|ok|ChatGPT|прокси 31.31.207.68, ответ за 603 мс, выход: NL
+1 cf.dns-ai.ru d R gemini|warn|Gemini|адрес 181.215.40.49 — не похоже на прокси гео-DoH, проверить нечем
+1 cf.dns-ai.ru d R claude|ok|Claude|прокси 143.20.64.55, ответ за 419 мс, выход: NL
+1 cf.dns-ai.ru d R grok|ok|Grok|прокси 191.217.212.117, ответ за 438 мс, выход: NL
+1 cf.dns-ai.ru d R spotify|warn|Spotify|адрес 151.101.7.42 — не похоже на прокси гео-DoH, проверить нечем
+1 cf.dns-ai.ru d R notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.2, из России закрыт
+1 cf.dns-ai.ru d R jb|warn|JetBrains|адрес 108.138.51.94 — не похоже на прокси гео-DoH, проверить нечем
+1 cf.dns-ai.ru d R deepl|ok|DeepL|прокси 31.31.207.68, ответ за 597 мс, выход: NL
+1 cf.dns-ai.ru d rc 0
+1 cf.dns-ai.ru w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+1 cf.dns-ai.ru w R gpt|ok|ChatGPT|прокси 31.31.207.68, ответ за 1267 мс, выход: NL
+1 cf.dns-ai.ru w R gemini|warn|Gemini|адрес 181.215.40.49 — не похоже на прокси гео-DoH, проверить нечем
+1 cf.dns-ai.ru w R claude|ok|Claude|прокси 143.20.64.55, ответ за 667 мс, выход: NL
+1 cf.dns-ai.ru w R grok|ok|Grok|прокси 191.217.212.117, ответ за 571 мс, выход: NL
+1 cf.dns-ai.ru w R spotify|warn|Spotify|адрес 151.101.7.42 — не похоже на прокси гео-DoH, проверить нечем
+1 cf.dns-ai.ru w R notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.1, из России закрыт
+1 cf.dns-ai.ru w R jb|warn|JetBrains|адрес 108.138.51.94 — не похоже на прокси гео-DoH, проверить нечем
+1 cf.dns-ai.ru w R deepl|ok|DeepL|прокси 31.31.207.68, ответ за 1460 мс, выход: NL
+1 cf.dns-ai.ru w rc 0
+1 cf.dns-ai.ru T 13
+1 dns.bezmezhau.com d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+1 dns.bezmezhau.com d R gpt|bad|ChatGPT|адрес 31.58.216.201 не отвечает
+1 dns.bezmezhau.com d R gemini|warn|Gemini|прокси 143.20.64.55, ответ за 3017 мс — медленно
+1 dns.bezmezhau.com d R claude|ok|Claude|прокси 143.20.64.55, ответ за 1695 мс, выход: NL
+1 dns.bezmezhau.com d R grok|ok|Grok|прокси 143.20.64.55, ответ за 1721 мс, выход: NL
+1 dns.bezmezhau.com d R spotify|bad|Spotify|адрес 31.58.216.201 не отвечает
+1 dns.bezmezhau.com d R notion|ok|Notion|прокси 143.20.64.55, ответ за 1697 мс, выход: NL
+1 dns.bezmezhau.com d R jb|ok|JetBrains|прокси 143.20.64.55, ответ за 1522 мс
+1 dns.bezmezhau.com d R deepl|ok|DeepL|прокси 143.20.64.55, ответ за 1719 мс, выход: NL
+1 dns.bezmezhau.com d rc 0
+1 dns.bezmezhau.com w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+1 dns.bezmezhau.com w R gpt|warn|ChatGPT|прокси 31.58.216.201, ответ за 4578 мс, выход: NL — медленно
+1 dns.bezmezhau.com w R gemini|warn|Gemini|прокси 143.20.64.55, ответ за 3769 мс — медленно
+1 dns.bezmezhau.com w R claude|warn|Claude|прокси 143.20.64.55, ответ за 4622 мс, выход: NL — медленно
+1 dns.bezmezhau.com w R grok|warn|Grok|прокси 143.20.64.55, ответ за 4636 мс, выход: NL — медленно
+1 dns.bezmezhau.com w R spotify|warn|Spotify|прокси 31.58.216.201, ответ за 4287 мс — медленно
+1 dns.bezmezhau.com w R notion|warn|Notion|прокси 143.20.64.55, ответ за 4309 мс, выход: NL — медленно
+1 dns.bezmezhau.com w R jb|warn|JetBrains|прокси 143.20.64.55, ответ за 5427 мс — медленно
+1 dns.bezmezhau.com w R deepl|warn|DeepL|прокси 143.20.64.55, ответ за 4240 мс, выход: NL — медленно
+1 dns.bezmezhau.com w rc 0
+1 dns.bezmezhau.com T 24
+2 sync.bezmezhau.com d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+2 sync.bezmezhau.com d R gpt|warn|ChatGPT|прокси 5.83.158.204, ответ за 2255 мс, выход: NL — медленно
+2 sync.bezmezhau.com d R gemini|warn|Gemini|прокси 185.236.9.171, ответ за 3158 мс — медленно
+2 sync.bezmezhau.com d R claude|warn|Claude|прокси 185.236.9.171, ответ за 2226 мс, выход: NL — медленно
+2 sync.bezmezhau.com d R grok|warn|Grok|прокси 194.110.174.253, ответ за 2357 мс, выход: NL — медленно
+2 sync.bezmezhau.com d R spotify|warn|Spotify|прокси 46.183.16.72, ответ за 2336 мс — медленно
+2 sync.bezmezhau.com d R notion|warn|Notion|прокси 185.236.9.171, ответ за 2374 мс, выход: NL — медленно
+2 sync.bezmezhau.com d R jb|warn|JetBrains|прокси 46.183.16.72, ответ за 2353 мс — медленно
+2 sync.bezmezhau.com d R deepl|warn|DeepL|прокси 46.183.16.72, ответ за 2365 мс, выход: NL — медленно
+2 sync.bezmezhau.com d rc 0
+2 sync.bezmezhau.com w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+2 sync.bezmezhau.com w R gpt|ok|ChatGPT|прокси 5.83.158.204, ответ за 628 мс, выход: NL
+2 sync.bezmezhau.com w R gemini|ok|Gemini|прокси 185.236.9.171, ответ за 1180 мс
+2 sync.bezmezhau.com w R claude|ok|Claude|прокси 185.236.9.171, ответ за 526 мс, выход: NL
+2 sync.bezmezhau.com w R grok|ok|Grok|прокси 194.110.174.253, ответ за 769 мс, выход: NL
+2 sync.bezmezhau.com w R spotify|ok|Spotify|прокси 46.183.16.72, ответ за 730 мс
+2 sync.bezmezhau.com w R notion|ok|Notion|прокси 185.236.9.171, ответ за 610 мс, выход: NL
+2 sync.bezmezhau.com w R jb|ok|JetBrains|прокси 46.183.16.72, ответ за 1857 мс
+2 sync.bezmezhau.com w R deepl|ok|DeepL|прокси 46.183.16.72, ответ за 521 мс, выход: NL
+2 sync.bezmezhau.com w rc 0
+2 sync.bezmezhau.com T 22
+2 d.webshiftvpn.ru d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+2 d.webshiftvpn.ru d R gpt|ok|ChatGPT|прокси 31.31.207.68, ответ за 1513 мс, выход: NL
+2 d.webshiftvpn.ru d R gemini|ok|Gemini|прокси 31.31.207.68, ответ за 1137 мс
+2 d.webshiftvpn.ru d R claude|ok|Claude|прокси 31.31.207.68, ответ за 649 мс, выход: NL
+2 d.webshiftvpn.ru d R grok|ok|Grok|прокси 31.31.207.68, ответ за 1092 мс, выход: NL
+2 d.webshiftvpn.ru d R spotify|ok|Spotify|прокси 31.31.207.68, ответ за 780 мс
+2 d.webshiftvpn.ru d R notion|ok|Notion|прокси 31.31.207.68, ответ за 1916 мс, выход: NL
+2 d.webshiftvpn.ru d R jb|ok|JetBrains|прокси 31.31.207.68, ответ за 1058 мс
+2 d.webshiftvpn.ru d R deepl|ok|DeepL|прокси 31.31.207.68, ответ за 1622 мс, выход: NL
+2 d.webshiftvpn.ru d rc 0
+2 d.webshiftvpn.ru w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+2 d.webshiftvpn.ru w R gpt|ok|ChatGPT|прокси 31.31.207.68, ответ за 1057 мс, выход: NL
+2 d.webshiftvpn.ru w R gemini|warn|Gemini|прокси 31.31.207.68, ответ за 3326 мс — медленно
+2 d.webshiftvpn.ru w R claude|warn|Claude|прокси 31.31.207.68, ответ за 2166 мс, выход: NL — медленно
+2 d.webshiftvpn.ru w R grok|ok|Grok|прокси 31.31.207.68, ответ за 1041 мс, выход: NL
+2 d.webshiftvpn.ru w R spotify|ok|Spotify|прокси 31.31.207.68, ответ за 1358 мс
+2 d.webshiftvpn.ru w R notion|ok|Notion|прокси 31.31.207.68, ответ за 1291 мс, выход: NL
+2 d.webshiftvpn.ru w R jb|ok|JetBrains|прокси 31.31.207.68, ответ за 1445 мс
+2 d.webshiftvpn.ru w R deepl|warn|DeepL|прокси 31.31.207.68, ответ за 2833 мс, выход: NL — медленно
+2 d.webshiftvpn.ru w rc 0
+2 d.webshiftvpn.ru T 15
+2 dns.magicdns.ru d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+2 dns.magicdns.ru d R gpt|ok|ChatGPT|прокси 109.120.187.249, ответ за 511 мс, выход: FI
+2 dns.magicdns.ru d R gemini|ok|Gemini|прокси 109.120.187.249, ответ за 879 мс
+2 dns.magicdns.ru d R claude|ok|Claude|прокси 109.120.187.249, ответ за 476 мс, выход: FI
+2 dns.magicdns.ru d R grok|ok|Grok|прокси 109.120.187.249, ответ за 479 мс, выход: FI
+2 dns.magicdns.ru d R spotify|warn|Spotify|адрес 217.144.190.216 — не похоже на прокси гео-DoH, проверить нечем
+2 dns.magicdns.ru d R notion|ok|Notion|прокси 109.120.187.249, ответ за 513 мс, выход: FI
+2 dns.magicdns.ru d R jb|ok|JetBrains|прокси 109.120.187.249, ответ за 472 мс
+2 dns.magicdns.ru d R deepl|ok|DeepL|прокси 109.120.187.249, ответ за 503 мс, выход: FI
+2 dns.magicdns.ru d rc 0
+2 dns.magicdns.ru w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+2 dns.magicdns.ru w R gpt|ok|ChatGPT|прокси 109.120.187.249, ответ за 743 мс, выход: FI
+2 dns.magicdns.ru w R gemini|ok|Gemini|прокси 109.120.187.249, ответ за 986 мс
+2 dns.magicdns.ru w R claude|ok|Claude|прокси 109.120.187.249, ответ за 656 мс, выход: FI
+2 dns.magicdns.ru w R grok|ok|Grok|прокси 109.120.187.249, ответ за 774 мс, выход: FI
+2 dns.magicdns.ru w R spotify|warn|Spotify|адрес 217.144.190.216 — не похоже на прокси гео-DoH, проверить нечем
+2 dns.magicdns.ru w R notion|ok|Notion|прокси 109.120.187.249, ответ за 721 мс, выход: FI
+2 dns.magicdns.ru w R jb|ok|JetBrains|прокси 109.120.187.249, ответ за 793 мс
+2 dns.magicdns.ru w R deepl|ok|DeepL|прокси 109.120.187.249, ответ за 607 мс, выход: FI
+2 dns.magicdns.ru w rc 0
+2 dns.magicdns.ru T 13
+2 doh.fuckingspeedtest.com d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+2 doh.fuckingspeedtest.com d R gpt|ok|ChatGPT|прокси 147.45.157.50, ответ за 1216 мс, выход: NL
+2 doh.fuckingspeedtest.com d R gemini|ok|Gemini|прокси 147.45.157.50, ответ за 1767 мс
+2 doh.fuckingspeedtest.com d R claude|ok|Claude|прокси 147.45.157.50, ответ за 1192 мс, выход: NL
+2 doh.fuckingspeedtest.com d R grok|ok|Grok|прокси 147.45.157.50, ответ за 1304 мс, выход: NL
+2 doh.fuckingspeedtest.com d R spotify|ok|Spotify|прокси 147.45.157.50, ответ за 1387 мс
+2 doh.fuckingspeedtest.com d R notion|ok|Notion|прокси 147.45.157.50, ответ за 1670 мс, выход: NL
+2 doh.fuckingspeedtest.com d R jb|ok|JetBrains|прокси 147.45.157.50, ответ за 1319 мс
+2 doh.fuckingspeedtest.com d R deepl|ok|DeepL|прокси 147.45.157.50, ответ за 1591 мс, выход: NL
+2 doh.fuckingspeedtest.com d rc 0
+2 doh.fuckingspeedtest.com w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+2 doh.fuckingspeedtest.com w R gpt|warn|ChatGPT|прокси 147.45.157.50, ответ за 2086 мс, выход: NL — медленно
+2 doh.fuckingspeedtest.com w R gemini|ok|Gemini|прокси 147.45.157.50, ответ за 1873 мс
+2 doh.fuckingspeedtest.com w R claude|ok|Claude|прокси 147.45.157.50, ответ за 1479 мс, выход: NL
+2 doh.fuckingspeedtest.com w R grok|ok|Grok|прокси 147.45.157.50, ответ за 1828 мс, выход: NL
+2 doh.fuckingspeedtest.com w R spotify|ok|Spotify|прокси 147.45.157.50, ответ за 1673 мс
+2 doh.fuckingspeedtest.com w R notion|warn|Notion|прокси 147.45.157.50, ответ за 2062 мс, выход: NL — медленно
+2 doh.fuckingspeedtest.com w R jb|warn|JetBrains|прокси 147.45.157.50, ответ за 2027 мс — медленно
+2 doh.fuckingspeedtest.com w R deepl|ok|DeepL|прокси 147.45.157.50, ответ за 1529 мс, выход: NL
+2 doh.fuckingspeedtest.com w rc 0
+2 doh.fuckingspeedtest.com T 17
+2 free.pereval.top d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+2 free.pereval.top d R gpt|ok|ChatGPT|прокси 144.31.159.147, ответ за 376 мс, выход: DE
+2 free.pereval.top d R gemini|ok|Gemini|прокси 144.31.159.147, ответ за 695 мс
+2 free.pereval.top d R claude|ok|Claude|прокси 144.31.159.147, ответ за 409 мс, выход: DE
+2 free.pereval.top d R grok|ok|Grok|прокси 144.31.159.147, ответ за 409 мс, выход: DE
+2 free.pereval.top d R spotify|bad|Spotify|прокси нет: настоящий адрес 151.101.195.42, из России закрыт
+2 free.pereval.top d R notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.16, из России закрыт
+2 free.pereval.top d R jb|warn|JetBrains|адрес 151.247.25.123 — не похоже на прокси гео-DoH, проверить нечем
+2 free.pereval.top d R deepl|ok|DeepL|прокси 144.31.159.147, ответ за 395 мс, выход: DE
+2 free.pereval.top d rc 0
+2 free.pereval.top w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+2 free.pereval.top w R gpt|ok|ChatGPT|прокси 45.91.138.24, ответ за 991 мс, выход: US
+2 free.pereval.top w R gemini|ok|Gemini|прокси 45.91.138.24, ответ за 1607 мс
+2 free.pereval.top w R claude|ok|Claude|прокси 45.91.138.24, ответ за 1059 мс, выход: US
+2 free.pereval.top w R grok|ok|Grok|прокси 45.91.138.24, ответ за 1222 мс, выход: US
+2 free.pereval.top w R spotify|bad|Spotify|прокси нет: настоящий адрес 151.101.195.42, из России закрыт
+2 free.pereval.top w R notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.16, из России закрыт
+2 free.pereval.top w R jb|warn|JetBrains|адрес 151.247.25.123 — не похоже на прокси гео-DoH, проверить нечем
+2 free.pereval.top w R deepl|ok|DeepL|прокси 45.91.138.24, ответ за 1025 мс, выход: US
+2 free.pereval.top w rc 0
+2 free.pereval.top T 14
+2 dns.geodema.love d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+2 dns.geodema.love d R gpt|ok|ChatGPT|прокси 2.27.169.10, ответ за 464 мс, выход: GB
+2 dns.geodema.love d R gemini|bad|Gemini|прокси нет: настоящий адрес 142.251.155.2, из России закрыт
+2 dns.geodema.love d R claude|ok|Claude|прокси 2.27.169.10, ответ за 461 мс, выход: GB
+2 dns.geodema.love d R grok|ok|Grok|прокси 2.27.169.10, ответ за 456 мс, выход: GB
+2 dns.geodema.love d R spotify|ok|Spotify|прокси 2.27.169.10, ответ за 534 мс
+2 dns.geodema.love d R notion|ok|Notion|прокси 2.27.169.10, ответ за 608 мс, выход: GB
+2 dns.geodema.love d R jb|bad|JetBrains|прокси нет: настоящий адрес 108.156.22.30, из России закрыт
+2 dns.geodema.love d R deepl|ok|DeepL|прокси 2.27.169.10, ответ за 464 мс, выход: GB
+2 dns.geodema.love d rc 0
+2 dns.geodema.love w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+2 dns.geodema.love w R gpt|ok|ChatGPT|прокси 2.27.169.10, ответ за 489 мс, выход: GB
+2 dns.geodema.love w R gemini|bad|Gemini|прокси нет: настоящий адрес 142.251.151.2, из России закрыт
+2 dns.geodema.love w R claude|ok|Claude|прокси 2.27.169.10, ответ за 507 мс, выход: GB
+2 dns.geodema.love w R grok|ok|Grok|прокси 2.27.169.10, ответ за 585 мс, выход: GB
+2 dns.geodema.love w R spotify|ok|Spotify|прокси 2.27.169.10, ответ за 657 мс
+2 dns.geodema.love w R notion|ok|Notion|прокси 2.27.169.10, ответ за 548 мс, выход: GB
+2 dns.geodema.love w R jb|bad|JetBrains|прокси нет: настоящий адрес 3.163.224.7, из России закрыт
+2 dns.geodema.love w R deepl|ok|DeepL|прокси 2.27.169.10, ответ за 450 мс, выход: GB
+2 dns.geodema.love w rc 0
+2 dns.geodema.love T 12
+2 dns.dagami.ru d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+2 dns.dagami.ru d R gpt|warn|ChatGPT|прокси 91.218.247.249, ответ за 5370 мс, выход: US — медленно
+2 dns.dagami.ru d R gemini|warn|Gemini|прокси 91.218.247.249, ответ за 5720 мс — медленно
+2 dns.dagami.ru d R claude|bad|Claude|адрес 179.254.186.80 не отвечает
+2 dns.dagami.ru d R grok|ok|Grok|прокси 91.218.247.249, ответ за 1075 мс, выход: US
+2 dns.dagami.ru d R spotify|warn|Spotify|прокси 91.218.247.249, ответ за 5467 мс — медленно
+2 dns.dagami.ru d R notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.1, из России закрыт
+2 dns.dagami.ru d R jb|warn|JetBrains|адрес 18.238.176.77 — не похоже на прокси гео-DoH, проверить нечем
+2 dns.dagami.ru d R deepl|ok|DeepL|прокси 89.169.35.124, ответ за 566 мс, выход: FI
+2 dns.dagami.ru d rc 0
+2 dns.dagami.ru w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+2 dns.dagami.ru w R gpt|ok|ChatGPT|прокси 91.218.247.249, ответ за 1648 мс, выход: US
+2 dns.dagami.ru w R gemini|warn|Gemini|прокси 91.218.247.249, ответ за 5550 мс — медленно
+2 dns.dagami.ru w R claude|ok|Claude|прокси 179.254.186.80, ответ за 1061 мс, выход: US
+2 dns.dagami.ru w R grok|ok|Grok|прокси 91.218.247.249, ответ за 1463 мс, выход: US
+2 dns.dagami.ru w R spotify|ok|Spotify|прокси 91.218.247.249, ответ за 1723 мс
+2 dns.dagami.ru w R notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.1, из России закрыт
+2 dns.dagami.ru w R jb|warn|JetBrains|адрес 143.204.142.127 — не похоже на прокси гео-DoH, проверить нечем
+2 dns.dagami.ru w R deepl|ok|DeepL|прокси 89.169.35.124, ответ за 717 мс, выход: FI
+2 dns.dagami.ru w rc 0
+2 dns.dagami.ru T 20
+2 dns.semqka.xyz d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+2 dns.semqka.xyz d R gpt|ok|ChatGPT|прокси 2.27.106.187, ответ за 414 мс, выход: NL
+2 dns.semqka.xyz d R gemini|ok|Gemini|прокси 2.27.106.187, ответ за 444 мс
+2 dns.semqka.xyz d R claude|ok|Claude|прокси 2.27.106.187, ответ за 444 мс, выход: NL
+2 dns.semqka.xyz d R grok|ok|Grok|прокси 2.27.106.187, ответ за 503 мс, выход: NL
+2 dns.semqka.xyz d R spotify|warn|Spotify|адрес 151.101.207.42 — не похоже на прокси гео-DoH, проверить нечем
+2 dns.semqka.xyz d R notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.17, из России закрыт
+2 dns.semqka.xyz d R jb|warn|JetBrains|адрес 54.192.97.126 — не похоже на прокси гео-DoH, проверить нечем
+2 dns.semqka.xyz d R deepl|bad|DeepL|прокси нет: настоящий адрес 172.64.148.47, из России закрыт
+2 dns.semqka.xyz d rc 0
+2 dns.semqka.xyz w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+2 dns.semqka.xyz w R gpt|ok|ChatGPT|прокси 2.27.106.187, ответ за 686 мс, выход: NL
+2 dns.semqka.xyz w R gemini|ok|Gemini|прокси 2.27.106.187, ответ за 756 мс
+2 dns.semqka.xyz w R claude|ok|Claude|прокси 2.27.106.187, ответ за 675 мс, выход: NL
+2 dns.semqka.xyz w R grok|ok|Grok|прокси 2.27.106.187, ответ за 706 мс, выход: NL
+2 dns.semqka.xyz w R spotify|warn|Spotify|адрес 151.101.207.42 — не похоже на прокси гео-DoH, проверить нечем
+2 dns.semqka.xyz w R notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.17, из России закрыт
+2 dns.semqka.xyz w R jb|warn|JetBrains|адрес 54.192.97.126 — не похоже на прокси гео-DoH, проверить нечем
+2 dns.semqka.xyz w R deepl|bad|DeepL|прокси нет: настоящий адрес 172.64.148.47, из России закрыт
+2 dns.semqka.xyz w rc 0
+2 dns.semqka.xyz T 12
+2 dns.zapret.moe d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+2 dns.zapret.moe d R gpt|ok|ChatGPT|прокси 147.45.157.50, ответ за 1216 мс, выход: NL
+2 dns.zapret.moe d R gemini|ok|Gemini|прокси 147.45.157.50, ответ за 1829 мс
+2 dns.zapret.moe d R claude|ok|Claude|прокси 147.45.157.50, ответ за 1235 мс, выход: NL
+2 dns.zapret.moe d R grok|ok|Grok|прокси 147.45.157.50, ответ за 1295 мс, выход: NL
+2 dns.zapret.moe d R spotify|ok|Spotify|прокси 147.45.157.50, ответ за 1242 мс
+2 dns.zapret.moe d R notion|ok|Notion|прокси 147.45.157.50, ответ за 1229 мс, выход: NL
+2 dns.zapret.moe d R jb|ok|JetBrains|прокси 147.45.157.50, ответ за 1384 мс
+2 dns.zapret.moe d R deepl|ok|DeepL|прокси 147.45.157.50, ответ за 1261 мс, выход: NL
+2 dns.zapret.moe d rc 0
+2 dns.zapret.moe w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+2 dns.zapret.moe w R gpt|ok|ChatGPT|прокси 147.45.157.50, ответ за 1460 мс, выход: NL
+2 dns.zapret.moe w R gemini|ok|Gemini|прокси 147.45.157.50, ответ за 1948 мс
+2 dns.zapret.moe w R claude|ok|Claude|прокси 147.45.157.50, ответ за 1458 мс, выход: NL
+2 dns.zapret.moe w R grok|ok|Grok|прокси 147.45.157.50, ответ за 1663 мс, выход: NL
+2 dns.zapret.moe w R spotify|ok|Spotify|прокси 147.45.157.50, ответ за 1646 мс
+2 dns.zapret.moe w R notion|ok|Notion|прокси 147.45.157.50, ответ за 1428 мс, выход: NL
+2 dns.zapret.moe w R jb|ok|JetBrains|прокси 147.45.157.50, ответ за 1783 мс
+2 dns.zapret.moe w R deepl|ok|DeepL|прокси 147.45.157.50, ответ за 1570 мс, выход: NL
+2 dns.zapret.moe w rc 0
+2 dns.zapret.moe T 14
+2 cf.dns-ai.ru d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+2 cf.dns-ai.ru d R gpt|ok|ChatGPT|прокси 31.31.207.68, ответ за 1672 мс, выход: NL
+2 cf.dns-ai.ru d R gemini|warn|Gemini|адрес 188.68.214.149 — не похоже на прокси гео-DoH, проверить нечем
+2 cf.dns-ai.ru d R claude|ok|Claude|прокси 152.228.98.30, ответ за 1404 мс, выход: DE
+2 cf.dns-ai.ru d R grok|ok|Grok|прокси 191.217.212.117, ответ за 540 мс, выход: NL
+2 cf.dns-ai.ru d R spotify|warn|Spotify|адрес 199.232.175.42 — не похоже на прокси гео-DoH, проверить нечем
+2 cf.dns-ai.ru d R notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.16, из России закрыт
+2 cf.dns-ai.ru d R jb|warn|JetBrains|адрес 108.138.51.94 — не похоже на прокси гео-DoH, проверить нечем
+2 cf.dns-ai.ru d R deepl|ok|DeepL|прокси 31.31.207.68, ответ за 1090 мс, выход: NL
+2 cf.dns-ai.ru d rc 0
+2 cf.dns-ai.ru w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+2 cf.dns-ai.ru w R gpt|ok|ChatGPT|прокси 31.31.207.68, ответ за 895 мс, выход: NL
+2 cf.dns-ai.ru w R gemini|bad|Gemini|адрес 188.68.214.149 не отвечает
+2 cf.dns-ai.ru w R claude|warn|Claude|прокси 152.228.98.30, ответ за 4927 мс, выход: US — медленно
+2 cf.dns-ai.ru w R grok|ok|Grok|прокси 191.217.212.117, ответ за 611 мс, выход: NL
+2 cf.dns-ai.ru w R spotify|warn|Spotify|адрес 199.232.175.42 — не похоже на прокси гео-DoH, проверить нечем
+2 cf.dns-ai.ru w R notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.17, из России закрыт
+2 cf.dns-ai.ru w R jb|warn|JetBrains|адрес 108.138.51.94 — не похоже на прокси гео-DoH, проверить нечем
+2 cf.dns-ai.ru w R deepl|ok|DeepL|прокси 31.31.207.68, ответ за 779 мс, выход: NL
+2 cf.dns-ai.ru w rc 0
+2 cf.dns-ai.ru T 19
+2 dns.bezmezhau.com d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+2 dns.bezmezhau.com d R gpt|bad|ChatGPT|адрес 31.58.216.201 не отвечает
+2 dns.bezmezhau.com d R gemini|ok|Gemini|прокси 143.20.64.55, ответ за 1336 мс
+2 dns.bezmezhau.com d R claude|ok|Claude|прокси 143.20.64.55, ответ за 449 мс, выход: NL
+2 dns.bezmezhau.com d R grok|ok|Grok|прокси 143.20.64.55, ответ за 566 мс, выход: NL
+2 dns.bezmezhau.com d R spotify|bad|Spotify|адрес 31.58.216.201 не отвечает
+2 dns.bezmezhau.com d R notion|ok|Notion|прокси 143.20.64.55, ответ за 536 мс, выход: NL
+2 dns.bezmezhau.com d R jb|ok|JetBrains|прокси 143.20.64.55, ответ за 545 мс
+2 dns.bezmezhau.com d R deepl|ok|DeepL|прокси 143.20.64.55, ответ за 559 мс, выход: NL
+2 dns.bezmezhau.com d rc 0
+2 dns.bezmezhau.com w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+2 dns.bezmezhau.com w R gpt|ok|ChatGPT|прокси 31.58.216.201, ответ за 677 мс, выход: NL
+2 dns.bezmezhau.com w R gemini|ok|Gemini|прокси 143.20.64.55, ответ за 1212 мс
+2 dns.bezmezhau.com w R claude|ok|Claude|прокси 143.20.64.55, ответ за 626 мс, выход: NL
+2 dns.bezmezhau.com w R grok|ok|Grok|прокси 143.20.64.55, ответ за 480 мс, выход: NL
+2 dns.bezmezhau.com w R spotify|ok|Spotify|прокси 31.58.216.201, ответ за 646 мс
+2 dns.bezmezhau.com w R notion|ok|Notion|прокси 143.20.64.55, ответ за 648 мс, выход: NL
+2 dns.bezmezhau.com w R jb|ok|JetBrains|прокси 143.20.64.55, ответ за 792 мс
+2 dns.bezmezhau.com w R deepl|ok|DeepL|прокси 143.20.64.55, ответ за 459 мс, выход: NL
+2 dns.bezmezhau.com w rc 0
+2 dns.bezmezhau.com T 19
+3 sync.bezmezhau.com d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+3 sync.bezmezhau.com d R gpt|ok|ChatGPT|прокси 5.83.158.204, ответ за 404 мс, выход: NL
+3 sync.bezmezhau.com d R gemini|ok|Gemini|прокси 185.236.9.171, ответ за 1638 мс
+3 sync.bezmezhau.com d R claude|ok|Claude|прокси 185.236.9.171, ответ за 589 мс, выход: NL
+3 sync.bezmezhau.com d R grok|ok|Grok|прокси 194.110.174.253, ответ за 611 мс, выход: NL
+3 sync.bezmezhau.com d R spotify|ok|Spotify|прокси 46.183.16.72, ответ за 641 мс
+3 sync.bezmezhau.com d R notion|ok|Notion|прокси 185.236.9.171, ответ за 605 мс, выход: NL
+3 sync.bezmezhau.com d R jb|ok|JetBrains|прокси 46.183.16.72, ответ за 571 мс
+3 sync.bezmezhau.com d R deepl|ok|DeepL|прокси 46.183.16.72, ответ за 665 мс, выход: NL
+3 sync.bezmezhau.com d rc 0
+3 sync.bezmezhau.com w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+3 sync.bezmezhau.com w R gpt|ok|ChatGPT|прокси 5.83.158.204, ответ за 493 мс, выход: NL
+3 sync.bezmezhau.com w R gemini|ok|Gemini|прокси 185.236.9.171, ответ за 1053 мс
+3 sync.bezmezhau.com w R claude|ok|Claude|прокси 185.236.9.171, ответ за 746 мс, выход: NL
+3 sync.bezmezhau.com w R grok|ok|Grok|прокси 194.110.174.253, ответ за 684 мс, выход: NL
+3 sync.bezmezhau.com w R spotify|ok|Spotify|прокси 46.183.16.72, ответ за 617 мс
+3 sync.bezmezhau.com w R notion|ok|Notion|прокси 185.236.9.171, ответ за 678 мс, выход: NL
+3 sync.bezmezhau.com w R jb|ok|JetBrains|прокси 46.183.16.72, ответ за 698 мс
+3 sync.bezmezhau.com w R deepl|ok|DeepL|прокси 46.183.16.72, ответ за 628 мс, выход: NL
+3 sync.bezmezhau.com w rc 0
+3 sync.bezmezhau.com T 14
+3 d.webshiftvpn.ru d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+3 d.webshiftvpn.ru d R gpt|ok|ChatGPT|прокси 31.31.207.68, ответ за 895 мс, выход: NL
+3 d.webshiftvpn.ru d R gemini|ok|Gemini|прокси 31.31.207.68, ответ за 1105 мс
+3 d.webshiftvpn.ru d R claude|ok|Claude|прокси 31.31.207.68, ответ за 1579 мс, выход: NL
+3 d.webshiftvpn.ru d R grok|ok|Grok|прокси 31.31.207.68, ответ за 1074 мс, выход: NL
+3 d.webshiftvpn.ru d R spotify|ok|Spotify|прокси 31.31.207.68, ответ за 1466 мс
+3 d.webshiftvpn.ru d R notion|ok|Notion|прокси 31.31.207.68, ответ за 990 мс, выход: NL
+3 d.webshiftvpn.ru d R jb|ok|JetBrains|прокси 31.31.207.68, ответ за 907 мс
+3 d.webshiftvpn.ru d R deepl|ok|DeepL|прокси 31.31.207.68, ответ за 1188 мс, выход: NL
+3 d.webshiftvpn.ru d rc 0
+3 d.webshiftvpn.ru w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+3 d.webshiftvpn.ru w R gpt|ok|ChatGPT|прокси 31.31.207.68, ответ за 1387 мс, выход: NL
+3 d.webshiftvpn.ru w R gemini|ok|Gemini|прокси 31.31.207.68, ответ за 2000 мс
+3 d.webshiftvpn.ru w R claude|ok|Claude|прокси 31.31.207.68, ответ за 1257 мс, выход: NL
+3 d.webshiftvpn.ru w R grok|ok|Grok|прокси 31.31.207.68, ответ за 1178 мс, выход: NL
+3 d.webshiftvpn.ru w R spotify|ok|Spotify|прокси 31.31.207.68, ответ за 1926 мс
+3 d.webshiftvpn.ru w R notion|ok|Notion|прокси 31.31.207.68, ответ за 1612 мс, выход: NL
+3 d.webshiftvpn.ru w R jb|ok|JetBrains|прокси 31.31.207.68, ответ за 1958 мс
+3 d.webshiftvpn.ru w R deepl|ok|DeepL|прокси 31.31.207.68, ответ за 1874 мс, выход: NL
+3 d.webshiftvpn.ru w rc 0
+3 d.webshiftvpn.ru T 14
+3 dns.magicdns.ru d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+3 dns.magicdns.ru d R gpt|ok|ChatGPT|прокси 109.120.187.249, ответ за 551 мс, выход: FI
+3 dns.magicdns.ru d R gemini|ok|Gemini|прокси 109.120.187.249, ответ за 811 мс
+3 dns.magicdns.ru d R claude|ok|Claude|прокси 109.120.187.249, ответ за 550 мс, выход: FI
+3 dns.magicdns.ru d R grok|ok|Grok|прокси 109.120.187.249, ответ за 451 мс, выход: FI
+3 dns.magicdns.ru d R spotify|warn|Spotify|адрес 217.144.190.216 — не похоже на прокси гео-DoH, проверить нечем
+3 dns.magicdns.ru d R notion|ok|Notion|прокси 109.120.187.249, ответ за 558 мс, выход: FI
+3 dns.magicdns.ru d R jb|ok|JetBrains|прокси 109.120.187.249, ответ за 521 мс
+3 dns.magicdns.ru d R deepl|warn|DeepL|прокси 109.120.187.249, ответ за 4404 мс, выход: FI — медленно
+3 dns.magicdns.ru d rc 0
+3 dns.magicdns.ru w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+3 dns.magicdns.ru w R gpt|ok|ChatGPT|прокси 109.120.187.249, ответ за 712 мс, выход: FI
+3 dns.magicdns.ru w R gemini|ok|Gemini|прокси 109.120.187.249, ответ за 1079 мс
+3 dns.magicdns.ru w R claude|ok|Claude|прокси 109.120.187.249, ответ за 799 мс, выход: FI
+3 dns.magicdns.ru w R grok|ok|Grok|прокси 109.120.187.249, ответ за 763 мс, выход: FI
+3 dns.magicdns.ru w R spotify|warn|Spotify|адрес 217.144.190.216 — не похоже на прокси гео-DoH, проверить нечем
+3 dns.magicdns.ru w R notion|ok|Notion|прокси 109.120.187.249, ответ за 779 мс, выход: FI
+3 dns.magicdns.ru w R jb|ok|JetBrains|прокси 109.120.187.249, ответ за 843 мс
+3 dns.magicdns.ru w R deepl|ok|DeepL|прокси 109.120.187.249, ответ за 770 мс, выход: FI
+3 dns.magicdns.ru w rc 0
+3 dns.magicdns.ru T 16
+3 doh.fuckingspeedtest.com d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+3 doh.fuckingspeedtest.com d R gpt|ok|ChatGPT|прокси 147.45.157.50, ответ за 1190 мс, выход: NL
+3 doh.fuckingspeedtest.com d R gemini|ok|Gemini|прокси 147.45.157.50, ответ за 1642 мс
+3 doh.fuckingspeedtest.com d R claude|ok|Claude|прокси 147.45.157.50, ответ за 1197 мс, выход: NL
+3 doh.fuckingspeedtest.com d R grok|ok|Grok|прокси 147.45.157.50, ответ за 1316 мс, выход: NL
+3 doh.fuckingspeedtest.com d R spotify|ok|Spotify|прокси 147.45.157.50, ответ за 1253 мс
+3 doh.fuckingspeedtest.com d R notion|ok|Notion|прокси 147.45.157.50, ответ за 1407 мс, выход: NL
+3 doh.fuckingspeedtest.com d R jb|ok|JetBrains|прокси 147.45.157.50, ответ за 1281 мс
+3 doh.fuckingspeedtest.com d R deepl|ok|DeepL|прокси 147.45.157.50, ответ за 1196 мс, выход: NL
+3 doh.fuckingspeedtest.com d rc 0
+3 doh.fuckingspeedtest.com w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+3 doh.fuckingspeedtest.com w R gpt|ok|ChatGPT|прокси 147.45.157.50, ответ за 1424 мс, выход: NL
+3 doh.fuckingspeedtest.com w R gemini|ok|Gemini|прокси 147.45.157.50, ответ за 1667 мс
+3 doh.fuckingspeedtest.com w R claude|ok|Claude|прокси 147.45.157.50, ответ за 1429 мс, выход: NL
+3 doh.fuckingspeedtest.com w R grok|ok|Grok|прокси 147.45.157.50, ответ за 1508 мс, выход: NL
+3 doh.fuckingspeedtest.com w R spotify|ok|Spotify|прокси 147.45.157.50, ответ за 1664 мс
+3 doh.fuckingspeedtest.com w R notion|ok|Notion|прокси 147.45.157.50, ответ за 1522 мс, выход: NL
+3 doh.fuckingspeedtest.com w R jb|ok|JetBrains|прокси 147.45.157.50, ответ за 1775 мс
+3 doh.fuckingspeedtest.com w R deepl|ok|DeepL|прокси 147.45.157.50, ответ за 1584 мс, выход: NL
+3 doh.fuckingspeedtest.com w rc 0
+3 doh.fuckingspeedtest.com T 23
+3 free.pereval.top d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+3 free.pereval.top d R gpt|ok|ChatGPT|прокси 144.31.159.147, ответ за 647 мс, выход: DE
+3 free.pereval.top d R gemini|ok|Gemini|прокси 144.31.159.147, ответ за 1425 мс
+3 free.pereval.top d R claude|ok|Claude|прокси 144.31.159.147, ответ за 372 мс, выход: DE
+3 free.pereval.top d R grok|ok|Grok|прокси 144.31.159.147, ответ за 728 мс, выход: DE
+3 free.pereval.top d R spotify|bad|Spotify|прокси нет: настоящий адрес 151.101.195.42, из России закрыт
+3 free.pereval.top d R notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.1, из России закрыт
+3 free.pereval.top d R jb|warn|JetBrains|адрес 151.247.25.123 — не похоже на прокси гео-DoH, проверить нечем
+3 free.pereval.top d R deepl|ok|DeepL|прокси 144.31.159.147, ответ за 428 мс, выход: DE
+3 free.pereval.top d rc 0
+3 free.pereval.top w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+3 free.pereval.top w R gpt|ok|ChatGPT|прокси 45.91.138.24, ответ за 878 мс, выход: US
+3 free.pereval.top w R gemini|ok|Gemini|прокси 45.91.138.24, ответ за 1420 мс
+3 free.pereval.top w R claude|ok|Claude|прокси 45.91.138.24, ответ за 1425 мс, выход: US
+3 free.pereval.top w R grok|ok|Grok|прокси 45.91.138.24, ответ за 1015 мс, выход: US
+3 free.pereval.top w R spotify|bad|Spotify|прокси нет: настоящий адрес 151.101.195.42, из России закрыт
+3 free.pereval.top w R notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.1, из России закрыт
+3 free.pereval.top w R jb|warn|JetBrains|адрес 151.247.25.123 — не похоже на прокси гео-DoH, проверить нечем
+3 free.pereval.top w R deepl|ok|DeepL|прокси 45.91.138.24, ответ за 1014 мс, выход: US
+3 free.pereval.top w rc 0
+3 free.pereval.top T 14
+3 dns.geodema.love d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+3 dns.geodema.love d R gpt|ok|ChatGPT|прокси 2.27.169.10, ответ за 403 мс, выход: GB
+3 dns.geodema.love d R gemini|bad|Gemini|прокси нет: настоящий адрес 142.251.157.2, из России закрыт
+3 dns.geodema.love d R claude|ok|Claude|прокси 2.27.169.10, ответ за 424 мс, выход: GB
+3 dns.geodema.love d R grok|ok|Grok|прокси 2.27.169.10, ответ за 437 мс, выход: GB
+3 dns.geodema.love d R spotify|ok|Spotify|прокси 2.27.169.10, ответ за 473 мс
+3 dns.geodema.love d R notion|ok|Notion|прокси 2.27.169.10, ответ за 434 мс, выход: GB
+3 dns.geodema.love d R jb|bad|JetBrains|прокси нет: настоящий адрес 108.156.22.18, из России закрыт
+3 dns.geodema.love d R deepl|ok|DeepL|прокси 2.27.169.10, ответ за 439 мс, выход: GB
+3 dns.geodema.love d rc 0
+3 dns.geodema.love w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+3 dns.geodema.love w R gpt|ok|ChatGPT|прокси 2.27.169.10, ответ за 584 мс, выход: GB
+3 dns.geodema.love w R gemini|bad|Gemini|прокси нет: настоящий адрес 142.251.152.2, из России закрыт
+3 dns.geodema.love w R claude|ok|Claude|прокси 2.27.169.10, ответ за 572 мс, выход: GB
+3 dns.geodema.love w R grok|ok|Grok|прокси 2.27.169.10, ответ за 584 мс, выход: GB
+3 dns.geodema.love w R spotify|ok|Spotify|прокси 2.27.169.10, ответ за 805 мс
+3 dns.geodema.love w R notion|ok|Notion|прокси 2.27.169.10, ответ за 473 мс, выход: GB
+3 dns.geodema.love w R jb|bad|JetBrains|прокси нет: настоящий адрес 3.163.224.49, из России закрыт
+3 dns.geodema.love w R deepl|ok|DeepL|прокси 2.27.169.10, ответ за 449 мс, выход: GB
+3 dns.geodema.love w rc 0
+3 dns.geodema.love T 14
+3 dns.dagami.ru d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+3 dns.dagami.ru d R gpt|ok|ChatGPT|прокси 91.218.247.249, ответ за 1426 мс, выход: US
+3 dns.dagami.ru d R gemini|warn|Gemini|прокси 91.218.247.249, ответ за 5601 мс — медленно
+3 dns.dagami.ru d R claude|bad|Claude|адрес 179.254.186.80 не отвечает
+3 dns.dagami.ru d R grok|ok|Grok|прокси 91.218.247.249, ответ за 1072 мс, выход: US
+3 dns.dagami.ru d R spotify|ok|Spotify|прокси 91.218.247.249, ответ за 1459 мс
+3 dns.dagami.ru d R notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.1, из России закрыт
+3 dns.dagami.ru d R jb|warn|JetBrains|адрес 143.204.142.127 — не похоже на прокси гео-DoH, проверить нечем
+3 dns.dagami.ru d R deepl|ok|DeepL|прокси 89.169.35.124, ответ за 536 мс, выход: FI
+3 dns.dagami.ru d rc 0
+3 dns.dagami.ru w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+3 dns.dagami.ru w R gpt|ok|ChatGPT|прокси 91.218.247.249, ответ за 1733 мс, выход: US
+3 dns.dagami.ru w R gemini|warn|Gemini|прокси 91.218.247.249, ответ за 5651 мс — медленно
+3 dns.dagami.ru w R claude|ok|Claude|прокси 179.254.186.80, ответ за 939 мс, выход: US
+3 dns.dagami.ru w R grok|ok|Grok|прокси 91.218.247.249, ответ за 1394 мс, выход: US
+3 dns.dagami.ru w R spotify|ok|Spotify|прокси 91.218.247.249, ответ за 1751 мс
+3 dns.dagami.ru w R notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.1, из России закрыт
+3 dns.dagami.ru w R jb|warn|JetBrains|адрес 18.238.176.77 — не похоже на прокси гео-DoH, проверить нечем
+3 dns.dagami.ru w R deepl|ok|DeepL|прокси 89.169.35.124, ответ за 728 мс, выход: FI
+3 dns.dagami.ru w rc 0
+3 dns.dagami.ru T 22
+3 dns.semqka.xyz d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+3 dns.semqka.xyz d R gpt|ok|ChatGPT|прокси 2.27.106.187, ответ за 399 мс, выход: NL
+3 dns.semqka.xyz d R gemini|ok|Gemini|прокси 2.27.106.187, ответ за 475 мс
+3 dns.semqka.xyz d R claude|ok|Claude|прокси 2.27.106.187, ответ за 392 мс, выход: NL
+3 dns.semqka.xyz d R grok|ok|Grok|прокси 2.27.106.187, ответ за 482 мс, выход: NL
+3 dns.semqka.xyz d R spotify|warn|Spotify|адрес 151.101.207.42 — не похоже на прокси гео-DoH, проверить нечем
+3 dns.semqka.xyz d R notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.17, из России закрыт
+3 dns.semqka.xyz d R jb|warn|JetBrains|адрес 54.192.97.44 — не похоже на прокси гео-DoH, проверить нечем
+3 dns.semqka.xyz d R deepl|bad|DeepL|прокси нет: настоящий адрес 104.18.39.209, из России закрыт
+3 dns.semqka.xyz d rc 0
+3 dns.semqka.xyz w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+3 dns.semqka.xyz w R gpt|ok|ChatGPT|прокси 2.27.106.187, ответ за 497 мс, выход: NL
+3 dns.semqka.xyz w R gemini|ok|Gemini|прокси 2.27.106.187, ответ за 622 мс
+3 dns.semqka.xyz w R claude|ok|Claude|прокси 2.27.106.187, ответ за 608 мс, выход: NL
+3 dns.semqka.xyz w R grok|ok|Grok|прокси 2.27.106.187, ответ за 669 мс, выход: NL
+3 dns.semqka.xyz w R spotify|warn|Spotify|адрес 146.75.119.42 — не похоже на прокси гео-DoH, проверить нечем
+3 dns.semqka.xyz w R notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.2, из России закрыт
+3 dns.semqka.xyz w R jb|warn|JetBrains|адрес 54.192.97.48 — не похоже на прокси гео-DoH, проверить нечем
+3 dns.semqka.xyz w R deepl|bad|DeepL|прокси нет: настоящий адрес 172.64.148.47, из России закрыт
+3 dns.semqka.xyz w rc 0
+3 dns.semqka.xyz T 14
+3 dns.zapret.moe d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+3 dns.zapret.moe d R gpt|ok|ChatGPT|прокси 147.45.157.50, ответ за 1208 мс, выход: NL
+3 dns.zapret.moe d R gemini|ok|Gemini|прокси 147.45.157.50, ответ за 1648 мс
+3 dns.zapret.moe d R claude|ok|Claude|прокси 147.45.157.50, ответ за 1238 мс, выход: NL
+3 dns.zapret.moe d R grok|ok|Grok|прокси 147.45.157.50, ответ за 1291 мс, выход: NL
+3 dns.zapret.moe d R spotify|ok|Spotify|прокси 147.45.157.50, ответ за 1272 мс
+3 dns.zapret.moe d R notion|ok|Notion|прокси 147.45.157.50, ответ за 1206 мс, выход: NL
+3 dns.zapret.moe d R jb|ok|JetBrains|прокси 147.45.157.50, ответ за 1358 мс
+3 dns.zapret.moe d R deepl|ok|DeepL|прокси 147.45.157.50, ответ за 1249 мс, выход: NL
+3 dns.zapret.moe d rc 0
+3 dns.zapret.moe w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+3 dns.zapret.moe w R gpt|ok|ChatGPT|прокси 147.45.157.50, ответ за 1438 мс, выход: NL
+3 dns.zapret.moe w R gemini|ok|Gemini|прокси 147.45.157.50, ответ за 1976 мс
+3 dns.zapret.moe w R claude|ok|Claude|прокси 147.45.157.50, ответ за 1537 мс, выход: NL
+3 dns.zapret.moe w R grok|ok|Grok|прокси 147.45.157.50, ответ за 1634 мс, выход: NL
+3 dns.zapret.moe w R spotify|ok|Spotify|прокси 147.45.157.50, ответ за 1566 мс
+3 dns.zapret.moe w R notion|ok|Notion|прокси 147.45.157.50, ответ за 1597 мс, выход: NL
+3 dns.zapret.moe w R jb|ok|JetBrains|прокси 147.45.157.50, ответ за 1779 мс
+3 dns.zapret.moe w R deepl|ok|DeepL|прокси 147.45.157.50, ответ за 1544 мс, выход: NL
+3 dns.zapret.moe w rc 0
+3 dns.zapret.moe T 15
+3 cf.dns-ai.ru d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+3 cf.dns-ai.ru d R gpt|ok|ChatGPT|прокси 31.31.207.68, ответ за 555 мс, выход: NL
+3 cf.dns-ai.ru d R gemini|warn|Gemini|адрес 188.68.214.149 — не похоже на прокси гео-DoH, проверить нечем
+3 cf.dns-ai.ru d R claude|warn|Claude|прокси 152.228.98.30, ответ за 2657 мс, выход: DE — медленно
+3 cf.dns-ai.ru d R grok|ok|Grok|прокси 191.217.212.117, ответ за 409 мс, выход: NL
+3 cf.dns-ai.ru d R spotify|warn|Spotify|адрес 199.232.175.42 — не похоже на прокси гео-DoH, проверить нечем
+3 cf.dns-ai.ru d R notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.1, из России закрыт
+3 cf.dns-ai.ru d R jb|warn|JetBrains|адрес 108.138.51.94 — не похоже на прокси гео-DoH, проверить нечем
+3 cf.dns-ai.ru d R deepl|ok|DeepL|прокси 31.31.207.68, ответ за 569 мс, выход: NL
+3 cf.dns-ai.ru d rc 0
+3 cf.dns-ai.ru w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+3 cf.dns-ai.ru w R gpt|ok|ChatGPT|прокси 31.31.207.68, ответ за 887 мс, выход: NL
+3 cf.dns-ai.ru w R gemini|warn|Gemini|адрес 181.215.40.49 — не похоже на прокси гео-DoH, проверить нечем
+3 cf.dns-ai.ru w R claude|warn|Claude|прокси 152.228.98.30, ответ за 2628 мс, выход: US — медленно
+3 cf.dns-ai.ru w R grok|ok|Grok|прокси 191.217.212.117, ответ за 505 мс, выход: NL
+3 cf.dns-ai.ru w R spotify|warn|Spotify|адрес 199.232.175.42 — не похоже на прокси гео-DoH, проверить нечем
+3 cf.dns-ai.ru w R notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.17, из России закрыт
+3 cf.dns-ai.ru w R jb|warn|JetBrains|адрес 108.138.51.94 — не похоже на прокси гео-DoH, проверить нечем
+3 cf.dns-ai.ru w R deepl|ok|DeepL|прокси 31.31.207.68, ответ за 1267 мс, выход: NL
+3 cf.dns-ai.ru w rc 0
+3 cf.dns-ai.ru T 15
+3 dns.bezmezhau.com d R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+3 dns.bezmezhau.com d R gpt|bad|ChatGPT|адрес 31.58.216.201 не отвечает
+3 dns.bezmezhau.com d R gemini|ok|Gemini|прокси 143.20.64.55, ответ за 1199 мс
+3 dns.bezmezhau.com d R claude|ok|Claude|прокси 143.20.64.55, ответ за 411 мс, выход: NL
+3 dns.bezmezhau.com d R grok|ok|Grok|прокси 143.20.64.55, ответ за 419 мс, выход: NL
+3 dns.bezmezhau.com d R spotify|bad|Spotify|адрес 31.58.216.201 не отвечает
+3 dns.bezmezhau.com d R notion|ok|Notion|прокси 143.20.64.55, ответ за 518 мс, выход: NL
+3 dns.bezmezhau.com d R jb|ok|JetBrains|прокси 143.20.64.55, ответ за 461 мс
+3 dns.bezmezhau.com d R deepl|ok|DeepL|прокси 143.20.64.55, ответ за 420 мс, выход: NL
+3 dns.bezmezhau.com d rc 0
+3 dns.bezmezhau.com w R via|warn|Проверка|сервера нет в применённых настройках — проверен мимо обхода DoH; после «Применить» он пойдёт через обход, и ответ может быть другим
+3 dns.bezmezhau.com w R gpt|ok|ChatGPT|прокси 31.58.216.201, ответ за 615 мс, выход: NL
+3 dns.bezmezhau.com w R gemini|ok|Gemini|прокси 143.20.64.55, ответ за 1311 мс
+3 dns.bezmezhau.com w R claude|ok|Claude|прокси 143.20.64.55, ответ за 589 мс, выход: NL
+3 dns.bezmezhau.com w R grok|ok|Grok|прокси 143.20.64.55, ответ за 558 мс, выход: NL
+3 dns.bezmezhau.com w R spotify|ok|Spotify|прокси 31.58.216.201, ответ за 627 мс
+3 dns.bezmezhau.com w R notion|ok|Notion|прокси 143.20.64.55, ответ за 677 мс, выход: NL
+3 dns.bezmezhau.com w R jb|ok|JetBrains|прокси 143.20.64.55, ответ за 766 мс
+3 dns.bezmezhau.com w R deepl|ok|DeepL|прокси 143.20.64.55, ответ за 608 мс, выход: NL
+3 dns.bezmezhau.com w rc 0
+3 dns.bezmezhau.com T 21
+готово 23:28:08

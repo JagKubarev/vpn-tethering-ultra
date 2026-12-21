@@ -1647,13 +1647,13 @@ const ctl = (args) => exec(CTL + ' ' + args);
 // Долгие проверки — в фоне. KernelSU выполняет ksu.exec синхронно: пока команда
 // не закончится, страница не отвечает. Поэтому команда пишет вывод в файл, а
 // страница забирает его короткими запросами раз в 0.5 с.
-async function ctlBg(args) {
+async function ctlBg(args, polls = 600) {   // polls — сколько раз по 0,5 с ждать (по умолчанию 5 мин)
   if (!HAS_KSU) return ctl(args);
   const f = '/data/local/tmp/vpn_tether_webjob_' + Date.now() + '_' + (cbSeq++);
   const st = await exec('(' + CTL + ' ' + args + ' >' + f + '.out 2>' + f + '.err; echo $? >' + f + '.rc) </dev/null >/dev/null 2>&1 &');
   if (st.errno) return st;
   // .rc так и не появился (процесс убит, нет места) — иначе кнопка ждала бы вечно
-  for (let n = 0; n < 600; n++) {
+  for (let n = 0; n < polls; n++) {
     await new Promise((r) => setTimeout(r, 500));
     // без exit: оболочка KernelSU от него падает, и ответ приходит пустым
     const r = await exec('if [ -s ' + f + '.rc ]; then cat ' + f + '.rc ' + f + '.out; rm -f ' + f + '.rc ' + f + '.out ' + f + '.err; else echo WAIT; fi');
@@ -1663,7 +1663,7 @@ async function ctlBg(args) {
     return { errno: parseInt(r.out.slice(0, i), 10) || 0, out: r.out.slice(i + 1), err: '' };
   }
   await exec('rm -f ' + f + '.rc ' + f + '.out ' + f + '.err');
-  return { errno: 124, out: 'ERR нет ответа за 5 мин', err: '' };
+  return { errno: 124, out: 'ERR нет ответа за ' + Math.round(polls / 120) + ' мин', err: '' };
 }
 
 function toast(msg) {
@@ -3696,7 +3696,7 @@ async function runGeoCheck(u) {
       rows.map((f) => kvRow(esc(f[2] || f[0]), esc(f.slice(3).join('|')), col[f[1]] || '')).join('')
       : kvRow('Ошибка', esc(out.replace(/^[\s\S]*?ERR /, '') || 'нет ответа'), 'red');
     // итог — только по сервисам (служебные строки «VPN», «Проверка» не в счёт)
-    const svc = rows.filter((f) => !['vpn', 'via'].includes(f[0])), ok = svc.filter((f) => f[1] === 'ok').length;
+    const svc = rows.filter((f) => !['vpn', 'via'].includes(f[0])), ok = svc.filter(geoWorks).length;
     sum.textContent = svc.length ? 'Работают ' + ok + ' из ' + svc.length + ' · ' + via : 'Не получилось проверить · ' + via;
     // через DNS модуля — итог в заголовок раздела; через не первый гео-DoH — сразу предложить сделать его первым
     if (!u && svc.length) { AI_LAST = 'работают ' + ok + ' из ' + svc.length; renderSums(); }
@@ -3721,18 +3721,33 @@ function geoFirst(u) {
 let AI_RES = {};   // адрес гео-DoH -> итог; по адресу, а не номеру: список могут переставить после сравнения
 const AI_OPEN = new Set();   // раскрытые строки (адреса) — переживают перерисовку на каждом шаге
 let AI_DRAW = [[], -1];      // с чем рисовали последний раз — перерисовать при раскрытии
+// «медленно» (прокси ответил дольше 2 с) — работает: 21.12 стенд напрямую и через WARP — эта граница скачет от проверки к
+// проверке на обоих путях (нагрузка прокси), и «работают N из M» прыгало без причины
+const geoSlow = (f) => f[1] === 'warn' && /— медленно$/.test(f.slice(3).join('|'));
+const geoWorks = (f) => f[1] === 'ok' || geoSlow(f);
 const geoCount = (out) => {
   const rows = (out || '').split('\n').filter((l) => l.indexOf('R ') === 0).map((l) => l.slice(2).split('|')).filter((f) => !['vpn', 'via'].includes(f[0]));
-  return { ok: rows.filter((f) => f[1] === 'ok').length, n: rows.length, bad: rows.filter((f) => f[1] !== 'ok').map((f) => f[2] || f[0]),
+  return { ok: rows.filter(geoWorks).length, slow: rows.filter(geoSlow).length, n: rows.length, bad: rows.filter((f) => !geoWorks(f)).map((f) => f[2] || f[0]),
     svc: rows.map((f) => [f[2] || f[0], f[1], f.slice(3).join('|')]) };
 };
+// вывод geocheck-all: «S адрес», строки geocheck, «E адрес» -> { res: адрес -> итог, cur: проверяемый сейчас }
+function geoAllParse(out) {
+  const res = {}; let cur = null, buf = [], done = false;
+  (out || '').split('\n').forEach((l) => {
+    if (l === 'A done') done = true;
+    else if (l.indexOf('S ') === 0) { cur = l.slice(2); buf = []; }
+    else if (l.indexOf('E ') === 0) { if (cur) res[cur] = geoCount(buf.join('\n')); cur = null; }
+    else if (cur) buf.push(l);
+  });
+  return { res, cur, done };
+}
 function drawAiAll(list, cur) {   // cur — номер проверяемого сейчас, -1 — сравнение закончено
   AI_DRAW = [list, cur];
   const best = Math.max(0, ...Object.values(AI_RES).map((r) => r.ok)), col = { ok: 'green', warn: 'amber', bad: 'red' };
   $('#aiAll').innerHTML = list.map((u, i) => {
     const r = AI_RES[u], first = u === geoList()[0], can = !!(r && r.n), open = can && AI_OPEN.has(u);
-    const dot = !r ? '' : r.n && r.ok === r.n ? 'green' : r.ok ? 'amber' : 'red';
-    const sub = r ? (r.n ? 'работают ' + r.ok + ' из ' + r.n + (r.bad.length ? ' · нет: ' + r.bad.slice(0, 3).join(', ') + (r.bad.length > 3 ? '…' : '') : '') : 'не ответил')
+    const dot = !r ? '' : r.n && r.ok === r.n && !r.slow ? 'green' : r.ok ? 'amber' : 'red';
+    const sub = r ? (r.n ? 'работают ' + r.ok + ' из ' + r.n + (r.slow ? ' (медленно ' + r.slow + ')' : '') + (r.bad.length ? ' · нет: ' + r.bad.slice(0, 3).join(', ') + (r.bad.length > 3 ? '…' : '') : '') : 'не ответил')
       : i === cur ? 'проверяю…' : cur < 0 ? 'не проверялся' : 'ждёт';
     return '<div class="row item"><div class="txt' + (can ? ' aiTog" role="button" tabindex="0" aria-expanded="' + open + '" data-aiopen="' + esc(u) + '"' : '"') +
       '><div class="t">' + (dot ? '<span class="dot ' + dot + '"></span>' : '') + esc(dnsName(u)) +
@@ -3750,11 +3765,28 @@ $('#aiAllBtn').addEventListener('click', async () => {
   const b = $('#aiAllBtn'), list = geoList();
   if (!list.length) { $('#aiAll').innerHTML = '<div class="s mt8">Список гео-DoH пуст.</div>'; return; }
   aiAllBusy = true; b.disabled = true; AI_RES = {};
+  // все серверы — одним фоновым заданием (webctl geocheck-all): свёрнутое приложение замораживает страницу (pauseTimers),
+  // и перебор по одному здесь вставал до возврата (21.12). Ход — из файла задания, раз в 1,5 с, пока страница видна
+  const step = (st) => { AI_RES = st.res; const i = list.indexOf(st.cur); b.textContent = (i < 0 ? Object.keys(st.res).length : i + 1) + ' из ' + list.length + '…'; drawAiAll(list, i < 0 ? list.length : i); };
   try {
-    for (let i = 0; i < list.length; i++) {
-      b.textContent = (i + 1) + ' из ' + list.length + '…'; drawAiAll(list, i);
-      if (!HAS_KSU) await new Promise((r) => setTimeout(r, 600));   // предпросмотр: заглушка отвечает мгновенно
-      AI_RES[list[i]] = geoCount((await ctlBg('geocheck ' + q(list[i]))).out);
+    step({ res: {}, cur: list[0] });
+    let fin = null, attach = false;
+    // ~40 с на сервер с запасом: 11 серверов шли 12–30 с каждый
+    ctlBg('geocheck-all ' + list.map(q).join(' '), Math.max(600, list.length * 80)).then((r) => { fin = r; });
+    for (let n = 0; n < 2400; n++) {
+      await new Promise((r) => setTimeout(r, HAS_KSU ? 1500 : 600));
+      if (fin && !attach) {
+        // сравнение от прошлого открытия приложения ещё идёт — показать его ход и итог, а не только отказ (ревью 21.12)
+        if (!/^ERR сравнение уже идёт/m.test(fin.out)) break;
+        attach = true; toast('Сравнение уже идёт — показываю его');
+      }
+      const st = geoAllParse((await ctl('geocheck-all-st')).out);
+      if (attach && st.done) { AI_RES = st.res; break; }
+      if (!fin || attach) step(st);
+    }
+    if (!attach && fin) {
+      if (/^ERR /m.test(fin.out) && !/^S /m.test(fin.out)) toast(errText(fin, 'Не получилось сравнить'));
+      AI_RES = geoAllParse(fin.out).res;
     }
   } finally { aiAllBusy = false; b.disabled = false; b.textContent = 'Ещё раз'; drawAiAll(geoList(), -1); }
 });
@@ -4741,6 +4773,16 @@ function mockExec(cmd) {
     r.out = r.out.split('\n').map((l) => (/^R [^|]+\|ok\|/.test(l) && k++ < hh % 4 ? l.replace(/\|ok\|([^|]*)\|.*/, '|bad|$1|адреса прокси не отдал') : l))
       .join('\n').replace(/^H .*/m, 'H ' + dnsHost(mgeo[1]));
     return r;
+  }
+  if (a.indexOf('geocheck-all ') === 0) {
+    if (M.geoBusy) { M.geoBusy = 0; M.geoAllN = 0; return { errno: 1, out: 'ERR сравнение уже идёт' }; }   // предпросмотр подхвата: window.__mock.geoBusy = 1
+    const us = [...a.slice(13).matchAll(/'([^']+)'/g)].map((m) => m[1]);
+    M.geoAll = us.map((u) => 'S ' + u + '\n' + mockExec(CTL + ' geocheck ' + q(u)).out + '\nE ' + u).join('\n');
+    M.geoAllN = 0; return { errno: 0, out: M.geoAll };
+  }
+  if (a === 'geocheck-all-st') {
+    const p = (M.geoAll || '').split(/(?<=\nE [^\n]*)\n/), k = ++M.geoAllN;
+    return { errno: 0, out: (k >= p.length ? 'A done' : 'A run') + '\n' + p.slice(0, k).join('\n') };
   }
   if (a === 'geocheck' || a.indexOf('geocheck ') === 0) return { errno: 0, out: 'H not-a-dns.quic.best\nR gpt|ok|ChatGPT|прокси 201.58.191.60, ответ за 432 мс, выход: PL\nR gemini|ok|Gemini|прокси 201.58.191.60, ответ за 485 мс\nR claude|ok|Claude|прокси 201.58.191.60, ответ за 426 мс, выход: PL\nR grok|ok|Grok|прокси 201.58.191.60, ответ за 449 мс, выход: PL\nR spotify|ok|Spotify|прокси 201.58.191.60, ответ за 727 мс\nR notion|bad|Notion|прокси нет: настоящий адрес 208.103.161.2, из России закрыт\nR jb|warn|JetBrains|прокси 201.58.191.60, ответ за 2535 мс — медленно\nR deepl|bad|DeepL|прокси нет: сервис видит Россию (адрес 172.64.148.47)\n' };
   if (a === 'speed-hist') {

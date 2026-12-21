@@ -44,6 +44,7 @@
 #   webctl.sh warp-i1gen ИМЯ|warp-i1list|warp-i1del ИМЯ   свой I1 для WARP_I1 (имя в поддельном QUIC Initial)
 #   webctl.sh warp-stats              туннель: последнее рукопожатие и трафик (awg show)
 #   webctl.sh chain-seg               каскад по участкам: пинг и скорость через WARP и через свой сервер
+#   webctl.sh geocheck-all АДРЕС…|geocheck-all-st  «Сравнить все гео-DoH» одним заданием в фоне и его ход
 #   webctl.sh speed-hist              история скорости WARP (демон, 1 МБ раз в час): «время|площадка|сеть|кбит/с|мс|…»
 #   webctl.sh warp-reconnect          тот же конфиг заново (новая сессия Cloudflare)
 #   webctl.sh warp-mq-reset           новый аккаунт MASQUE: старый удалить, демон создаст новый при подъёме
@@ -1242,11 +1243,42 @@ case "$1" in
     # прокси нет. Зелёный — прокси есть и отвечает, а не «сервис точно пустит» (Gemini о регионе — страницей 200).
     # Все 8 сразу, ~5 с. Строки: H <гео-DoH из status> / R <id>|<ok|warn|bad>|<сервис>|<подробно>
     # geocheck <адрес DoH> — то же, но адреса спрашиваем прямо у этого DoH (кнопка ✓ у гео-DoH в WebUI)
+    geocheck-all)
+        # «Сравнить все гео-DoH» (WebUI): все серверы по очереди одним заданием. Перебор шёл в странице, а свёрнутое приложение её
+        # замораживает (pauseTimers) — сравнение вставало до возврата (21.12). Ход — в файл, страница читает geocheck-all-st
+        F=/data/local/tmp/vpn_tether_geoall.txt
+        p=$(cat "$F.pid" 2>/dev/null)
+        [ -n "$p" ] && kill -0 "$p" 2>/dev/null && { echo "ERR сравнение уже идёт"; exit 1; }
+        echo $$ > "$F.pid"; : > "$F"
+        trap 'rm -f "$F.pid"' EXIT
+        trap 'exit 1' INT TERM HUP
+        shift
+        for u in "$@"; do
+            echo "S $u" >> "$F"
+            VT_GEOALL=1 /system/bin/sh "$MODDIR/webctl.sh" geocheck "$u" >> "$F" 2>/dev/null
+            echo "E $u" >> "$F"
+        done
+        cat "$F"
+        ;;
+
+    geocheck-all-st)
+        # «A run» — задание ещё идёт (страница, открытая заново, подхватывает его ход), «A done» — закончено
+        F=/data/local/tmp/vpn_tether_geoall.txt
+        p=$(cat "$F.pid" 2>/dev/null)
+        if [ -n "$p" ] && kill -0 "$p" 2>/dev/null; then echo "A run"; else echo "A done"; fi
+        cat "$F" 2>/dev/null
+        ;;
+
     geocheck)
         GU="$2"
         if [ -n "$GU" ]; then
             case "$GU" in https://?*) ;; *) echo "ERR нужен адрес https://сервер/dns-query"; exit 1 ;; esac
             case "$GU" in *[!A-Za-z0-9_./:?=%-]*) echo "ERR такой адрес не проверяю"; exit 1 ;; esac
+            # свой dnsproxy на 5397 общий с фоновым сравнением (geocheck-all переживает страницу) — не сбивать его (ревью 21.12)
+            if [ -z "$VT_GEOALL" ]; then
+                p=$(cat /data/local/tmp/vpn_tether_geoall.txt.pid 2>/dev/null)
+                [ -n "$p" ] && kill -0 "$p" 2>/dev/null && { echo "ERR идёт сравнение всех гео-DoH — повторите, когда закончится"; exit 1; }
+            fi
         else
             pid=$(cat "$DNSPROXY_PID_FILE" 2>/dev/null)
             [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null || { echo "ERR зашифрованный DNS модуля не запущен"; exit 1; }
