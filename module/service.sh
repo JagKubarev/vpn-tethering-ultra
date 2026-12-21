@@ -699,7 +699,7 @@
 #   сторож — закрыто по адресу, стратегию не трогаю; TTL раздачи --reasm-disable; ss -K для ::ffff:. WebUI: проверка
 #   выхода на старте и повторами, новогоднее оформление 20.12–14.01, пометки «Cloudflare может виснуть»; MASQUE по TCP
 #   (HTTP/2) — пунктом в «Как подключаться». Гео-DoH по умолчанию (21.12): без commonnet, quic.best, keyoneday;
-#   + dns.magicdns.ru, free.pereval.top; первыми sync.bezmezhau и WebShift (8/8).
+#   + dns.magicdns.ru, free.pereval.top; первыми sync.bezmezhau и WebShift (8/8). Прокси гео-DoH (dns_geo_ai_ok) — раз в 5 мин.
 # ============================================================================
 # ============================================================================
 
@@ -1932,7 +1932,7 @@ DNS_GEO_SEEN=""        # счётчик DNS-редиректов на прошл
 DNS_GEO_CHECK=60       # с: как часто проверять гео-DoH
 DNS_GEO_FAILS=0        # проверок подряд без ответа (первые 10 мин после переключения меняем после 3)
 DNS_GEO_FAIL_TS=0      # время последней из них: старше 10 мин — счёт заново
-DNS_GEO_AI_LAST=0      # когда проверяли, открывает ли гео-DoH ИИ (dns_geo_ai_ok, раз в 10 мин)
+DNS_GEO_AI_LAST=0      # когда проверяли, открывает ли гео-DoH ИИ (dns_geo_ai_ok, раз в 5 мин)
 DNS_GEO_BAD=""         # «адрес|время» — не открывали ИИ, час не берём
 DNS_EXEMPT_TICK=0      # исключение AdGuard проверяем раз в ~10с
 DHCP_IFACES_FILE="/data/local/tmp/vpn_tether_dhcp_ifaces"  # «время|ифейсы»: ss -lun раз в ~6 с (dhcp_server_ifaces)

@@ -2234,7 +2234,8 @@ Redmi 4X (Android 9, Magisk, ядро без connbytes) и MT6580 (Android 8.1, 
   «без адреса» через Google DoH); Яндекс молчит — до двух ответов подряд через основной.
   Гео-DoH по умолчанию (21.12, 8 сервисов через обход): убраны мёртвые commonnet, not-a-dns и w.quic.best (домены
   сняты), keyoneday (прокси молчит); добавлены `dns.magicdns.ru` (7/8) и `free.pereval.top` (5/8); первыми —
-  sync.bezmezhau и WebShift (8/8), semqka (4/8) — ближе к концу.
+  sync.bezmezhau и WebShift (8/8), semqka (4/8) — ближе к концу. Жив ли прокси гео-DoH (chatgpt.com по выданному адресу,
+  `dns_geo_ai_ok`) — раз в 5 мин вместо 10: 21.12 прокси zapret.moe молчал ~3–5 мин, а DoH отвечал.
 - **Обход:** nfqws2 v1.0.9 (официальная сборка bol-van, sha256 сверены). Сторож: сайт, закрытый по адресу (молчит
   или рвёт и с именем example.com), — стратегию не меняет. TTL-nfqws2 раздачи с `--reasm-disable` (QUIC ноутбука в
   «весь трафик раздачи» уходил напрямую). `ss -K` для адресов `::ffff:`. Пометки в WebUI у disorder, alt5,

@@ -1336,8 +1336,8 @@ dns_geo_ai_ok() {
 # пока гео-строка нужна (без VPN или DNS_VPN=geo). Жив — любой ответ HTTP, как при выборе запасного: geohide по
 # HTTP/1.1 даёт 503, а dnsproxy (HTTP/2) отвечает. Не ответил — следующий живой; первые 10 мин после
 # переключения — только после 3 проверок подряд (17.11 MT6580: zapret.moe и bezmezhau по ~4 с, гео менялся раз в
-# 2 мин). Раз в 10 мин — открывает ли ИИ (dns_geo_ai_ok); не открывает — час его не берём (DNS_GEO_BAD). На
-# запасном — раз в 30 мин проба вернуться к первому. Молчат все — гео-имена в основной (DNS_GEO_OFF), раз в 5 мин
+# 2 мин). Раз в 5 мин — открывает ли ИИ (dns_geo_ai_ok; до 21.12 раз в 10: прокси zapret.moe молчал ~3–5 мин при
+# живом DoH); не открывает — час его не берём (DNS_GEO_BAD). На запасном — раз в 30 мин проба вернуться к первому. Молчат все — гео-имена в основной (DNS_GEO_OFF), раз в 5 мин
 dns_geo_check() {
     local now act ok first bad e r why="" ai=0 was=0
     [ -n "$DNS_GEO_UPSTREAMS" ] && [ "$DNS_DEGRADED" = 0 ] || return 0
@@ -1370,7 +1370,7 @@ dns_geo_check() {
     # не ответил — сразу вторая проверка: одна медленная секунда — не повод (как у основного)
     elif dns_geo_alive "$DNS_GEO_ACT" || dns_geo_alive "$DNS_GEO_ACT" 1; then
         DNS_GEO_FAILS=0
-        if [ $((now - DNS_GEO_AI_LAST)) -ge 600 ]; then
+        if [ $((now - DNS_GEO_AI_LAST)) -ge 300 ]; then
             DNS_GEO_AI_LAST=$now
             dns_geo_ai_ok "$DNS_GEO_ACT" || dns_geo_ai_ok "$DNS_GEO_ACT"; r=$?
             if [ "$r" = 1 ]; then
