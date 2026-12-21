@@ -686,6 +686,19 @@
 #   8.39.214.1, 8.6.112.1. DNS: повтор проверки перед запасным, Grok через dns.google, исключение AdGuard при любом
 #   DNS. WebUI: окно «Вышла новая версия» со списком изменений (webctl update-notes), один раскрытый раздел, DNS
 #   тремя кнопками, «весь трафик» в карточках WARP и Opera, «Для кого обход», автоподбор — бета. Журнал: строка с датой.
+# v3.30.0 — YouTube: кэшам оператора (googlevideo вне сетей Google) свой профиль nfqws2 с подделками со сдвигом seq
+#   (zapret2_gv_cache) — обрыв на 2-й секунде без паузы ClientHello (YT_CH_DELAY остаётся чужим видеопрофилям и nfqws1,
+#   yt_chd_need/yt_chd_redo), стойкам Google — прежние подделки; видео ядром v6 у стратегий без своего профиля
+#   (Z2_GV_CORE, и в подборе); стойкам малого окна пустой ACK через 2 с, обрыв посреди ответа через 3 с, QUIC — отказ
+#   (YT_RAMP_POKE/STALL/QUIC), до запуска nfqws googlevideo ждёт (YT_HOLD_MAX); волна с живым QUIC, проверка «что молчит
+#   у Google» (yt_google_probe), QUIC_YT_FAKE и ZAPRET_QUIC_FAKE = 1. WARP: ≥10 пакетов до рукопожатия (WARP_PRE_PKTS),
+#   на YOTA AWG и MASQUE на любом порту (I1 QUIC Initial ya.ru/google/ozon, WARP_I1_ALTS; vt_mq_fake, имя HTTP/2 по
+#   кругу), WARP_MQ_SAME/BACK, AWG: молчащие 3 с соединения Telegram — ss -K (warp_tg_silent).
+#   Opera: отказ 500/502 по порту — 10 мин напрямую (не в «весь трафик»). AdGuard: приложения
+#   WARP/Opera и «мимо обхода» мимо его цепочек, VPN_WARP_SKIP. DNS_RU: .ru/.рф/.su у Яндекс DNS (DoT/DoH). nfqws2 1.0.9;
+#   сторож — закрыто по адресу, стратегию не трогаю; TTL раздачи --reasm-disable; ss -K для ::ffff:. WebUI: проверка
+#   выхода на старте и повторами, новогоднее оформление 20.12–14.01, пометки «Cloudflare может виснуть»; MASQUE по TCP
+#   (HTTP/2) — пунктом в «Как подключаться».
 # ============================================================================
 # ============================================================================
 
@@ -2006,7 +2019,7 @@ trap 'cleanup_on_exit' TERM INT
 # Прошлый лог не затираем: после ребута он — единственный след того, что
 # случилось (20.10 так потеряли "iif netd|wlan2")
 [ -s "$LOG_FILE" ] && mv -f "$LOG_FILE" "$LOG_FILE.prev" 2>/dev/null
-echo "=== VPN Tether v3.29.0 Started $(date) ===" > "$LOG_FILE"
+echo "=== VPN Tether v3.30.0 Started $(date) ===" > "$LOG_FILE"
 
 log "Daemon started with PID $$"
 # googlevideo.com напрямую — только через обход: до запуска nfqws DROP (YT_HOLD_MAX, снимает yt_hold_check)
