@@ -2686,15 +2686,45 @@ try { _tab0 = localStorage.getItem('vtTab') || 'home'; } catch (e) { /* по у�
 showTab(_tab0);
 // разделы (14.12): на вкладке раскрыт не больше одного — открыл другой, прежний свернулся; при переходе по нижней
 // панели все сворачиваются — в нескольких раскрытых легко запутаться. Что было раскрыто, не запоминается (был vtFold)
-function foldAll() { $$('details.sect[open]').forEach((d) => { d.open = false; }); }
+function foldAll() { $$('details.sect[open]').forEach((d) => { d.open = false; }); sectPad.style.height = '0'; }
+// пустое место под страницей: открытый раздел у конца вкладки тоже доезжает заголовком до верха
+const sectPad = document.body.appendChild(document.createElement('div'));
+let sectSeq = 0;
 $$('details.sect').forEach((d) => d.addEventListener('toggle', () => {
   if (!d.open) return;
-  const tab = d.closest('.tab');
-  $$('details.sect[open]').forEach((o) => { if (o !== d && o.closest('.tab') === tab) o.open = false; });
-  // 21.12: прежний раздел свернулся — страница прыгала, и открытый оказывался где придётся: его заголовок — наверх.
-  // Через кадр: высота свёрнутого уже пересчитана
-  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  requestAnimationFrame(() => d.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' }));
+  const tab = d.closest('.tab'), b = document.body, sum = d.querySelector('summary'), n = ++sectSeq;
+  const mt = parseFloat(getComputedStyle(d).scrollMarginTop) || 0;
+  const top = () => sum.getBoundingClientRect().top - b.getBoundingClientRect().top - mt;   // сколько ещё до верха
+  // место снизу — сколько нужно, чтобы заголовок встал наверх (21.12: у конца вкладки прокрутка упиралась в конец)
+  const padFor = () => { sectPad.style.height = Math.max(0, Math.ceil(b.scrollTop + top() + b.clientHeight - (b.scrollHeight - sectPad.offsetHeight))) + 'px'; };
+  // 21.12: открыл раздел — его заголовок наверх. Прежний ниже — свернуть сразу (заголовок не сдвигает). Прежний выше —
+  // только когда заголовок доехал: свёрнутый сразу открывал над заголовком верх вкладки, и страница ехала через него
+  // («Выходы»: «Что куда идёт» → «Отдельные сайты», запись экрана 13T). Уже за верхом экрана — сдвиг прокрутки на его высоту
+  // незаметен. Место снизу — на время сворачивания с запасом: короче страница — прокрутка рывком упиралась в конец
+  const others = $$('details.sect[open]').filter((o) => o !== d && o.closest('.tab') === tab);
+  const above = others.filter((o) => o.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING);
+  sectPad.style.height = b.clientHeight + 'px';
+  others.forEach((o) => { if (!above.includes(o)) o.open = false; });
+  padFor();
+  const foldAbove = () => {
+    if (!above.length) return;
+    const y0 = top();
+    sectPad.style.height = b.clientHeight + 'px';
+    above.forEach((o) => { o.open = false; });
+    b.scrollTop += top() - y0;
+    padFor();
+  };
+  if (Math.abs(top()) < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) { d.scrollIntoView({ block: 'start' }); foldAbove(); return; }
+  let done = false;
+  // scrollend бывает и не наш: тап остановил скольжение после свайпа, перебитая прокрутка — тогда ждём, пока доедет
+  const fin = (e) => {
+    if (done || (e && Math.abs(top()) >= 2)) return;
+    done = true; b.removeEventListener('scrollend', fin);
+    if (n === sectSeq && d.open) foldAbove();   // открыли другой, пока ехали — свернёт он
+  };
+  b.addEventListener('scrollend', fin);
+  setTimeout(fin, 1500);   // scrollend нет (старый WebView) или прокрутку перебили
+  d.scrollIntoView({ block: 'start', behavior: 'smooth' });
 }));
 try { localStorage.removeItem('vtFold'); } catch (e) { /* нет хранилища */ }
 
