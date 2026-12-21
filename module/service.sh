@@ -698,7 +698,8 @@
 #   WARP/Opera и «мимо обхода» мимо его цепочек, VPN_WARP_SKIP. DNS_RU: .ru/.рф/.su у Яндекс DNS (DoT/DoH). nfqws2 1.0.9;
 #   сторож — закрыто по адресу, стратегию не трогаю; TTL раздачи --reasm-disable; ss -K для ::ffff:. WebUI: проверка
 #   выхода на старте и повторами, новогоднее оформление 20.12–14.01, пометки «Cloudflare может виснуть»; MASQUE по TCP
-#   (HTTP/2) — пунктом в «Как подключаться».
+#   (HTTP/2) — пунктом в «Как подключаться». Гео-DoH по умолчанию (21.12): без commonnet, quic.best, keyoneday;
+#   + dns.magicdns.ru, free.pereval.top; первыми sync.bezmezhau и WebShift (8/8).
 # ============================================================================
 # ============================================================================
 
@@ -831,7 +832,11 @@ DNS_FALLBACKS="https://cloudflare-dns.com/dns-query https://dns.quad9.net/dns-qu
 # в 17:25 перестал отдавать адреса части имён. В конце cf.dns-ai.ru — вход DNS-AI через Cloudflare (переживёт блок адреса
 # сервера): 5 из 8 (ChatGPT, Grok, DeepL; Gemini и Claude медленно; Spotify/JetBrains без прокси, Notion — нет).
 # Перед ним d.webshiftvpn.ru — 8 из 8 через прокси 31.31.207.68 (DE), но медленно: 1–2 с, Gemini и Notion ~3 с
-DNS_GEO_UPSTREAMS="https://dns.semqka.xyz/dns-query https://doh.fuckingspeedtest.com/dns-query https://dns.commonnet.work/dns-query https://not-a-dns.quic.best/dns-query https://w.quic.best/dns-query https://sync.bezmezhau.com/dns-query https://dns.geodema.love/dns-query https://dns.dagami.ru/dns-query https://dns.zapret.moe/dns-query https://dns.keyoneday.ru/dns-query https://d.webshiftvpn.ru/dns-query https://cf.dns-ai.ru/dns-query"
+# 21.12 (Kubarev днём в WebUI и здесь вечером, через обход): умерли commonnet, оба quic.best (NXDOMAIN — домены сняты),
+# keyoneday (прокси 2.58.127.63 молчит) — убраны. По порядку — 8 из 8 и быстрые: sync.bezmezhau (~0,6 с), WebShift (~0,55 с),
+# MagicDNS dns.magicdns.ru (7/8, ожил), fuckingspeedtest (8/8, но ~1,3 с); free.pereval.top — DoH «Перевала» (5/8, адреса
+# не-ИИ настоящие); semqka упал до 4/8 (Notion, DeepL — настоящие адреса) — в конец
+DNS_GEO_UPSTREAMS="https://sync.bezmezhau.com/dns-query https://d.webshiftvpn.ru/dns-query https://dns.magicdns.ru/dns-query https://doh.fuckingspeedtest.com/dns-query https://free.pereval.top/dns-query https://dns.geodema.love/dns-query https://dns.dagami.ru/dns-query https://dns.semqka.xyz/dns-query https://dns.zapret.moe/dns-query https://cf.dns-ai.ru/dns-query"
 # Свои имена для гео-DoH (домены через пробел, с поддоменами) — к списку модуля dns/geo.txt
 DNS_GEO_DOMAINS=""
 # Молчат все гео-DoH — сервисам гео-списка адреса не давать (1), а не настоящие адреса через основной (0). Им
