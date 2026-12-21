@@ -309,8 +309,51 @@ case "$1" in
         # поэтому его можно отправить в мессенджер. Не вышло — файл всё равно
         # в «Загрузках» (ответ «OK путь nosend»).
         F=/storage/emulated/0/Download/vpn_tether_logs_$(date '+%Y%m%d_%H%M').txt
+        # Обезличить (21.12, по Ozymandias 2.1.3: в журнал — без адресов): файл выкладывают на форум, а в нём были адрес
+        # телефона у оператора, внешний, адрес своего сервера и личные ключи в адресах DoH. Сначала собираем в /data/local/tmp
+        # (не в «Загрузки» — там файл виден приложениям), потом метки вместо адресов. Остаются адреса раздачи (её подсеть
+        # нужна для разбора), сайтов, Cloudflare, Google и DNS. Замена не удалась — файла нет: лучше без логов, чем с адресами
+        R=/data/local/tmp/vpn_tether_logs.raw; Q=/data/local/tmp/vpn_tether_logs.sed
+        rm -f "$R" "$Q"
+        # точный адрес или имя -> метка; по краям — не цифра и не буква, чтобы 1.2.3.4 не задел 11.2.3.45
+        lmask() { [ -n "$1" ] && echo "s#(^|[^0-9A-Za-z.:])$(echo "$1" | sed 's/[.]/\\./g')([^0-9A-Za-z]|\$)#\\1($2)\\2#g" >> "$Q"; }
+        {
+            tif=" $(sed -n 's/^ifaces=//p' "$STATUS_FILE" 2>/dev/null | tr '/,' '  ') "
+            /system/bin/ip -o addr show 2>/dev/null | while read -r _ i fam a _; do
+                i=${i%@*}
+                case "$i" in lo|rndis*|ncm*|usb*|bt-pan*|ap*|swlan*|softap*) continue ;; esac
+                case "$tif" in *" $i "*) continue ;; esac
+                case "$fam" in inet|inet6) ;; *) continue ;; esac
+                a=${a%/*}
+                case "$a" in fe80:*|::1|127.*) continue ;; esac
+                lmask "$a" "адрес телефона"
+            done
+            # прежние адреса телефона: zauto-info копит их в ZAUTO_WHO («p адрес», из «Network change» обеих сессий журнала)
+            sed -n 's/^p //p' "$ZAUTO_WHO" 2>/dev/null | while read -r a; do lmask "$a" "адрес телефона"; done
+            lmask "$(cut -d'|' -f3 /data/local/tmp/vpn_tether_exit 2>/dev/null)" "внешний адрес"
+            lmask "$(sed -n 's/^warp_chain_ip=//p' "$STATUS_FILE" 2>/dev/null)" "свой сервер"
+            # свои серверы WARP-хранилища: адрес или имя из Endpoint, кроме Cloudflare
+            for c in /data/adb/vpn_tether_warp/*.conf; do
+                [ -f "$c" ] || continue
+                e=$(sed -n 's/^[[:space:]]*Endpoint[[:space:]]*=[[:space:]]*//p' "$c" | head -n 1 | tr -d '\r[] ')
+                e=${e%:*}
+                case "$e" in ''|162.159.*|188.114.*|*cloudflareclient.com|2606:4700:*) continue ;; esac
+                lmask "$e" "свой сервер"
+            done
+            # прежние адреса у оператора по тексту строк (ревью 21.12): «Network change: … ip=A→B gw=…», перезапуск dnsproxy
+            # «wan:rmnet_data1@адрес»; свой сервер — «свой сервер ИМЯ (вход): выход АДРЕС», и с удалённым конфигом. Ключи DoH, MAC
+            echo 's#(ip=)[0-9A-Fa-f.:]*→[0-9A-Fa-f.:]*#\1(адрес телефона)→(адрес телефона)#g'
+            echo 's#(gw=)[0-9A-Fa-f.:]*→[0-9A-Fa-f.:]*#\1(шлюз)→(шлюз)#g'   # шлюз оператора — в той же /30, что и телефон
+            echo 's#(wan:[^ @]*@)[0-9A-Fa-f.:]+#\1(адрес телефона)#g'
+            echo 's#(свой сервер [^ ]+ \()[^)]*(\): выход )[0-9A-Fa-f.:?]+#\1(свой сервер)\2(свой сервер)#g'
+            echo 's#(/dns-query/)[A-Za-z0-9_-]+#\1(ключ)#g'
+            echo 's#(dns\.nextdns\.io/)[A-Za-z0-9]+#\1(ключ)#g'
+            echo 's#[A-Za-z0-9-]+\.(dns\.nextdns\.io|d\.adguard-dns\.com)#(ключ).\1#g'
+            echo 's#([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}#(MAC)#g'
+        } >> "$Q"
         {
             echo "=== VPN Tether — логи для разбора, $(date '+%d.%m.%Y %H:%M:%S')"
+            echo "адреса телефона, внешний, своего сервера, ключи DoH и MAC заменены метками"
             sed -n 's/^version=/модуль: /p' "$MODDIR/module.prop"
             echo "телефон: $(getprop ro.product.manufacturer) $(getprop ro.product.model), Android $(getprop ro.build.version.release), ядро $(uname -r)"
             echo; echo "=== состояние"; sed '1,2d' "$STATUS_FILE" 2>/dev/null
@@ -327,7 +370,9 @@ case "$1" in
             echo; echo "=== ip rule"; ip rule 2>/dev/null
             echo; echo "=== цепочки модуля (filter / nat / mangle)"
             for t in filter nat mangle; do iptables -w 2 -t $t -S 2>/dev/null | grep -E 'VPN_|ZAPRET' | sed "s/^/$t: /"; done
-        } > "$F" 2>&1
+        } > "$R" 2>&1
+        if ! sed -E -f "$Q" "$R" > "$F" 2>/dev/null; then rm -f "$F" "$R" "$Q"; echo "ERR не удалось убрать адреса из логов"; exit 1; fi
+        rm -f "$R" "$Q"
         [ -s "$F" ] || { echo "ERR не удалось записать файл"; exit 1; }
         chmod 644 "$F" 2>/dev/null
         content call --uri content://media --method scan_file --arg "$F" >/dev/null 2>&1
