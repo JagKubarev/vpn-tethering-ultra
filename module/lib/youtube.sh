@@ -235,7 +235,8 @@ yt_dead_off() {
 # Что именно у Google молчит (19.12 YOTA, новый адрес): в волну режут TLS по TCP по адресу — с любым именем, — а QUIC и HTTP
 # к тем же адресам отвечают (так Chrome и работает, а приложение без QUIC — нет). По волне фронтов и уходу DoH с dns.google —
 # запросы к www.google.com по HTTPS, QUIC (если curl модуля умеет HTTP/3) и HTTP и к ya.ru: в фоне, не чаще раза в 10 мин,
-# только через WAN, от группы dnsproxy (мимо AdGuard). Итог — строкой в журнал и в YT_GPROBE_FILE («время https quic http ya»)
+# только через WAN, от группы dnsproxy (мимо AdGuard). Итог — строкой в журнал и в YT_GPROBE_FILE («время https quic http ya
+# dns»; dns — UDP: запрос к 8.8.8.8:53, 21.12 для карточки волны в WebUI). Пока волна в WebUI — и по ней (yt_wave_gprobe)
 YT_GPROBE_TS=0
 YT_GPROBE_FILE="/data/local/tmp/vpn_tether_gprobe"
 yt_google_probe() {   # повод
@@ -257,7 +258,23 @@ yt_google_probe() {   # повод
         ok "$hs" || ! printf '%s\n' "$YT_FRONT_LIST" | awk -v a="$hip" '$2 == a { f = 1 } END { exit !f }' || hs=rst
         ht=$(g "$CURL_BIN" http://www.google.com/generate_204)
         q=-
+        # QUIC группе dnsproxy — мимо AdGuard на время запроса: его REJECT UDP 443 всем, кого он фильтрует (21.12 13T: QUIC
+        # отказ за 7 мс, «QUIC — нет» при любой волне; с RETURN — 204 за 0,29 с). Без su -g curl от root — правило ни к чему
+        r="-p udp --dport 443 -m owner --gid-owner $DNSPROXY_GID -j RETURN"; r4=0; r6=0
+        if [ -n "$SUG_CMD" ]; then
+            $iptables -L ADGUARD_OUTPUT -n >/dev/null 2>&1 && $iptables -I ADGUARD_OUTPUT 1 $r 2>/dev/null && r4=1
+            $ip6tables -L ADGUARD_OUTPUT -n >/dev/null 2>&1 && $ip6tables -I ADGUARD_OUTPUT 1 $r 2>/dev/null && r6=1
+        fi
         "$MODULE_DIR/bin/curl" --version 2>/dev/null | grep -q HTTP3 && q=$(g "$MODULE_DIR/bin/curl --http3-only" https://www.google.com/generate_204)
+        [ $r4 = 1 ] && $iptables -D ADGUARD_OUTPUT $r 2>/dev/null
+        [ $r6 = 1 ] && $ip6tables -D ADGUARD_OUTPUT $r 2>/dev/null
+        # UDP не QUIC: запрос DNS (www.google.com, A) к 8.8.8.8:53, от группы dnsproxy — мимо перехвата DNS телефона
+        dn=-
+        if [ -n "$SUG_CMD" ] && [ -n "$BUSYBOX" ]; then
+            dn=$(printf '\022\064\001\000\000\001\000\000\000\000\000\000\003www\006google\003com\000\000\001\000\001' | \
+                $SUG_CMD "$DNSPROXY_GID" -c "$BUSYBOX nc -u -w 3 8.8.8.8 53" 2>/dev/null | $BUSYBOX od -An -tx1 -N2 | tr -d ' \n')
+            if [ "$dn" = 1234 ]; then dn=200; else dn=000; fi
+        fi
         ya=$(g "$CURL_BIN" https://ya.ru/)
         if ok "$hs"; then v="HTTPS отвечает — волна прошла или задела не все адреса"
         elif [ "$hs" = rst ]; then v="HTTPS не проверить: $hip у нас в отказе мёртвым фронтам"
@@ -265,9 +282,28 @@ yt_google_probe() {   # повод
         elif ok "$ht"; then v="режут TLS по TCP, QUIC тоже не прошёл"
         elif ok "$ya"; then v="Google молчит целиком, остальная сеть есть"
         else v="не отвечает и Яндекс — похоже, связи нет вовсе"; fi
-        echo "$(date +%s) ${hs:-000} ${q:-000} ${ht:-000} ${ya:-000}" > "$YT_GPROBE_FILE"
-        log_bg "Google ($1): HTTPS — $(yn "$hs"), QUIC — $(yn "$q"), HTTP — $(yn "$ht"), Яндекс — $(yn "$ya") → $v"
+        echo "$(date +%s) ${hs:-000} ${q:-000} ${ht:-000} ${ya:-000} ${dn:-000}" > "$YT_GPROBE_FILE"
+        log_bg "Google ($1): HTTPS — $(yn "$hs"), QUIC — $(yn "$q"), HTTP — $(yn "$ht"), DNS по UDP — $(yn "$dn"), Яндекс — $(yn "$ya") → $v"
     ) < /dev/null > /dev/null 2>&1 &
+}
+# Волна в WebUI (isWave: метка сторожа scan.sh этой сети или проверка выхода — HTTPS молчит, HTTP отвечает; моложе 30 мин,
+# мобильная сеть, без VPN) — проверка и по ней, для строки «что отвечает» в карточке волны. 21.12: карточка висела
+# по метке сторожа, а последняя проверка была 3,5 ч назад (по молчанию dns.google)
+yt_wave_gprobe() {   # now
+    local f="${ZSCAN_PID_FILE%.pid}.wave" k="" ts _w _ip _l g h
+    [ $(($1 - YT_GPROBE_TS)) -ge 600 ] || return 0
+    case "$NET_KEY" in mobile:*) ;; *) return 0 ;; esac
+    if [ -n "$(find "$f" -maxdepth 0 -mmin -30 2>/dev/null)" ]; then
+        read -r k < "$f" 2>/dev/null
+        if [ -z "$k" ] || [ "$k" = "$NET_KEY" ]; then k=1; else k=""; fi
+    fi
+    if [ -z "$k" ]; then
+        IFS='|' read -r ts _w _ip _l g h < "$EXIT_FILE" 2>/dev/null
+        case "$ts" in ''|*[!0-9]*) return 0 ;; esac
+        [ "$g" = 000 ] && [ -n "$h" ] && [ "$h" != 000 ] && [ $(($1 - ts)) -lt 1800 ] || return 0
+    fi
+    vpn_up_now && return 0
+    yt_google_probe "волна в WebUI"
 }
 
 # Итог проверки (YT_GPROBE_FILE: «время https quic http ya») → режим «волна с живым QUIC» (YT_QWAVE_UNTIL, 20 мин от

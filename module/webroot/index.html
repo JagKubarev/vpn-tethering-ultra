@@ -343,6 +343,11 @@ details.sect > summary:active { background: var(--input); }
 .wavebox { margin-top: 10px; background: var(--amber-soft); border-radius: 16px; padding: 14px 16px; }
 .wavebox .t { font-weight: 650; color: var(--amber-text); }
 .wavebox p { margin: 4px 0 12px; font-size: 13.5px; }
+.wavebox .gp { margin: 0 0 12px; font-size: 13.5px; line-height: 1.55; }
+.wavebox .gp .h { color: var(--muted); }
+.wavebox .gp i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; background: var(--muted); }
+.wavebox .gp .ok i { background: var(--green); }
+.wavebox .gp .no i { background: var(--red); }
 .wavebox p.wl { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--line); border-top: 1px solid color-mix(in srgb, var(--amber) 30%, transparent); color: var(--muted); }
 
 /* ---- подсказка наверху карточки ---- */
@@ -1666,10 +1671,23 @@ const pnode = (cls, ic, nm, cp) => '<div class="node ' + cls + '"><div class="ic
   PIC[ic] + '</svg></div><div class="nm">' + esc(nm) + '</div><div class="cp">' + esc(cp || '') + '</div></div>';
 let CLIENTS_N = -1;   // устройств в раздаче (loadClients), -1 — ещё не знаем
 // волна: по сторожу или по проверке после смены сети (свежей, до 30 мин), только мобильная сеть
+// итог «что молчит у Google» (yt_google_probe: «время https quic http ya dns»), свежий — 30 мин; '-' — нечем проверить,
+// rst — адрес в нашем отказе мёртвым фронтам
+const gpOk = (c) => !!c && c !== '000' && c !== '-' && c !== 'rst';
+const gpFresh = (s) => { const gp = (s.gprobe || '').split(' '); return gp.length >= 5 && Date.now() / 1000 - +gp[0] < 1800 ? gp : null; };
 const isWave = (s) => {
   const ex = (s.exit || '').split('|'), exw = ex[4] === '000' && ex[5] && ex[5] !== '000' && Date.now() / 1000 - +ex[0] < 1800;
   return (s.zwave === '1' || exw) && (s.net_key || '').indexOf('mobile:') === 0 && s.mode !== 'vpn';
 };
+// что у Google отвечает — в карточку волны: демон проверяет, пока она показана (yt_wave_gprobe, не чаще раза в 10 мин)
+function waveProbe(s) {
+  const gp = gpFresh(s);
+  if (!gp) return '<div class="gp"><div class="h">Проверяю, что у Google отвечает…</div></div>';
+  const row = (n, c) => c === undefined ? '' : '<div class="' + (c === '-' || c === 'rst' ? '' : gpOk(c) ? 'ok' : 'no') + '"><i></i>' + n + ' — ' +
+    (c === '-' ? 'не проверить' : c === 'rst' ? 'не проверить (адрес в нашем отказе)' : gpOk(c) ? 'отвечает' : 'молчит') + '</div>';
+  return '<div class="gp"><div class="h">Что у Google отвечает · ' + new Date(+gp[0] * 1000).toTimeString().slice(0, 5) + '</div>' +
+    row('HTTPS · TCP 443', gp[1]) + row('HTTP · TCP 80', gp[3]) + row('QUIC · UDP 443', gp[2]) + row('DNS 8.8.8.8 · UDP 53', gp[5]) + '</div>';
+}
 function renderTop(s, names, exTxt, exOld) {
   // выход и волна — и без раздачи: адрес и Google у телефона те же, кнопка «Новый адрес» нужна и ему
   const run = s.daemon === '1', vpn = s.mode === 'vpn', wave = run && isWave(s);
@@ -1695,7 +1713,7 @@ function renderTop(s, names, exTxt, exOld) {
   // выход и волна — под карточкой
   $('#waveBox').innerHTML = !wave ? '' :
     '<div class="t">Google не отвечает по HTTPS</div><p>ТСПУ душит Google на этом адресе' + (ex[2] ? ' (' + esc(ex[2]) + ')' : '') +
-    '. Обычно помогает новый адрес: связь пропадёт на 5–20 секунд, точка доступа останется.</p>' +
+    '. Обычно помогает новый адрес: связь пропадёт на 5–20 секунд, точка доступа останется.</p>' + waveProbe(s) +
     '<button class="btn" data-renew style="background:var(--amber);border-color:var(--amber);color:var(--card)">Переподключить сеть</button>' +
     '<p class="wl">Новый адрес не помог, и открываются только российские сайты? Похоже на белые списки: оператор пропускает только разрешённое. Здесь поможет VPN, который умеет их обходить.</p>';
   $('#exitLine').innerHTML = !run || vpn || wave || s.mode === 'blocked' || !(exTxt || exOld) ? '' :
@@ -1846,7 +1864,8 @@ function renderStatus(s) {
     const gv = gok(gp[1]) ? 'Google отвечает' : gok(gp[2]) && gok(gp[3]) ? 'Режут TLS по TCP, по QUIC работает'
       : gok(gp[3]) ? 'Режут TLS по TCP, QUIC тоже не прошёл' : gok(gp[4]) ? 'Google молчит целиком' : 'Не отвечает и Яндекс — нет связи';
     h += kvRow('Google, ' + new Date(+gp[0] * 1000).toTimeString().slice(0, 5),
-      'HTTPS — ' + gyn(gp[1]) + ' · QUIC — ' + gyn(gp[2]) + ' · HTTP — ' + gyn(gp[3]) + ' · Яндекс — ' + gyn(gp[4]) + '. ' + gv +
+      'HTTPS — ' + gyn(gp[1]) + ' · QUIC — ' + gyn(gp[2]) + ' · HTTP — ' + gyn(gp[3]) + (gp[5] ? ' · DNS по UDP — ' + gyn(gp[5]) : '') +
+      ' · Яндекс — ' + gyn(gp[4]) + '. ' + gv +
       (s.qwave === '1' ? '; приложения переведены на QUIC' + (s.qwave_adg === '1' ? ', QUIC к Google — мимо AdGuard' : '') : ''),
       gok(gp[1]) ? 'green' : 'amber');
   }
@@ -4473,7 +4492,7 @@ function mockExec(cmd) {
   }
   if (a === 'status') return { errno: 0, out: 'daemon=1\nmodule_version=предпросмотр\nmode=' + (M.target === 'vpn' ? 'vpn' : 'direct') +
     '\ntarget=' + M.target + '\nifaces=wlan2 rndis0\nvpn_up=1\ndns_state=' + (M.target === 'vpn' ? 'DNAT 8.8.8.8' : 'dnsproxy doh') +
-    '\nzapret=on\nzapret_auto=2\nzapret_per_net=1\nzapret_strategy=custom\nzapret_eff_args=--dpi-desync=fake,multidisorder --dpi-desync-fooling=md5sig --dpi-desync-split-pos=1,midsld --dpi-desync-fake-tls=@G\nzapret_src=net\nnet_key=' + (M.target === 'vpn' ? 'wifi:Дом_5G' : 'mobile:25011') + '\nnet_label=' + (M.target === 'vpn' ? 'Дом_5G' : 'YOTA') + '\nmeta_eu=1\nmeta_eu_on=1\nmeta_ecs=185.15.56.0\ndns_degraded=0\ndns_alt=0\nggc=on\nyt_dead=2\nyt_dead_hits=37\nyt_slow=on\nyt_slow_kills=43\nyt_slow_fast=5\nstealth=on\nstealth_strict=0\nttl_foreign=3055\nstealth_rivals=Tether Unblock\nstealth_rival_rules=3\nzwd=1\nzwd_last=13:45|починил: прежняя стратегия\nwan=rmnet_data1\nexit=' + (Math.floor(Date.now() / 1000) - 120) + '|rmnet_data1|188.162.73.24|RU|' + (M.wave ? '000|204' : '204|204') + (M.wave ? '\ngprobe=' + (Math.floor(Date.now() / 1000) - 90) + ' 000 204 204 302\nqwave=1\nqwave_adg=1' : '') + '\nphone_dns=0\ndns_phone_enabled=1\ndnsproxy_enable=1\ndns_upstream=dns.google\ndns_geo=dns.zapret.moe\nkill_switch=1\nmtu=1420\nmss=1380\nquic_uids=10538\nwarp=up\nwarp_conf=warp-2\nwarp_note=\nconf_note= DNSPROXY_ENABLE\nupdated=20:15:04\n' };
+    '\nzapret=on\nzapret_auto=2\nzapret_per_net=1\nzapret_strategy=custom\nzapret_eff_args=--dpi-desync=fake,multidisorder --dpi-desync-fooling=md5sig --dpi-desync-split-pos=1,midsld --dpi-desync-fake-tls=@G\nzapret_src=net\nnet_key=' + (M.target === 'vpn' ? 'wifi:Дом_5G' : 'mobile:25011') + '\nnet_label=' + (M.target === 'vpn' ? 'Дом_5G' : 'YOTA') + '\nmeta_eu=1\nmeta_eu_on=1\nmeta_ecs=185.15.56.0\ndns_degraded=0\ndns_alt=0\nggc=on\nyt_dead=2\nyt_dead_hits=37\nyt_slow=on\nyt_slow_kills=43\nyt_slow_fast=5\nstealth=on\nstealth_strict=0\nttl_foreign=3055\nstealth_rivals=Tether Unblock\nstealth_rival_rules=3\nzwd=1\nzwd_last=13:45|починил: прежняя стратегия\nwan=rmnet_data1\nexit=' + (Math.floor(Date.now() / 1000) - 120) + '|rmnet_data1|188.162.73.24|RU|' + (M.wave ? '000|204' : '204|204') + (M.wave ? '\ngprobe=' + (Math.floor(Date.now() / 1000) - 90) + ' 000 204 204 302 200\nqwave=1\nqwave_adg=1' : '') + '\nphone_dns=0\ndns_phone_enabled=1\ndnsproxy_enable=1\ndns_upstream=dns.google\ndns_geo=dns.zapret.moe\nkill_switch=1\nmtu=1420\nmss=1380\nquic_uids=10538\nwarp=up\nwarp_conf=warp-2\nwarp_note=\nconf_note= DNSPROXY_ENABLE\nupdated=20:15:04\n' };
   if (/^z2-reserve [01]$/.test(a)) { M.res = a.slice(-1) === '1'; return { errno: 0, out: 'OK' }; }
   if (a === 'conf') return { errno: 0, out: (M.res ? 'R enabled\n' : '') + 'R name exp\nR name rostelecom\nR name simple_fake\nD DNSPROXY_ENABLE=1\nD ZAPRET_ENGINE=nfqws2\nD ZAPRET2_STRATEGY=vt_soft_crck\nD ZAPRET2_ARGS=\nD ZAPRET2_FAKE_SNI=\nD DNS_DIRECT=doh\nD DNS_VPN=dnat\nD DNS_PHONE=1\nD DNS_UPSTREAMS=https://dns.google/dns-query\nD DNS_FALLBACKS=https://cloudflare-dns.com/dns-query https://dns.quad9.net/dns-query https://dns.adguard-dns.com/dns-query https://doh.libredns.gr/dns-query\nD DNS_GEO_UPSTREAMS=https://dns.semqka.xyz/dns-query https://doh.fuckingspeedtest.com/dns-query https://dns.commonnet.work/dns-query https://not-a-dns.quic.best/dns-query https://w.quic.best/dns-query https://sync.bezmezhau.com/dns-query https://dns.geodema.love/dns-query https://dns.dagami.ru/dns-query https://dns.zapret.moe/dns-query https://dns.keyoneday.ru/dns-query https://d.webshiftvpn.ru/dns-query https://cf.dns-ai.ru/dns-query\nD DNS_GEO_DOMAINS=\nD DNS_GEO_STRICT=1\nD DNS_GEO_MODE=split\nD DNS_VPN_UPSTREAMS=https://dns.google/dns-query https://cloudflare-dns.com/dns-query\nD DNS_BOOTSTRAP=77.88.8.8:53 1.1.1.1:53 8.8.8.8:53\nD DNS_HEALTH_INTERVAL=5\nD DNS_HEALTH_RECOVER=30\nD KILL_SWITCH=1\nD KILL_SWITCH_STRICT=0\nD NET_PROFILE_ADAPTIVE=0\nD STATUS_IN_DESCRIPTION=1\nD QUIC_BLOCK_APPS=\nD QUIC_BLOCK_YT=1\nD QUIC_YT_FAKE=1\nD ZAPRET_ENABLE=1\nD ZAPRET_MODE=all\nD ZAPRET_PHONE=1\nD ZAPRET_STRATEGY=fakeddisorder\nD ZAPRET_ARGS=\nD ZAPRET_QUIC_BLOCK=1\nD ZAPRET_QUIC_FAKE=1\nD ZAPRET_PER_NET=1\nD DNS_META_EU=1\nD DNS_META_ECS=185.15.56.0\nD DNS_META_UPSTREAMS=https://dns.google/dns-query\nD DNS_VIA_ZAPRET=1\nD YT_GGC_BLOCK=0\nD YT_DEAD_FAILFAST=1\nD YT_WSSIZE_RAMP=1\nD YT_RAMP_HOURS=48\nD YT_RETRY_MAX=3\nD ZAPRET_WATCHDOG=1\nD ZAPRET_AUTOPICK=0\nD OPERA_API_PROXY=\nD OPERA_COUNTRY=EU\nD ZAPRET_WATCHDOG_MIN=15\nD TETHER_STEALTH=1\nD TETHER_TTL_STRICT=0\nD TETHER_TTL_FIX=1\nD ZAPRET_ALT=1\nD ZAPRET_ALT_MIN=360\nD ZAPRET_AUTO_FAIL=3\nD WARP_ENABLE=0\nD WARP_CONF=\nD WARP_GOOGLE=0\nD WARP_TELEGRAM=1\nD WARP_APPS=\nD WARP_DOMAINS=\nD WARP_PHONE=1\nD WARP_TETHER=1\nD WARP_ENGINE=awg\nD WARP_MASQUE_SNI=apteka.ru\nD WARP_MASQUE_PORT=4443\nD WARP_MASQUE_H2=0\nD WARP_ALL_PHONE=0\nD WARP_ALL_TETHER=0\nD WARP_TCPDEAD=1\nD WARP_WL=0\nD WARP_ALL_EXCL=\nD OPERA_ALL_PHONE=0\nD OPERA_ALL_TETHER=0\n' +
     Object.keys(M.usr).map((k) => 'U ' + k + '=' + M.usr[k] + '\n').join('') };

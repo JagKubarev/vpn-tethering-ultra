@@ -498,6 +498,8 @@ monitor_loop() {
         opera_reconcile
         adg_apps_sync   # приложения WARP/Opera и «мимо обхода» — мимо AdGuard
         wan_exit_retry  # выход и Google для WebUI: первая проверка после смены сети не удалась — ещё раз
+        # волна в WebUI — что у Google отвечает (HTTPS, QUIC, HTTP, UDP): смотрим раз в ~30 с, проверка — не чаще раза в 10 мин
+        [ $((_loop_count % 15)) -eq 9 ] && yt_wave_gprobe "$(date +%s)"
         # WebUI «Переподключить» (webctl warp-reconnect ждёт, пока файл исчезнет).
         # После warp_reconcile: если VPN поднялся в этом круге, туннель уже снят и
         # переподключать нечего (до — поднимали бы его на секунды через tun)
