@@ -1704,12 +1704,18 @@ function renderTop(s, names, exTxt, exOld) {
     '<button class="btn small" data-renew>Новый адрес</button>';
 }
 
+// Открытый список (select) Android WebView перерисовывает при любой записи в его пункты, даже того же текста:
+// статус раз в 3 с — и список «моргал». Пишем только изменившееся
+function optSet(o, text, off) {
+  if (!o) return;
+  if (o.textContent !== text) o.textContent = text;
+  if (off !== undefined && o.disabled !== off) o.disabled = off;
+}
 // usque только на arm64: на armv7 модуль берёт AmneziaWG — пункт выключен, с пояснением (статус warp_mq)
 function warpMqOpt() {
   const no = ST.warp_mq === '0';
   [['masque', 'MASQUE (HTTP/3 · QUIC)'], ['masque_h2', 'MASQUE (HTTP/2 · TCP)']].forEach(([v, t]) => {
-    const o = $('#warpEngSel option[value=' + v + ']');
-    if (o) { o.disabled = no; o.textContent = t + (no ? ' — только arm64' : ''); }
+    optSet($('#warpEngSel option[value=' + v + ']'), t + (no ? ' — только arm64' : ''), no);
   });
 }
 function renderStatus(s) {
@@ -2286,11 +2292,13 @@ function renderFakeSni() {
   const eff = (ST.zapret2_strategy || '').replace(/\+$/, ''), other = eff && eff !== (CUR.ZAPRET2_STRATEGY || 'vt_soft_crck_v6');
   const v = CUR.ZAPRET2_FAKE_SNI || '';
   // два пункта (18.11): имя стратегии или свой сайт; своё — в поле, кириллицей (в конфиге — punycode)
-  $('#fakeSniOwn').textContent = 'как в стратегии' + (own ? ' (' + punyToU(own) + ')' : '');
-  sel.value = !fakeOwnPick && !v ? '' : '*';
+  optSet($('#fakeSniOwn'), 'как в стратегии' + (own ? ' (' + punyToU(own) + ')' : ''));
+  const sv = !fakeOwnPick && !v ? '' : '*';
+  if (sel.value !== sv) sel.value = sv;
   inp.style.display = sel.value === '*' ? '' : 'none';
   if (sel.value === '*' && document.activeElement !== inp) inp.value = punyToU(v);
-  sel.disabled = inp.disabled = !can;
+  if (sel.disabled !== !can) sel.disabled = !can;
+  inp.disabled = !can;
   $('#fakeSniNote').textContent = (can ? 'Какое имя ТСПУ видит в поддельном ClientHello общего профиля (сайты, API YouTube); свои профили стратегии (видео, Google, Discord) и QUIC — без изменений. «Как в стратегии» — имя из её файла.'
     : 'В общем профиле работающей стратегии нет подделки Google — имя ставить некуда.') +
     (other ? ' Сейчас в этой сети работает «' + eff + '» — подпись и имя про неё.' : '');
