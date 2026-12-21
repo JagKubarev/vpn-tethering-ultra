@@ -143,6 +143,9 @@ h2 { font-size: 17px; font-weight: 650; letter-spacing: -.005em; color: var(--te
 /* у строк со своей рамкой (таблица подбора, список сетей) линия — только их */
 .row:first-child, .row[style*="border-top"] { background: none; }
 .row .txt { flex: 1; min-width: 0; }
+/* подзаголовок группы строк в карточке (Opera: «Выбранные сервисы», 22.12): без линии под собой */
+.row.subh { padding: 16px 16px 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.row.subh + .row { background: none; }
 .row .t { font-weight: 500; overflow-wrap: anywhere; }
 .row .s { color: var(--muted); font-size: 13px; margin-top: 2px; overflow-wrap: anywhere; }
 .row.off { opacity: .45; pointer-events: none; }
@@ -1277,17 +1280,17 @@ details.sect > summary:active { background: var(--input); }
 </details>
 
 <details class="sect" data-fold="warp">
-<summary><div class="sx"><h2>WARP: для кого</h2><div class="sv" data-sv="warp"></div></div></summary>
+<summary><div class="sx"><h2>WARP: выбранные сервисы</h2><div class="sv" data-sv="warp"></div></div></summary>
 <div class="card">
   <div class="row" data-dep="WARP_ENABLE">
     <div class="txt"><div class="t">Для самого телефона</div>
-      <div class="s">Выбранное в «Что куда идёт» идёт через WARP и в приложениях телефона.</div></div>
-    <label class="sw"><input type="checkbox" data-key="WARP_PHONE"><span></span></label>
+      <div class="s">Сервисы и сайты из «Что куда идёт» — через WARP у приложений телефона. Остальное — как обычно.</div></div>
+    <label class="sw"><input type="checkbox" data-key="WARP_PHONE" aria-label="Выбранные сервисы через WARP — телефону"><span></span></label>
   </div>
   <div class="row" data-dep="WARP_ENABLE">
     <div class="txt"><div class="t">Для раздачи</div>
-      <div class="s">Выключено — устройства раздачи ходят без WARP.</div></div>
-    <label class="sw"><input type="checkbox" data-key="WARP_TETHER"><span></span></label>
+      <div class="s" id="warpTetherSub">То же — у устройств раздачи.</div></div>
+    <label class="sw"><input type="checkbox" data-key="WARP_TETHER" aria-label="Выбранные сервисы через WARP — раздаче"><span></span></label>
   </div>
   <div id="warpFailSlot"></div>
 
@@ -1396,13 +1399,16 @@ details.sect > summary:active { background: var(--input); }
       <div class="s">Амстердам, Сингапур или Вашингтон — Европа обычно быстрее. Регион закрыт — модуль сам попробует последний рабочий сервер и другие регионы.</div></div>
     <div class="seg" data-key="OPERA_COUNTRY" role="radiogroup" aria-label="Регион Opera" style="margin-top:10px"><button data-v="EU" role="radio">Европа</button><button data-v="AS" role="radio">Азия</button><button data-v="AM" role="radio">Америка</button></div>
   </div>
+  <div class="row subh" data-dep="OPERA_ENABLE">Выбранные сервисы</div>
   <div class="row" data-dep="OPERA_ENABLE">
-    <div class="txt"><div class="t">Для самого телефона</div></div>
-    <label class="sw"><input type="checkbox" data-key="OPERA_PHONE"><span></span></label>
+    <div class="txt"><div class="t">Для самого телефона</div>
+      <div class="s">Сервисы и сайты из «Что куда идёт» — через Opera у приложений телефона. Остальное — как обычно.</div></div>
+    <label class="sw"><input type="checkbox" data-key="OPERA_PHONE" aria-label="Выбранные сервисы через Opera — телефону"><span></span></label>
   </div>
   <div class="row" data-dep="OPERA_ENABLE">
-    <div class="txt"><div class="t">Для раздачи</div></div>
-    <label class="sw"><input type="checkbox" data-key="OPERA_TETHER"><span></span></label>
+    <div class="txt"><div class="t">Для раздачи</div>
+      <div class="s" id="operaTetherSub">То же — у устройств раздачи.</div></div>
+    <label class="sw"><input type="checkbox" data-key="OPERA_TETHER" aria-label="Выбранные сервисы через Opera — раздаче"><span></span></label>
   </div>
   <details data-dep="OPERA_ENABLE">
     <summary>Свой прокси для регистрации</summary>
@@ -2390,6 +2396,9 @@ function renderDeps() {
   // какие DNS спрашивать: ненужный список гасим (data-gm — режим, в котором он не нужен; data-gm2 — второй такой)
   $$('[data-gm]').forEach((el) => el.classList.toggle('gm-off', CUR.DNS_GEO_MODE === el.dataset.gm || (!!el.dataset.gm2 && CUR.DNS_GEO_MODE === el.dataset.gm2)));
   if ($('#geoModeSub')) $('#geoModeSub').textContent = GEO_MODE_SUB[CUR.DNS_GEO_MODE] || GEO_MODE_SUB.split;
+  // «Для раздачи» в выбранных сервисах WARP и Opera: подпись по состоянию (была всегда «Выключено — …», 21.12)
+  $('#warpTetherSub').textContent = CUR.WARP_TETHER === '1' ? 'То же — у устройств раздачи.' : 'Раздача ходит без WARP: обход и DNS как обычно.';
+  $('#operaTetherSub').textContent = CUR.OPERA_TETHER === '1' ? 'То же — у устройств раздачи.' : 'Раздача ходит без Opera: обход и DNS как обычно.';
   if ($('#dnsVpnSub')) $('#dnsVpnSub').textContent = DNS_VPN_SUB[CUR.DNS_VPN] || 'DNS для устройств раздачи, когда VPN включён.';
   $$('.seg[data-key]').forEach((g) => g.querySelectorAll('button').forEach((b) => {
     const on = b.dataset.v === CUR[g.dataset.key]; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
@@ -2422,7 +2431,7 @@ function renderDeps() {
   $('#wcsNote').hidden = !wcsIdle.length;
   $('#wcsNote').textContent = !wcsIdle.length ? '' : wcsIdle.map(label).join(', ') + (CUR.WARP_PHONE === '1'
     ? ' — не в WARP целиком: мимо своего сервера пойдёт только то, что идёт в WARP по группам и сайтам.'
-    : ' — в WARP не идёт (WARP «Для самого телефона» выключен), здесь не действует.');
+    : ' — в WARP не идёт (в «WARP: выбранные сервисы» выключено «Для самого телефона»), здесь не действует.');
   // главный выключатель — на Главной и в шапке своей вкладки (у WARP и Opera — только во вкладке)
   // шапка вкладки: точка и подпись по состоянию главного выключателя
   $$('[data-mdot]').forEach((d) => { d.className = 'dot big' + (CUR[d.dataset.mdot] === '1' ? ' green' : ''); });
