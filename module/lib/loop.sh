@@ -494,6 +494,7 @@ monitor_loop() {
         zapret_watchdog
         zapret_sites_check
         warp_reconcile
+        warp_tg_silent  # AWG: молчащие соединения Telegram (Cloudflare принял за любой адрес)
         opera_reconcile
         adg_apps_sync   # приложения WARP/Opera и «мимо обхода» — мимо AdGuard
         wan_exit_retry  # выход и Google для WebUI: первая проверка после смены сети не удалась — ещё раз

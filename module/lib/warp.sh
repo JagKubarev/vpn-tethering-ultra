@@ -28,6 +28,10 @@ CHAIN_WARP_SRC=VPN_WARP_SRC
 WARP_TS=0                # когда запущен / поднялся
 WARP_CHECK_TS=0          # последняя проверка трафиком (0 — проверить сейчас)
 WARP_FAILS=0             # проверок подряд без ответа
+WARP_TG_SILENT=3         # AWG: соединение к Telegram без байта данных столько с — закрыть (warp_tg_silent)
+WARP_TG_SIL_F=""         # фильтр ss по сетям Telegram («-» — сетей нет)
+WARP_TG_SIL_N=0          # закрыто с прошлой строки в журнале
+WARP_TG_SIL_TS=0         # когда была строка в журнале
 WARP_NONET=0             # туннель молчит, и напрямую сети нет (warp_uplink) — конфиг держим
 WARP_BUSY_LOG=0          # когда последний раз писали «проверка не ответила, но туннель занят» (warp_rx_busy)
 WARP_BUSY_TS=0           # с какого времени проверки подряд не отвечают, а туннель «занят» (0 — проверка отвечала)
@@ -1472,6 +1476,55 @@ warp_kill_each() {   # "фильтр" "только uid" "кроме uid" [uid �
             awk 'NR > 1' | grep -q . && n=$((n + 1))
     done
     echo $n
+}
+
+# AWG (WireGuard у Cloudflare) сам отвечает на SYN за любой адрес, даже несуществующий, и за закрытый порт; запрос
+# подтверждает он же, а данных нет. Стенд 21.12 (YOTA, HEL): 203.0.113.7:443, 8.8.8.8:81, DC2 Telegram 149.154.167.51 —
+# connect за 0,09 с, bytes_acked 128, ни одного сегмента данных за 6 с; через MASQUE и напрямую такие не соединяются.
+# Telegram на таком адресе ждал свой тайм-аут, а не брал следующий. Сокеты приложений телефона к сетям Telegram:
+# запрос ушёл и подтверждён, от сервера ни байта и ни одного ACK дольше WARP_TG_SILENT с — закрыть (ss -K), клиент сразу переподключится.
+# Только движок AWG; раздача — нет (её соединения живут на клиенте). Живой ДЦ отвечает за 1 RTT (~0,2 с через WARP)
+warp_tg_silent() {
+    [ "$WARP_STATE" = up ] && [ -n "$WARP_CUR" ] && [ "$WARP_CUR" != "$WARP_MQ_NAME" ] || return 0
+    { [ "$WARP_TELEGRAM" = 1 ] && [ "$WARP_PHONE" = 1 ]; } || [ "$WARP_ALL_PHONE" = 1 ] || return 0
+    command -v ss >/dev/null 2>&1 || return 0
+    local l lp p a m now
+    if [ -z "$WARP_TG_SIL_F" ]; then
+        for m in $(tr -d '\r' < "$MODULE_DIR/warp/telegram.txt" 2>/dev/null | grep -E '^[0-9a-f][0-9a-f.:]*/[0-9]+$'); do
+            WARP_TG_SIL_F="$WARP_TG_SIL_F${WARP_TG_SIL_F:+ or }dst $m"
+        done
+        [ -n "$WARP_TG_SIL_F" ] || WARP_TG_SIL_F="-"
+    fi
+    [ "$WARP_TG_SIL_F" = "-" ] && return 0
+    # одно состояние — без колонки State: $3 свой адрес, $4 чужой; сведения (-i, -e) — следующей строкой
+    # shellcheck disable=SC2086
+    for l in $(ss -tnie state established "( $WARP_TG_SIL_F )" 2>/dev/null | awk -v t="$((WARP_TG_SILENT * 1000))" '
+        $1 ~ /^[0-9]+$/ { lp = $3; pp = $4; u = 0; for (i = 5; i <= NF; i++) if ($i ~ /^uid:/) u = substr($i, 5) + 0; next }
+        lp != "" { ac = 0; rv = 0; ds = 0; lr = 0; la = 0
+            for (i = 1; i <= NF; i++) {
+                if ($i ~ /^bytes_acked:/) ac = substr($i, 13) + 0
+                else if ($i ~ /^bytes_received:/) rv = substr($i, 16) + 0
+                else if ($i ~ /^data_segs_in:/) ds = substr($i, 14) + 0
+                else if ($i ~ /^lastrcv:/) lr = substr($i, 9) + 0
+                else if ($i ~ /^lastack:/) la = substr($i, 9) + 0
+                else if ($i ~ /^uid:/) u = substr($i, 5) + 0
+            }
+            # и подтверждений давно нет: подставной Cloudflare подтверждает запрос один раз, а у отправки файла
+            # (сервер отвечает после всего куска, 512 КБ — секунды на медленном канале) ACK идут всё время (ревью 21.12)
+            if (u >= 10000 && ac > 0 && rv == 0 && ds == 0 && lr >= t && la >= t) print lp "|" pp
+            lp = "" }'); do
+        # «|» в кавычках: без них mksh понимает его в шаблоне как «или» (демон — busybox sh, но и вручную под /system/bin/sh)
+        lp=${l%%"|"*}; p=${l#*"|"}
+        a=${p%:*}; a=${a#[}; a=${a%]}; a=${a#::ffff:}
+        ss -K -tn state established dst "$a" dport = ":${p##*:}" sport = ":${lp##*:}" 2>/dev/null | \
+            awk 'NR > 1' | grep -q . && WARP_TG_SIL_N=$((WARP_TG_SIL_N + 1))
+    done
+    [ "$WARP_TG_SIL_N" -gt 0 ] || return 0
+    now=$(date +%s)
+    # не чаще раза в 5 мин: Telegram ходит на мёртвый ДЦ каждые несколько секунд
+    [ $((now - WARP_TG_SIL_TS)) -ge 300 ] || return 0
+    log "WARP (AWG): закрыто молчащих соединений Telegram: $WARP_TG_SIL_N (Cloudflare принял соединение, сервер не ответил за ${WARP_TG_SILENT} с)"
+    WARP_TG_SIL_N=0; WARP_TG_SIL_TS=$now
 }
 
 # Соединения, открытые до разметки WARP (старт демона): метка ставится только новым соединениям, и такие
