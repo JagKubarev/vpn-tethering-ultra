@@ -1,0 +1,159 @@
+IP discord.com 162.159.137.232
+IP i.ytimg.com 142.251.148.6
+IP medium.com 162.159.153.4
+IP nnmclub.to 188.114.96.1
+IP rutracker.org 104.21.32.39
+IP soundcloud.com 52.84.150.35
+IP www.bbc.com 151.101.0.81
+IP www.cloudflare.com 104.16.123.96
+IP www.dw.com 23.64.239.3
+IP www.linkedin.com 172.64.146.215
+IP www.patreon.com 104.16.24.14
+IP www.wikipedia.org 185.15.59.224
+IP www.youtube.com 142.251.150.4
+IP x.com 172.66.0.227
+V v6 --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com --ipset-exclude=/data/adb/modules/vpn-to-hotspot-usb/zapret/google-ipv4.txt --ipset-exclude=/data/adb/modules/vpn-to-hotspot-usb/zapret/google-ipv6.txt --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_seq=-10000:repeats=2 --lua-desync=multisplit:pos=midsld --new --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com,gvt1.com,googleusercontent.com --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=80,443 --filter-l7=http,tls --payload=tls_client_hello --lua-desync=fake:blob=stun_fake:repeats=2:tcp_ts=-10000:fool=fool_nots --lua-desync=fake:blob=tls_max:repeats=2:tcp_ts=-10000:fool=fool_nots --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1 --payload=http_req --lua-desync=fake:blob=tls_google:tls_mod=sni=xn--80aneakq8a4c.xn--p1ai:ip_autottl=-1,3-20:repeats=2:tcp_ack=-66000 --new --filter-tcp=443 --payload=empty --lua-desync=synack:repeats=2
+V S_vt_soft_crck_v6_mix --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com --ipset-exclude=/data/local/tmp/fr1222f/zapret/google-ipv4.txt --ipset-exclude=/data/local/tmp/fr1222f/zapret/google-ipv6.txt --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_seq=-10000:repeats=2 --lua-desync=multisplit:pos=midsld --new --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com,gvt1.com,googleusercontent.com --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=80,443 --filter-l7=http,tls --payload=tls_client_hello --lua-desync=fake:blob=stun_fake:tcp_ts=-10000:fool=fool_nots --lua-desync=fake:blob=stun_fake:tcp_ack=-66000 --lua-desync=fake:blob=tls_max:tcp_ts=-10000:fool=fool_nots --lua-desync=fake:blob=tls_max:tcp_ack=-66000 --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1 --payload=http_req --lua-desync=fake:blob=tls_google:tls_mod=sni=xn--80aneakq8a4c.xn--p1ai:ip_autottl=-1,3-20:repeats=2:tcp_ack=-66000 --new --filter-tcp=443 --payload=empty --lua-desync=synack:repeats=2
+R 1 v6 discord.com 200 0.092680 0.228400 0
+R 1 S_vt_soft_crck_v6_mix discord.com 200 0.088375 0.224982 0
+R 1 v6 i.ytimg.com 404 0.108652 0.262688 0
+R 1 S_vt_soft_crck_v6_mix i.ytimg.com 404 0.110002 0.267990 0
+R 1 v6 medium.com 403 0.087983 0.212801 0
+R 1 S_vt_soft_crck_v6_mix medium.com 403 0.089417 0.238822 0
+R 1 v6 nnmclub.to 200 0.111814 0.271636 0
+R 1 S_vt_soft_crck_v6_mix nnmclub.to 200 0.121395 0.278342 0
+R 1 v6 rutracker.org 301 0.120376 0.282397 0
+R 1 S_vt_soft_crck_v6_mix rutracker.org 301 0.119015 0.275568 0
+R 1 v6 soundcloud.com 200 0.113524 0.261353 0
+R 1 S_vt_soft_crck_v6_mix soundcloud.com 200 0.111390 0.259163 0
+R 1 v6 www.bbc.com 200 0.114910 0.254944 0
+R 1 S_vt_soft_crck_v6_mix www.bbc.com 200 0.110474 0.259209 28
+R 1 v6 www.cloudflare.com 200 0.076131 0.221749 0
+R 1 S_vt_soft_crck_v6_mix www.cloudflare.com 200 0.080334 0.221977 0
+R 1 v6 www.dw.com 200 0.119130 0.258553 0
+R 1 S_vt_soft_crck_v6_mix www.dw.com 200 0.104623 0.244874 0
+R 1 v6 www.linkedin.com 200 0.080456 0.227640 0
+R 1 S_vt_soft_crck_v6_mix www.linkedin.com 200 0.077209 0.224435 0
+R 1 v6 www.patreon.com 403 0.091877 0.204782 0
+R 1 S_vt_soft_crck_v6_mix www.patreon.com 403 0.094841 0.205571 0
+R 1 v6 www.wikipedia.org 200 0.121493 0.247101 0
+R 1 S_vt_soft_crck_v6_mix www.wikipedia.org 200 0.122506 0.258398 0
+R 1 v6 www.youtube.com 200 0.113090 0.236105 0
+R 1 S_vt_soft_crck_v6_mix www.youtube.com 200 0.106609 0.224975 0
+R 1 v6 x.com 200 0.092300 0.212952 0
+R 1 S_vt_soft_crck_v6_mix x.com 200 0.090998 0.206081 0
+R 2 v6 discord.com 200 0.106829 0.245872 0
+R 2 S_vt_soft_crck_v6_mix discord.com 200 0.098951 0.213820 0
+R 2 v6 i.ytimg.com 404 0.117894 0.254781 0
+R 2 S_vt_soft_crck_v6_mix i.ytimg.com 404 0.115537 0.266510 0
+R 2 v6 medium.com 403 0.106848 0.246015 0
+R 2 S_vt_soft_crck_v6_mix medium.com 403 0.109650 0.253022 0
+R 2 v6 nnmclub.to 200 0.126973 0.258190 0
+R 2 S_vt_soft_crck_v6_mix nnmclub.to 200 0.131717 0.263356 0
+R 2 v6 rutracker.org 301 0.136407 0.265831 0
+R 2 S_vt_soft_crck_v6_mix rutracker.org 301 0.134458 0.263207 0
+R 2 v6 soundcloud.com 200 0.109816 0.253796 0
+R 2 S_vt_soft_crck_v6_mix soundcloud.com 200 0.110600 0.258962 0
+R 2 v6 www.bbc.com 200 0.107519 0.248070 0
+R 2 S_vt_soft_crck_v6_mix www.bbc.com 200 0.112052 0.263713 0
+R 2 v6 www.cloudflare.com 200 0.081310 0.201066 0
+R 2 S_vt_soft_crck_v6_mix www.cloudflare.com 200 0.083565 0.204784 0
+R 2 v6 www.dw.com 200 0.105507 0.253714 0
+R 2 S_vt_soft_crck_v6_mix www.dw.com 200 0.114045 0.244332 0
+R 2 v6 www.linkedin.com 200 0.081736 0.204591 0
+R 2 S_vt_soft_crck_v6_mix www.linkedin.com 200 0.089749 0.214431 0
+R 2 v6 www.patreon.com 403 0.083656 0.191969 0
+R 2 S_vt_soft_crck_v6_mix www.patreon.com 403 0.091165 0.197561 0
+R 2 v6 www.wikipedia.org 200 0.118282 0.255164 0
+R 2 S_vt_soft_crck_v6_mix www.wikipedia.org 200 0.116658 0.260644 0
+R 2 v6 www.youtube.com 200 0.097045 0.218669 0
+R 2 S_vt_soft_crck_v6_mix www.youtube.com 200 0.095128 0.225028 0
+R 2 v6 x.com 200 0.090178 0.206193 0
+R 2 S_vt_soft_crck_v6_mix x.com 200 0.087444 0.204154 0
+R 3 v6 discord.com 200 0.111733 0.216152 0
+R 3 S_vt_soft_crck_v6_mix discord.com 200 0.095896 0.212663 0
+R 3 v6 i.ytimg.com 404 0.108623 0.225814 0
+R 3 S_vt_soft_crck_v6_mix i.ytimg.com 404 0.124996 0.247308 0
+R 3 v6 medium.com 403 0.094708 0.213346 0
+R 3 S_vt_soft_crck_v6_mix medium.com 403 0.091443 0.190987 0
+R 3 v6 nnmclub.to 200 0.134070 0.255920 0
+R 3 S_vt_soft_crck_v6_mix nnmclub.to 200 0.122574 0.235985 0
+R 3 v6 rutracker.org 301 0.130296 0.246776 0
+R 3 S_vt_soft_crck_v6_mix rutracker.org 301 0.121408 0.238427 0
+R 3 v6 soundcloud.com 200 0.119787 0.223660 0
+R 3 S_vt_soft_crck_v6_mix soundcloud.com 200 0.120559 0.256057 0
+R 3 v6 www.bbc.com 200 0.113701 0.221373 0
+R 3 S_vt_soft_crck_v6_mix www.bbc.com 200 0.117474 0.256810 28
+R 3 v6 www.cloudflare.com 200 0.093767 0.185956 0
+R 3 S_vt_soft_crck_v6_mix www.cloudflare.com 200 0.093503 0.185791 0
+R 3 v6 www.dw.com 200 0.113173 0.235790 0
+R 3 S_vt_soft_crck_v6_mix www.dw.com 200 0.113006 0.213786 0
+R 3 v6 www.linkedin.com 200 0.087228 0.184916 0
+R 3 S_vt_soft_crck_v6_mix www.linkedin.com 200 0.095581 0.189495 0
+R 3 v6 www.patreon.com 403 0.096648 0.233621 0
+R 3 S_vt_soft_crck_v6_mix www.patreon.com 403 0.096385 0.213880 0
+R 3 v6 www.wikipedia.org 200 0.129933 0.265905 0
+R 3 S_vt_soft_crck_v6_mix www.wikipedia.org 200 0.128293 0.256205 0
+R 3 v6 www.youtube.com 200 0.110602 0.240276 0
+R 3 S_vt_soft_crck_v6_mix www.youtube.com 200 0.108009 0.237411 0
+R 3 v6 x.com 200 0.092896 0.220139 0
+R 3 S_vt_soft_crck_v6_mix x.com 200 0.098100 0.226800 0
+R 4 v6 discord.com 200 0.106988 0.219513 0
+R 4 S_vt_soft_crck_v6_mix discord.com 200 0.095517 0.199389 0
+R 4 v6 i.ytimg.com 404 0.123198 0.289450 0
+R 4 S_vt_soft_crck_v6_mix i.ytimg.com 404 0.121901 0.285236 0
+R 4 v6 medium.com 403 0.098273 0.207440 0
+R 4 S_vt_soft_crck_v6_mix medium.com 403 0.100394 0.209133 0
+R 4 v6 nnmclub.to 200 0.125311 0.293829 0
+R 4 S_vt_soft_crck_v6_mix nnmclub.to 200 0.122612 0.301121 0
+R 4 v6 rutracker.org 301 0.124809 0.297588 0
+R 4 S_vt_soft_crck_v6_mix rutracker.org 301 0.130032 0.314719 0
+R 4 v6 soundcloud.com 200 0.103913 0.225306 0
+R 4 S_vt_soft_crck_v6_mix soundcloud.com 200 0.114062 0.248343 0
+R 4 v6 www.bbc.com 200 0.103189 0.227020 0
+R 4 S_vt_soft_crck_v6_mix www.bbc.com 200 0.116947 0.250986 28
+R 4 v6 www.cloudflare.com 200 0.087577 0.187825 0
+R 4 S_vt_soft_crck_v6_mix www.cloudflare.com 200 0.081813 0.186823 0
+R 4 v6 www.dw.com 200 0.106407 0.237482 0
+R 4 S_vt_soft_crck_v6_mix www.dw.com 200 0.109355 0.238869 0
+R 4 v6 www.linkedin.com 200 0.087197 0.202983 0
+R 4 S_vt_soft_crck_v6_mix www.linkedin.com 200 0.087477 0.192197 0
+R 4 v6 www.patreon.com 403 0.078531 0.183274 0
+R 4 S_vt_soft_crck_v6_mix www.patreon.com 403 0.077613 0.174973 0
+R 4 v6 www.wikipedia.org 200 0.106774 0.238913 0
+R 4 S_vt_soft_crck_v6_mix www.wikipedia.org 200 0.116435 0.249908 0
+R 4 v6 www.youtube.com 200 0.088447 0.207977 0
+R 4 S_vt_soft_crck_v6_mix www.youtube.com 200 0.094140 0.210287 0
+R 4 v6 x.com 200 0.076669 0.182820 0
+R 4 S_vt_soft_crck_v6_mix x.com 200 0.076429 0.188498 0
+R 5 v6 discord.com 200 0.096925 0.217720 0
+R 5 S_vt_soft_crck_v6_mix discord.com 200 0.093633 0.215306 0
+R 5 v6 i.ytimg.com 404 0.106963 0.232843 0
+R 5 S_vt_soft_crck_v6_mix i.ytimg.com 404 0.105226 0.542754 0
+R 5 v6 medium.com 403 0.088207 0.211876 0
+R 5 S_vt_soft_crck_v6_mix medium.com 403 0.099116 0.217887 0
+R 5 v6 nnmclub.to 200 0.117373 0.271686 0
+R 5 S_vt_soft_crck_v6_mix nnmclub.to 200 0.112206 0.267689 0
+R 5 v6 rutracker.org 301 0.114095 0.263075 0
+R 5 S_vt_soft_crck_v6_mix rutracker.org 301 0.111536 0.256719 0
+R 5 v6 soundcloud.com 200 0.123973 0.234477 0
+R 5 S_vt_soft_crck_v6_mix soundcloud.com 200 0.140191 0.273260 0
+R 5 v6 www.bbc.com 200 0.130720 0.274412 0
+R 5 S_vt_soft_crck_v6_mix www.bbc.com 200 0.121188 0.231990 28
+R 5 v6 www.cloudflare.com 200 0.102894 0.203286 0
+R 5 S_vt_soft_crck_v6_mix www.cloudflare.com 200 0.105207 0.207245 0
+R 5 v6 www.dw.com 200 0.147156 0.272944 0
+R 5 S_vt_soft_crck_v6_mix www.dw.com 200 0.127038 0.271192 0
+R 5 v6 www.linkedin.com 200 0.096801 0.209141 0
+R 5 S_vt_soft_crck_v6_mix www.linkedin.com 200 0.106717 0.211820 0
+R 5 v6 www.patreon.com 403 0.118699 0.225420 0
+R 5 S_vt_soft_crck_v6_mix www.patreon.com 403 0.129252 0.241711 0
+R 5 v6 www.wikipedia.org 200 0.164323 0.286991 0
+R 5 S_vt_soft_crck_v6_mix www.wikipedia.org 200 0.162225 0.287608 0
+R 5 v6 www.youtube.com 200 0.131759 0.255784 0
+R 5 S_vt_soft_crck_v6_mix www.youtube.com 200 0.131320 0.677327 0
+R 5 v6 x.com 200 0.120028 0.240112 0
+R 5 S_vt_soft_crck_v6_mix x.com 200 0.114779 0.224250 0
+Q v6 1585
+Q S_vt_soft_crck_v6_mix 1582
+готово 20:36:34

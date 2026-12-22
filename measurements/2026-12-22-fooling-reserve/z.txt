@@ -1,0 +1,14 @@
+остатки правил:
+конец
+R 1 z discord.com 000 0.000000 0.000000 28
+R 1 z medium.com 000 0.082845 0.000000 35
+R 1 z meduza.io 000 0.080253 0.000000 35
+R 1 z nnmclub.to 000 0.100005 0.000000 35
+R 1 z rutracker.org 000 0.100180 0.000000 35
+R 1 z www.cloudflare.com 000 0.000000 0.000000 28
+R 1 z www.facebook.com 000 0.226839 0.000000 35
+R 1 z www.instagram.com 000 0.231154 0.000000 35
+R 1 z www.linkedin.com 000 0.120622 0.000000 35
+R 1 z www.patreon.com 000 0.122092 0.000000 35
+R 1 z www.wikipedia.org 200 0.227933 0.440797 0
+R 1 z x.com 000 0.000000 0.000000 28

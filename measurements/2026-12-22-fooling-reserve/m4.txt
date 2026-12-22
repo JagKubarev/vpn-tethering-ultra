@@ -1,0 +1,82 @@
+IP i.ytimg.com 142.251.145.6
+IP www.youtube.com 142.251.150.4
+IP youtubei.googleapis.com 172.217.116.4
+V v6 --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com --ipset-exclude=/data/adb/modules/vpn-to-hotspot-usb/zapret/google-ipv4.txt --ipset-exclude=/data/adb/modules/vpn-to-hotspot-usb/zapret/google-ipv6.txt --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_seq=-10000:repeats=2 --lua-desync=multisplit:pos=midsld --new --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com,gvt1.com,googleusercontent.com --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=80,443 --filter-l7=http,tls --payload=tls_client_hello --lua-desync=fake:blob=stun_fake:repeats=2:tcp_ts=-10000:fool=fool_nots --lua-desync=fake:blob=tls_max:repeats=2:tcp_ts=-10000:fool=fool_nots --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1 --payload=http_req --lua-desync=fake:blob=tls_google:tls_mod=sni=xn--80aneakq8a4c.xn--p1ai:ip_autottl=-1,3-20:repeats=2:tcp_ack=-66000 --new --filter-tcp=443 --payload=empty --lua-desync=synack:repeats=2
+V mx_ts_ack  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=stun_fake:tcp_ts=-10000 --lua-desync=fake:blob=stun_fake:tcp_ack=-66000 --lua-desync=fake:blob=tls_max:tcp_ts=-10000 --lua-desync=fake:blob=tls_max:tcp_ack=-66000 --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1 --new --filter-tcp=443 --payload=empty --lua-desync=synack:repeats=2
+V mo_ts_ack  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=stun_fake:tcp_ts=-10000 --lua-desync=fake:blob=stun_fake:tcp_ack=-66000 --lua-desync=fake:blob=tls_max:tcp_ts=-10000 --lua-desync=fake:blob=tls_max:tcp_ack=-66000 --lua-desync=multisplit:pos=midsld:seqovl=664:seqovl_pattern=tls_max --new --filter-tcp=443 --payload=empty --lua-desync=synack:repeats=2
+R 1 v6 i.ytimg.com 404 0.107389 0.275131 0
+R 1 mx_ts_ack i.ytimg.com 404 0.131097 0.293111 0
+R 1 mo_ts_ack i.ytimg.com 404 0.141957 0.312885 0
+R 1 v6 www.youtube.com 200 0.114660 0.291476 28
+R 1 mx_ts_ack www.youtube.com 200 0.114218 0.294674 0
+R 1 mo_ts_ack www.youtube.com 200 0.133036 0.300767 28
+R 1 v6 youtubei.googleapis.com 000 0.000000 0.000000 7
+R 1 mx_ts_ack youtubei.googleapis.com 000 0.000000 0.000000 7
+R 1 mo_ts_ack youtubei.googleapis.com 000 0.000000 0.000000 7
+R 2 v6 i.ytimg.com 404 0.095736 0.229436 0
+R 2 mx_ts_ack i.ytimg.com 404 0.100663 0.294665 0
+R 2 mo_ts_ack i.ytimg.com 404 0.102992 0.292772 0
+R 2 v6 www.youtube.com 200 0.093610 0.271203 28
+R 2 mx_ts_ack www.youtube.com 200 0.099491 0.292810 28
+R 2 mo_ts_ack www.youtube.com 200 0.100086 0.290690 0
+R 2 v6 youtubei.googleapis.com 000 0.000000 0.000000 7
+R 2 mx_ts_ack youtubei.googleapis.com 000 0.000000 0.000000 7
+R 2 mo_ts_ack youtubei.googleapis.com 000 0.000000 0.000000 7
+R 3 v6 i.ytimg.com 404 0.100066 0.317041 0
+R 3 mx_ts_ack i.ytimg.com 404 0.096149 0.305990 0
+R 3 mo_ts_ack i.ytimg.com 404 0.085702 0.288665 0
+R 3 v6 www.youtube.com 200 0.104018 0.314922 0
+R 3 mx_ts_ack www.youtube.com 200 0.092233 0.300239 0
+R 3 mo_ts_ack www.youtube.com 200 0.102109 0.318643 0
+R 3 v6 youtubei.googleapis.com 000 0.000000 0.000000 7
+R 3 mx_ts_ack youtubei.googleapis.com 000 0.000000 0.000000 7
+R 3 mo_ts_ack youtubei.googleapis.com 000 0.000000 0.000000 7
+R 4 v6 i.ytimg.com 404 0.106879 0.275523 0
+R 4 mx_ts_ack i.ytimg.com 404 0.091570 0.270740 0
+R 4 mo_ts_ack i.ytimg.com 404 0.097928 0.274711 0
+R 4 v6 www.youtube.com 200 0.091757 0.264451 0
+R 4 mx_ts_ack www.youtube.com 200 0.099227 0.271715 0
+R 4 mo_ts_ack www.youtube.com 200 0.092999 0.273699 0
+R 4 v6 youtubei.googleapis.com 000 0.000000 0.000000 7
+R 4 mx_ts_ack youtubei.googleapis.com 000 0.000000 0.000000 7
+R 4 mo_ts_ack youtubei.googleapis.com 000 0.000000 0.000000 7
+R 5 v6 i.ytimg.com 404 0.103952 0.274644 0
+R 5 mx_ts_ack i.ytimg.com 404 0.100918 0.278103 0
+R 5 mo_ts_ack i.ytimg.com 404 0.101039 0.264203 0
+R 5 v6 www.youtube.com 200 0.099118 0.277734 0
+R 5 mx_ts_ack www.youtube.com 200 0.090491 0.269096 0
+R 5 mo_ts_ack www.youtube.com 200 0.100086 0.274880 0
+R 5 v6 youtubei.googleapis.com 000 0.000000 0.000000 7
+R 5 mx_ts_ack youtubei.googleapis.com 000 0.000000 0.000000 7
+R 5 mo_ts_ack youtubei.googleapis.com 000 0.000000 0.000000 7
+R 6 v6 i.ytimg.com 404 0.089585 0.208294 0
+R 6 mx_ts_ack i.ytimg.com 404 0.092175 0.217239 0
+R 6 mo_ts_ack i.ytimg.com 404 0.094430 0.223163 0
+R 6 v6 www.youtube.com 200 0.088572 0.211086 0
+R 6 mx_ts_ack www.youtube.com 200 0.092294 0.220290 0
+R 6 mo_ts_ack www.youtube.com 200 0.079944 0.203257 0
+R 6 v6 youtubei.googleapis.com 000 0.000000 0.000000 7
+R 6 mx_ts_ack youtubei.googleapis.com 000 0.000000 0.000000 7
+R 6 mo_ts_ack youtubei.googleapis.com 000 0.000000 0.000000 7
+R 7 v6 i.ytimg.com 404 0.117121 0.357659 0
+R 7 mx_ts_ack i.ytimg.com 404 0.079248 0.202898 0
+R 7 mo_ts_ack i.ytimg.com 404 0.112452 0.349633 0
+R 7 v6 www.youtube.com 200 0.110686 0.339046 28
+R 7 mx_ts_ack www.youtube.com 200 0.083054 0.194153 0
+R 7 mo_ts_ack www.youtube.com 200 0.106856 0.352409 28
+R 7 v6 youtubei.googleapis.com 000 0.000000 0.000000 7
+R 7 mx_ts_ack youtubei.googleapis.com 000 0.000000 0.000000 7
+R 7 mo_ts_ack youtubei.googleapis.com 000 0.000000 0.000000 7
+R 8 v6 i.ytimg.com 404 0.125077 0.695990 0
+R 8 mx_ts_ack i.ytimg.com 404 0.123347 0.805385 0
+R 8 mo_ts_ack i.ytimg.com 404 0.103089 0.516633 0
+R 8 v6 www.youtube.com 200 0.107498 0.466341 0
+R 8 mx_ts_ack www.youtube.com 200 0.108723 0.705316 28
+R 8 mo_ts_ack www.youtube.com 200 0.131075 0.375688 0
+R 8 v6 youtubei.googleapis.com 000 0.000000 0.000000 7
+R 8 mx_ts_ack youtubei.googleapis.com 000 0.000000 0.000000 7
+R 8 mo_ts_ack youtubei.googleapis.com 000 0.000000 0.000000 7
+Q v6 324
+Q mx_ts_ack 323
+Q mo_ts_ack 379
+готово 20:35:12

@@ -1,0 +1,203 @@
+IP discord.com 162.159.138.232
+IP medium.com 162.159.153.4
+IP meduza.io 8.47.69.5
+IP nnmclub.to 188.114.97.1
+IP rutracker.org 104.21.32.39
+IP soundcloud.com 52.84.150.35
+IP www.bbc.com 151.101.192.81
+IP www.cloudflare.com 104.16.123.96
+IP www.dw.com 23.64.239.3
+IP www.linkedin.com 104.18.41.41
+IP www.patreon.com 104.16.25.14
+IP x.com 162.159.140.229
+V v6 --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com --ipset-exclude=/data/adb/modules/vpn-to-hotspot-usb/zapret/google-ipv4.txt --ipset-exclude=/data/adb/modules/vpn-to-hotspot-usb/zapret/google-ipv6.txt --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_seq=-10000:repeats=2 --lua-desync=multisplit:pos=midsld --new --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com,gvt1.com,googleusercontent.com --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=80,443 --filter-l7=http,tls --payload=tls_client_hello --lua-desync=fake:blob=stun_fake:repeats=2:tcp_ts=-10000:fool=fool_nots --lua-desync=fake:blob=tls_max:repeats=2:tcp_ts=-10000:fool=fool_nots --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1 --payload=http_req --lua-desync=fake:blob=tls_google:tls_mod=sni=xn--80aneakq8a4c.xn--p1ai:ip_autottl=-1,3-20:repeats=2:tcp_ack=-66000 --new --filter-tcp=443 --payload=empty --lua-desync=synack:repeats=2
+V fttl8  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=stun_fake:repeats=2:ip_ttl=8 --lua-desync=fake:blob=tls_max:repeats=2:ip_ttl=8 --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1 --new --filter-tcp=443 --payload=empty --lua-desync=synack:repeats=2
+V fttl9  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=stun_fake:repeats=2:ip_ttl=9 --lua-desync=fake:blob=tls_max:repeats=2:ip_ttl=9 --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1 --new --filter-tcp=443 --payload=empty --lua-desync=synack:repeats=2
+V fttl10  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=stun_fake:repeats=2:ip_ttl=10 --lua-desync=fake:blob=tls_max:repeats=2:ip_ttl=10 --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1 --new --filter-tcp=443 --payload=empty --lua-desync=synack:repeats=2
+V mx_ts_ttl9  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=stun_fake:tcp_ts=-10000 --lua-desync=fake:blob=stun_fake:ip_ttl=9 --lua-desync=fake:blob=tls_max:tcp_ts=-10000 --lua-desync=fake:blob=tls_max:ip_ttl=9 --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1 --new --filter-tcp=443 --payload=empty --lua-desync=synack:repeats=2
+R 1 v6 discord.com 200 0.121560 0.277063 0
+R 1 fttl8 discord.com 000 0.000000 0.000000 28
+R 1 fttl9 discord.com 200 0.114554 0.271770 0
+R 1 fttl10 discord.com 200 0.128139 0.294670 0
+R 1 mx_ts_ttl9 discord.com 200 0.103977 0.271434 0
+R 1 v6 medium.com 403 0.105985 0.275533 0
+R 1 fttl8 medium.com 000 0.000000 0.000000 28
+R 1 fttl9 medium.com 403 0.109795 0.266837 0
+R 1 fttl10 medium.com 403 0.112602 0.268503 0
+R 1 mx_ts_ttl9 medium.com 403 0.112973 0.288032 0
+R 1 v6 meduza.io 000 0.000000 0.000000 28
+R 1 fttl8 meduza.io 000 0.000000 0.000000 28
+R 1 fttl9 meduza.io 000 0.000000 0.000000 28
+R 1 fttl10 meduza.io 000 0.000000 0.000000 28
+R 1 mx_ts_ttl9 meduza.io 000 0.000000 0.000000 28
+R 1 v6 nnmclub.to 200 0.120719 0.331547 0
+R 1 fttl8 nnmclub.to 000 0.000000 0.000000 28
+R 1 fttl9 nnmclub.to 200 0.117367 0.313841 0
+R 1 fttl10 nnmclub.to 200 0.121783 0.329802 0
+R 1 mx_ts_ttl9 nnmclub.to 200 0.115550 0.326565 0
+R 1 v6 rutracker.org 301 0.111768 0.248583 0
+R 1 fttl8 rutracker.org 000 0.000000 0.000000 28
+R 1 fttl9 rutracker.org 301 0.104493 0.321718 0
+R 1 fttl10 rutracker.org 301 0.116717 0.323195 0
+R 1 mx_ts_ttl9 rutracker.org 301 0.137139 0.303848 0
+R 1 v6 soundcloud.com 200 0.107193 0.330203 0
+R 1 fttl8 soundcloud.com 200 0.111348 0.300122 0
+R 1 fttl9 soundcloud.com 200 0.106815 0.325274 0
+R 1 fttl10 soundcloud.com 200 0.109379 0.284438 0
+R 1 mx_ts_ttl9 soundcloud.com 200 0.122526 0.312944 0
+R 1 v6 www.bbc.com 200 0.103993 0.278537 0
+R 1 fttl8 www.bbc.com 200 0.113650 0.322876 0
+R 1 fttl9 www.bbc.com 200 0.116861 0.343726 0
+R 1 fttl10 www.bbc.com 000 0.110449 0.000000 35
+R 1 mx_ts_ttl9 www.bbc.com 200 0.118791 0.307204 28
+R 1 v6 www.cloudflare.com 200 0.088827 0.194706 0
+R 1 fttl8 www.cloudflare.com 000 0.000000 0.000000 28
+R 1 fttl9 www.cloudflare.com 200 0.092786 0.194987 0
+R 1 fttl10 www.cloudflare.com 200 0.084331 0.250221 0
+R 1 mx_ts_ttl9 www.cloudflare.com 200 0.088596 0.246270 0
+R 1 v6 www.dw.com 200 0.134022 0.261330 0
+R 1 fttl8 www.dw.com 200 0.119643 0.326818 0
+R 1 fttl9 www.dw.com 200 0.124008 0.335469 0
+R 1 fttl10 www.dw.com 200 0.131642 0.354198 0
+R 1 mx_ts_ttl9 www.dw.com 200 0.123397 0.342840 0
+R 1 v6 www.linkedin.com 200 0.107779 0.277661 0
+R 1 fttl8 www.linkedin.com 000 0.000000 0.000000 28
+R 1 fttl9 www.linkedin.com 200 0.091909 0.286293 0
+R 1 fttl10 www.linkedin.com 200 0.098408 0.262514 0
+R 1 mx_ts_ttl9 www.linkedin.com 200 0.102431 0.290015 0
+R 1 v6 www.patreon.com 403 0.098616 0.271918 0
+R 1 fttl8 www.patreon.com 000 0.000000 0.000000 28
+R 1 fttl9 www.patreon.com 403 0.091122 0.284106 0
+R 1 fttl10 www.patreon.com 403 0.087767 0.191568 0
+R 1 mx_ts_ttl9 www.patreon.com 403 0.104429 0.265921 0
+R 1 v6 x.com 200 0.090743 0.269931 0
+R 1 fttl8 x.com 200 0.097368 0.217618 0
+R 1 fttl9 x.com 200 0.094614 0.267408 0
+R 1 fttl10 x.com 200 0.087337 0.266386 0
+R 1 mx_ts_ttl9 x.com 200 0.084822 0.262829 0
+R 2 v6 discord.com 200 0.101484 0.255301 0
+R 2 fttl8 discord.com 000 0.000000 0.000000 28
+R 2 fttl9 discord.com 200 0.094912 0.314487 0
+R 2 fttl10 discord.com 200 0.089496 0.301060 0
+R 2 mx_ts_ttl9 discord.com 200 0.091860 0.343478 0
+R 2 v6 medium.com 403 0.107655 0.365188 0
+R 2 fttl8 medium.com 000 0.000000 0.000000 28
+R 2 fttl9 medium.com 403 0.092504 0.275701 0
+R 2 fttl10 medium.com 403 0.089649 0.272937 0
+R 2 mx_ts_ttl9 medium.com 403 0.092915 0.291979 0
+R 2 v6 meduza.io 000 0.000000 0.000000 28
+R 2 fttl8 meduza.io 000 0.000000 0.000000 28
+R 2 fttl9 meduza.io 000 0.000000 0.000000 28
+R 2 fttl10 meduza.io 000 0.000000 0.000000 28
+R 2 mx_ts_ttl9 meduza.io 000 0.000000 0.000000 28
+R 2 v6 nnmclub.to 200 0.125334 0.414602 0
+R 2 fttl8 nnmclub.to 000 0.000000 0.000000 28
+R 2 fttl9 nnmclub.to 200 0.119708 0.413985 0
+R 2 fttl10 nnmclub.to 200 0.113527 0.403396 0
+R 2 mx_ts_ttl9 nnmclub.to 200 0.119331 0.412300 0
+R 2 v6 rutracker.org 301 0.104286 0.344317 0
+R 2 fttl8 rutracker.org 000 0.000000 0.000000 28
+R 2 fttl9 rutracker.org 301 0.111804 0.332663 0
+R 2 fttl10 rutracker.org 301 0.104167 0.323466 0
+R 2 mx_ts_ttl9 rutracker.org 301 0.101838 0.333211 0
+R 2 v6 soundcloud.com 200 0.126920 0.359857 0
+R 2 fttl8 soundcloud.com 200 0.103909 0.350046 0
+R 2 fttl9 soundcloud.com 200 0.101458 0.333784 0
+R 2 fttl10 soundcloud.com 200 0.100828 0.320695 0
+R 2 mx_ts_ttl9 soundcloud.com 200 0.100821 0.327103 0
+R 2 v6 www.bbc.com 200 0.110657 0.342832 0
+R 2 fttl8 www.bbc.com 200 0.101548 0.333594 0
+R 2 fttl9 www.bbc.com 200 0.141082 0.353680 0
+R 2 fttl10 www.bbc.com 000 0.113504 0.000000 35
+R 2 mx_ts_ttl9 www.bbc.com 200 0.104668 0.343554 0
+R 2 v6 www.cloudflare.com 200 0.078948 0.284340 0
+R 2 fttl8 www.cloudflare.com 000 0.000000 0.000000 28
+R 2 fttl9 www.cloudflare.com 200 0.094043 0.305461 0
+R 2 fttl10 www.cloudflare.com 200 0.081932 0.311059 0
+R 2 mx_ts_ttl9 www.cloudflare.com 200 0.079871 0.301952 0
+R 2 v6 www.dw.com 200 0.133602 0.857060 0
+R 2 fttl8 www.dw.com 200 0.132225 0.844683 0
+R 2 fttl9 www.dw.com 200 0.127057 0.843241 0
+R 2 fttl10 www.dw.com 200 0.140949 0.901679 0
+R 2 mx_ts_ttl9 www.dw.com 200 0.134875 0.885290 0
+R 2 v6 www.linkedin.com 200 0.088793 0.237646 0
+R 2 fttl8 www.linkedin.com 000 0.000000 0.000000 28
+R 2 fttl9 www.linkedin.com 200 0.092318 0.343228 0
+R 2 fttl10 www.linkedin.com 200 0.115838 0.755198 0
+R 2 mx_ts_ttl9 www.linkedin.com 200 0.114287 0.737132 0
+R 2 v6 www.patreon.com 403 0.109572 0.702188 0
+R 2 fttl8 www.patreon.com 000 0.000000 0.000000 28
+R 2 fttl9 www.patreon.com 403 0.102478 0.670279 0
+R 2 fttl10 www.patreon.com 403 0.098801 0.531910 0
+R 2 mx_ts_ttl9 www.patreon.com 403 0.115378 0.719826 0
+R 2 v6 x.com 200 0.116183 0.782564 0
+R 2 fttl8 x.com 000 0.000000 0.000000 28
+R 2 fttl9 x.com 200 0.102890 0.539399 0
+R 2 fttl10 x.com 200 0.110045 0.476413 0
+R 2 mx_ts_ttl9 x.com 200 0.092914 0.444464 0
+R 3 v6 discord.com 200 0.079993 0.189382 0
+R 3 fttl8 discord.com 000 0.000000 0.000000 28
+R 3 fttl9 discord.com 200 0.110871 0.283066 0
+R 3 fttl10 discord.com 200 0.108515 0.263131 0
+R 3 mx_ts_ttl9 discord.com 200 0.089853 0.203165 0
+R 3 v6 medium.com 403 0.077807 0.180138 0
+R 3 fttl8 medium.com 000 0.000000 0.000000 28
+R 3 fttl9 medium.com 403 0.090220 0.242742 0
+R 3 fttl10 medium.com 403 0.088333 0.210157 0
+R 3 mx_ts_ttl9 medium.com 403 0.089963 0.218260 0
+R 3 v6 meduza.io 000 0.000000 0.000000 28
+R 3 fttl8 meduza.io 000 0.000000 0.000000 28
+R 3 fttl9 meduza.io 000 0.000000 0.000000 28
+R 3 fttl10 meduza.io 000 0.000000 0.000000 28
+R 3 mx_ts_ttl9 meduza.io 000 0.000000 0.000000 28
+R 3 v6 nnmclub.to 200 0.119190 0.318138 0
+R 3 fttl8 nnmclub.to 000 0.000000 0.000000 28
+R 3 fttl9 nnmclub.to 200 0.120717 0.368492 0
+R 3 fttl10 nnmclub.to 200 0.131190 0.384250 0
+R 3 mx_ts_ttl9 nnmclub.to 200 0.125955 0.380331 0
+R 3 v6 rutracker.org 301 0.127311 0.326946 0
+R 3 fttl8 rutracker.org 000 0.000000 0.000000 28
+R 3 fttl9 rutracker.org 301 0.120751 0.326359 0
+R 3 fttl10 rutracker.org 301 0.136429 0.359158 0
+R 3 mx_ts_ttl9 rutracker.org 301 0.133847 0.334179 0
+R 3 v6 soundcloud.com 200 0.129781 0.321157 0
+R 3 fttl8 soundcloud.com 200 0.120631 0.322391 0
+R 3 fttl9 soundcloud.com 200 0.125601 0.338895 0
+R 3 fttl10 soundcloud.com 200 0.129408 0.329325 0
+R 3 mx_ts_ttl9 soundcloud.com 200 0.122665 0.321242 0
+R 3 v6 www.bbc.com 200 0.114237 0.313576 0
+R 3 fttl8 www.bbc.com 200 0.136642 0.333173 0
+R 3 fttl9 www.bbc.com 200 0.117433 0.313857 28
+R 3 fttl10 www.bbc.com 000 0.149672 0.000000 35
+R 3 mx_ts_ttl9 www.bbc.com 200 0.124781 0.324374 0
+R 3 v6 www.cloudflare.com 200 0.099788 0.223240 0
+R 3 fttl8 www.cloudflare.com 000 0.000000 0.000000 28
+R 3 fttl9 www.cloudflare.com 200 0.099445 0.229941 0
+R 3 fttl10 www.cloudflare.com 200 0.104430 0.234052 0
+R 3 mx_ts_ttl9 www.cloudflare.com 200 0.094123 0.223369 0
+R 3 v6 www.dw.com 200 0.134516 0.323317 0
+R 3 fttl8 www.dw.com 200 0.120379 0.321786 0
+R 3 fttl9 www.dw.com 200 0.129123 0.325226 0
+R 3 fttl10 www.dw.com 200 0.119375 0.313667 0
+R 3 mx_ts_ttl9 www.dw.com 200 0.125741 0.323413 0
+R 3 v6 www.linkedin.com 200 0.098934 0.263282 0
+R 3 fttl8 www.linkedin.com 000 0.000000 0.000000 28
+R 3 fttl9 www.linkedin.com 200 0.097864 0.261478 0
+R 3 fttl10 www.linkedin.com 200 0.101317 0.249106 0
+R 3 mx_ts_ttl9 www.linkedin.com 200 0.101992 0.241256 0
+R 3 v6 www.patreon.com 403 0.096713 0.257623 0
+R 3 fttl8 www.patreon.com 000 0.000000 0.000000 28
+R 3 fttl9 www.patreon.com 403 0.120373 0.266193 0
+R 3 fttl10 www.patreon.com 403 0.098805 0.229925 0
+R 3 mx_ts_ttl9 www.patreon.com 403 0.098157 0.215210 0
+R 3 v6 x.com 200 0.101244 0.250537 0
+R 3 fttl8 x.com 200 0.105991 0.244364 0
+R 3 fttl9 x.com 200 0.097117 0.258983 0
+R 3 fttl10 x.com 200 0.095696 0.215968 0
+R 3 mx_ts_ttl9 x.com 200 0.097928 0.258803 0
+Q v6 744
+Q fttl8 409
+Q fttl9 759
+Q fttl10 679
+Q mx_ts_ttl9 748
+готово 20:35:28

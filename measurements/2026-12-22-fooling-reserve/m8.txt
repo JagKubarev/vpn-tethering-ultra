@@ -1,0 +1,109 @@
+IP 172.217.112.4 172.217.112.4
+IP 172.217.116.4 172.217.116.4
+IP 142.251.151.4 142.251.151.4
+IP 142.251.150.4 142.251.150.4
+V v6 --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com --ipset-exclude=/data/adb/modules/vpn-to-hotspot-usb/zapret/google-ipv4.txt --ipset-exclude=/data/adb/modules/vpn-to-hotspot-usb/zapret/google-ipv6.txt --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_seq=-10000:repeats=2 --lua-desync=multisplit:pos=midsld --new --filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com,gvt1.com,googleusercontent.com --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=80,443 --filter-l7=http,tls --payload=tls_client_hello --lua-desync=fake:blob=stun_fake:repeats=2:tcp_ts=-10000:fool=fool_nots --lua-desync=fake:blob=tls_max:repeats=2:tcp_ts=-10000:fool=fool_nots --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1 --payload=http_req --lua-desync=fake:blob=tls_google:tls_mod=sni=xn--80aneakq8a4c.xn--p1ai:ip_autottl=-1,3-20:repeats=2:tcp_ack=-66000 --new --filter-tcp=443 --payload=empty --lua-desync=synack:repeats=2
+V mx_ts_ack  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=stun_fake:tcp_ts=-10000 --lua-desync=fake:blob=stun_fake:tcp_ack=-66000 --lua-desync=fake:blob=tls_max:tcp_ts=-10000 --lua-desync=fake:blob=tls_max:tcp_ack=-66000 --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1 --new --filter-tcp=443 --payload=empty --lua-desync=synack:repeats=2
+V mx_nots_ack  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=stun_fake:tcp_seq=-10000:tcp_ack=-66000 --lua-desync=fake:blob=stun_fake:tcp_ack=-66000 --lua-desync=fake:blob=tls_max:tcp_seq=-10000:tcp_ack=-66000 --lua-desync=fake:blob=tls_max:tcp_ack=-66000 --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1 --new --filter-tcp=443 --payload=empty --lua-desync=synack:repeats=2
+V f_nots  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=stun_fake:repeats=2:tcp_seq=-10000:tcp_ack=-66000 --lua-desync=fake:blob=tls_max:repeats=2:tcp_seq=-10000:tcp_ack=-66000 --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1 --new --filter-tcp=443 --payload=empty --lua-desync=synack:repeats=2
+R 1 v6 142.251.150.4 204 0.113204 0.246967 0
+R 1 mx_ts_ack 142.251.150.4 204 0.107946 0.234743 0
+R 1 mx_nots_ack 142.251.150.4 204 0.101834 0.222872 0
+R 1 f_nots 142.251.150.4 204 0.104207 0.236078 0
+R 1 v6 142.251.151.4 204 0.115860 0.244480 0
+R 1 mx_ts_ack 142.251.151.4 204 0.105821 0.231793 0
+R 1 mx_nots_ack 142.251.151.4 204 0.109268 0.239561 0
+R 1 f_nots 142.251.151.4 204 0.107511 0.239653 0
+R 1 v6 172.217.112.4 204 0.086454 0.228982 0
+R 1 mx_ts_ack 172.217.112.4 204 0.104724 0.234035 0
+R 1 mx_nots_ack 172.217.112.4 204 0.105756 0.543824 0
+R 1 f_nots 172.217.112.4 204 0.094146 0.232610 0
+R 1 v6 172.217.116.4 204 0.096354 0.224691 0
+R 1 mx_ts_ack 172.217.116.4 204 0.097645 0.231972 0
+R 1 mx_nots_ack 172.217.116.4 204 0.096733 0.226700 0
+R 1 f_nots 172.217.116.4 204 0.104598 0.231887 0
+R 2 v6 142.251.150.4 204 0.099204 0.266737 0
+R 2 mx_ts_ack 142.251.150.4 204 0.115566 0.285433 0
+R 2 mx_nots_ack 142.251.150.4 204 0.114898 0.286031 0
+R 2 f_nots 142.251.150.4 204 0.101688 0.281691 0
+R 2 v6 142.251.151.4 204 0.092742 0.242566 0
+R 2 mx_ts_ack 142.251.151.4 204 0.101467 0.278601 0
+R 2 mx_nots_ack 142.251.151.4 204 0.093078 0.249279 0
+R 2 f_nots 142.251.151.4 204 0.103029 0.281696 0
+R 2 v6 172.217.112.4 204 0.101159 0.255083 0
+R 2 mx_ts_ack 172.217.112.4 204 0.104560 0.255778 0
+R 2 mx_nots_ack 172.217.112.4 204 0.099103 0.250820 0
+R 2 f_nots 172.217.112.4 204 0.097567 0.217349 0
+R 2 v6 172.217.116.4 204 0.099609 0.250663 0
+R 2 mx_ts_ack 172.217.116.4 204 0.104306 0.278962 0
+R 2 mx_nots_ack 172.217.116.4 204 0.098810 0.273409 0
+R 2 f_nots 172.217.116.4 204 0.102051 0.272528 0
+R 3 v6 142.251.150.4 204 0.101219 0.240154 0
+R 3 mx_ts_ack 142.251.150.4 204 0.103610 0.253251 0
+R 3 mx_nots_ack 142.251.150.4 204 0.109753 0.241600 0
+R 3 f_nots 142.251.150.4 204 0.102812 0.257161 0
+R 3 v6 142.251.151.4 204 0.110464 0.261099 0
+R 3 mx_ts_ack 142.251.151.4 204 0.109273 0.262588 0
+R 3 mx_nots_ack 142.251.151.4 204 0.108304 0.261235 0
+R 3 f_nots 142.251.151.4 204 0.103138 0.237945 0
+R 3 v6 172.217.112.4 204 0.104642 0.283591 0
+R 3 mx_ts_ack 172.217.112.4 204 0.104309 0.257749 0
+R 3 mx_nots_ack 172.217.112.4 204 0.123418 0.241945 0
+R 3 f_nots 172.217.112.4 204 0.097392 0.238093 0
+R 3 v6 172.217.116.4 204 0.103550 0.287090 0
+R 3 mx_ts_ack 172.217.116.4 204 0.128362 0.279939 0
+R 3 mx_nots_ack 172.217.116.4 204 0.100429 0.278359 0
+R 3 f_nots 172.217.116.4 204 0.095128 0.239930 0
+R 4 v6 142.251.150.4 204 0.154858 0.284884 0
+R 4 mx_ts_ack 142.251.150.4 204 0.152303 0.277411 0
+R 4 mx_nots_ack 142.251.150.4 204 0.149027 0.276586 0
+R 4 f_nots 142.251.150.4 204 0.122473 0.255483 0
+R 4 v6 142.251.151.4 204 0.131114 0.271626 0
+R 4 mx_ts_ack 142.251.151.4 204 0.143559 0.273744 0
+R 4 mx_nots_ack 142.251.151.4 204 0.137812 0.273714 0
+R 4 f_nots 142.251.151.4 204 0.136177 0.264388 0
+R 4 v6 172.217.112.4 204 0.102801 0.258389 0
+R 4 mx_ts_ack 172.217.112.4 204 0.101320 0.245140 0
+R 4 mx_nots_ack 172.217.112.4 204 0.103002 0.264224 0
+R 4 f_nots 172.217.112.4 204 0.121473 0.259252 0
+R 4 v6 172.217.116.4 204 0.099334 0.254072 0
+R 4 mx_ts_ack 172.217.116.4 204 0.117752 0.258565 0
+R 4 mx_nots_ack 172.217.116.4 204 0.094177 0.236479 0
+R 4 f_nots 172.217.116.4 204 0.118026 0.260874 0
+R 5 v6 142.251.150.4 204 0.101976 0.274717 0
+R 5 mx_ts_ack 142.251.150.4 204 0.107528 0.279760 0
+R 5 mx_nots_ack 142.251.150.4 204 0.105834 0.277805 0
+R 5 f_nots 142.251.150.4 204 0.098593 0.247446 0
+R 5 v6 142.251.151.4 204 0.110010 0.279959 0
+R 5 mx_ts_ack 142.251.151.4 204 0.100467 0.273221 0
+R 5 mx_nots_ack 142.251.151.4 204 0.101561 0.274988 0
+R 5 f_nots 142.251.151.4 204 0.104986 0.275599 0
+R 5 v6 172.217.112.4 204 0.088901 0.236074 0
+R 5 mx_ts_ack 172.217.112.4 204 0.096551 0.246092 0
+R 5 mx_nots_ack 172.217.112.4 204 0.086139 0.242338 0
+R 5 f_nots 172.217.112.4 204 0.094360 0.245099 0
+R 5 v6 172.217.116.4 204 0.092679 0.246750 0
+R 5 mx_ts_ack 172.217.116.4 204 0.082092 0.191672 0
+R 5 mx_nots_ack 172.217.116.4 204 0.092725 0.249411 0
+R 5 f_nots 172.217.116.4 204 0.093266 0.245764 0
+R 6 v6 142.251.150.4 204 0.090082 0.247135 0
+R 6 mx_ts_ack 142.251.150.4 204 0.090633 0.246292 0
+R 6 mx_nots_ack 142.251.150.4 204 0.098548 0.252723 0
+R 6 f_nots 142.251.150.4 204 0.089294 0.242230 0
+R 6 v6 142.251.151.4 204 0.094517 0.254866 0
+R 6 mx_ts_ack 142.251.151.4 204 0.094432 0.354589 0
+R 6 mx_nots_ack 142.251.151.4 204 0.092189 0.247054 0
+R 6 f_nots 142.251.151.4 204 0.088350 0.240713 0
+R 6 v6 172.217.112.4 204 0.109011 0.249874 0
+R 6 mx_ts_ack 172.217.112.4 204 0.102107 0.241720 0
+R 6 mx_nots_ack 172.217.112.4 204 0.102402 0.224649 0
+R 6 f_nots 172.217.112.4 204 0.104686 0.243113 0
+R 6 v6 172.217.116.4 204 0.104309 0.238085 0
+R 6 mx_ts_ack 172.217.116.4 204 0.097202 0.224533 0
+R 6 mx_nots_ack 172.217.116.4 204 0.099788 0.240216 0
+R 6 f_nots 172.217.116.4 204 0.107749 0.237583 0
+Q v6 277
+Q mx_ts_ack 276
+Q mx_nots_ack 277
+Q f_nots 276
+готово 21:02:18
