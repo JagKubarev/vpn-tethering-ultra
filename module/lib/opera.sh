@@ -147,22 +147,22 @@ opera_exempt_down() {
 
 # Последний рабочий сервер региона, если он сейчас отвечает по TLS (407 — прокси без
 # пароля, то есть адрес открыт). Закрытый ТСПУ не соединяется вовсе — тогда пусто
-opera_saved_ep() {   # регион
+opera_saved_ep() {   # регион [тайм-аут, с; 4]
     local ep code
     ep=$(sed -n "s/^$1 //p" "$OPERA_EP_FILE" 2>/dev/null | head -n 1)
     case "$ep" in *[0-9].[0-9]*:[0-9]*) ;; *) return 1 ;; esac
     [ -n "$CURL_BIN" ] || return 1
     if [ "$OPERA_SU_G" = "1" ]; then
-        code=$($SUG_CMD "$OPERA_GID" -c "$CURL_BIN -sk -o /dev/null -m 4 -w %{http_code} https://$ep/" 2>/dev/null)
+        code=$($SUG_CMD "$OPERA_GID" -c "$CURL_BIN -sk -o /dev/null -m ${2:-4} -w %{http_code} https://$ep/" 2>/dev/null)
     else
-        code=$($CURL_BIN -sk -o /dev/null -m 4 -w %{http_code} "https://$ep/" 2>/dev/null)
+        code=$($CURL_BIN -sk -o /dev/null -m "${2:-4}" -w %{http_code} "https://$ep/" 2>/dev/null)
     fi
     [ -n "$code" ] && [ "$code" != "000" ] || return 1
     echo "$ep"
 }
 
 opera_start() {
-    local args cc="$OPERA_COUNTRY" ovr="" how=""
+    local args cc="$OPERA_COUNTRY" ovr="" how="" r
     _opera_kill $(opera_proxy_pids)
     if [ -z "$OPERA_SU_G" ]; then
         OPERA_SU_G=0
@@ -175,9 +175,17 @@ opera_start() {
     # (08.11 вечером с YOTA и с домашнего Wi-Fi закрыты 77.111.244.209/.210/.37, 247.25/.79/.80,
     # открыт 247.34; при смене сети API выдал 247.34 — и Opera заработала и на YOTA).
     # 1-я и 2-я попытки — как обычно, 3-я — последний рабочий сервер региона (если отвечает),
-    # 4-я и 5-я — запасные регионы (Азия и Америка 08.11 были открыты), дальше по кругу
+    # 4-я и 5-я — запасные регионы (Азия и Америка 08.11 были открыты), дальше по кругу.
+    # 3-я: свой регион мёртв — последний рабочий сервер другого региона. 21.12 YOTA: Америка (77.111.246.x)
+    # и Азия не открывали TCP, 68 неудач за 3 ч, а сохранённый европейский 247.26 был жив. Чужим — 2 с (247.26 с TLS
+    # ответил за 0,42 с): проверка стоит в цикле демона, все мёртвые — ~8 с, а не 12 (ревью 22.12)
     case $((OPERA_FAILS % 5)) in
-        2) ovr=$(opera_saved_ep "$OPERA_COUNTRY") && how=" (последний рабочий сервер ${ovr%:*})" ;;
+        2)
+            ovr=$(opera_saved_ep "$OPERA_COUNTRY") || for r in EU AS AM; do
+                [ "$r" = "$OPERA_COUNTRY" ] && continue
+                ovr=$(opera_saved_ep "$r" 2) && { cc="$r"; break; }
+            done
+            [ -n "$ovr" ] && how=" (последний рабочий сервер ${ovr%:*}$([ "$cc" != "$OPERA_COUNTRY" ] && echo ", регион $cc"))" ;;
         3|4)
             case "$OPERA_COUNTRY" in AS) set -- EU AM ;; AM) set -- EU AS ;; *) set -- AS AM ;; esac
             [ $((OPERA_FAILS % 5)) = 3 ] && cc="$1" || cc="$2"
