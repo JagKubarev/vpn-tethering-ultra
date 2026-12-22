@@ -350,7 +350,7 @@ reload_config() {
         # WARP кнопка «После WARP» переподключала весь туннель). Цепочкой стал конфиг, на котором сейчас поднят
         # WARP, — его WARP-ом больше не берут: WARP заново, на Cloudflare
         warp_chain_down "настройки"
-        WARP_CH_STATE=off; WARP_CH_NOTE=""; WARP_CH_WAIT=$WARP_CH_RETRY; WARP_CH_RETRY_TS=0
+        WARP_CH_STATE=off; WARP_CH_NOTE=""; WARP_CH_WAIT=$WARP_CH_RETRY; WARP_CH_QUICK=0; WARP_CH_RETRY_TS=0
         if [ -n "$WARP_CHAIN" ] && [ "$WARP_CUR" = "$WARP_CHAIN" ]; then
             warp_down "конфиг стал своим сервером после WARP"; WARP_BAD=""; WARP_RETRY_TS=0; warp_set_state off ""
         fi

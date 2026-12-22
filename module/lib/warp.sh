@@ -2294,6 +2294,11 @@ WARP_CH_MTU=1200           # MTU warp0 1280 минус заголовки WireGu
 WARP_CH_MSS=1160
 WARP_CH_RETRY=120          # не поднялась / замолчала — повтор через 2 мин, дальше пауза растёт вдвое (до 30 мин):
 WARP_CH_WAIT=120           # подъём синхронный, у мёртвого сервера ~10–15 с, и цикл демона их стоит (ревью 25.11)
+# Первая неудача после подъёма — повтор через 20 с, а не 2 мин: 22.12 после перезагрузки 13T первая попытка
+# («рукопожатие есть, трафика нет», через 25 с после WARP) не прошла, следующие — за 8–14 с, а при WARP_STRICT=2
+# всё, что идёт в WARP, эти 2 мин стоит под запретом. Дальше — как было: 2, 4, 8 … 30 мин
+WARP_CH_FIRST=20
+WARP_CH_QUICK=0            # 1 — быстрый повтор уже был (сброс там же, где WARP_CH_WAIT)
 WARP_CH_STATE=off          # off | up | fail
 WARP_CH_PID=""
 WARP_CH_NAME=""            # конфиг поднятой цепочки
@@ -2433,9 +2438,16 @@ warp_chain_down() {   # [причина] — пусто: молча
 }
 
 warp_chain_fail() {   # заметка — в журнал один раз, пока она та же
-    [ "$WARP_CH_NOTE" = "$1" ] || log "WARP: свой сервер после WARP ($WARP_CHAIN) — $1; что идёт в WARP, идёт через WARP, повтор через $((WARP_CH_WAIT / 60)) мин"
-    WARP_CH_STATE=fail; WARP_CH_NOTE="$1"; WARP_CH_RETRY_TS=$(( $(date +%s) + WARP_CH_WAIT ))
-    WARP_CH_WAIT=$((WARP_CH_WAIT * 2)); [ "$WARP_CH_WAIT" -gt 1800 ] && WARP_CH_WAIT=1800
+    local w=$WARP_CH_WAIT wt
+    [ "$WARP_CH_QUICK" = 1 ] || w=$WARP_CH_FIRST
+    if [ "$w" -lt 60 ]; then wt="$w с"; else wt="$((w / 60)) мин"; fi
+    # при WARP_STRICT=2 без своего сервера WARP закрыт (правило WARP_BLK_PREF_CH), кроме «мимо своего сервера»
+    [ "$WARP_CH_NOTE" = "$1" ] || log "WARP: свой сервер после WARP ($WARP_CHAIN) — $1; $([ "$WARP_STRICT" = 2 ] && echo 'что идёт в WARP, не пускаю (WARP_STRICT=2)' || echo 'что идёт в WARP, идёт через WARP'), повтор через $wt"
+    WARP_CH_STATE=fail; WARP_CH_NOTE="$1"; WARP_CH_RETRY_TS=$(( $(date +%s) + w ))
+    if [ "$WARP_CH_QUICK" = 1 ]; then
+        WARP_CH_WAIT=$((WARP_CH_WAIT * 2)); [ "$WARP_CH_WAIT" -gt 1800 ] && WARP_CH_WAIT=1800
+    fi
+    WARP_CH_QUICK=1
     phone_status_refresh
 }
 
@@ -2568,7 +2580,7 @@ warp_chain_up() {
     WARP_CH_BULK_TS=$(date +%s)
     warp_chain_skip_set
     $ip rule add fwmark $WARP_MARK/$WARP_MARK lookup $WARP_CH_TABLE pref $WARP_CH_MARK_PREF 2>/dev/null
-    WARP_CH_STATE=up; WARP_CH_FAILS=0; WARP_CH_CHECK_TS=$(date +%s); WARP_CH_NOTE=""; WARP_CH_WAIT=$WARP_CH_RETRY; WARP_CH_NAME="$WARP_CHAIN"
+    WARP_CH_STATE=up; WARP_CH_FAILS=0; WARP_CH_CHECK_TS=$(date +%s); WARP_CH_NOTE=""; WARP_CH_WAIT=$WARP_CH_RETRY; WARP_CH_QUICK=0; WARP_CH_NAME="$WARP_CHAIN"
     log "WARP: после WARP — свой сервер $WARP_CHAIN ($host): выход ${WARP_CH_IP:-?}${WARP_CH_LOC:+, $WARP_CH_LOC}; напрямую к серверу ничего не идёт${WARP_CHAIN_SKIP:+; мимо него — $WARP_CHAIN_SKIP}"
     # что уже шло через WARP — переподключится через цепочку (кроме приложений мимо неё)
     WARP_KILL_KEEP="$WARP_CH_SKIP_UIDS"; warp_kill_sockets "свой сервер поднят"; WARP_KILL_KEEP=""
