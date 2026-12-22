@@ -33,7 +33,8 @@ ps -A -o ARGS | grep -q '[z]apret/scan.sh' && { echo "идёт подбор/ст
 iptables -w 2 -t nat -I OUTPUT 1 -m owner --uid-owner 0 --gid-owner $GR -p tcp -j RETURN || exit 1
 iptables -w 2 -t mangle -I VPN_ZAPRET 1 -m owner --gid-owner $GR -j RETURN || exit 1
 
-[ -n "$RACKS" ] && { iptables -w 2 -t mangle -I OUTPUT 1 $CMK || exit 1; for x in $RACKS; do echo "$x $x"; done > $D/ips; }
+[ -n "$RACKS$BODY" ] && { iptables -w 2 -t mangle -I OUTPUT 1 $CMK || exit 1; }
+[ -n "$RACKS" ] && { for x in $RACKS; do echo "$x $x"; done > $D/ips; }
 FULL=$( ( ZAPRET2_DIR="$M/zapret2"; . $M/lib/zapret.sh; zapret2_scan_args vt_soft_crck_v6 QQQ ) )
 HEAD=${FULL%%--filter-tcp*}
 T="--filter-tcp=443 --filter-l7=tls --payload=tls_client_hello"
@@ -88,7 +89,13 @@ NV=$i; sleep 1.5
 for p in $NPS; do kill -0 $p 2>/dev/null || { echo "nfqws2 не встал:"; tail -n 2 $D/nq.*; exit 1; }; done
 [ -n "$PCAP" ] && { tcpdump -i $W -n -s 160 -U -w $D/$PCAP "tcp port 443" 2>/dev/null & NPS="$NPS $!"; }
 
+# BODY="имя/путь …" (вместе с SITES из тех же имён) — страница целиком: rc 0 = докачана; поля: код, TCP, TLS, первый байт, всего, байт
 one() {   # gid имя адрес кривые
+    if [ -n "$BODY" ]; then
+        u=$2/; for x in $BODY; do case "$x" in "$2"/*) u=$x ;; esac; done
+        $VG $1 -c "curl -s --compressed -o /dev/null -m $TO ${4:+--curves $4} --interface $W --capath $CA --resolve $2:443:$3 -w '%{http_code} %{time_connect} %{time_appconnect} %{time_starttransfer} %{time_total} %{size_download}' https://$u; echo \" \$?\"" 2>/dev/null | tr -d '\n'
+        return
+    fi
     $VG $1 -c "curl -s -o /dev/null -m $TO ${4:+--curves $4} --interface $W --capath $CA --resolve ${H:-$2}:443:$3 -w '%{http_code} %{time_connect} %{time_appconnect}' https://${H:-$2}$UP; echo \" \$?\"" 2>/dev/null | tr -d '\n'
 }
 site() {  # круг кривые имя адрес — все варианты разом
