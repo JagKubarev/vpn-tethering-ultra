@@ -43,6 +43,8 @@ end
 function vt_wssize_ramp(ctx, desync)
 	local tcp = desync.dis.tcp
 	if not tcp or not desync.outgoing then return end
+	-- соединение гонки (YT_RACE, метка YT_RACE_MARK на пакете) — с полным окном
+	if bitand(desync.fwmark or 0, 0x01000000) ~= 0 then return end
 	local st = desync.track and desync.track.lua_state
 	if not st then return end
 	local r = st.vt_ramp

@@ -1,0 +1,33 @@
+IP 173.194.151.69 173.194.151.69
+V ramp  --filter-tcp=443 --out-range=a --payload=all --lua-desync=vt_wssize_ramp:wsize=1:scale=1 --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_seq=-10000:fool=fool_nots --lua-desync=fake:blob=0x00000000:tcp_seq=-10000:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=443 --payload=empty --lua-desync=synack:repeats=2
+V raceq_2_240_6  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_seq=-10000:fool=fool_nots --lua-desync=fake:blob=0x00000000:tcp_seq=-10000:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=443 --payload=empty --lua-desync=synack:repeats=2
+V race_2_240_6  --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:fool=fool_nots --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:fool=fool_nots --lua-desync=multisplit:pos=midsld --new --filter-tcp=443 --payload=empty --lua-desync=synack:repeats=2
+R 1 ramp 173.194.151.69 206 0.090287 0.580426 871433 4194304 4.813108 0
+R 1 raceq_2_240_6 173.194.151.69 206 0.000742 0.220571 784114 4194304 5.349099 0
+R 1 race_2_240_6 173.194.151.69 206 0.000816 0.211651 1989696 4194304 2.108012 0
+R 2 ramp 173.194.151.69 206 0.110505 0.602751 663461 3981296 6.000792 28
+R 2 raceq_2_240_6 173.194.151.69 206 0.000773 0.202153 174738 1048576 6.000834 28
+R 2 race_2_240_6 173.194.151.69 206 0.000893 0.717189 10917 65536 6.002589 28
+R 3 ramp 173.194.151.69 206 0.078802 0.544124 924247 4194304 4.538075 0
+R 3 raceq_2_240_6 173.194.151.69 206 0.000990 0.202428 1016870 4194304 4.124717 0
+R 3 race_2_240_6 173.194.151.69 206 0.001560 0.196327 592344 3555312 6.002100 28
+R 4 ramp 173.194.151.69 206 0.086110 0.548241 769803 4194304 5.448541 0
+R 4 raceq_2_240_6 173.194.151.69 206 0.000999 0.189483 856151 4194304 4.899022 0
+R 4 race_2_240_6 173.194.151.69 206 0.001199 0.206048 0 0 6.000994 28
+R 5 ramp 173.194.151.69 206 0.076103 0.556897 804859 4194304 5.211228 0
+R 5 raceq_2_240_6 173.194.151.69 206 0.001333 0.948675 901875 4194304 4.650647 0
+R 5 race_2_240_6 173.194.151.69 206 0.000861 0.225788 0 0 6.001577 28
+Q ramp 7524
+Q raceq_2_240_6 218
+Q race_2_240_6 195
+готово 21:43:50
+L raceq_2_240_6 173.194.151.69 открыто 2 ответило 1 за 212 мс
+L raceq_2_240_6 173.194.151.69 открыто 2 ответило 1 за 190 мс
+L raceq_2_240_6 173.194.151.69 открыто 2 ответило 1 за 195 мс
+L raceq_2_240_6 173.194.151.69 открыто 2 ответило 1 за 177 мс
+L raceq_2_240_6 173.194.151.69 открыто 5 ответило 5 за 928 мс
+L race_2_240_6 173.194.151.69 открыто 2 ответило 1 за 200 мс
+L race_2_240_6 173.194.151.69 открыто 4 ответило 4 за 705 мс
+L race_2_240_6 173.194.151.69 открыто 2 ответило 2 за 185 мс
+L race_2_240_6 173.194.151.69 открыто 2 ответило 2 за 191 мс
+L race_2_240_6 173.194.151.69 открыто 2 ответило 2 за 206 мс

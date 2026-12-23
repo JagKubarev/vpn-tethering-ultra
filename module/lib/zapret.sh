@@ -848,19 +848,19 @@ zapret2_base_merge() {   # основа добавка
 # (measurements/2026-12-17-rack-stages) подделки с www.google.com на стойках — 0/42 у alt3, alt8, exp2, simple_fake_alt
 # (с ядром 15–22/42); ≥4 нулевых подделок до ClientHello — кэш мёртв при любом имени (окно распознавания ТСПУ).
 Z2_GV_CORE="--payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2 --lua-desync=multisplit:pos=midsld"
-# Кэшам оператора (googlevideo.com на адресе вне сетей Google, google-ipv4.txt; YOTA 188.170.166.x) — подделки со сдвигом
+# Всем видеосерверам (googlevideo.com: кэши оператора, YOTA 188.170.166.x, и стойки Google) — подделки со сдвигом
 # seq вместо плохого ack: с плохим ack кэш обрывал видео на 2-й секунде, если ClientHello шёл сразу за рукопожатием (лечила
 # пауза YT_CH_DELAY, +0,3 с к TLS). 20.12 YOTA, кэш 188.170.166.77 (measurements/2026-12-18-freeze2s): обрывы 0/180 против
-# 26/180, TLS 0,08 с против 0,37 с с паузой. Стойкам Google — нет: 21.12 без малого окна ответ 25/72 против 50/72 у плохого
-# ack (с окном оба 36/36). Профилем впереди видеопрофиля стратегии — только если тот с теми же прежними подделками (ядро,
-# vt_soft_crck*, hardcorp74): чужие приёмы кэшам не подменяем, у них остаётся пауза (yt_chd_need). Исключение — и
-# google-ipv6.txt: IPv6 тоже идёт в очередь, без него все стойки Google по v6 были бы «кэшами» (ревью 21.12)
+# 26/180, TLS 0,08 с против 0,37 с с паузой. До 22.12 — только кэшам (21.12 стойки без малого окна отвечали 25/72 против 50/72
+# у плохого ack). 22.12 (measurements/2026-12-22-rack-coin): это не повторилось — 95/195 против 103/195, а обрыв на 2-й
+# секунде есть и у стойки: плохой ack 12/40, сдвиг seq 0/37. Профилем впереди видеопрофиля стратегии — только если тот с теми же прежними подделками (ядро,
+# vt_soft_crck*, hardcorp74): чужие приёмы не подменяем, у них остаётся пауза (yt_chd_need)
 Z2_GV_OLDFAKE="fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2"
 Z2_GV_SEQFAKE="fake:blob=0x00000000:tcp_seq=-10000:repeats=2"
 zapret2_gv_cache() {   # свои_профили
     local p="${1#*googlevideo}"
     [ "$p" = "$1" ] || { p=${p%% --new *}; case "$p" in *"$Z2_GV_OLDFAKE"*) ;; *) return 0 ;; esac; }
-    echo "--filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com --ipset-exclude=${ZAPRET2_DIR%/*}/zapret/google-ipv4.txt --ipset-exclude=${ZAPRET2_DIR%/*}/zapret/google-ipv6.txt --payload=tls_client_hello --lua-desync=$Z2_GV_SEQFAKE --lua-desync=multisplit:pos=midsld"
+    echo "--filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com --payload=tls_client_hello --lua-desync=$Z2_GV_SEQFAKE --lua-desync=multisplit:pos=midsld"
 }
 # Приёмы стратегии для видео — к профилю малого окна (YT_WSSIZE_RAMP): её профиль googlevideo из своих
 # (у vt_soft_crck), иначе Z2_GV_CORE; без фильтров выбора (порт, протокол, списки): профиль выбирается по

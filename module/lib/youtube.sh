@@ -216,6 +216,7 @@ yt_bg_alive() {
 }
 
 yt_dead_off() {
+    yt_race_off
     yt_dead_hooks_off
     $iptables -F "$CHAIN_YT_RST" 2>/dev/null; $iptables -X "$CHAIN_YT_RST" 2>/dev/null
     $iptables -F "$CHAIN_YT_FRONT" 2>/dev/null; $iptables -X "$CHAIN_YT_FRONT" 2>/dev/null
@@ -230,6 +231,7 @@ yt_dead_off() {
         /data/local/tmp/vpn_tether_ytrecheck.* /data/local/tmp/vpn_tether_ytsprobe.*
     YT_DEAD_STATE=""; YT_STUCK=""; YT_IDLE_LIST=""
     YT_DEAD_MODE=""; YT_RETRY_CNT=""; YT_RETRY_KILLS=0; YT_RETRY_RJ=""; YT_RETRY_RSTS=0; YT_RAMP_DEAD=""; YT_RAMP_BAD=""
+    YT_RAMPQ_SEEN=""; YT_RAMPQ_OPEN=""
 }
 
 # Что именно у Google молчит (19.12 YOTA, новый адрес): в волну режут TLS по TCP по адресу — с любым именем, — а QUIC и HTTP
@@ -466,6 +468,7 @@ yt_front_netchg() {
     fi
     YT_FRONT_LIST=""; YT_FRONT_DEAD=""; YT_FRONT_HOLD=0; YT_FRONT_HOLD_KEY=""; YT_FRONT_WAVE_HM=""; YT_QWAVE_UNTIL=0
     YT_FRONT_KEY=""; yt_front_sync "$now"
+    yt_rampq_reset
 }
 
 # --- YT_CH_DELAY: первая отправка ClientHello с googlevideo.com — DROP (см. service.sh) -------------
@@ -580,6 +583,11 @@ yt_ramp_chain() {
     $iptables -N "$CHAIN_YT_RAMPQ" 2>/dev/null
     $iptables -F "$CHAIN_YT_RAMPQ" 2>/dev/null
     yt_ramp_on || return 0
+    # соединения гонки (YT_RACE) — мимо малого окна: дальше обычными правилами очереди. Профиль nfqws2 у них тот же
+    # (выбирается по адресу), поэтому метка и на пакете: по ней vt_wssize_ramp их не трогает
+    $iptables -t mangle -A "$CHAIN_YT_RAMP" -m connmark --mark "$YT_RACE_MARK/$YT_RACE_MARK" -j MARK --set-xmark "$YT_RACE_MARK/$YT_RACE_MARK" 2>/dev/null
+    $iptables -t mangle -A "$CHAIN_YT_RAMP" -m connmark --mark "$YT_RACE_MARK/$YT_RACE_MARK" -j RETURN 2>/dev/null
+    YT_RACE_SIG=""      # список стоек поменялся — перенаправление гонки собрать заново
     if [ "${YT_RAMP_QUIC:-0}" = 1 ]; then
         $iptables -A "$CHAIN_YT_RAMPQ" -o tun+ -j RETURN 2>/dev/null
         $iptables -A "$CHAIN_YT_RAMPQ" -o warp+ -j RETURN 2>/dev/null
@@ -589,6 +597,77 @@ yt_ramp_chain() {
         $iptables -t mangle -A "$CHAIN_YT_RAMP" -d "$n" -j NFQUEUE --queue-num "$ZAPRET_QNUM" --queue-bypass 2>/dev/null
         [ "${YT_RAMP_QUIC:-0}" = 1 ] && $iptables -A "$CHAIN_YT_RAMPQ" -d "$n" -p udp -j REJECT --reject-with icmp-port-unreachable 2>/dev/null
     done
+    # временно открытые (yt_rampq_hit) — выше отказов
+    [ "${YT_RAMP_QUIC:-0}" = 1 ] && [ "$YT_RAMPQ_KEY" = "${NET_KEY:--}" ] && \
+        for n in $(printf '%s\n' "$YT_RAMPQ_OPEN" | awk 'NF == 2 { print $1 }'); do
+            $iptables -I "$CHAIN_YT_RAMPQ" 1 -d "$n" -p udp -j RETURN 2>/dev/null
+        done
+    return 0
+}
+# --- YT_RAMPQ_HITS: стойка малого окна молчит по TCP и на запросы видео — на время пустить к ней QUIC (см. service.sh) ---
+# пробьёт ли подделка QUIC ТСПУ: у профиля QUIC стратегии (первый, по ipset.list) нет подделок с TTL ниже 9. Стенд 23.12: TTL 7–8 —
+# 0 из 26, от 9 и без ограничения — 45 из 45. Нет профиля QUIC или подделка приложениям выключена — тоже нет
+yt_rampq_fake_ok() {
+    [ "$QUIC_BLOCK_YT" = 1 ] && [ "$QUIC_YT_FAKE" = 1 ] || return 1
+    printf '%s\n' "$ZAPRET_ARGS_RUN" | awk '{
+        n = split($0, s, / --new /)
+        for (i = 1; i <= n && !d; i++) {
+            if (s[i] !~ /filter-l7=quic/ || s[i] !~ /\/ipset\.list/) continue
+            d = 1; m = split(s[i], t, " ")
+            for (j = 1; j <= m; j++) {
+                if (t[j] !~ /^--lua-desync=fake:/) continue
+                f = 1; k = split(t[j], a, ":")
+                for (x = 1; x <= k; x++) {
+                    if (a[x] ~ /^ip_ttl=/ && substr(a[x], 8) + 0 < 9) bad = 1
+                    if (a[x] ~ /^ip_autottl=/) { v = a[x]; sub(/^[^,]*,/, "", v); if (v + 0 < 9) bad = 1 }
+                }
+            }
+        }
+    } END { exit !(f && !bad) }'
+}
+# сменился адрес (yt_front_netchg): молчание стоек было вердиктом прошлого адреса — штраф ТСПУ на нём и остался
+yt_rampq_reset() {
+    local n c=0
+    for n in $(printf '%s\n' "$YT_RAMPQ_OPEN" | awk 'NF == 2 { print $1 }'); do
+        $iptables -D "$CHAIN_YT_RAMPQ" -d "$n" -p udp -j RETURN 2>/dev/null
+        c=$((c + 1))
+    done
+    [ "$c" -gt 0 ] && log "YouTube: сменилась сеть или адрес — QUIC к стойкам малого окна снова закрыт (было открыто: $c)"
+    YT_RAMPQ_SEEN=""; YT_RAMPQ_OPEN=""; YT_RACE_MISS_TS=$(date +%s)
+}
+yt_rampq_hit() {   # адрес now
+    local net n
+    [ "${YT_RAMP_QUIC:-0}" = 1 ] && [ "${YT_RAMPQ_HITS:-0}" -gt 0 ] && yt_ramp_on || return 0
+    yt_rampq_sync "$2"
+    net=$(echo "$1" | awk -F. '{ printf "%d.%d.%d.%d/28", $1, $2, $3, $4 - $4 % 16 }')
+    grep -qx "$net" "$YT_RAMP_RUN" 2>/dev/null || return 0      # не в списке — QUIC и так не закрыт
+    printf '%s\n' "$YT_RAMPQ_OPEN" | awk -v n="$net" '$1 == n { f = 1 } END { exit !f }' && return 0
+    YT_RAMPQ_SEEN=$(printf '%s\n' "$YT_RAMPQ_SEEN" | awk -v now="$2" -v w="$YT_RAMPQ_WIN" 'NF == 2 && now - $2 <= w'; echo "$net $2")
+    n=$(printf '%s\n' "$YT_RAMPQ_SEEN" | awk -v n="$net" '$1 == n { c++ } END { print c + 0 }')
+    [ "$n" -ge "$YT_RAMPQ_HITS" ] || return 0
+    yt_rampq_fake_ok || return 0
+    $iptables -I "$CHAIN_YT_RAMPQ" 1 -d "$net" -p udp -j RETURN 2>/dev/null || return 0
+    YT_RAMPQ_SEEN=$(printf '%s\n' "$YT_RAMPQ_SEEN" | awk -v n="$net" 'NF == 2 && $1 != n')
+    YT_RAMPQ_OPEN="$YT_RAMPQ_OPEN
+$net $(($2 + YT_RAMPQ_HOLD))"
+    log "YouTube: $1 — стойка $net не ответила на $n запроса по TCP за $((YT_RAMPQ_WIN / 60)) мин — пускаю к ней QUIC на $((YT_RAMPQ_HOLD / 3600)) ч"
+}
+# срок вышел — снова отказ; другая сеть — забыть всё (правила при этом собирает yt_ramp_chain, но список стоек мог совпасть);
+# сменились стратегия или режим QUIC, и подделка больше не пробивает, — тоже
+yt_rampq_sync() {   # now
+    local n k="${NET_KEY:--}" x=""
+    [ "$YT_RAMPQ_KEY" = "$k" ] || { YT_RAMPQ_SEEN=""; x=1; }
+    if [ "$YT_RAMPQ_ARGS" != "$QUIC_BLOCK_YT$QUIC_YT_FAKE$ZAPRET_ARGS_RUN" ]; then
+        YT_RAMPQ_ARGS="$QUIC_BLOCK_YT$QUIC_YT_FAKE$ZAPRET_ARGS_RUN"
+        yt_rampq_fake_ok || x=1
+    fi
+    if [ -n "$YT_RAMPQ_OPEN" ]; then
+        for n in $(printf '%s\n' "$YT_RAMPQ_OPEN" | awk -v now="$1" -v x="$x" 'NF == 2 && (x == 1 || $2 <= now) { print $1 }'); do
+            $iptables -D "$CHAIN_YT_RAMPQ" -d "$n" -p udp -j RETURN 2>/dev/null
+            YT_RAMPQ_OPEN=$(printf '%s\n' "$YT_RAMPQ_OPEN" | awk -v n="$n" 'NF == 2 && $1 != n')
+        done
+    fi
+    YT_RAMPQ_KEY="$k"
 }
 # список текущей сети (YT_RAMP_RUN) из YT_RAMP_FILE — записи моложе YT_RAMP_HOURS; из файла удаляю старше
 # недели (или срока, если он длиннее): укоротили срок на пробу и вернули — стойки не узнавать заново; поменялся — цепочка
@@ -673,6 +752,135 @@ $((now + 300)) $src $sp $dip"
     [ $((c + t)) -gt 0 ] && log "YouTube: nfqws2 перезапущен — порвано соединений к стойкам малого окна: телефона $c, раздачи $t (RST на следующий пакет клиента; их окно он больше не пересчитывает)"
     return 0
 }
+# --- YT_RACE: гонка соединений вместо малого окна — телефону (см. service.sh) ---------------
+# nat OUTPUT -> CHAIN_YT_RACE: TCP 443 приложений к стойкам малого окна -> vtrace на 127.0.0.1. Хук — в конце OUTPUT, после
+# AdGuard: что он берёт себе, фильтрует он, а к нам приходит уже его соединение. Не root (проверки модуля меряют сами
+# стойки), не «мимо обхода» и VPN-клиенты, не WARP и Opera (по их меткам), наружу — только через WAN
+yt_race_rules_off() {
+    local _n l
+    # хук — по строке правила: интерфейс в нём мог быть и от прошлого запуска
+    $iptables -t nat -S OUTPUT 2>/dev/null | sed -n "s/^-A \(OUTPUT .*-j $CHAIN_YT_RACE\)\$/\1/p" | while read -r l; do
+        # shellcheck disable=SC2086
+        $iptables -t nat -D $l 2>/dev/null
+    done
+    $iptables -t nat -F "$CHAIN_YT_RACE" 2>/dev/null; $iptables -t nat -X "$CHAIN_YT_RACE" 2>/dev/null
+    _n=0; while [ $_n -lt 8 ] && $iptables -t nat -D OUTPUT -m owner --gid-owner "$YT_RACE_GID" -j RETURN 2>/dev/null; do _n=$((_n + 1)); done
+    _n=0; while [ $_n -lt 8 ] && $iptables -t mangle -D OUTPUT $YT_RACE_CM 2>/dev/null; do _n=$((_n + 1)); done
+    _n=0; while [ $_n -lt 8 ] && $iptables -t mangle -D OUTPUT $YT_RACE_CM_G 2>/dev/null; do _n=$((_n + 1)); done
+}
+yt_race_off() {
+    # первый вызов — при запуске демона: хвост прошлого
+    [ "$YT_RACE_STATE" = off ] && return 0
+    yt_race_rules_off
+    # shellcheck disable=SC2046
+    _opera_kill $(_opera_pids "$VTRACE_BIN" "")
+    [ "$YT_RACE_STATE" = on ] && log "YouTube: гонка соединений выключена — стойкам снова малое окно"
+    YT_RACE_STATE=off; YT_RACE_SIG=""; YT_RACE_IF=""
+}
+# на месте ли хук и исключение: RETURN группе vtrace — выше AdGuard (он перехватывает и root: 22.12 все соединения vtrace
+# ушли к нему, 0 ответов из 16), хук — ниже
+yt_race_nat_ok() {   # интерфейс
+    $iptables -t nat -S OUTPUT 2>/dev/null | awk -v g="--gid-owner $YT_RACE_GID -j RETURN" -v h="-j $CHAIN_YT_RACE" -v o="-o $1 " '
+        / -j ADGUARD_OUTPUT$/ { if (!e) bad = 1 }
+        index($0, g) { e = 1 }
+        index($0, h) && index($0, o) { if (e) k = 1 }
+        END { exit !(k && !bad) }'
+}
+yt_race_rules_on() {   # интерфейс
+    local n u wo
+    wo=$(printf '0x%x' $((${WARP_MARK:-0x20000000} | OPERA_MARK)))
+    yt_race_rules_off
+    $iptables -t nat -N "$CHAIN_YT_RACE" 2>/dev/null
+    $iptables -t nat -A "$CHAIN_YT_RACE" -m mark ! --mark "0x0/$wo" -j RETURN 2>/dev/null || return 1
+    $iptables -t nat -A "$CHAIN_YT_RACE" -m connmark ! --mark "0x0/$wo" -j RETURN 2>/dev/null || return 1
+    for u in $ZAPRET_EXCL_RUN; do
+        $iptables -t nat -A "$CHAIN_YT_RACE" -m owner --uid-owner "$u" -j RETURN 2>/dev/null || return 1
+    done
+    for n in $(grep -v '^0\.0\.0\.0/32$' "$YT_RAMP_RUN" 2>/dev/null); do
+        case "$n" in *[!0-9./]*|'') continue ;; esac
+        $iptables -t nat -A "$CHAIN_YT_RACE" -d "$n" -p tcp -j REDIRECT --to-ports "$YT_RACE_PORT" 2>/dev/null || return 1
+    done
+    # метки: гонка (мимо малого окна) и видео (YT_CTMARK, у загрузок Play — свой бит): общие правила пометки root не берут
+    $iptables -t mangle -A OUTPUT $YT_RACE_CM 2>/dev/null || return 1
+    $iptables -t mangle -A OUTPUT $YT_RACE_CM_G 2>/dev/null
+    # исключение — сразу перед AdGuard, а не первым: первые строки держат за собой dnsproxy и opera-proxy (opera_exempt)
+    n=$($iptables -t nat -S OUTPUT 2>/dev/null | grep '^-A ' | grep -n ' -j ADGUARD_OUTPUT$' | head -n 1 | cut -d: -f1)
+    if [ -n "$n" ]; then $iptables -t nat -I OUTPUT "$n" -m owner --gid-owner "$YT_RACE_GID" -j RETURN 2>/dev/null || return 1
+    else $iptables -t nat -A OUTPUT -m owner --gid-owner "$YT_RACE_GID" -j RETURN 2>/dev/null || return 1; fi
+    $iptables -t nat -A OUTPUT -o "$1" -p tcp --dport 443 -m owner ! --uid-owner 0 -j "$CHAIN_YT_RACE" 2>/dev/null
+}
+# Гонка, на которую стойка не ответила вовсе (все соединения, полные 3 с), — тоже запрос без ответа для QUIC (yt_rampq_hit): в
+# yt_dead_scan её соединения не считаются. Брошенные приложением раньше — мимо. Связь молчит целиком — не считаем
+yt_race_miss() {   # now
+    local a l t="$YT_RACE_MISS_TS"
+    YT_RACE_MISS_TS=$(($1 - 1))
+    l=$(tail -n 20 "$YT_RACE_LOG" 2>/dev/null | awk -v t="$t" -v now="$1" '$1 > t && $1 < now && $6 == 0 && $8 >= 2900 && $2 ~ /^[0-9.]+$/ { print $2 }')
+    [ -n "$l" ] || return 0
+    $TIMEOUT_CMD ping -c 1 -W 1 -I "$YT_RACE_IF" 77.88.8.8 >/dev/null 2>&1 || return 0
+    for a in $l; do yt_rampq_hit "$a" "$1"; done
+}
+# из цикла (~2 с), после yt_dead_scan. vtrace упал — перенаправление снимаю сразу: стойкам остаётся малое окно, его
+# правила всё время на месте; новая попытка через минуту
+yt_race_sync() {
+    local now ifc sig i
+    if [ "$YT_RACE" != 1 ] || [ -z "$VTRACE_BIN" ] || [ -z "$SUG_CMD" ] || [ "$ZAPRET_PHONE" != 1 ] || ! yt_ramp_on || \
+       ! zapret_cap own || [ "$ZAPRET_STATE" != on ] || [ "$YT_DEAD_STATE" != on ] || [ -z "$LAST_WAN_IFACE" ] || [ "$YT_RAMP_N" -le 0 ]; then
+        [ "$YT_RACE_STATE" = off ] || { yt_race_off; phone_status_refresh; }
+        return 0
+    fi
+    now=$(date +%s)
+    if [ "$YT_RACE_STATE" = on ] && ! _opera_listening "$YT_RACE_PORT"; then
+        yt_race_rules_off
+        YT_RACE_STATE=fail; YT_RACE_TS=$now; YT_RACE_SIG=""; YT_RACE_IF=""
+        log "WARNING: YouTube: vtrace (гонка соединений) остановился — стойкам снова малое окно, повтор через минуту"
+        phone_status_refresh
+        return 0
+    fi
+    [ "$YT_RACE_STATE" = on ] && yt_race_miss "$now"
+    # 6 гонок подряд без единого ответа, и не меньше чем к 3 адресам, — дело не в случае: перехватили сами соединения,
+    # нет связи. Малое окно вместо гонки на 10 мин. Адреса — потому что есть и мёртвые стойки (22.12: 5 из 16 молчали
+    # и гонке, и малому окну), а плеер стучится в одну по кругу. Считаем только гонки после включения
+    if [ "$YT_RACE_STATE" = on ] && tail -n 6 "$YT_RACE_LOG" 2>/dev/null | awk -v t="$YT_RACE_TS" '$1 > t && $6 == 0 { n++; if (!($2 in a)) { a[$2] = 1; d++ } } END { exit !(n == 6 && d >= 3) }'; then
+        yt_race_rules_off
+        YT_RACE_STATE=fail; YT_RACE_TS=$((now + 540)); YT_RACE_SIG=""; YT_RACE_IF=""
+        log "WARNING: YouTube: 6 гонок соединений подряд без ответа — стойкам малое окно, повтор через 10 мин"
+        phone_status_refresh
+        return 0
+    fi
+    [ "$YT_RACE_STATE" = fail ] && [ $((now - YT_RACE_TS)) -lt 60 ] && return 0
+    sig="$LAST_WAN_IFACE|$LAST_WAN_IP|$ZAPRET_EXCL_RUN"
+    YT_RACE_TICK=$((YT_RACE_TICK + 1))
+    # раз в ~30 с — на месте ли хук (netd и AdGuard пересобирают nat)
+    if [ "$YT_RACE_STATE" = on ] && [ "$sig" = "$YT_RACE_SIG" ]; then
+        [ $((YT_RACE_TICK % 15)) -eq 0 ] || return 0
+        yt_race_nat_ok "$YT_RACE_IF" && return 0
+    fi
+    # IPv4 в сети с CLAT — у v4-<WAN>
+    ifc="$LAST_WAN_IFACE"
+    $ip -4 addr show "$ifc" 2>/dev/null | grep -q "inet " || ifc="v4-$LAST_WAN_IFACE"
+    $ip -4 addr show "$ifc" 2>/dev/null | grep -q "inet " || return 0     # сеть ещё поднимается
+    if [ "$ifc" != "$YT_RACE_IF" ] || ! _opera_listening "$YT_RACE_PORT"; then
+        yt_race_rules_off
+        # shellcheck disable=SC2046
+        _opera_kill $(_opera_pids "$VTRACE_BIN" "")
+        # shellcheck disable=SC2086
+        setsid $SUG_CMD "$YT_RACE_GID" -c "exec $VTRACE_BIN $ifc $YT_RACE_PORT $YT_RACE_ARGS" </dev/null >>"$YT_RACE_LOG" 2>&1 &
+        i=0; while [ $i -lt 10 ] && ! _opera_listening "$YT_RACE_PORT"; do sleep 0.2; i=$((i + 1)); done
+    fi
+    if _opera_listening "$YT_RACE_PORT" && yt_race_rules_on "$ifc"; then
+        [ "$YT_RACE_STATE" = on ] || log "YouTube: гонка соединений включена (телефон, стоек $YT_RAMP_N, через $ifc) — вместо малого окна"
+        i="$YT_RACE_STATE"; [ "$i" = on ] || { YT_RACE_TS=$now; YT_RACE_MISS_TS=$now; }; YT_RACE_STATE=on; YT_RACE_SIG="$sig"; YT_RACE_IF="$ifc"
+        [ "$i" = on ] || phone_status_refresh
+    else
+        yt_race_rules_off
+        # shellcheck disable=SC2046
+        _opera_kill $(_opera_pids "$VTRACE_BIN" "")
+        [ "$YT_RACE_STATE" = fail ] || log "WARNING: YouTube: гонка соединений не запустилась (vtrace или правила) — стойкам малое окно, повторяю раз в минуту"
+        YT_RACE_STATE=fail; YT_RACE_TS=$now; YT_RACE_SIG=""; YT_RACE_IF=""
+        phone_status_refresh
+    fi
+}
+
 # Сервер напрямую принял ClientHello и молчит («dead», yt_retry_hits; только соединения с пометкой
 # googlevideo.com — без неё у раздачи в счёт шли бы любые сети Google, вплоть до DoH 8.8.8.8). Второй раз
 # за YT_RETRY_WIN у того же адреса — его стойку (/28: YOTA режет стойками, 29–30.10) в список сети на YT_RAMP_HOURS (2 суток),
@@ -776,6 +984,7 @@ yt_dead_scan() {
     if [ "$YT_RAMP_KEY" != "${NET_KEY:--}" ] || [ $((now - YT_RAMP_TS)) -ge 300 ]; then
         yt_ramp_on && yt_ramp_sync "$now"
     fi
+    [ -n "$YT_RAMPQ_OPEN" ] && yt_rampq_sync "$now"
     # Пороги от RTT канала. 08.11, «медленный Wi-Fi» (netem: RTT ~380 мс, потери 4%): около половины
     # «мёртвых» были живыми — ответ не успевал за 2–3 с после одной потери. RTT — медиана активных
     # HTTPS-сокетов телефона (ss, раз в 30 с; данные за последние 30 с; меньше 5 мс — AdGuard)
@@ -826,7 +1035,7 @@ yt_dead_scan() {
     out=$($CONNTRACK_BIN -L -p tcp --dport 443 2>/dev/null | awk -v now="$now" -v after="$da" -v sa="$sa" -v hs="$YT_HS_MAX" -v sf="$YT_SEEN_FILE" -v rf="$YT_SEEN_FILE.req" -v rq="$rqe" -v gr="$YT_GRANGES" -v wip="$wip" -v zp="$ZAPRET_PHONE" -v ik="$YT_IDLE_KILL" -v cte="$YT_CT_EST" -v rr="$rrf" -v pk="$pk" -v pm="$YT_POKE_MAX" -v pt="$YT_POKE_NT" -v ps="${YT_PLAY_STALL:-0}" -v ys="${YT_RAMP_STALL:-0}" -v rpk="${YT_RAMP_POKE:-0}" '
         FILENAME == gr { gs[++ng] = $1; ge[ng] = $2; next }
         FILENAME == sf { seen[$1] = $2; rep[$1] = $4; next }
-        FILENAME == rf { rbr[$1] = $2; rob0[$1] = $3; rop0[$1] = $4; rtq0[$1] = $5; rlg0[$1] = $6; ldt0[$1] = $7; lpr0[$1] = $8; lpk0[$1] = $9; lpd0[$1] = $10; next }
+        FILENAME == rf { rbr[$1] = $2; rob0[$1] = $3; rop0[$1] = $4; rtq0[$1] = $5; rlg0[$1] = $6; ldt0[$1] = $7; lpr0[$1] = $8; lpk0[$1] = $9; lpd0[$1] = $10; lpp0[$1] = $11; lpn0[$1] = $12; lbo0[$1] = $13; lpo0[$1] = $14; pts0[$1] = $15; next }
         FILENAME == rr { if (split($1, a, "[./]") == 5) { s = ((a[1] * 256 + a[2]) * 256 + a[3]) * 256 + a[4]; rps[++nrp] = s; rpe[nrp] = s + 2 ^ (32 - a[5]) - 1 }; next }
         / (ESTABLISHED|FIN_WAIT|CLOSE_WAIT|LAST_ACK|TIME_WAIT|CLOSE) / {
             est = ($0 ~ / ESTABLISHED /)
@@ -863,6 +1072,9 @@ yt_dead_scan() {
                 for (j = 1; j <= ng; j++) if (n >= gs[j] && n <= ge[j]) { g = 1; break }
                 if (!g) next
             }
+            # соединение гонки (YT_RACE_MARK): пока сервер молчит, им занимается vtrace — сам закроет через 3 с, и молчание
+            # тут обычное дело (отвечает примерно каждое второе). После первых данных — как все видеосоединения
+            rc = (int(mk / 16777216) % 2 == 1)
             k = src ":" sp ">" dst
             t0 = (k in seen) ? seen[k] : now
             d = (k in rep) ? rep[k] : 0
@@ -882,6 +1094,12 @@ yt_dead_scan() {
                 # (рукопожатие 4,5 КБ, запрос ~930 Б) молчал 18–35 с, Play висел на 98–99% до «Отмены». От сервера
                 # только рукопожатие (меньше 8 КБ; удачные мелкие куски — 9–12 КБ) — отсчёт с первого появления
                 if (rtq == 0 && est && int(mk / 33554432) % 2 == 1 && br < 8192) rtq = now
+                # То же у видео на телефоне: при возобновлённой TLS-сессии рукопожатие и запрос укладываются в 0,3 с. 22.12
+                # 23:11 YOTA: от сервера 203 Б, запрос 3,5 КБ подтверждён, дальше тишина — плеер ждал 7 с сам. ClientHello
+                # conntrack считает дважды (сам пакет и пересланный nfqws2): открытое про запас — до ~4,2 КБ, с мелким запросом —
+                # до ~5,2 КБ, с запросом видео — от ~7 КБ. 23.12 (measurements/2026-12-23-short-answer): с порогом 4000 из 27
+                # разрывов 6 ложные — сервер уже ответил или запроса не было
+                if (rtq == 0 && est && src == wip && int(mk / 33554432) % 2 == 0 && br < 8192 && bo - 64 * po > 6000) rtq = now
                 rlg = rnb ? rlg0[k] : 0
                 # br > 100: от сервера были данные, не только SYN-ACK (тот случай — «застрял»)
                 # раздаче на 1 с раньше: ей RST — только на повтор запроса, а повторы всё реже
@@ -898,7 +1116,7 @@ yt_dead_scan() {
                     for (j = 1; j <= nrp; j++) if (n >= rps[j] && n <= rpe[j]) { inr = 1; break }
                     if (!inr) rql--
                 }
-                if (rq > 0 && !rlg && rtq > 0 && now - rtq >= rql && br > 100) {
+                if (rq > 0 && !rlg && rtq > 0 && now - rtq >= rql && br > 100 && !(rc && nd)) {
                     print "REQ", dst, now - rtq, pay, br, (int(mk / 536870912) % 2 == 1) ? "warp" : "direct", (src == wip) ? "phone" : "tether", sp, src, nd, (int(mk / 33554432) % 2 == 1) ? "play" : "yt"
                     rlg = 1
                 }
@@ -909,6 +1127,15 @@ yt_dead_scan() {
                 prd = (k in lpd0 && lpd0[k] != "") ? lpd0[k] + 0 : pr
                 if ((k in rbr) && br - rbr[k] > 60 * (pr - lpr0[k])) { ldt = now; prd = pr }
                 lpk = (k in lpk0) ? lpk0[k] + 0 : 0
+                # пустые ACK (YT_POKE) без ответа подряд: lpp — сколько пакетов от сервера было при последнем, lpn — сколько
+                # их уже без ответа; lbo, lpo — сколько отправил клиент к последним данным сервера
+                lpp = (k in lpp0) ? lpp0[k] + 0 : pr; lpn = (k in lpn0) ? lpn0[k] + 0 : 0
+                if (pr != lpp) lpn = 0
+                # (пустой пакет — до 80 Б: на повтор клиента сервер отвечает с SACK, 64 Б)
+                if (!(k in rbr) || !(k in lbo0) || lbo0[k] == "" || br - rbr[k] > 80 * (pr - lpr0[k])) { lbo = bo; lpo = po } else { lbo = lbo0[k]; lpo = lpo0[k] }
+                # запрос после последних данных сервера (больше 80 Б полезного) и с какого времени он ждёт
+                pnd = ((bo - lbo) - 64 * (po - lpo) > 80)
+                pts = pnd ? ((pts0[k] > 0) ? pts0[k] : now) : 0
                 # Загрузка Play (gp) замолчала посреди куска (YT_PLAY_STALL): от сервера больше 8 КБ, потом ps с ни байта
                 # данных. Только телефону напрямую (ss -K): раздаче RST нужен повтор клиента, а тот молча ждёт
                 if (ps > 0 && est && !rlg && int(mk / 33554432) % 2 == 1 && br >= 8192 && src == wip && int(mk / 536870912) % 2 == 0 && now - ldt >= ps) {
@@ -924,7 +1151,19 @@ yt_dead_scan() {
                     split(dst, o, "."); n = ((o[1] * 256 + o[2]) * 256 + o[3]) * 256 + o[4]
                     for (j = 1; j <= nrp; j++) if (n >= rps[j] && n <= rpe[j]) { print "PSTALL", dst, now - ldt, br, sp, "yt"; rlg = 1; break }
                 }
-                nr[k] = br " " rob " " rop " " rtq " " rlg " " ldt " " pr " " lpk " " prd
+                # Стойка малого окна не отвечает на пустой ACK — соединение мёртвое (живое отвечает за RTT). 22.12 YOTA: после
+                # 17 с простоя сервер подтвердил запрос и замолчал; подтверждение сбрасывало отсчёт «запроса без ответа» выше,
+                # и плеер ждал 16 с сам. На стенде так 3 из 22 (простой 18 с, малое окно). Запрос ждёт ответа — хватает одного
+                # ACK без ответа, просто простой — двух подряд: пусть плеер не возьмёт мёртвое из пула. А бывает, на ACK сервер
+                # отвечает, данных же нет (там же, 74.125.153.7: 9 с и дольше) — тогда ждём 5 с (паузы ТСПУ — до 5 с)
+                if (ys > 0 && est && !rlg && br > 80 * pr && src == wip && int(mk / 536870912) % 2 == 0) {
+                    dd = (lpn > 0 && now - lpk >= (rq > 2 ? rq - 1 : 1))
+                    if ((dd && (pnd || lpn >= 2)) || (pts > 0 && now - pts >= 5)) {
+                        split(dst, o, "."); n = ((o[1] * 256 + o[2]) * 256 + o[3]) * 256 + o[4]
+                        for (j = 1; j <= nrp; j++) if (n >= rps[j] && n <= rpe[j]) { print "PSTALL", dst, pnd ? now - pts : now - ldt, br, sp, pnd ? "req" : "idle"; rlg = 1; break }
+                    }
+                }
+                nr[k] = br " " rob " " rop " " rtq " " rlg " " ldt " " pr " " lpk " " prd " " lpp " " lpn " " lbo " " lpo " " pts
             }
             # видео идёт: сумма байт от видеосерверов (больше рукопожатия) — сигнал сторожу только
             # без живого видео; шелл сравнит с прошлым кругом: важен прирост, а не накопленное
@@ -956,7 +1195,7 @@ yt_dead_scan() {
             }
             if (yt && est && pk > 0 && (src == wip || (pt == 1 && rdp ~ /^[0-9]+$/)) && cte > 300 && $3 > 300 && cte - $3 >= pkx && br > 80 * pr && wip != "" && rdst == wip && int(mk / 536870912) % 2 == 0 && (k in nr) && now - ldt < pm && now - lpk >= pkx) {
                 print "POKE", dst, (src == wip) ? sp : rdp, wip
-                nr[k] = br " " rob " " rop " " rtq " " rlg " " ldt " " pr " " now " " prd
+                nr[k] = br " " rob " " rop " " rtq " " rlg " " ldt " " pr " " now " " prd " " pr " " (lpn + 1) " " lbo " " lpo " " pts
             }
             # Только сетям Google, не кэшу оператора (в отличие от пустого ACK — тот ничего не рвёт): кэш YOTA 15 с
             # простоя переживает (стенд 17.11: 0 из 24 умерло). И только телефону, когда vtpoke не отправляет (pk 0):
@@ -973,7 +1212,7 @@ yt_dead_scan() {
             # и не выгрузка: при ней сервер тоже шлёт одни ACK (Drive, Фото, загрузка
             # в YouTube — облачное ревью PR #22). У мёртвого — ClientHello с повторами
             # (до ~27 КБ) и пара десятков пакетов от сервера, у выгрузки за 3 с — больше
-            if (bo < 600 || pr < 1 || br > 80 * pr || pr > 32 || bo > 65536) next
+            if (rc || bo < 600 || pr < 1 || br > 80 * pr || pr > 32 || bo > 65536) next
             kind = (pr <= 1) ? "stuck" : "dead"
             # Телефон, без метки: ClientHello к сети Google ушёл, а от сервера после рукопожатия ни байта
             # (застрял — sa, принял и молчит — after) — кандидат в мёртвые фронты (yt_front_hit). 15.11:
@@ -1057,6 +1296,7 @@ yt_dead_scan() {
         # заносит стойку, до них не доходил (16.11: 3 из 7 таких стоек не попали в список)
         [ "$rqn" = 1 ] && [ "$rqv" = direct ] && yt_ramp_hit "$rqd" "$now"
         if [ "$rqv" = direct ] && [ "$rqw" = phone ] && [ -n "$rqs" ]; then
+            [ "$rqt" = YouTube ] && yt_rampq_hit "$rqd" "$now"
             ss -K -tn dst "$rqd" dport = :443 sport = :"$rqs" >/dev/null 2>&1
             YT_REQ_KILLS=$((YT_REQ_KILLS + 1))
             # Play: запрос сразу за рукопожатием (отсчёт с появления соединения) — «~0 Б после данных» читалось бы как «запроса не было»
@@ -1085,7 +1325,12 @@ $(($now + 20)) $rqc $rqs $rqd"
         case "$rqd$rqa$rqb$rqs" in *[!0-9.]*|'') continue ;; esac
         ss -K -tn dst "$rqd" dport = :443 sport = :"$rqs" >/dev/null 2>&1
         YT_REQ_KILLS=$((YT_REQ_KILLS + 1))
-        if [ "$rqt" = yt ]; then
+        if [ "$rqt" = req ]; then
+            yt_rampq_hit "$rqd" "$now"
+            log "YouTube: $rqd — запрос подтверждён, но без ответа ${rqa} с (от сервера $rqb Б, стойка малого окна) — рву, плеер перезапросит"
+        elif [ "$rqt" = idle ]; then
+            log "YouTube: $rqd — простаивающее соединение умерло (${rqa} с без данных, два пустых ACK без ответа) — рву заранее"
+        elif [ "$rqt" = yt ]; then
             log "YouTube: $rqd — видео замолчало посреди ответа (${rqa} с без данных, на пустой ACK ни пакета, скачано $((rqb / 1024)) КБ, стойка малого окна) — рву, плеер перезапросит"
         else
             log "Play: $rqd — кусок замолчал на середине (${rqa} с без данных, скачано $((rqb / 1024)) КБ) — рву, Play докачает"

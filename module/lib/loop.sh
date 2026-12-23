@@ -492,6 +492,7 @@ monitor_loop() {
         # каждый круг (~2 с): раз в 2 круга к порогу YT_DEAD_AFTER добавлялось
         # до ~4 с ожидания плеера на каждом мёртвом узле
         yt_dead_scan
+        yt_race_sync
         zapret_watchdog
         zapret_sites_check
         warp_reconcile
