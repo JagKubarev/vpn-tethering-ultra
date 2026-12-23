@@ -49,6 +49,7 @@ public class MainActivity extends Activity {
     static final String MOD = "/data/adb/modules/vpn-to-hotspot-usb";
     private static final String HOST = "mui.kernelsu.org";
     private static final int REQ_FILE = 1;
+    static final int REQ_LOGIN = 2;
 
     // root-шелл переживает пересоздание окна (смена темы): идущая команда не рвётся,
     // Magisk не спрашивает/не тостит заново
@@ -227,6 +228,8 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
+        // страница ещё грузится (окно пересоздано) — заберёт сессию сама при запуске
+        if (req == REQ_LOGIN) { if (res == RESULT_OK) web.evaluateJavascript("window.fxLoginDone&&fxLoginDone()", null); return; }
         if (req != REQ_FILE || fileCb == null) { super.onActivityResult(req, res, data); return; }
         Uri[] out = null;
         if (res == RESULT_OK && data != null) {

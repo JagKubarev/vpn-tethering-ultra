@@ -1409,14 +1409,14 @@ details.sect > summary:active { background: var(--input); }
   <div class="row col" data-dep="OPERA_ENABLE">
     <div class="txt"><div class="t">Аккаунт Mozilla</div>
       <div class="s" id="fxSess">Проверяю…</div></div>
-    <div style="margin-top:10px;display:flex;gap:10px"><button class="btn small" id="fxImp">Войти файлом</button><button class="btn small" id="fxOut" hidden>Выйти</button></div>
+    <div style="margin-top:10px;display:flex;gap:10px"><button class="btn small" id="fxWeb" hidden>Войти</button><button class="btn small" id="fxImp">Войти файлом</button><button class="btn small" id="fxOut" hidden>Выйти</button></div>
     <!-- без accept: выбор файлов Android делает .json серым, содержимое проверяет fxImport -->
     <input type="file" id="fxFile" style="display:none">
   </div>
   <details data-dep="OPERA_ENABLE">
-    <summary>Где взять файл</summary>
+    <summary>Вход файлом с компьютера</summary>
     <div class="row col" style="border-top:0;padding-top:0">
-      <div class="txt"><div class="s">1. На компьютере войдите в аккаунт Mozilla в Firefox и один раз включите там VPN.<br>2. Откройте about:support → «Папка профиля» → «Открыть папку».<br>3. Перенесите на телефон файл signedInUser.json и выберите его здесь.<br><br>В файле — ключ от вашего аккаунта: никому не отправляйте и удалите копию с телефона после входа. Модуль берёт из него только сессию, без почты. Выйдете из аккаунта в Firefox на компьютере — вход пропадёт и здесь.</div></div>
+      <div class="txt"><div class="s">Файл нужен, если приложения VPN Tether нет: в нём вход прямо с телефона.<br><br>1. На компьютере войдите в аккаунт Mozilla в Firefox и один раз включите там VPN.<br>2. Откройте about:support → «Папка профиля» → «Открыть папку».<br>3. Перенесите на телефон файл signedInUser.json и выберите его здесь.<br><br>В файле — ключ от вашего аккаунта: никому не отправляйте и удалите копию с телефона после входа. Модуль берёт из него только сессию, без почты. Выйдете из аккаунта в Firefox на компьютере — вход пропадёт и здесь.</div></div>
     </div>
   </details>
   <div class="row col" data-dep="OPERA_ENABLE">
@@ -3287,7 +3287,7 @@ function operaState(s) {
 let FX_SESS = null, FX_TS = 0;   // есть ли сессия Mozilla (null — ещё не спрашивали) и когда спросили
 // «unlimited» или «лимит остаток срок», байты; срок 0 — неизвестен
 function fxQuota(t) {
-  if (t === 'unlimited') return 'Трафик: Mozilla сейчас не ограничивает.';
+  if (t === 'unlimited') return 'Трафик без лимита' + (Date.now() < Date.UTC(2027, 1, 1) ? ' до 31 января (акция Mozilla), дальше — 50 ГБ в месяц.' : '.');
   const m = /^(\d+) (\d+) (\d+)$/.exec(t); if (!m) return '';
   const u = +m[1] % 1e9 === 0 ? 1e9 : 1073741824, gb = (n) => (n / u).toLocaleString('ru', { maximumFractionDigits: 1 });
   return (m[2] === '0' ? 'Лимит кончился: ' + gb(+m[1]) + ' ГБ' : 'Трафик: осталось ' + gb(+m[2]) + ' из ' + gb(+m[1]) + ' ГБ') +
@@ -3304,22 +3304,25 @@ function renderOpEngine() {
     : 'Opera видит, куда вы ходите.');
   if (fx && FX_SESS === null) fxStatus();
 }
+const FX_WEB = HAS_KSU && typeof ksu.fxLogin === 'function';   // окно входа есть только в приложении VPN Tether
+// окно входа закрылось с сессией; то же — при запуске страницы, если её пересоздали посреди входа
+function fxLoginDone() { const t = FX_WEB && ksu.fxLoginTake(); if (t) fxImport(t, true); }
 async function fxStatus() {
   FX_SESS = FX_SESS || ''; FX_TS = Date.now();
   const r = await ctl('fx-status');
   FX_SESS = /^OK yes/.test(r.out || '') ? 'yes' : 'no';
-  $('#fxSess').textContent = FX_SESS === 'yes' ? 'Вход выполнен. ' + (fxQuota((r.out || '').trim().replace(/^OK yes ?/, '')) || 'Не подключается — посмотрите причину на плитке вверху.') : 'Входа нет: выберите файл сессии из Firefox на компьютере.';
+  $('#fxSess').textContent = FX_SESS === 'yes' ? 'Вход выполнен. ' + (fxQuota((r.out || '').trim().replace(/^OK yes ?/, '')) || 'Не подключается — посмотрите причину на плитке вверху.') : FX_WEB ? 'Входа нет. Нажмите «Войти»: откроется страница Mozilla.' : 'Входа нет. Войти прямо с телефона можно в приложении VPN Tether, здесь — только файлом из Firefox на компьютере.';
   $('#fxOut').hidden = FX_SESS !== 'yes';
 }
 // из файла на телефон модуля уходят только uid и сессия: почта и ключи синхронизации остаются в файле
-async function fxImport(text) {
+async function fxImport(text, web) {
   let v = null;
   try { v = JSON.parse(text.replace(/^\uFEFF/, '')); } catch (e) { /* ниже */ }
   const a = (v && v.accountData) || v || {}, uid = a.uid || '', tok = a.sessionToken || a.session_token || '';
   if (!/^[0-9a-f]{32}$/i.test(uid) || !/^[0-9a-f]{64}$/i.test(tok)) { toast('В файле нет сессии Mozilla: нужен signedInUser.json, а в Firefox — вход в аккаунт'); return; }
   const r = await ctl('fx-import ' + q(uid) + ' ' + q(tok));
   if (!isOk(r)) { toast(errText(r, 'Не удалось сохранить сессию')); return; }
-  toast('Вход сохранён. Удалите файл с телефона: в нём ключ от аккаунта');
+  toast(web ? 'Вход выполнен' : 'Вход сохранён. Удалите файл с телефона: в нём ключ от аккаунта');
   fxStatus();
 }
 function renderOpera(s) {
@@ -3604,6 +3607,9 @@ $('#warpSaveAll').addEventListener('click', async () => {
     toast(m ? 'Сохранено конфигов: ' + m[2] + ' — Загрузки/' + m[1] : errText(r, 'Не получилось'));
   } finally { b.disabled = false; }
 });
+$('#fxWeb').hidden = !FX_WEB;
+$('#fxWeb').addEventListener('click', () => ksu.fxLogin());
+fxLoginDone();
 $('#fxImp').addEventListener('click', () => $('#fxFile').click());
 $('#fxFile').addEventListener('change', async (e) => {
   const f = e.target.files[0]; if (!f) return;

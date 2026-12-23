@@ -46,9 +46,17 @@ WebView на Android 8 обновляется через Play Маркет («An
 | `ksu.getPackagesInfo(json)` | `packageName, versionName, versionCode, appLabel, isSystem, uid` |
 | `ksu.toast`, `ksu.fullScreen`, `ksu.moduleInfo` | как в KernelSU |
 | `<img src="ksu://icon/ПАКЕТ">` | значок приложения |
+| `ksu.fxLogin()`, `ksu.fxLoginTake()` | своё, в KernelSU нет: окно входа Mozilla для Firefox VPN и сессия из него (один раз) |
 | `<input type=file>` | системный выбор файлов (импорт настроек и конфигов WARP) |
 
 Свёрнутое приложение ставит таймеры страницы на паузу — опрос статуса в фоне не идёт.
+
+## Вход Mozilla
+
+«Выходы» → Firefox VPN → «Войти» открывает accounts.firefox.com в отдельном окне без root-моста. Пароль видит только
+Mozilla; приложение берёт идентификатор и ключ сессии и отдаёт их модулю. Копия на странице стирается при закрытии окна.
+Вход через Google и Apple во встроенном окне не работает — только почта и пароль. Разрешение на интернет нужно
+лишь этому окну.
 
 ## Сборка
 

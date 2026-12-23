@@ -1,6 +1,7 @@
 package io.github.jagkubarev.vpntether;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -136,6 +137,19 @@ final class KsuBridge {
         act.runOnUiThread(() -> act.getWindow().getDecorView().setSystemUiVisibility(on
                 ? View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                 : 0));
+    }
+
+    /** Вход Mozilla для Firefox VPN — своё, в KernelSU этого нет: страница проверяет наличие. */
+    @JavascriptInterface
+    public void fxLogin() {
+        act.runOnUiThread(() -> act.startActivityForResult(new Intent(act, LoginActivity.class), MainActivity.REQ_LOGIN));
+    }
+
+    /** Сессия после входа, один раз; пусто — входа не было. */
+    @JavascriptInterface
+    public String fxLoginTake() {
+        String s = LoginActivity.take();
+        return s == null ? "" : s;
     }
 
     @JavascriptInterface

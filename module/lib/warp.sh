@@ -1475,9 +1475,14 @@ warp_tg_pkgs() {   # установленные клиенты Telegram, есл�
     pkg_with_clones $WARP_TG_PKGS
 }
 
+# Приложение VPN Tether (app/): в сеть ходит только его окно входа Mozilla для Firefox VPN. 23.12 YOTA: скрипты страницы
+# (cdn.accounts.firefox.com, 34.128.179.33, Google Cloud) напрямую молчат и с обходом 0 из 3, через WARP 3 из 3 — белый экран
+WARP_FX_PKGS="io.github.jagkubarev.vpntether io.github.jagkubarev.vpntether.debug"
+
 warp_app_uids() {
-    local p u out=""
-    for p in $WARP_APPS $(warp_tg_pkgs); do
+    local p u out="" fx=""
+    [ "$OPERA_ENGINE" = "firefox" ] && fx="$WARP_FX_PKGS"
+    for p in $WARP_APPS $(warp_tg_pkgs) $fx; do
         u=$(pkg_uid "$p")
         case "$u" in ''|*[!0-9]*) continue ;; esac
         [ "$u" -ge 10000 ] || continue

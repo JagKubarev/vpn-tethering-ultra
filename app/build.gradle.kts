@@ -36,8 +36,8 @@ android {
         applicationId = "io.github.jagkubarev.vpntether"
         minSdk = 26          // Android 8.0 (MT6580 — 8.1)
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
     }
 
     signingConfigs {
@@ -50,6 +50,7 @@ android {
     }
 
     buildTypes {
+        debug { applicationIdSuffix = ".debug" }   // встаёт рядом с обычным: подпись другая, поверх не ляжет
         release {
             isMinifyEnabled = true
             isShrinkResources = true

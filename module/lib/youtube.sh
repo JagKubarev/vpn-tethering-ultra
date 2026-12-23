@@ -444,6 +444,10 @@ yt_front_sync() {   # now
     # мёртв он на прямом пути (замер — по соединениям через WAN): через VPN и WARP — не трогаем
     $iptables -A "$CHAIN_YT_FRONT" -o tun+ -j RETURN 2>/dev/null
     $iptables -A "$CHAIN_YT_FRONT" -o warp+ -j RETURN 2>/dev/null
+    # приложения телефона: метку получили в mangle OUTPUT, но «-o» здесь ещё видит прежний интерфейс — 23.12 приложение с
+    # выходом через WARP получало RST (3 из 3), с этим правилом 200. То же у Opera и Firefox VPN
+    $iptables -A "$CHAIN_YT_FRONT" -m mark --mark $WARP_MARK/$WARP_MARK -j RETURN 2>/dev/null
+    $iptables -A "$CHAIN_YT_FRONT" -m mark --mark $OPERA_MARK/$OPERA_MARK -j RETURN 2>/dev/null
     # проверки модуля (connmark 0x08000000 ставится в mangle OUTPUT — до этой цепочки) видят сеть как есть, без нашего RST
     $iptables -A "$CHAIN_YT_FRONT" -m connmark --mark 0x08000000/0x08000000 -j RETURN 2>/dev/null
     YT_FRONT_N=0
@@ -544,6 +548,8 @@ yt_hold_on() {
     $iptables -F "$CHAIN_YT_HOLD" 2>/dev/null
     $iptables -A "$CHAIN_YT_HOLD" -o tun+ -j RETURN 2>/dev/null
     $iptables -A "$CHAIN_YT_HOLD" -o warp+ -j RETURN 2>/dev/null
+    $iptables -A "$CHAIN_YT_HOLD" -m mark --mark $WARP_MARK/$WARP_MARK -j RETURN 2>/dev/null   # как в yt_front_sync
+    $iptables -A "$CHAIN_YT_HOLD" -m mark --mark $OPERA_MARK/$OPERA_MARK -j RETURN 2>/dev/null
     # ядро без string — нечем узнать имя, удержания нет
     $iptables -A "$CHAIN_YT_HOLD" -p tcp --dport 443 -m string --string googlevideo.com --algo bm -j DROP 2>/dev/null || { yt_hold_off; return 0; }
     $iptables -C OUTPUT -p tcp --dport 443 -j "$CHAIN_YT_HOLD" 2>/dev/null || \
@@ -591,6 +597,7 @@ yt_ramp_chain() {
     if [ "${YT_RAMP_QUIC:-0}" = 1 ]; then
         $iptables -A "$CHAIN_YT_RAMPQ" -o tun+ -j RETURN 2>/dev/null
         $iptables -A "$CHAIN_YT_RAMPQ" -o warp+ -j RETURN 2>/dev/null
+        $iptables -A "$CHAIN_YT_RAMPQ" -m mark --mark $WARP_MARK/$WARP_MARK -j RETURN 2>/dev/null   # как в yt_front_sync
     fi
     for n in $(grep -v '^0\.0\.0\.0/32$' "$YT_RAMP_RUN" 2>/dev/null); do
         case "$n" in *[!0-9./]*|'') continue ;; esac
