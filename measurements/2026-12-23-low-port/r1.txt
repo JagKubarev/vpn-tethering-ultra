@@ -1,0 +1,30 @@
+=== 23.12 14:56:37 wan=rmnet_data2 кругов=10
+NAT: порт 300 снаружи 45974
+NAT: порт 40000 снаружи 51272
+redirector 142.251.157.17 youtubei 172.217.119.4
+redirector.googlevideo.com quic_имя_малый 0/10 из них с портом <1024: 0
+redirector.googlevideo.com quic_имя_обычный 0/10 из них с портом <1024: 0
+redirector.googlevideo.com quic_под_малый 10/10 из них с портом <1024: 10
+redirector.googlevideo.com quic_под_обычный 10/10 из них с портом <1024: 0
+redirector.googlevideo.com tcp_имя_малый 0/10 из них с портом <1024: 0
+redirector.googlevideo.com tcp_имя_обычный 0/10 из них с портом <1024: 0
+youtubei.googleapis.com quic_имя_малый 0/10 из них с портом <1024: 0
+youtubei.googleapis.com quic_имя_обычный 0/10 из них с портом <1024: 0
+youtubei.googleapis.com quic_под_малый 10/10 из них с портом <1024: 10
+youtubei.googleapis.com quic_под_обычный 10/10 из них с портом <1024: 0
+youtubei.googleapis.com tcp_имя_малый 0/10 из них с портом <1024: 0
+youtubei.googleapis.com tcp_имя_обычный 0/10 из них с портом <1024: 0
+на линии с порта <1024: UDP 77, SYN 2
+quic_имя_малый redirector.googlevideo.com 000 -1 0.000000
+quic_имя_малый youtubei.googleapis.com 000 -1 0.000000
+quic_имя_обычный redirector.googlevideo.com 000 -1 0.000000
+quic_имя_обычный youtubei.googleapis.com 000 -1 0.000000
+quic_под_малый redirector.googlevideo.com 200 108 0.246884
+quic_под_малый youtubei.googleapis.com 200 107 0.242465
+quic_под_обычный redirector.googlevideo.com 200 46821 0.261055
+quic_под_обычный youtubei.googleapis.com 200 46822 0.229529
+tcp_имя_малый redirector.googlevideo.com 000 114 0.000000
+tcp_имя_малый youtubei.googleapis.com 000 115 0.000000
+tcp_имя_обычный redirector.googlevideo.com 000 46842 0.000000
+tcp_имя_обычный youtubei.googleapis.com 000 46841 0.000000
+1

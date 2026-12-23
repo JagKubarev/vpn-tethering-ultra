@@ -1,0 +1,23 @@
+=== начало 23.12 14:58:34, YOTA, I1 ya.ru
+14:58:39|8.39.214.1:1701|пакетов 10|HS 1 200мс|colo=HEL warp=on |ping 5/5|http 200|Мбит 27
+14:58:48|8.6.112.1:1701|пакетов 10|HS 1 200мс|colo=HEL warp=on |ping 5/5|http 200|Мбит 2
+14:58:54|8.39.214.1:4500|пакетов 10|HS 1 200мс|colo=HEL warp=on |ping 5/5|http 200|Мбит 19
+14:58:59|8.6.112.1:2408|пакетов 10|HS 1 200мс|colo=HEL warp=on |ping 5/5|http 200|Мбит 31
+14:59:05|162.159.192.1:1701|пакетов 10|HS 1 200мс|colo=HEL warp=on |ping 5/5|http 200|Мбит 26
+=== конец 14:59:06
+0
+Device "warp9" does not exist.
+net_label=YOTA
+warp=up
+warp_conf=masque
+warp_note=
+warp_colo=HEL
+warp_cf=1
+warp_mq=1
+warp_mq_via=UDP 1701
+warp_block=2
+warp_td=0
+warp_td_why=
+warp_wl_seen=0
+3943
+7694
