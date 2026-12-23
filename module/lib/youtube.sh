@@ -355,6 +355,13 @@ yt_gq_on() {
     $iptables -t mangle -I OUTPUT 1 -p udp --dport 443 -m connbytes --connbytes 1:1 --connbytes-dir original --connbytes-mode packets -j "$CHAIN_YT_GQ" 2>/dev/null
 }
 
+# Адрес — сервисы самого Google, не Google Cloud (warp/google-ipv4.txt: goog.json минус cloud.json). Нет файла — как раньше, да
+yt_front_own() {   # адрес
+    [ -s "$MODULE_DIR/warp/google-ipv4.txt" ] || return 0
+    awk -F'[./]' -v a="$1" 'BEGIN { split(a, o, "."); x = ((o[1] * 256 + o[2]) * 256 + o[3]) * 256 + o[4] }
+        /^[0-9]/ && NF == 5 { s = (($1 * 256 + $2) * 256 + $3) * 256 + $4; if (x >= s && x < s + 2 ^ (32 - $5)) { f = 1; exit } }
+        END { exit !f }' "$MODULE_DIR/warp/google-ipv4.txt" 2>/dev/null
+}
 # --- Мёртвые фронты (YT_DEAD_FAILFAST): быстрый отказ, по сети, на YT_FRONT_TTL ------------------
 # Адрес Google (не видео), где у телефона дважды за YT_RETRY_WIN сервер после рукопожатия не прислал ни байта
 # данных (ClientHello не подтверждён или подтверждён и тишина, 1 с или 6×RTT; и закрывающиеся), — новым
@@ -382,7 +389,13 @@ $1 $2"
     # и фронты youtube.com; автопроверка потом видела «HTTPS молчит, HTTP отвечает» — это и наш RST). Отказ
     # тогда только мешает: после волны приложение ещё до 15 мин не пускали бы к ожившим адресам. Третий адрес
     # сети за 2 мин — снимаем её отказы и 10 мин новых не ставим
-    p=$(printf '%s\n' "$YT_FRONT_LIST" | awk -v k="$k" -v t="$YT_FRONT_TTL" -v now="$2" '$1 == k && $3 - t > now - 120' | wc -l)
+    # Google Cloud в счёт не идёт — там чужие сайты: 23.12 YOTA, 4 адреса api.mixpanel.com (закрыты по адресу, молчит и
+    # порт 80) дали 6 «волн» за 1,5 ч при живом Google, и отказов мёртвым фронтам YouTube по 10–30 мин не было
+    p=0
+    if yt_front_own "$1"; then
+        p=$(printf '%s\n' "$YT_FRONT_LIST" | awk -v k="$k" -v t="$YT_FRONT_TTL" -v now="$2" '$1 == k && $3 - t > now - 120 { print $2 }' | \
+            { n=0; while read -r fa; do yt_front_own "$fa" && n=$((n + 1)); done; echo $n; })
+    fi
     # Волна с живым QUIC (YT_QWAVE_UNTIL, yt_qwave_check) — отказы по TCP не снимаем, а ставим дальше: приложение с RST
     # сразу уходит на QUIC, а не висит на молчащем TCP (19.12: Play и Google Play Services по 45 пакетов на 1 ответ)
     if [ "$p" -ge 2 ] && [ "$2" -ge "$YT_QWAVE_UNTIL" ]; then
