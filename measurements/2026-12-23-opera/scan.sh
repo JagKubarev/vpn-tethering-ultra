@@ -1,0 +1,4 @@
+# Какие адреса сети Opera 77.111.244.0/22 отвечают напрямую (407). Соединения — по 100 разом, по одному на адрес
+M=/data/adb/modules/vpn-to-hotspot-usb; W=$(ip route get 77.88.8.8 | sed -n 's/.* dev \([^ ]*\).*/\1/p' | head -n 1); O=/data/local/tmp/vtscan.txt; : > $O; chmod 666 $O
+$M/bin/vtgid-arm64 3997 -c "for t in 244 245 246 247; do i=1; while [ \$i -lt 255 ]; do ( r=\$(curl -s -k -o /dev/null -m 4 --connect-timeout 2 --interface $W -x https://77.111.\$t.\$i:443 --proxy-insecure -w '%{http_connect} %{time_connect}' https://www.example.com/ 2>/dev/null); echo \"77.111.\$t.\$i \$r\" >> $O ) & i=\$((i+1)); [ \$((i % 100)) = 0 ] && wait; done; done; wait"
+awk '{n++; if($2==407)a=a" "$1; else if($3>0)c++; else d++} END{print "адресов",n,"| живые:",a,"| TCP есть, TLS молчит:",c+0,"| TCP нет:",d+0}' $O; rm $O

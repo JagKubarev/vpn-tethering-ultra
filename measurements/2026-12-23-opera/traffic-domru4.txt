@@ -1,0 +1,58 @@
+== 77.111.244.4
+порт открыт за 4 с
+example 000 0.342352
+https://4pda.to/ 000 0.307810
+https://discord.com/ 000 0.296374
+https://chatgpt.com/ 000 0.337439
+https://rutracker.org/ 000 0.300559
+скорость 0 Б/с, 0 Б
+SOCKS   : 2026/12/23 04:55:52 logger.go:24: [E]: server: connect to speed.cloudflare.com:443 failed, bad response from upstream proxy server: 502 Bad Gateway
+MAIN    : 2026/12/23 04:55:52 main.go:1138: INFO     Server terminated with a reason: terminated signal received
+MAIN    : 2026/12/23 04:55:52 main.go:1142: INFO     Shutting down...
+== 77.111.244.33
+порт открыт за 0 с
+example 000 0.000403
+https://4pda.to/ 000 0.000687
+https://discord.com/ 000 0.000424
+https://chatgpt.com/ 000 0.000464
+https://rutracker.org/ 000 0.000401
+скорость 0 Б/с, 0 Б
+MAIN    : 2026/12/23 04:55:52 main.go:759: INFO     opera-proxy client version v1.31.0 is starting...
+MAIN    : 2026/12/23 04:55:52 main.go:806: INFO     Proxy bypass loaded: 0 rule(s).
+MAIN    : 2026/12/23 04:55:52 main.go:816: INFO     Using fixed API host address = api2.sec-tunnel.com
+28931
+28933
+31102
+== 77.111.244.33
+порт открыт за 3 с
+example 000 1.381062
+https://4pda.to/ 000 0.300367
+https://discord.com/ 000 0.333651
+https://chatgpt.com/ 000 0.331690
+https://rutracker.org/ 000 0.331420
+скорость 0 Б/с, 0 Б
+SOCKS   : 2026/12/23 04:56:09 logger.go:24: [E]: server: connect to speed.cloudflare.com:443 failed, bad response from upstream proxy server: 502 Bad Gateway
+MAIN    : 2026/12/23 04:56:09 main.go:1138: INFO     Server terminated with a reason: terminated signal received
+MAIN    : 2026/12/23 04:56:09 main.go:1142: INFO     Shutting down...
+== 77.111.244.34
+порт открыт за 24 с
+example 000 0.369099
+https://4pda.to/ 000 0.285998
+https://discord.com/ 000 0.370019
+https://chatgpt.com/ 000 0.304120
+https://rutracker.org/ 000 0.298001
+скорость 0 Б/с, 0 Б
+SOCKS   : 2026/12/23 04:56:28 logger.go:24: [E]: server: connect to speed.cloudflare.com:443 failed, bad response from upstream proxy server: 502 Bad Gateway
+MAIN    : 2026/12/23 04:56:28 main.go:1138: INFO     Server terminated with a reason: terminated signal received
+MAIN    : 2026/12/23 04:56:28 main.go:1142: INFO     Shutting down...
+== 77.111.244.32
+порт открыт за 30 с
+example 000 0.360920
+https://4pda.to/ 000 0.543709
+https://discord.com/ 000 0.308307
+https://chatgpt.com/ 000 0.333011
+https://rutracker.org/ 000 0.459031
+скорость 0 Б/с, 0 Б
+SOCKS   : 2026/12/23 04:56:35 logger.go:24: [E]: server: connect to speed.cloudflare.com:443 failed, bad response from upstream proxy server: 502 Bad Gateway
+MAIN    : 2026/12/23 04:56:35 main.go:1138: INFO     Server terminated with a reason: terminated signal received
+MAIN    : 2026/12/23 04:56:35 main.go:1142: INFO     Shutting down...

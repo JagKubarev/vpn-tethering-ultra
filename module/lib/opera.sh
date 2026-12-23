@@ -60,6 +60,7 @@ OPERA_SU_G=""           # "" = не проверяли, 1 = su -g работае
 OPERA_NOSUPPORT=0       # 1 = ядро без TPROXY или нет бинарей: не пытаться до перечитывания
 OPERA_WAN=""
 OPERA_NONET=0           # 1 = сети не было на прошлом круге
+OPERA_NETCHG=0          # 1 = сменилась сеть (loop.sh, zapret.sh), Opera на ней ещё не проверена
 OPERA_NONET_TS=0        # когда для Opera началось «нет сети» (отсчёт 15 с)
 OPERA_DOM_TS=0
 OPERA_DOM_IPS=""
@@ -726,7 +727,7 @@ opera_reconcile() {
         off|fail)
             [ "$want" = "1" ] && [ -n "$LAST_WAN_IFACE" ] || return 0
             # другая сеть — прошлые неудачи не в счёт
-            [ "$LAST_WAN_IFACE" != "$OPERA_WAN" ] && { OPERA_WAN="$LAST_WAN_IFACE"; OPERA_RETRY=0; OPERA_FAILS=0; OPERA_OWN_BAD=0; }
+            { [ "$LAST_WAN_IFACE" != "$OPERA_WAN" ] || [ "$OPERA_NETCHG" = 1 ]; } && { OPERA_WAN="$LAST_WAN_IFACE"; OPERA_NETCHG=0; OPERA_RETRY=0; OPERA_FAILS=0; OPERA_OWN_BAD=0; }
             if [ "$OPERA_RETRY" -gt 0 ]; then OPERA_RETRY=$((OPERA_RETRY - 1)); return 0; fi
             opera_start
             return 0 ;;
@@ -762,8 +763,12 @@ opera_reconcile() {
     esac
 
     OPERA_TICK=$((OPERA_TICK + 1))
-    # сменилась сеть — сервер мог стать недоступен: проверить сразу
-    [ "$LAST_WAN_IFACE" != "$OPERA_WAN" ] && { OPERA_WAN="$LAST_WAN_IFACE"; OPERA_TICK=15; }
+    # сменилась сеть — сервер мог стать недоступен: проверить сразу, и хватит двух промахов вместо трёх. Не только по
+    # интерфейсу: 23.12 Wi-Fi -> Wi-Fi (тот же wlan0) — мёртвая Opera держалась 66 с, сайты через неё висели
+    if [ "$LAST_WAN_IFACE" != "$OPERA_WAN" ] || [ "$OPERA_NETCHG" = 1 ]; then
+        OPERA_WAN="$LAST_WAN_IFACE"; OPERA_NETCHG=0; OPERA_TICK=15
+        [ "$OPERA_BAD" -ge 1 ] || OPERA_BAD=1
+    fi
     if [ "$OPERA_TICK" -ge 15 ]; then   # ~30 с
         OPERA_TICK=0
         opera_exempt

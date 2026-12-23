@@ -1,0 +1,14 @@
+порт открыт за 3 с
+example 200 0.873037
+colo=AMS
+loc=NL
+https://4pda.to/ 403 1.088948
+https://discord.com/ 200 1.477783
+https://chatgpt.com/ 200 4.236265
+https://rutracker.org/ 000 15.000894
+скорость 314663 Б/с, 4720320 Б
+MAIN    : 2026/12/23 05:18:39 main.go:1124: INFO     Init complete.
+MAIN    : 2026/12/23 05:19:19 main.go:1138: INFO     Server terminated with a reason: terminated signal received
+MAIN    : 2026/12/23 05:19:19 main.go:1142: INFO     Shutting down...
+0
+0
