@@ -1,0 +1,10 @@
+=== 23.12 15:51:50 сеть YOTA wan=rmnet_data2 кругов=15
+обход_1.1.1.1               ответ 15/15  TCP 15  TLS 15  ср. TLS 1.79 c
+обход_8.8.8.8               ответ 15/15  TCP 15  TLS 15  ср. TLS 0.24 c
+обход_cloudflare-dns.com    ответ 15/15  TCP 15  TLS 15  ср. TLS 0.20 c
+обход_dns.google            ответ 15/15  TCP 15  TLS 15  ср. TLS 0.24 c
+прямо_1.1.1.1               ответ 15/15  TCP 15  TLS 15  ср. TLS 0.19 c
+прямо_8.8.8.8               ответ 15/15  TCP 15  TLS 15  ср. TLS 0.22 c
+прямо_cloudflare-dns.com    ответ 15/15  TCP 15  TLS 15  ср. TLS 0.19 c
+прямо_dns.google            ответ 15/15  TCP 15  TLS 15  ср. TLS 0.22 c
+остаток: 0

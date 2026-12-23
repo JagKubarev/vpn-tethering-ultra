@@ -970,7 +970,9 @@ zapret2_args() {
         dd="$v6c"
         [ -n "$dx" ] && _z2p "--filter-tcp=$dpp --hostlist-domains=$dx"
         [ -n "$dn" ] && _z2p "--filter-tcp=$dpp --filter-l7=tls $ex --hostlist-domains=$dn $dd"
-        [ -n "$di" ] && _z2p "--filter-tcp=$dpp --filter-l7=tls --ipset-ip=$di $dd"
+        # серверы по адресу — «как есть»: SNI в ClientHello нет, прятать нечего, а приёмы только тормозят. 23.12 YOTA:
+        # 1.1.1.1 TLS 1,79 с с приёмами против 0,19 без (measurements/2026-12-23-doh-sni)
+        [ -n "$di" ] && _z2p "--filter-tcp=$dpp --ipset-ip=$di"
     fi
     # MASQUE по HTTP/2 не на 443 (usque; правило очереди по его uid — в zapret_rules_on). 12.12 YOTA режет ClientHello с
     # именем consumer-masque.cloudflareclient.com на любом порту (443, 4443, 8443 без приёмов — 0/6, TCP встаёт везде).
@@ -1561,24 +1563,53 @@ zapret_url_ok() {   # $1 — URL с адресом; мимо обхода и AdG
 zapret_http_ok() { zapret_url_ok "http://$1/"; }    # $1 — IP, порт 80
 zapret_tls_ok() { zapret_url_ok "https://$1/"; }    # $1 — IP, TLS
 ZAPRET_WL_HITS=0       # подряд проверок «похоже на белые списки» (вход — со второй)
+# DNS говорит, что с сетью что-то не так, — повод проверить списки: откат к оператору; работает запасной по адресу
+# (1.1.1.1, 8.8.8.8 и в белых списках бывают открыты, 11.11: на 16 адресах оператора из 35 — «DoH жив» тут не довод);
+# или у dnsproxy за 3 мин были ошибки апстримов: основной лежит, а отвечает за него запасной (-f)
+# Четвёртый повод, слабый: DNS жив, а ни один включённый выход (WARP, Opera) не поднят 90 с подряд. Основной dns.google сам
+# на 8.8.8.8/8.8.4.4 — открыт он в списке, и DNS молчит о беде. Opera у части операторов мертва всегда, поэтому по одному
+# этому поводу — раз в 5 мин, а не в минуту (вторая, подтверждающая проверка — через минуту)
+ZAPRET_WL_OUT_TS=0     # с какого времени не поднят ни один выход (0 — поднят или все выключены)
+ZAPRET_WL_PER=60
+zapret_wl_outs_down() {   # now
+    local n=0
+    if [ "$WARP_ENABLE" = 1 ]; then n=1; [ "$WARP_STATE" = up ] && n=2; fi
+    if [ "$OPERA_ENABLE" = 1 ] && [ "$n" != 2 ]; then n=1; [ "$OPERA_STATE" = on ] && n=2; fi
+    [ "$n" = 1 ] || { ZAPRET_WL_OUT_TS=0; return 1; }
+    [ "$ZAPRET_WL_OUT_TS" != 0 ] || ZAPRET_WL_OUT_TS=$1
+    [ $(($1 - ZAPRET_WL_OUT_TS)) -ge 90 ]
+}
+zapret_wl_suspect() {
+    local now o=1
+    now=$(date +%s)
+    ZAPRET_WL_PER=60
+    zapret_wl_outs_down "$now" && o=0
+    [ "$DNS_DEGRADED" = "1" ] && return 0
+    case "$DNS_ALT_UPS" in https://[0-9]*) case "$(dns_hosts_of "$DNS_ALT_UPS")" in *[!0-9.]*) ;; *) return 0 ;; esac ;; esac
+    [ $((now - DNS_UPS_ERR_TS)) -lt 180 ] && return 0
+    [ "$o" = 0 ] || return 1
+    [ "$ZAPRET_WL" = 1 ] || [ "$ZAPRET_WL_HITS" -gt 0 ] || ZAPRET_WL_PER=300
+    return 0
+}
 zapret_whitelist_check() {
-    local now f a p ps alive
-    # дешёвое — первым: без отката DNS и без паузы делать нечего
-    [ "$ZAPRET_WL" = "1" ] || [ "$DNS_DEGRADED" = "1" ] || { ZAPRET_WL_HITS=0; return 0; }
+    local now f a p ps alive s=1
+    zapret_wl_suspect && s=0
+    # дешёвое — первым: поводов и паузы нет — делать нечего
+    [ "$ZAPRET_WL" = "1" ] || [ "$s" = 0 ] || { ZAPRET_WL_HITS=0; return 0; }
     [ "$ZAPRET_ENABLE" = "1" ] && [ -n "$NFQWS_BIN" ] && [ -n "$LAST_WAN_IFACE" ] || { ZAPRET_WL=0; ZAPRET_WL_HITS=0; return 0; }
     # VPN: прямой путь не проверить, и обход раздаче не нужен
     vpn_up_now && { ZAPRET_WL=0; ZAPRET_WL_HITS=0; return 0; }
     # DoH ожил — белых списков нет (в них молчат все DoH), даже если проверочные
     # адреса оператор закрыл отдельно (как 8.8.8.8 3 июля) — иначе пауза навсегда.
     # Кроме «всё через WARP» (warp_td_check): DoH ходит через туннель и отвечает при любых списках
-    if [ "$ZAPRET_WL" = "1" ] && [ "$DNS_DEGRADED" != "1" ] && [ "$WARP_TD" != "1" ]; then
+    if [ "$ZAPRET_WL" = "1" ] && [ "$WARP_TD" != "1" ] && [ "$s" != 0 ]; then
         log "zapret: DoH снова отвечает — белых списков нет, обход включаю"
         ZAPRET_WL=0; ZAPRET_WL_HITS=0; return 0
     fi
     # сменилась сеть — проверить сразу, а не через минуту
     [ "$LAST_WAN_IFACE" != "$ZAPRET_WL_WAN" ] && { ZAPRET_WL_WAN="$LAST_WAN_IFACE"; ZAPRET_WL_LAST=0; }
     now=$(date +%s)
-    [ $((now - ZAPRET_WL_LAST)) -ge 60 ] || return 0
+    [ $((now - ZAPRET_WL_LAST)) -ge "$ZAPRET_WL_PER" ] || return 0
     ZAPRET_WL_LAST=$now
     # зарубежные — параллельно: цикл демона стоит, пока идёт проверка
     f="/data/local/tmp/vpn_tether_wl.$$"

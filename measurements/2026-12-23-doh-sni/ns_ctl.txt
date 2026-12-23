@@ -1,0 +1,15 @@
+=== 23.12 15:37:48 сеть YOTA wan=rmnet_data2 кругов=10
+* TLSv1.3 (OUT), TLS handshake, Client hello (1):
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / x25519 / id-ecPublicKey
+*   issuer: C=US; O=SSL Corporation; CN=SSL.com TLS Issuing ECC CA R2
+* TLSv1.3 (OUT), TLS handshake, Client hello (1):
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / x25519 / RSASSA-PSS
+*   issuer: C=US; O=Google Trust Services; CN=WR2
+cf_cloudflare-dns.com            ответ 10/10  TCP 10  TLS 10  ср. TLS 0.22 c
+cf_без_имени             ответ 10/10  TCP 10  TLS 10  ср. TLS 0.22 c
+cf_контроль_discord.com  ответ 0/10  TCP 10  TLS 0  ср. TLS 0.00 c
+goog_без_имени           ответ 10/10  TCP 10  TLS 10  ср. TLS 0.24 c
+goog_контроль_googlevideo ответ 0/10  TCP 10  TLS 0  ср. TLS 0.00 c
+goog_контроль_youtube    ответ 0/10  TCP 10  TLS 0  ср. TLS 0.00 c
+ya_контроль_facebook     ответ 0/10  TCP 10  TLS 0  ср. TLS 0.00 c
+остаток правил: 0

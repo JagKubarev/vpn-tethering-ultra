@@ -1531,7 +1531,7 @@ dns_health() {
     # не повод проверять в каждом проходе цикла (проверка там до ~17 с)
     if [ "$DNS_DEGRADED" = "0" ] && [ "$DNS_NONET" != 1 ] && [ "$sz" -gt "$DNS_LOG_SEEN" ] 2>/dev/null; then
         if tail -c $((sz - DNS_LOG_SEEN)) "$DNSPROXY_LOG" 2>/dev/null | grep -q "exchange failed"; then
-            DNS_HEALTH_LAST=0
+            DNS_HEALTH_LAST=0; DNS_UPS_ERR_TS=$now
             # ошибки и у Яндекса (строка .ru) — проверить его сейчас
             tail -c $((sz - DNS_LOG_SEEN)) "$DNSPROXY_LOG" 2>/dev/null | grep -q "exchange failed.*upstream=[a-z]*://77\.88\.8\.[18]" && DNS_RU_TS=0
         fi

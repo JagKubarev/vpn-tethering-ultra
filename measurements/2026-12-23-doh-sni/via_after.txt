@@ -1,0 +1,24 @@
+--ipset-ip=1.1.1.1,8.8.8.8,9.9.9.9,8.8.4.4
+--new
+--filter-tcp=4443,8443,500,1701,4500,8095
+--
+--ipset-ip=162.159.198.0/23
+--filter-l7=quic
+--payload=quic_initial
+=== 23.12 16:01:52 сеть YOTA wan=rmnet_data2 кругов=10
+обход_1.1.1.1               ответ 10/10  TCP 10  TLS 10  ср. TLS 0.20 c
+обход_8.8.8.8               ответ 10/10  TCP 10  TLS 10  ср. TLS 0.23 c
+обход_9.9.9.9               ответ 0/10  TCP 10  TLS 10  ср. TLS 0.24 c
+обход_dns.google            ответ 10/10  TCP 10  TLS 10  ср. TLS 0.23 c
+прямо_1.1.1.1               ответ 10/10  TCP 10  TLS 10  ср. TLS 0.20 c
+прямо_8.8.8.8               ответ 10/10  TCP 10  TLS 10  ср. TLS 0.22 c
+прямо_9.9.9.9               ответ 0/10  TCP 10  TLS 10  ср. TLS 0.24 c
+прямо_dns.google            ответ 10/10  TCP 10  TLS 10  ср. TLS 0.23 c
+dns_state=dnsproxy doh
+dns_degraded=0
+dns_alt=0
+zapret=on
+warp=up
+warp_chain=up
+2
+0

@@ -13,7 +13,9 @@
 |---|---|---|
 | `https://dns.google/dns-query` | основной по умолчанию, Meta (ECS), DNS через VPN | работает; `https://8.8.4.4/dns-query` тоже, ECS работает |
 | `https://dns.adguard-dns.com/dns-query` | запасной; у Kubarev основной | работает |
-| `https://cloudflare-dns.com/dns-query` | запасной, DNS через VPN | с 18.11 YOTA режет по имени; `1.1.1.1` по адресу — 200 |
+| `https://cloudflare-dns.com/dns-query` | запасной, DNS через VPN | с 18.11 YOTA резала по имени, 23.12 напрямую 28/28; `1.1.1.1` по адресу — 200 |
+| `https://1.1.1.1/dns-query`, `https://8.8.8.8/dns-query` | последние запасные (с 23.12), bootstrap | по адресу, без SNI: 23.12 YOTA 20/20 и 20/20; обход их не трогает (1.1.1.1 с приёмами — TLS 1,8 с). В белом списке 11.11 открыты на части адресов |
+| `https://9.9.9.9/dns-query` | последний запасной (с 23.12) | 23.12 YOTA через dnsproxy 8/8; в белом списке 11.11 закрыт; на Дом.ру 28.10 по адресу не проходил |
 | `https://dns.quad9.net/dns-query` | запасной | работает; curl HTTP/1.1 даёт 505 (это «жив») |
 | `https://doh.libredns.gr/dns-query` | запасной, список WebUI | напрямую работает, **через обход DoH ломается** (любой fake) |
 | DNS4EU unfiltered | список WebUI | 02.11 ~265 мс; 08–09.11 мёртв обоими путями; рвёт TLS по ALPN |

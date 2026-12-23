@@ -712,6 +712,9 @@
 #   WARP_STRICT=2); в журнале при WARP_STRICT=2 — «не пускаю», а не «идёт через WARP».
 #   WARP (AmneziaWG): рукопожатия нет ни на одном адресе — тот же конфиг ещё раз с 30 пакетами перед рукопожатием вместо 10
 #   (warp_pre_up), на случай если ТСПУ расширит окно распознавания; у кого поднимается — без изменений.
+#   DNS: в запасные добавлены DoH по адресу — 1.1.1.1, 8.8.8.8, 9.9.9.9; обход серверы по адресу не трогает (имени в
+#   ClientHello нет, а с приёмами 1.1.1.1 соединялся 1,8 с вместо 0,2). Белые списки проверяются и без отката к оператору:
+#   когда отвечает запасной по адресу, основной сыплет ошибками или 90 с не поднимаются ни WARP, ни Opera (zapret_wl_suspect).
 # ============================================================================
 # ============================================================================
 
@@ -834,7 +837,9 @@ DNS_UPSTREAMS="https://dns.google/dns-query"
 # (DNS_GEO_UPSTREAMS) — для всех имён, как раньше, — и только потом оператор. Порядок и история гео-DoH — выше
 # обычные DoH с настоящими адресами (прежний список для приватности в WebUI), по порядку; 18.11. DNS4EU — нет: отвечает
 # только по HTTP/2, а проверки живости модуля (curl без HTTP/2) сочли бы его мёртвым всегда (TLS alert no_application_protocol)
-DNS_FALLBACKS="https://cloudflare-dns.com/dns-query https://dns.quad9.net/dns-query https://dns.adguard-dns.com/dns-query https://doh.libredns.gr/dns-query"
+# 23.12: последними — Cloudflare, Google и Quad9 по адресу: остальные все по имени, и если операторы закроют имена DoH, останутся они
+# (в ClientHello нет SNI). YOTA напрямую: 1.1.1.1 и 8.8.8.8 — TLS 20/20, 9.9.9.9 — 10/10 (measurements/2026-12-23-doh-sni)
+DNS_FALLBACKS="https://cloudflare-dns.com/dns-query https://dns.quad9.net/dns-query https://dns.adguard-dns.com/dns-query https://doh.libredns.gr/dns-query https://1.1.1.1/dns-query https://8.8.8.8/dns-query https://9.9.9.9/dns-query"
 # Гео-DoH: по порядку, работает один — первый живой (dns_geo_check: раз в минуту при запросах DNS; замолчал —
 # следующий; на запасном — раз в 30 мин проба вернуться к первому; молчат все — гео-имена идут в основной)
 # 18.11 перепроверено с YOTA (8 сервисов, webctl geocheck): по порядку — сколько открывают. fuckingspeedtest — новое имя
@@ -1968,6 +1973,7 @@ DNSPROXY_SU_G=""       # "" = не проверяли, 1 = su -g работае�
 BUSYBOX=""
 for _b in /data/adb/ksu/bin/busybox /data/adb/magisk/busybox /data/adb/ap/bin/busybox; do
     [ -x "$_b" ] && BUSYBOX="$_b" && break
+DNS_UPS_ERR_TS=0       # когда dnsproxy последний раз писал «exchange failed» (zapret_wl_suspect)
 done
 
 LAST_TUN_INDEX=""

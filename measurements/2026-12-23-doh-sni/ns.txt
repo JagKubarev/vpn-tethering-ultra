@@ -1,0 +1,10 @@
+=== 23.12 15:37:22 сеть YOTA wan=rmnet_data2 кругов=10
+cf_cloudflare-dns.com            ответ 10/10  TCP 10  TLS 10  ср. TLS 0.18 c
+cf_one.one.one.one               ответ 10/10  TCP 10  TLS 10  ср. TLS 0.19 c
+cf_без_имени             ответ 10/10  TCP 10  TLS 10  ср. TLS 0.19 c
+goog_dns.google                  ответ 10/10  TCP 10  TLS 10  ср. TLS 0.20 c
+goog_без_имени           ответ 10/10  TCP 10  TLS 10  ср. TLS 0.20 c
+quad9_dns.quad9.net              ответ 0/10  TCP 10  TLS 10  ср. TLS 0.23 c
+quad9_без_имени          ответ 0/10  TCP 10  TLS 10  ср. TLS 0.22 c
+ya_common.dot.dns.yandex.net     ответ 0/10  TCP 10  TLS 10  ср. TLS 0.18 c
+ya_без_имени             ответ 0/10  TCP 10  TLS 10  ср. TLS 0.17 c
