@@ -335,6 +335,89 @@ warp_i1_alt_keep() {   # туннель поднялся: имя шага отк
     [ "$WARP_I1_ALT_N" -gt 0 ] && echo "$WARP_I1:$WARP_I1_TRY" > "$WARP_I1_ALT_FILE"
     WARP_I1_ALT_N=0; WARP_I1_TRY=""
 }
+# Потолок оператора по имени в I1. YOTA 23.12 (measurements/2026-12-23-warp-cap): с bag.itunes.apple.com весь туннель —
+# 2,8–3,3 Мбит/с и 15–25 % потерь, с ya.ru рядом 21–37; лимит на абонента, но только на такие потоки — лечит другое имя.
+# Откат выше его не видит: рукопожатие и трафик есть. Минуту туннель шёл в этой полосе (счётчик интерфейса, бесплатно) —
+# замер 1 МБ; два замера подряд в полосе — следующее имя. Не стало быстрее — дело не в имени (слабая сеть): в файл
+# возвращается прежнее, на этой сети не трогаем WARP_CAP_HOLD. Быстрый туннель и простой не стоят ничего
+WARP_CAP_LO=1800; WARP_CAP_HI=3600   # полоса потолка, кбит/с: ниже — просто плохая сеть, выше — потолка нет
+WARP_CAP_HOLD=21600
+WARP_CAP_KEY=""          # «конфиг|сеть|WARP_I1», к чему относится всё ниже
+WARP_CAP_N=0             # замеров в полосе подряд
+WARP_CAP_NEXT=0          # раньше этого времени не мерить
+WARP_CAP_RUN=""          # WARP_TS туннеля, для которого идёт замер в фоне
+WARP_CAP_TRY=0           # скорость до смены имени (кбит/с); 0 — смены не было, проверять нечего
+WARP_CAP_PREV=""         # WARP_I1_ALT_FILE до смены
+WARP_CAP_RX=""; WARP_CAP_RX_TS=0
+warp_cap_undo() {   # имя не помогло или не проверено — в файл прежнее (работающий туннель не трогаем)
+    if [ -n "$WARP_CAP_PREV" ]; then echo "$WARP_CAP_PREV" > "$WARP_I1_ALT_FILE"; else rm -f "$WARP_I1_ALT_FILE"; fi
+    WARP_CAP_TRY=0; WARP_CAP_N=0
+}
+warp_cap_probe() {   # в фоне: «WARP_TS кбит/с» — всё, что пришло по туннелю за замер (рядом может идти закачка), или сам curl
+    local run="$WARP_TS" f="$WARP_DIR/.cap" rx="/sys/class/net/$WARP_IF/statistics/rx_bytes"
+    WARP_CAP_RUN=$run; rm -f "$f"
+    (
+        a=$(cat $rx); s=$(cut -d' ' -f1 /proc/uptime); c=$(warp_speed $WARP_IF); b=$(cat $rx); e=$(cut -d' ' -f1 /proc/uptime)
+        echo "$a $b $s $e ${c% *}" | awk -v r="$run" '{ v = $4 > $3 ? ($2 - $1) / 125 / ($4 - $3) : 0
+            if ($5 + 0 > v) v = $5; printf "%s %d\n", r, v }' > "$f.tmp" && mv -f "$f.tmp" "$f"
+    ) </dev/null >/dev/null 2>&1 &
+}
+warp_cap_tick() {   # now rx_bytes; 1 — туннель снят ради другого имени
+    local k="$WARP_CUR|$NET_KEY|$WARP_I1" v="" r="" d f="$WARP_DIR/.cap" hi=$WARP_CAP_HI
+    [ "$WARP_CF" = 1 ] && [ "$WARP_CUR" != "$WARP_MQ_NAME" ] && [ "$ZAPRET_WL" != 1 ] && [ -n "$2" ] || return 0
+    if [ "$WARP_CAP_KEY" != "$k" ]; then
+        [ "$WARP_CAP_TRY" -gt 0 ] && warp_cap_undo
+        WARP_CAP_KEY="$k"; WARP_CAP_N=0; WARP_CAP_NEXT=0; WARP_CAP_RUN=""; WARP_CAP_RX=""
+    fi
+    # после смены имени «помогло» — быстрее в полтора раза: 3,4 -> 3,7 на слабой сети — не заслуга имени
+    [ $((WARP_CAP_TRY * 3 / 2)) -gt "$hi" ] && hi=$((WARP_CAP_TRY * 3 / 2))
+    # средняя за промежуток между проверками; счётчик с нуля — туннель новый
+    if [ -n "$WARP_CAP_RX" ] && [ "$2" -ge "$WARP_CAP_RX" ] && [ "$1" -gt "$WARP_CAP_RX_TS" ]; then
+        r=$((($2 - WARP_CAP_RX) / 125 / ($1 - WARP_CAP_RX_TS)))
+    fi
+    WARP_CAP_RX=$2; WARP_CAP_RX_TS=$1
+    if [ -n "$WARP_CAP_RUN" ]; then
+        [ -s "$f" ] || { [ "$WARP_CAP_RUN" = "$WARP_TS" ] && [ $(($1 - WARP_CAP_NEXT)) -lt 120 ] && return 0; }
+        v=$(cat "$f" 2>/dev/null); rm -f "$f"
+        [ "${v% *}" = "$WARP_TS" ] && v=${v#* } || v=""   # замер прошлого туннеля
+        WARP_CAP_RUN=""
+    fi
+    # сам трафик быстрее полосы — потолка нет, и мерить незачем
+    [ -n "$r" ] && [ "$r" -gt "$hi" ] && v=$r
+    if [ -n "$v" ]; then
+        if [ "$v" -gt "$hi" ]; then
+            if [ "$WARP_CAP_TRY" -gt 0 ]; then
+                log "WARP: $WARP_CUR — с I1 $(warp_i1_note) $((v / 1000)),$((v % 1000 / 100)) Мбит/с вместо $((WARP_CAP_TRY / 1000)),$((WARP_CAP_TRY % 1000 / 100)): оператор резал по имени, оставляю это"
+                WARP_CAP_TRY=0
+            fi
+            WARP_CAP_N=0; WARP_CAP_NEXT=$(($1 + 3600)); return 0
+        fi
+        if [ "$v" -ge "$WARP_CAP_LO" ] || [ "$WARP_CAP_TRY" -gt 0 ]; then
+            WARP_CAP_N=$((WARP_CAP_N + 1)); WARP_CAP_NEXT=$1
+        else
+            WARP_CAP_N=0; WARP_CAP_NEXT=$(($1 + 600)); return 0
+        fi
+        if [ "$WARP_CAP_N" -ge 2 ] && [ "$WARP_CAP_TRY" -gt 0 ]; then
+            log "WARP: $WARP_CUR — с I1 $(warp_i1_note) не быстрее ($((v / 1000)),$((v % 1000 / 100)) Мбит/с): дело не в имени, на этой сети больше не меняю $((WARP_CAP_HOLD / 3600)) ч"
+            warp_cap_undo; WARP_CAP_NEXT=$(($1 + WARP_CAP_HOLD)); return 0
+        fi
+        if [ "$WARP_CAP_N" -ge 2 ]; then
+            WARP_CAP_N=0; WARP_CAP_NEXT=$(($1 + WARP_CAP_HOLD))
+            grep -q '^[[:space:]]*I1[[:space:]]*=' "$WARP_DIR/$WARP_CUR.conf" 2>/dev/null || return 0
+            d=$(warp_i1_note); WARP_CAP_PREV=$(head -n 1 "$WARP_I1_ALT_FILE" 2>/dev/null)
+            warp_i1_alt_next || return 0
+            log "WARP: $WARP_CUR — туннель упёрся в $((v / 1000)),$((v % 1000 / 100)) Мбит/с (I1 $d), похоже на потолок оператора по имени — пробую I1 $(warp_i1_note)"
+            WARP_CAP_TRY=$v; WARP_CAP_NEXT=0
+            warp_down "другое имя в I1"; warp_set_state off ""
+            return 1
+        fi
+    fi
+    [ "$1" -ge "$WARP_CAP_NEXT" ] || return 0
+    # первый замер — под нагрузкой в полосе; второй и проверка нового имени — без неё
+    [ "$WARP_CAP_N" -gt 0 ] || [ "$WARP_CAP_TRY" -gt 0 ] || { [ -n "$r" ] && [ "$r" -ge "$WARP_CAP_LO" ]; } || return 0
+    WARP_CAP_NEXT=$1; warp_cap_probe
+    return 0
+}
 warp_i1_note() { local n; n=$(warp_i1_name); [ -n "$n" ] && warp_i1_label "$n" || echo "как в конфиге"; }
 warp_i1() {
     local v f nm
@@ -1176,6 +1259,7 @@ warp_reconcile() {
                 WARP_FAILS=0; WARP_NETCHG=0; WARP_NONET=0
                 WARP_MQ_SAME=0
                 warp_hist_tick "$now"
+                warp_cap_tick "$now" "$rx0" || return 0
                 # MASQUE на запасном варианте давно (WARP_MQ_BACK) и туннель простаивает (за проверку меньше 64 КБ) —
                 # снова выбранный: иначе он держался бы на запасном до смены сети, «Применить» или перезапуска
                 if [ "$WARP_CUR" = "$WARP_MQ_NAME" ] && [ "$WARP_MQ_IDX" -gt 0 ] && [ $((now - WARP_TS)) -ge "$WARP_MQ_BACK" ] && \
