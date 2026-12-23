@@ -104,3 +104,60 @@ func TestHalfClosedStreamEnds(t *testing.T) {
 		t.Fatal("поток числится открытым")
 	}
 }
+
+// Свой адрес молчит — берём соседний и помним его; свой ожил — возвращаемся
+func TestSpareAddress(t *testing.T) {
+	n := node{host: "muc139.m1.fastly-masque.net", port: 2499, country: "DE"}
+	res := newResolver()
+	res.cache[n.host] = dnsEntry{[]string{"23.235.42.8"}, time.Now().Add(time.Hour)}
+	dead := true
+	tun := &tunnel{res: res, nodes: []node{n}, link: func(c context.Context, x target) (*h2sess, error) {
+		if x.ip == "23.235.42.8" && dead {
+			<-c.Done()
+			return nil, c.Err()
+		}
+		s := testSess(t)
+		s.ip, s.spare, s.node = x.ip, x.spare, x.node
+		return s, nil
+	}}
+	step := func(spare bool, limit time.Duration) string {
+		t.Helper()
+		t0 := time.Now()
+		s, err := tun.get(context.Background())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if s.spare != spare || time.Since(t0) > limit {
+			t.Fatalf("запасной %v за %v, ждали %v до %v", s.spare, time.Since(t0), spare, limit)
+		}
+		tun.drop(s)
+		return s.ip
+	}
+	a := step(true, ownWait+time.Second)
+	if b := step(true, 2*time.Second); a != b {
+		t.Fatalf("запасной не запомнен: %s, потом %s", a, b)
+	}
+	dead = false
+	step(false, time.Second)
+}
+
+func TestSparesOnlyNearMozilla(t *testing.T) {
+	x := target{node{host: "p.m1.fastly-masque.net"}, "23.235.42.77", false}
+	for range 200 {
+		seen := map[string]bool{}
+		for _, s := range spares(x, 4) {
+			b := net.ParseIP(s.ip).To4()
+			if b[2] != 42 || b[3] < 42 || b[3] == 77 || b[3] == 255 || seen[s.ip] || !s.spare {
+				t.Fatal(s.ip)
+			}
+			seen[s.ip] = true
+		}
+		if len(seen) != 4 {
+			t.Fatal(len(seen))
+		}
+	}
+	x.node.host = "vpn.example.org"
+	if spares(x, 4) != nil {
+		t.Fatal("чужой сервер")
+	}
+}

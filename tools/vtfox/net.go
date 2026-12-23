@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math/rand/v2"
 	"net"
 	"net/http"
 	"os"
@@ -335,6 +336,16 @@ type tunnel struct {
 	full []*h2sess
 	dial sync.Mutex
 	used atomic.Int64
+
+	spare *target // сработавший запасной адрес; под dial
+	link  func(context.Context, target) (*h2sess, error)
+}
+
+// target — сервер и адрес, по которому к нему идём; spare — адрес не его, а соседний (см. spares)
+type target struct {
+	node  node
+	ip    string
+	spare bool
 }
 
 type h2sess struct {
@@ -342,6 +353,7 @@ type h2sess struct {
 	cc      *http2.ClientConn
 	node    node
 	ip      string
+	spare   bool
 	streams atomic.Int64
 	last    atomic.Int64 // когда сервер последний раз ответил
 }
@@ -410,7 +422,7 @@ func (t *tunnel) get(ctx context.Context) (*h2sess, error) {
 	}
 	c, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
-	var tries []func(context.Context) (*h2sess, error)
+	var own, near []target
 	var err error
 	for _, n := range t.nodes {
 		ips, e := t.res.lookup(c, n.host)
@@ -419,26 +431,79 @@ func (t *tunnel) get(ctx context.Context) (*h2sess, error) {
 			continue
 		}
 		for _, ip := range ips {
-			if len(tries) < 5 {
-				tries = append(tries, func(c context.Context) (*h2sess, error) { return connect(c, n, ip) })
+			if len(own) < 5 {
+				own = append(own, target{n, ip, false})
 			}
 		}
 	}
-	if len(tries) == 0 {
+	if len(own) == 0 {
 		return nil, err
 	}
-	s, err := race(c, 1200*time.Millisecond, tries, func(s *h2sess) { s.close() })
+	for _, o := range own {
+		near = append(near, spares(o, max(1, 4/len(own)))...)
+	}
+	// прежний запасной — сразу за своими: пока свой закрыт, переподключение стоит 1,2 с, а не ownWait; ожил — выиграет он
+	first := own
+	if t.spare != nil {
+		first = append(own[:len(own):len(own)], *t.spare)
+	}
+	o, stop := context.WithTimeout(c, ownWait)
+	s, err := t.try(o, first)
+	stop()
+	if err != nil && c.Err() == nil && len(near) > 0 {
+		t.spare = nil
+		s, err = t.try(c, near)
+	}
 	if err != nil {
 		return nil, fmt.Errorf("серверы VPN не отвечают: %w", err)
+	}
+	t.spare = nil
+	if s.spare {
+		t.spare = &target{s.node, s.ip, true}
+		// страна не из списка: её решает адрес, демон узнаёт её по самому выходу
+		logf("SERVER %s:%d запасной адрес, свой у %s молчит", s.ip, s.node.port, s.node.country)
+	} else {
+		logf("SERVER %s:%d %s %s", s.ip, s.node.port, s.node.country, s.node.city)
 	}
 	t.mu.Lock()
 	t.sess = s
 	t.mu.Unlock()
-	logf("SERVER %s:%d %s %s", s.ip, s.node.port, s.node.country, s.node.city)
 	return s, nil
 }
 
-func connect(ctx context.Context, n node, ip string) (*h2sess, error) {
+const ownWait = 6 * time.Second // столько ждём свои адреса сервера, потом — запасные
+
+func (t *tunnel) try(ctx context.Context, list []target) (*h2sess, error) {
+	link := t.link
+	if link == nil {
+		link = connect
+	}
+	var tries []func(context.Context) (*h2sess, error)
+	for _, x := range list {
+		tries = append(tries, func(c context.Context) (*h2sess, error) { return link(c, x) })
+	}
+	return race(ctx, 1200*time.Millisecond, tries, func(s *h2sess) { s.close() })
+}
+
+// spares — k случайных соседей сервера по /24. Все серверы Mozilla — в одной /24 Fastly, и имя любого из них принимают
+// на том же порту и адреса не из её списка (24.12: .41 .77 .200 .254, сертификат верный; вне /24 — 0 из 11). От адреса
+// зависит страна: до .41 — города, выше — обычно ближайшая площадка, поэтому берём с .42
+func spares(o target, k int) []target {
+	ip := net.ParseIP(o.ip).To4()
+	if ip == nil || !strings.HasSuffix(o.node.host, ".fastly-masque.net") {
+		return nil
+	}
+	var out []target
+	for _, i := range rand.Perm(254 - 42 + 1) {
+		if b := byte(42 + i); b != ip[3] && len(out) < k {
+			out = append(out, target{o.node, net.IPv4(ip[0], ip[1], ip[2], b).String(), true})
+		}
+	}
+	return out
+}
+
+func connect(ctx context.Context, x target) (*h2sess, error) {
+	n, ip := x.node, x.ip
 	conn, err := dialTLS(ctx, net.JoinHostPort(ip, strconv.Itoa(n.port)), n.host, "h2")
 	if err != nil {
 		return nil, err
@@ -452,7 +517,7 @@ func connect(ctx context.Context, n node, ip string) (*h2sess, error) {
 		conn.Close()
 		return nil, err
 	}
-	s := &h2sess{conn: conn, cc: cc, node: n, ip: ip}
+	s := &h2sess{conn: conn, cc: cc, node: n, ip: ip, spare: x.spare}
 	s.last.Store(time.Now().Unix())
 	return s, nil
 }

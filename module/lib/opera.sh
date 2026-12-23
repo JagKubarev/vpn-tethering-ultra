@@ -748,7 +748,7 @@ opera_log_trim() {
 
 # Каждая итерация цикла (после phone_dns_reconcile: он считает PHONE_VPN_STABLE)
 opera_reconcile() {
-    local want=0 sig rc now ifaces="" n
+    local want=0 sig rc now ifaces="" n c
     opera_engine_set
     if ! opera_wanted; then
         [ "$OPERA_STATE" != "off" ] && opera_down
@@ -867,6 +867,14 @@ opera_reconcile() {
         if [ "$want" = "1" ]; then
             if opera_probe; then
                 OPERA_BAD=0
+                # vtfox сам переходит на другой адрес сервера (свой закрыт — соседний), страна выхода тогда может смениться
+                if opera_is_fx; then
+                    c=$(sed -n 's/.* SERVER \([^ ]*\) .*/\1/p' "$OPERA_LOG" 2>/dev/null | tail -n 1)
+                    if [ -n "$c" ] && [ "$c" != "$OPERA_ENDPOINT" ]; then
+                        log "firefox: сервер теперь $c"
+                        OPERA_ENDPOINT="$c"; OPERA_COLO=""; OPERA_LOC=""; OPERA_WHERE_N=0
+                    fi
+                fi
                 [ -n "$OPERA_COLO$OPERA_LOC" ] || opera_where
             else
                 OPERA_BAD=$((OPERA_BAD + 1))
