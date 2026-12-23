@@ -69,6 +69,10 @@ WARP_ENSURE_DONE=0
 WARP_ENSURE_AT=0         # не вышло (нет сети при загрузке) — повтор после этого времени
 WARP_ENSURE_BUSY=0       # 1 = ждём конца подбора: повторы каждые 30 с в журнал не пишем
 WARP_PRE_PKTS=10         # перед рукопожатием с Cloudflare — не меньше стольких пакетов (I + Jc), warp_wg_file
+WARP_PRE_PKTS_UP=30      # …а если рукопожатия нет ни на одном адресе — тот же конфиг ещё раз с этим числом (warp_pre_up)
+WARP_PRE_UP_EPS=4        # сколько адресов пробовать с ним: дело в окне ТСПУ, а не в адресе
+WARP_PRE_NOW=$WARP_PRE_PKTS   # сколько сейчас
+WARP_PRE_NET=-           # сеть, где следующий подъём — с поднятым: на одну попытку, дальше — только если с ним было рукопожатие
 WARP_CF_PUB='bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo='   # ключ сервера WARP (один на всех): признак Cloudflare
 WARP_TG_SECS=300         # Telegram DC2/DC4 через туннель — проверка раз в 5 мин (warp_tg_dead)
 WARP_TG_TS=0             # последняя такая проверка (0 — на первой проверке сессии)
@@ -250,7 +254,7 @@ warp_pick() {   # первый конфиг не из «плохих»; нет �
 # Не прошло первое рукопожатие — порт закрыт насовсем, повтор с тем же мусором не спасёт.
 # Поднятый Jc — в WARP_JC_FIX («4→9») для журнала
 warp_wg_file() {   # конфиг [адрес] [I1] [cf]
-    WARP_JC_FIX=$(umask 077; awk -v ep="$2" -v i1="$3" -v cf="$4" -v need="${WARP_PRE_PKTS:-10}" -v out="$WARP_DIR/.run.wg" \
+    WARP_JC_FIX=$(umask 077; awk -v ep="$2" -v i1="$3" -v cf="$4" -v need="${WARP_PRE_NOW:-10}" -v out="$WARP_DIR/.run.wg" \
         -v sip="$MODULE_DIR/warp/sip-pair.txt" '/^[ \t]*(#|(Address|DNS|MTU|AllowedIPs|J[1-3]|Itime)[ \t]*=)/ { next }
         i1 == "sip_pair" && /^[ \t]*\[Interface\]/ { L[++n] = $0; ifc = n; while ((getline line < sip) > 0) { L[++n] = line; if (line ~ /^[ \t]*I[1-5][ \t]*=/) ni++ }; close(sip); next }
         /^[ \t]*\[Interface\]/ { ifc = n + 1 }
@@ -393,6 +397,20 @@ warp_ep_list() {
     } | awk 'NF && !s[$0]++'
 }
 
+# Окно распознавания ТСПУ могут расширить: у Geedge WireGuard 29.03.2024 подняли с 8 до 25 пакетов одной строкой конфига.
+# Тогда рукопожатия нет ни на одном адресе, и новые адреса не помогут. 0 — поднято до WARP_PRE_PKTS_UP, поднимать тот же
+# конфиг заново (свежий процесс: ТСПУ решает по началу потока). 1 — незачем: уже поднято, рукопожатие где-то было
+# (WARP_RU_TRY, WARP_EP_NOTR) или в самом конфиге Jc не меньше. 23.12 YOTA (measurements/2026-12-23-awg-30pkts): с 30
+# рукопожатие 16/16 и скорость как с 10; другие сети не мерили, поэтому это запасная попытка, а не значение для всех
+warp_pre_up() {
+    local jc
+    [ "$WARP_PRE_NOW" -lt "$WARP_PRE_PKTS_UP" ] && [ "$WARP_RU_TRY" = 0 ] && [ "$WARP_EP_NOTR" = 0 ] || return 1
+    jc=$(sed -n 's/^[[:space:]]*Jc[[:space:]]*=[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$WARP_DIR/$WARP_CUR.conf" 2>/dev/null | head -1)
+    [ $((${jc:-0} + 1)) -lt "$WARP_PRE_PKTS_UP" ] || return 1   # + I1
+    WARP_PRE_NOW=$WARP_PRE_PKTS_UP; WARP_PRE_NET="$NET_KEY"
+    return 0
+}
+
 warp_ep_save() {   # адрес — рабочий для текущей сети
     local k="${NET_KEY:--}"
     { awk -F'|' -v k="$k" '$1 != k' "$WARP_EP_FILE" 2>/dev/null | tail -n 49; echo "$k|$1"; } > "$WARP_EP_FILE.tmp" &&
@@ -448,6 +466,7 @@ warp_ep_step() {   # 0 — ждём или дождались (WARP_HS=1), 1 —
         # запомнить для сети — после warp=on (warp_reconcile): хендшейк без
         # трафика не повод ставить адрес первым для всех конфигов
         WARP_HS=1; WARP_EP_FULL=0
+        [ "$WARP_PRE_NOW" -gt "$WARP_PRE_PKTS" ] && WARP_PRE_NET="$NET_KEY"
         was="${WARP_EP_SILENT# }"
         [ "$WARP_EP_CUR" = "$WARP_EP0" ] || log "WARP: $WARP_CUR — через $WARP_EP_CUR${was:+ (молчали: $was)}"
         return 0
@@ -514,6 +533,10 @@ warp_start() {   # имя конфига
     fi
     # до сборки I1: другой конфиг или другая сеть (ревью: на новой сети достались бы только оставшиеся имена) — откат с начала
     [ "$WARP_I1_ALT_CONF" = "$n|$NET_KEY" ] || { WARP_I1_ALT_CONF="$n|$NET_KEY"; WARP_I1_ALT_N=0; WARP_I1_TRY=""; }
+    # поднятое — только если назначено для этой сети; без рукопожатия (warp_ep_step) следующий подъём снова с обычным и всем
+    # пулом: связь пропала посреди попытки — вывода о пакетах нет, а адресов с поднятым всего WARP_PRE_UP_EPS
+    [ "$WARP_PRE_NET" = "$NET_KEY" ] || WARP_PRE_NOW=$WARP_PRE_PKTS
+    WARP_PRE_NET=-
     warp_i1_fresh
     warp_wg_file "$f" "$ep1" "$(warp_i1)" $([ "$WARP_CF" = 1 ] && echo cf)
     "$AWG_BIN" setconf "$WARP_IF" "$WARP_DIR/.run.wg" >> "$WARP_RUN.log" 2>&1; rc=$?
@@ -545,10 +568,11 @@ warp_start() {   # имя конфига
     log "WARP: запускаю $n ($(sed -n 's/^[[:space:]]*Endpoint[[:space:]]*=[[:space:]]*//p' "$f" | head -1))$(
         if [ -n "$(warp_i1)" ]; then printf '%s' ", I1 $(warp_i1_note)${WARP_I1_RUN:+ (свежий)}"
         elif [ "$WARP_CF" = 1 ] && [ -n "$(warp_i1_name)" ]; then printf '%s' ", I1 как в конфиге: нет годного I1 «$(warp_i1_name)» (ни своего, ни готового)"; fi
-        [ -n "$WARP_JC_FIX" ] && printf '%s' ", Jc $WARP_JC_FIX: меньше $WARP_PRE_PKTS пакетов перед рукопожатием ТСПУ ловит")"
+        [ -n "$WARP_JC_FIX" ] && printf '%s' ", Jc $WARP_JC_FIX: до $WARP_PRE_NOW пакетов перед рукопожатием (меньше — ТСПУ может поймать)")"
     WARP_HS=0; WARP_EP_TRIED=""; WARP_EP_SILENT=""; WARP_EP_Q=""; WARP_RU_EP=""; WARP_RU_TRY=0; WARP_EP_NOTR=0
     if [ "$WARP_CF" = 1 ]; then
-        WARP_EP_Q=$(warp_ep_list | awk 'NR > 1' | tr '\n' ' ')
+        WARP_EP_Q=$(warp_ep_list | awk -v m="$([ "$WARP_PRE_NOW" -gt "$WARP_PRE_PKTS" ] && echo "$WARP_PRE_UP_EPS")" \
+            'NR > 1 && (m == "" || NR <= m)' | tr '\n' ' ')
         warp_ep_kick "$ep1"
     fi
     return 0
@@ -1038,6 +1062,11 @@ warp_reconcile() {
                         # (белые списки — часами) перебор адресов и перезапуски шли по кругу
                         log "WARP: $WARP_CUR — нет хендшейка, но напрямую тоже — $(warp_nonet_note) — конфиг не бракую, повтор через $(warp_nonet_wait) с"
                         warp_down; WARP_RETRY_TS=$((now + $(warp_nonet_wait))); warp_set_state fail "$(warp_nonet_note)"
+                        return 0
+                    fi
+                    if warp_pre_up; then
+                        log "WARP: $WARP_CUR — нет хендшейка ни на одном адресе (${WARP_EP_TRIED# }), пробую его же с $WARP_PRE_NOW пакетами перед рукопожатием"
+                        warp_down; warp_set_state off ""
                         return 0
                     fi
                     if [ "$WARP_RU_TRY" = 1 ]; then
