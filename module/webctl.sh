@@ -1637,7 +1637,8 @@ case "$1" in
         ;;
 
     fx-status)
-        [ -s "$FX_DIR/session.json" ] && echo "OK yes" || echo "OK no" ;;
+        # квота — строка от vtfox: «unlimited» или «лимит остаток срок_сброса»; нет — Mozilla ещё не спрашивали
+        [ -s "$FX_DIR/session.json" ] && echo "OK yes $(head -n 1 "$FX_DIR/quota" 2>/dev/null)" || echo "OK no" ;;
     fx-import|fx-logout)
         if [ "$1" = fx-import ]; then
             # пишет сам vtfox: формат и проверка в одном месте; ключ — через stdin, в журнал не попадает
@@ -1647,7 +1648,7 @@ case "$1" in
             r=$(printf '{"uid":"%s","session_token":"%s"}' "$2" "$3" | "$b" import -root "$FX_DIR")
             [ "$r" = "OK" ] || { echo "${r:-ERR vtfox не запустился}"; exit 1; }
         else
-            rm -f "$FX_DIR/session.json" "$FX_DIR/pass.jwt" || { echo "ERR не удалось удалить"; exit 1; }
+            rm -f "$FX_DIR/session.json" "$FX_DIR/pass.jwt" "$FX_DIR/quota" || { echo "ERR не удалось удалить"; exit 1; }
         fi
         # живой клиент держит прежний аккаунт: снять, демон запустит заново
         for p in $(grep -l "bin/vtfox-" /proc/[0-9]*/cmdline 2>/dev/null); do p="${p#/proc/}"; kill "${p%/cmdline}" 2>/dev/null; done

@@ -40,6 +40,10 @@ OPERA_EP_FILE="/data/adb/vpn_tether_op_ep"        # «регион адрес:п
 # Через обход, а не мимо, как Opera (своя группа OPERA_FX_GID и профиль, lib/zapret.sh): волнами ТСПУ глушит ClientHello ко
 # всей Fastly — без обхода 0 из 24, с ним в те же секунды 48 из 48
 OPERA_FX_DIR="/data/adb/vpn_tether_fx"
+# Другие порты Firefox VPN не пускает (502). Назначенному в него на них — сразу отказ (RST), а не «10 мин напрямую», как у
+# Opera: 23.12 приложение 4PDA ушло напрямую на 31.131.253.250:993, соединилось — и закрытые разделы пропали (сервер видел
+# адрес РФ). С отказом оно через 3 с на 443 через Firefox. У Opera приём работал, пока :993 у 4PDA сам молчал
+OPERA_FX_TCP="80,443,8080,8443"
 OPERA_FX_HOLD=""        # «сессия|сеть|до_когда»: без человека повторять незачем (нет входа, доступ не выдан)
 OPERA_XGID=$OPERA_GID   # группа работающего движка
 OPERA_TAG="opera"       # для журнала
@@ -457,7 +461,9 @@ opera_tproxy_ok() {
 # Сети групп — сотни правил: одним iptables-restore, как у WARP. Цепочки
 # перезаполняются на месте, ip rule и таблица стоят
 opera_rules_on() {
-    local excl="$1" uids="$2" f="$OPERA_DQ_DIR/.rules" tp m u i s6; shift 2
+    local excl="$1" uids="$2" f="$OPERA_DQ_DIR/.rules" tp fxr m u i s6; shift 2
+    # раздача: то, что уже в WARP, не трогать
+    fxr="-p tcp -m mark ! --mark $WARP_MARK/$WARP_MARK -m multiport ! --dports $OPERA_FX_TCP -j REJECT --reject-with tcp-reset"
     tp="-j TPROXY --on-ip 127.0.0.1 --on-port $OPERA_TP_PORT --tproxy-mark $OPERA_MARK/$OPERA_MARK"
     mkdir -p "$OPERA_DQ_DIR" 2>/dev/null
     {
@@ -471,6 +477,8 @@ opera_rules_on() {
         # «127.0.0.1:33611» как адрес сайта (502 на всё, приложение молчит)
         echo "-A $CHAIN_OPERA_IN -i lo ! -d 127.0.0.0/8 -p tcp -m mark --mark $OPERA_MARK/$OPERA_MARK $tp"
         for i in "$@"; do echo "-A $CHAIN_OPERA_IN -i $i -p tcp -j $CHAIN_OPERA_TP"; done
+        # закрытые порты Firefox VPN: раздаче — мимо TPROXY, отказ даст FORWARD ниже
+        opera_is_fx && echo "-A $CHAIN_OPERA_TP -p tcp -m multiport ! --dports $OPERA_FX_TCP -j RETURN"
         [ "$OPERA_ALL_TETHER" = "1" ] || for m in $(opera_nodir_list); do
             echo "-A $CHAIN_OPERA_TP -p tcp -d ${m%:*} --dport ${m##*:} -j RETURN"
         done
@@ -509,6 +517,9 @@ opera_rules_on() {
         # браузер сразу перейдёт на TCP
         echo "*filter"
         for m in "$CHAIN_OPERA_QO" "$CHAIN_OPERA_QF"; do echo ":$m - [0:0]"; done
+        # метка стоит на всём, что телефон шлёт в этот выход: приложения, сайты, «весь трафик».
+        # 127.0.0.0/8 — мимо: перенаправление AdGuard на свой порт, метка остаётся
+        opera_is_fx && echo "-A $CHAIN_OPERA_QO ! -d 127.0.0.0/8 -p tcp -m mark --mark $OPERA_MARK/$OPERA_MARK -m multiport ! --dports $OPERA_FX_TCP -j REJECT --reject-with tcp-reset"
         echo "-A $CHAIN_OPERA_QO -m owner --uid-owner 0-9999 -j RETURN"
         for u in $excl; do echo "-A $CHAIN_OPERA_QO -m owner --uid-owner $u -j RETURN"; done
         for u in $uids; do echo "-A $CHAIN_OPERA_QO -p udp --dport 443 -m owner --uid-owner $u -j REJECT"; done
@@ -517,9 +528,13 @@ opera_rules_on() {
             for i in "$@"; do
                 echo "-A $CHAIN_OPERA_QF -i $i -d 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10 -j RETURN"
                 echo "-A $CHAIN_OPERA_QF -i $i -p udp --dport 443 -j REJECT"
+                opera_is_fx && echo "-A $CHAIN_OPERA_QF -i $i $fxr"
             done
         elif [ -n "$*" ] && [ "$OPERA_TETHER" = "1" ]; then
-            opera_dst4 | while read -r m; do echo "-A $CHAIN_OPERA_QF -p udp --dport 443 -d $m -j REJECT"; done
+            opera_dst4 | while read -r m; do
+                echo "-A $CHAIN_OPERA_QF -p udp --dport 443 -d $m -j REJECT"
+                opera_is_fx && for i in "$@"; do echo "-A $CHAIN_OPERA_QF -i $i -d $m $fxr"; done
+            done
         fi
         if [ "$OPERA_ALL_PHONE" = "1" ]; then
             for u in $OPERA_ALL_X; do echo "-A $CHAIN_OPERA_QO -m owner --uid-owner $u -j RETURN"; done
@@ -687,15 +702,13 @@ opera_nodir_list() {
 # Новые строки журнала opera-proxy: куда Opera не соединилась — в OPERA_NODIR; истёкшее — вон
 opera_nodir_check() {
     local s new="" e ap code out="" now
+    opera_is_fx && { OPERA_NODIR=""; return 0; }     # там отказ по порту, см. OPERA_FX_TCP
     now=$(date +%s)
     s=$(wc -c < "$OPERA_LOG" 2>/dev/null) || s=0
     # журнал обнулили (новый запуск) или обрезали (opera_log_trim) — старое не перечитывать
     [ "${s:-0}" -lt "$OPERA_LOG_POS" ] && OPERA_LOG_POS=$s
     if [ "${s:-0}" -gt "$OPERA_LOG_POS" ]; then
-        # vtfox: «NOCONN АДРЕС:ПОРТ 502». Firefox VPN пускает только 80, 443, 8080 и 8443
-        opera_is_fx && new=$(tail -c +$((OPERA_LOG_POS + 1)) "$OPERA_LOG" 2>/dev/null | head -c 65536 | \
-            sed -n 's/^[^ ]* NOCONN \([0-9.]*:[0-9]* 50[0-9]\)$/\1/p' | grep -vE ':(80|443) ' | sort -u)
-        opera_is_fx || new=$(tail -c +$((OPERA_LOG_POS + 1)) "$OPERA_LOG" 2>/dev/null | head -c 65536 | \
+        new=$(tail -c +$((OPERA_LOG_POS + 1)) "$OPERA_LOG" 2>/dev/null | head -c 65536 | \
             grep -oE 'connect to [0-9]+\.[0-9]+\.[0-9]+\.[0-9]+:[0-9]+ failed, bad response from upstream proxy server: 50[02]' | \
             sed 's/^connect to \([^ ]*\) failed.*: \([0-9]*\)$/\1 \2/' | grep -vE ':(80|443) ' | sort -u)
         OPERA_LOG_POS=$s

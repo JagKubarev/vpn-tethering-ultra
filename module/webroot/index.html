@@ -3284,7 +3284,15 @@ function operaState(s) {
   }[s.opera] || ['', 'Выключен', ''];
 }
 // выбор движка: лишнее скрыть, имя выхода — в плитку
-let FX_SESS = null;   // есть ли сессия Mozilla: null — ещё не спрашивали
+let FX_SESS = null, FX_TS = 0;   // есть ли сессия Mozilla (null — ещё не спрашивали) и когда спросили
+// «unlimited» или «лимит остаток срок», байты; срок 0 — неизвестен
+function fxQuota(t) {
+  if (t === 'unlimited') return 'Трафик: Mozilla сейчас не ограничивает.';
+  const m = /^(\d+) (\d+) (\d+)$/.exec(t); if (!m) return '';
+  const u = +m[1] % 1e9 === 0 ? 1e9 : 1073741824, gb = (n) => (n / u).toLocaleString('ru', { maximumFractionDigits: 1 });
+  return (m[2] === '0' ? 'Лимит кончился: ' + gb(+m[1]) + ' ГБ' : 'Трафик: осталось ' + gb(+m[2]) + ' из ' + gb(+m[1]) + ' ГБ') +
+    (+m[3] ? ', сброс ' + new Date(+m[3] * 1000).toLocaleDateString('ru', { day: 'numeric', month: 'long' }) : '') + '.';
+}
 function renderOpEngine() {
   const fx = CUR.OPERA_ENGINE === 'firefox';
   $$('[data-opbox]').forEach((el) => { el.hidden = el.dataset.opbox !== (fx ? 'firefox' : 'opera'); });
@@ -3292,15 +3300,15 @@ function renderOpEngine() {
   $('#opEngSub').textContent = fx ? 'Бесплатный VPN браузера Firefox. Нужен аккаунт Mozilla.'
     : 'Прокси браузера Opera, без аккаунта. У части операторов закрыт целиком (YOTA, МТС, Дом.ру).';
   $('#opNote').textContent = 'Только TCP и IPv4, звонков нет. ' + (fx
-    ? 'Firefox VPN пускает порты 80, 443, 8080 и 8443; остальное идёт напрямую. Mozilla и Fastly видят, куда вы ходите.'
+    ? 'Firefox VPN пускает порты 80, 443, 8080 и 8443; на остальных выбранным сайтам и приложениям — отказ, чтобы не ушли с адреса оператора. Mozilla и Fastly видят, куда вы ходите.'
     : 'Opera видит, куда вы ходите.');
   if (fx && FX_SESS === null) fxStatus();
 }
 async function fxStatus() {
-  FX_SESS = FX_SESS || '';
+  FX_SESS = FX_SESS || ''; FX_TS = Date.now();
   const r = await ctl('fx-status');
   FX_SESS = /^OK yes/.test(r.out || '') ? 'yes' : 'no';
-  $('#fxSess').textContent = FX_SESS === 'yes' ? 'Вход выполнен. Не подключается — посмотрите причину на плитке вверху.' : 'Входа нет: выберите файл сессии из Firefox на компьютере.';
+  $('#fxSess').textContent = FX_SESS === 'yes' ? 'Вход выполнен. ' + (fxQuota((r.out || '').trim().replace(/^OK yes ?/, '')) || 'Не подключается — посмотрите причину на плитке вверху.') : 'Входа нет: выберите файл сессии из Firefox на компьютере.';
   $('#fxOut').hidden = FX_SESS !== 'yes';
 }
 // из файла на телефон модуля уходят только uid и сессия: почта и ключи синхронизации остаются в файле
@@ -3315,6 +3323,8 @@ async function fxImport(text) {
   fxStatus();
 }
 function renderOpera(s) {
+  // остаток меняется при каждом продлении пропуска (~5 мин)
+  if (CUR.OPERA_ENGINE === 'firefox' && FX_SESS !== null && !document.hidden && $('#fxSess').offsetParent && Date.now() - FX_TS > 60000) fxStatus();
   const e = $('#operaTitle');
   if (!e) return;
   const m = operaState(s);
@@ -4815,7 +4825,7 @@ function mockExec(cmd) {
     M.zlist = a.slice(10).replace(/^'|'$/g, '').split(/\s+/).filter(Boolean).join('\n');
     return { errno: 0, out: 'OK ' + (M.zlist ? M.zlist.split('\n').length : 0) };
   }
-  if (a === 'fx-status') return { errno: 0, out: 'OK ' + (M.fx ? 'yes' : 'no') };
+  if (a === 'fx-status') return { errno: 0, out: 'OK ' + (M.fx ? 'yes ' + (M.fxq || 'unlimited') : 'no') };
   if (/^fx-(import|logout)/.test(a)) { M.fx = /import/.test(a); return { errno: 0, out: 'OK' }; }
   if (a === 'status') return { errno: 0, out: 'daemon=1\nmodule_version=предпросмотр\nmode=' + (M.target === 'vpn' ? 'vpn' : 'direct') +
     '\ntarget=' + M.target + '\nifaces=wlan2 rndis0\nvpn_up=1\ndns_state=' + (M.target === 'vpn' ? 'DNAT 8.8.8.8' : 'dnsproxy doh') +

@@ -52,6 +52,7 @@ type httpError struct {
 	errno  int
 	server int64 // время сервера, если дело в часах
 	retry  time.Duration
+	quota  quota
 	where  string
 }
 
@@ -241,6 +242,10 @@ func (t *tokens) fetch(ctx context.Context) (string, error) {
 				return "", &fatalError{"noaccess", "VPN в этом аккаунте не включён: включите его один раз в Firefox на ПК"}
 			case 451:
 				return "", &fatalError{"region", "Mozilla не выдаёт доступ из этой сети (HTTP 451)"}
+			case 429: // лимит кончился или просто слишком часто — различаем по остатку
+				if he.quota.limit > 0 && he.quota.spent() {
+					return "", &fatalError{"quota", he.quota.spentText()}
+				}
 			}
 		}
 		return v.Token, err
@@ -343,13 +348,17 @@ func (t *tokens) call(ctx context.Context, method, endpoint string, body []byte,
 	if err != nil {
 		return err
 	}
+	q, known := parseQuota(resp.Header, time.Now())
+	if known {
+		q.save(t.root)
+	}
 	if resp.StatusCode/100 != 2 {
 		var e struct {
 			Errno  int   `json:"errno"`
 			Server int64 `json:"serverTime"`
 		}
 		_ = json.Unmarshal(b, &e)
-		he := &httpError{status: resp.StatusCode, errno: e.Errno, server: e.Server, where: req.URL.Path}
+		he := &httpError{status: resp.StatusCode, errno: e.Errno, server: e.Server, quota: q, where: req.URL.Path}
 		if n, err := strconv.Atoi(resp.Header.Get("Retry-After")); err == nil && n > 0 {
 			he.retry = time.Duration(n) * time.Second
 		}

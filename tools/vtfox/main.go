@@ -94,7 +94,8 @@ func cmdImport(root string) int {
 		fmt.Println("ERR", err)
 		return 1
 	}
-	_ = os.Remove(filepath.Join(root, "pass.jwt")) // пропуск прежнего аккаунта
+	_ = os.Remove(filepath.Join(root, "pass.jwt")) // пропуск и квота прежнего аккаунта
+	_ = os.Remove(filepath.Join(root, "quota"))
 	fmt.Println("OK")
 	return 0
 }
