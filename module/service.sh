@@ -1937,6 +1937,7 @@ PHONE_VPN_STABLE=""    # подтверждённое двумя итераци�
 PHONE_DNS_V6=0
 DNS_DEGRADED=0         # 1 = DoH-апстрим не отвечает, DNS временно обычный
 DNS_ALT_UPS=""         # не пусто = основной DoH молчит, dnsproxy на DNS_FALLBACKS
+DNS_UPS_ERR_TS=0       # когда dnsproxy последний раз писал «exchange failed» (zapret_wl_suspect)
 DNS_NONET=0            # DoH молчит, и DNS оператора тоже — сети нет, откат не делали
 DNS_NONET_TS=0         # когда последний раз видели «сети нет» (5 мин после — сперва свежий dnsproxy)
 DNS_ALT_LAST=0         # когда последний раз проверяли, ожил ли основной
@@ -1975,7 +1976,6 @@ DNSPROXY_SU_G=""       # "" = не проверяли, 1 = su -g работае�
 BUSYBOX=""
 for _b in /data/adb/ksu/bin/busybox /data/adb/magisk/busybox /data/adb/ap/bin/busybox; do
     [ -x "$_b" ] && BUSYBOX="$_b" && break
-DNS_UPS_ERR_TS=0       # когда dnsproxy последний раз писал «exchange failed» (zapret_wl_suspect)
 done
 
 LAST_TUN_INDEX=""

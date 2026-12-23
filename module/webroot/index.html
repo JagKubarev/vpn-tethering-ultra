@@ -2213,14 +2213,14 @@ const DNS_KNOWN = [
   ['https://dns.google/dns-query', 'Google'], ['https://cloudflare-dns.com/dns-query', 'Cloudflare'],
   ['https://dns.adguard-dns.com/dns-query', 'AdGuard'], ['https://dns.quad9.net/dns-query', 'Quad9'],
   ['https://unfiltered.joindns4.eu/dns-query', 'DNS4EU (без фильтров)'], ['https://doh.libredns.gr/dns-query', 'LibreDNS'],
+  ['https://1.1.1.1/dns-query', 'Cloudflare (по адресу)'], ['https://8.8.8.8/dns-query', 'Google (по адресу)'],
+  ['https://9.9.9.9/dns-query', 'Quad9 (по адресу)'],
   ['https://doh.fuckingspeedtest.com/dns-query', 'zapret.moe (новое имя)'], ['https://dns.zapret.moe/dns-query', 'zapret.moe'],
   ['https://dns.semqka.xyz/dns-query', 'semqka.xyz'], ['https://dns.magicdns.ru/dns-query', 'MagicDNS'],
   ['https://free.pereval.top/dns-query', 'Перевал'],
   ['https://sync.bezmezhau.com/dns-query', 'bezmezhau.com'], ['https://dns.geodema.love/dns-query', 'geodema.love'],
   ['https://dns.dagami.ru/dns-query', 'dagami.ru'],
   ['https://d.webshiftvpn.ru/dns-query', 'WebShift'], ['https://cf.dns-ai.ru/dns-query', 'DNS-AI (через Cloudflare)']];
-  ['https://1.1.1.1/dns-query', 'Cloudflare (по адресу)'], ['https://8.8.8.8/dns-query', 'Google (по адресу)'],
-  ['https://9.9.9.9/dns-query', 'Quad9 (по адресу)'],
 const dnsWords = (k, o) => ((o || CUR)[k] || '').split(/\s+/).filter(Boolean);
 // гео-DoH — те, что у демона в гео-списке по умолчанию (service.sh --defaults), и свои из гео-списка
 const dnsGeoDef = () => dnsWords('DNS_GEO_UPSTREAMS', DEF);
