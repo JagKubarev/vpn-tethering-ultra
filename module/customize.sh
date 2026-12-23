@@ -2,7 +2,7 @@
 # Оставляем бинари под архитектуру устройства ($ARCH ставит Magisk/KSU/Apatch)
 case "$ARCH" in
     arm64)
-        rm -f "$MODPATH/bin/conntrack-arm" "$MODPATH/bin/dnsproxy-arm" "$MODPATH/bin/nfqws-arm" "$MODPATH/bin/opera-proxy-arm" "$MODPATH/bin/hev-socks5-tproxy-arm"               "$MODPATH/bin/amneziawg-go-arm" "$MODPATH/bin/awg-arm"
+        rm -f "$MODPATH/bin/conntrack-arm" "$MODPATH/bin/dnsproxy-arm" "$MODPATH/bin/nfqws-arm" "$MODPATH/bin/opera-proxy-arm" "$MODPATH/bin/vtfox-arm" "$MODPATH/bin/hev-socks5-tproxy-arm"               "$MODPATH/bin/amneziawg-go-arm" "$MODPATH/bin/awg-arm"
         set_perm "$MODPATH/bin/conntrack-arm64" 0 0 0755
         set_perm "$MODPATH/bin/dnsproxy-arm64"  0 0 0755
         set_perm "$MODPATH/bin/nfqws-arm64"     0 0 0755
@@ -11,6 +11,7 @@ case "$ARCH" in
         set_perm "$MODPATH/bin/amneziawg-go-arm64" 0 0 0755
         set_perm "$MODPATH/bin/awg-arm64"       0 0 0755
         set_perm "$MODPATH/bin/opera-proxy-arm64" 0 0 0755
+        set_perm "$MODPATH/bin/vtfox-arm64" 0 0 0755
         set_perm "$MODPATH/bin/hev-socks5-tproxy-arm64" 0 0 0755
         rm -f "$MODPATH/bin/vtpoke-arm"
         rm -f "$MODPATH/bin/vtrace-arm"
@@ -19,10 +20,10 @@ case "$ARCH" in
         rm -f "$MODPATH/bin/vtgid-arm"
         set_perm "$MODPATH/bin/vtgid-arm64"     0 0 0755
         set_perm "$MODPATH/bin/usque-arm64"     0 0 0755
-        ui_print "- conntrack v1.4.8 + dnsproxy v0.86.0 + nfqws (zapret v72.13) + nfqws2 (zapret2) + AmneziaWG + curl 8.23.0 + opera-proxy v1.31.0 + hev-socks5-tproxy 2.13.1 + usque v4.2.1, arm64"
+        ui_print "- conntrack v1.4.8 + dnsproxy v0.86.0 + nfqws (zapret v72.13) + nfqws2 (zapret2) + AmneziaWG + curl 8.23.0 + opera-proxy v1.31.0 + vtfox + hev-socks5-tproxy 2.13.1 + usque v4.2.1, arm64"
         ;;
     arm)
-        rm -f "$MODPATH/bin/conntrack-arm64" "$MODPATH/bin/dnsproxy-arm64" "$MODPATH/bin/nfqws-arm64" "$MODPATH/bin/opera-proxy-arm64" "$MODPATH/bin/hev-socks5-tproxy-arm64"               "$MODPATH/bin/amneziawg-go-arm64" "$MODPATH/bin/awg-arm64"
+        rm -f "$MODPATH/bin/conntrack-arm64" "$MODPATH/bin/dnsproxy-arm64" "$MODPATH/bin/nfqws-arm64" "$MODPATH/bin/opera-proxy-arm64" "$MODPATH/bin/vtfox-arm64" "$MODPATH/bin/hev-socks5-tproxy-arm64"               "$MODPATH/bin/amneziawg-go-arm64" "$MODPATH/bin/awg-arm64"
         set_perm "$MODPATH/bin/conntrack-arm" 0 0 0755
         set_perm "$MODPATH/bin/dnsproxy-arm"  0 0 0755
         set_perm "$MODPATH/bin/nfqws-arm"     0 0 0755
@@ -31,6 +32,7 @@ case "$ARCH" in
         set_perm "$MODPATH/bin/amneziawg-go-arm" 0 0 0755
         set_perm "$MODPATH/bin/awg-arm"       0 0 0755
         set_perm "$MODPATH/bin/opera-proxy-arm" 0 0 0755
+        set_perm "$MODPATH/bin/vtfox-arm" 0 0 0755
         set_perm "$MODPATH/bin/hev-socks5-tproxy-arm" 0 0 0755
         rm -f "$MODPATH/bin/vtpoke-arm64"
         rm -f "$MODPATH/bin/vtrace-arm64"
@@ -39,7 +41,7 @@ case "$ARCH" in
         rm -f "$MODPATH/bin/vtgid-arm64"
         set_perm "$MODPATH/bin/vtgid-arm"       0 0 0755
         rm -f "$MODPATH/bin/usque-arm64"   # сборки usque для armv7 нет — WARP только AmneziaWG
-        ui_print "- conntrack v1.4.8 + dnsproxy v0.86.0 + nfqws (zapret v72.13) + nfqws2 (zapret2) + AmneziaWG + curl 8.23.0 + opera-proxy v1.31.0 + hev-socks5-tproxy 2.13.1, armv7"
+        ui_print "- conntrack v1.4.8 + dnsproxy v0.86.0 + nfqws (zapret v72.13) + nfqws2 (zapret2) + AmneziaWG + curl 8.23.0 + opera-proxy v1.31.0 + vtfox + hev-socks5-tproxy 2.13.1, armv7"
         ;;
     *)
         # неизвестная арх — оставляем оба, service.sh выберет по uname -m
@@ -55,9 +57,11 @@ case "$ARCH" in
         set_perm "$MODPATH/bin/amneziawg-go-arm"   0 0 0755
         set_perm "$MODPATH/bin/awg-arm64"       0 0 0755
         set_perm "$MODPATH/bin/opera-proxy-arm64" 0 0 0755
+        set_perm "$MODPATH/bin/vtfox-arm64" 0 0 0755
         set_perm "$MODPATH/bin/hev-socks5-tproxy-arm64" 0 0 0755
         set_perm "$MODPATH/bin/awg-arm"         0 0 0755
         set_perm "$MODPATH/bin/opera-proxy-arm" 0 0 0755
+        set_perm "$MODPATH/bin/vtfox-arm" 0 0 0755
         set_perm "$MODPATH/bin/hev-socks5-tproxy-arm" 0 0 0755
         set_perm "$MODPATH/bin/vtpoke-arm64"    0 0 0755
         set_perm "$MODPATH/bin/vtrace-arm64"    0 0 0755
@@ -66,7 +70,7 @@ case "$ARCH" in
         set_perm "$MODPATH/bin/vtgid-arm64"     0 0 0755
         set_perm "$MODPATH/bin/vtgid-arm"       0 0 0755
         set_perm "$MODPATH/bin/usque-arm64"     0 0 0755
-        ui_print "- conntrack v1.4.8 + dnsproxy v0.86.0 + nfqws (zapret v72.13) + nfqws2 (zapret2) + AmneziaWG + curl 8.23.0 + opera-proxy v1.31.0 + hev-socks5-tproxy 2.13.1 + usque v4.2.1, arm64+armv7"
+        ui_print "- conntrack v1.4.8 + dnsproxy v0.86.0 + nfqws (zapret v72.13) + nfqws2 (zapret2) + AmneziaWG + curl 8.23.0 + opera-proxy v1.31.0 + vtfox + hev-socks5-tproxy 2.13.1 + usque v4.2.1, arm64+armv7"
         ;;
 esac
 # свой curl — на прошивках без системного (Xiaomi): модуль находит его по PATH

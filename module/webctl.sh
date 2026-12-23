@@ -48,6 +48,7 @@
 #   webctl.sh speed-hist              история скорости WARP (демон, 1 МБ раз в час): «время|площадка|сеть|кбит/с|мс|…»
 #   webctl.sh warp-reconnect          тот же конфиг заново (новая сессия Cloudflare)
 #   webctl.sh warp-mq-reset           новый аккаунт MASQUE: старый удалить, демон создаст новый при подъёме
+#   webctl.sh fx-status|fx-import UID СЕССИЯ|fx-logout   вход Mozilla для Firefox VPN (OPERA_ENGINE=firefox)
 #                                     конфиги WARP (AmneziaWG) — см. warp/warp.sh
 # ============================================================================
 
@@ -55,6 +56,7 @@ MODDIR="${0%/*}"
 [ -f "$MODDIR/service.sh" ] || MODDIR=/data/adb/modules/vpn-to-hotspot-usb
 PATH="$PATH:$MODDIR/bin"; export PATH   # curl: нет системного — свой из модуля
 
+FX_DIR=/data/adb/vpn_tether_fx   # OPERA_FX_DIR в lib/opera.sh
 CONF="${VPN_TETHER_CONF:-/data/adb/vpn_tether.conf}"   # переменная — только для тестов
 STATUS_FILE="$MODDIR/status"
 FLAG_FILE="$MODDIR/vpn_tether_enabled"
@@ -367,7 +369,7 @@ case "$1" in
             echo; echo "=== свои стратегии сайтов"; cat "$ZALT" 2>/dev/null
             echo; echo "=== автосписок: домен|когда|сбросы/зависания/редиректы|кто"; sh "$MODDIR/webctl.sh" zauto-info 2>/dev/null
             echo; echo "=== nfqws (последние 50 строк)"; tail -n 50 /data/local/tmp/vpn_tether_nfqws.log 2>/dev/null
-            echo; echo "=== opera-proxy (последние 60 строк)"; tail -n 60 /data/local/tmp/vpn_tether_op.log 2>/dev/null | sed 's#://[^ ]*@#://***@#'
+            echo; echo "=== opera-proxy / vtfox (последние 60 строк)"; tail -n 60 /data/local/tmp/vpn_tether_op.log 2>/dev/null | sed 's#://[^ ]*@#://***@#'
             echo; echo "=== hev-socks5-tproxy (последние 20 строк)"; tail -n 20 /data/local/tmp/vpn_tether_ophev.log 2>/dev/null
             echo; echo "=== ip rule"; ip rule 2>/dev/null
             echo; echo "=== цепочки модуля (filter / nat / mangle)"
@@ -1633,6 +1635,23 @@ case "$1" in
             echo "OK аккаунт удалён — новый создастся при следующем подъёме MASQUE (до минуты)"
         fi
         ;;
+
+    fx-status)
+        [ -s "$FX_DIR/session.json" ] && echo "OK yes" || echo "OK no" ;;
+    fx-import|fx-logout)
+        if [ "$1" = fx-import ]; then
+            # пишет сам vtfox: формат и проверка в одном месте; ключ — через stdin, в журнал не попадает
+            b="$MODDIR/bin/vtfox-arm"; case "$(uname -m)" in aarch64|arm64) b="$MODDIR/bin/vtfox-arm64" ;; esac
+            [ -x "$b" ] || { echo "ERR нет bin/vtfox — переустановите модуль"; exit 1; }
+            case "$2$3" in ''|*[!0-9a-fA-F]*) echo "ERR это не сессия Mozilla"; exit 1 ;; esac
+            r=$(printf '{"uid":"%s","session_token":"%s"}' "$2" "$3" | "$b" import -root "$FX_DIR")
+            [ "$r" = "OK" ] || { echo "${r:-ERR vtfox не запустился}"; exit 1; }
+        else
+            rm -f "$FX_DIR/session.json" "$FX_DIR/pass.jwt" || { echo "ERR не удалось удалить"; exit 1; }
+        fi
+        # живой клиент держит прежний аккаунт: снять, демон запустит заново
+        for p in $(grep -l "bin/vtfox-" /proc/[0-9]*/cmdline 2>/dev/null); do p="${p#/proc/}"; kill "${p%/cmdline}" 2>/dev/null; done
+        echo "OK" ;;
 
     warp-list|warp-gen|warp-import|warp-del|warp-export|warp-save|warp-saveall|warp-i1gen|warp-i1list|warp-i1del)
         sh "$MODDIR/warp/warp.sh" "${1#warp-}" "$2" "$3" ;;

@@ -1,0 +1,80 @@
+19:55:15 сеть rmnet_data1
+19:55:37 конец
+API api.accounts.firefox.com прямо 200 0.228208 0 151.101.1.91
+API api.adguard.io прямо 000 0.000000 28 104.18.19.172
+API api.black.riseup.net прямо 000 0.000000 35 198.252.153.67
+API api.windscribe.com прямо 000 0.000000 35 104.20.2.154
+API client.hola.org прямо 000 0.000000 35 54.225.227.202
+API firefox.settings.services.mozilla.com прямо 307 0.239272 0 151.101.193.91
+API vpn-api.proton.me прямо 000 0.000000 35 185.159.159.148
+API vpn.mozilla.org прямо 301 0.232091 0 151.101.1.91
+ff-AR eze223.m1.fastly-masque.net 2499 warp 0.303911 0.000000 400 56 23.235.42.36
+ff-AR eze223.m1.fastly-masque.net 2499 прямо 0.327677 0.000000 400 56 23.235.42.36
+ff-AT vie63.m1.fastly-masque.net 2499 warp 0.133407 0.000000 400 56 23.235.42.31
+ff-AT vie63.m1.fastly-masque.net 2499 прямо 0.123463 0.000000 400 56 23.235.42.31
+ff-AU ysbk106.m1.fastly-masque.net 2499 warp 0.397540 0.000000 400 56 23.235.42.33
+ff-AU ysbk106.m1.fastly-masque.net 2499 прямо 0.376389 0.000000 400 56 23.235.42.33
+ff-BE bru148.m1.fastly-masque.net 2499 warp 0.130155 0.000000 400 56 23.235.42.14
+ff-BE bru148.m1.fastly-masque.net 2499 прямо 0.116976 0.000000 400 56 23.235.42.14
+ff-BG sof151.m1.fastly-masque.net 2499 warp 0.130721 0.000000 400 56 23.235.42.30
+ff-BG sof151.m1.fastly-masque.net 2499 прямо 0.145160 0.000000 400 56 23.235.42.30
+ff-BR sbsp209.m1.fastly-masque.net 2499 warp 0.297739 0.000000 400 56 23.235.42.39
+ff-BR sbsp209.m1.fastly-masque.net 2499 прямо 0.292288 0.000000 400 56 23.235.42.39
+ff-CA ca.m1.fastly-masque.net 2499 warp 0.244724 0.000000 400 56 23.235.42.2
+ff-CA ca.m1.fastly-masque.net 2499 прямо 0.325221 0.000000 400 56 23.235.42.2
+ff-CL scl222.m1.fastly-masque.net 2499 warp 0.314871 0.000000 400 56 23.235.42.28
+ff-CL scl222.m1.fastly-masque.net 2499 прямо 0.307447 0.000000 400 56 23.235.42.28
+ff-CO skbo234.m1.fastly-masque.net 2499 warp 0.312449 0.000000 400 56 23.235.42.29
+ff-CO skbo234.m1.fastly-masque.net 2499 прямо 0.295390 0.000000 400 56 23.235.42.29
+ff-DE muc139.m1.fastly-masque.net 2499 warp 0.136536 0.000000 400 56 23.235.42.8
+ff-DE muc139.m1.fastly-masque.net 2499 прямо 0.114403 0.000000 400 56 23.235.42.8
+ff-DK cph232.m1.fastly-masque.net 2499 warp 0.094566 0.000000 400 56 23.235.42.15
+ff-DK cph232.m1.fastly-masque.net 2499 прямо 0.137549 0.000000 400 56 23.235.42.15
+ff-ES leto235.m1.fastly-masque.net 2499 warp 0.154834 0.000000 400 56 23.235.42.22
+ff-ES leto235.m1.fastly-masque.net 2499 прямо 0.156044 0.000000 400 56 23.235.42.22
+ff-FI hel141.m1.fastly-masque.net 2499 warp 0.092020 0.000000 400 56 23.235.42.19
+ff-FI hel141.m1.fastly-masque.net 2499 прямо 0.127964 0.000000 400 56 23.235.42.19
+ff-FR lfpb115.m1.fastly-masque.net 2499 warp 0.137759 0.000000 400 56 23.235.42.9
+ff-FR lfpb115.m1.fastly-masque.net 2499 прямо 0.116112 0.000000 400 56 23.235.42.9
+ff-GB eglc860.m1.fastly-masque.net 2499 warp 0.128506 0.000000 400 56 23.235.42.10
+ff-GB eglc860.m1.fastly-masque.net 2499 прямо 0.129630 0.000000 400 56 23.235.42.10
+ff-GH acc96.m1.fastly-masque.net 2499 warp 0.250428 0.000000 400 56 23.235.42.34
+ff-GH acc96.m1.fastly-masque.net 2499 прямо 0.226828 0.000000 400 56 23.235.42.34
+ff-IE dub43.m1.fastly-masque.net 2499 warp 0.145700 0.000000 400 56 23.235.42.16
+ff-IE dub43.m1.fastly-masque.net 2499 прямо 0.138837 0.000000 400 56 23.235.42.16
+ff-IT lime121.m1.fastly-masque.net 2499 warp 0.121154 0.000000 400 56 23.235.42.25
+ff-IT lime121.m1.fastly-masque.net 2499 прямо 0.118346 0.000000 400 56 23.235.42.25
+ff-JP rjtf770.m1.fastly-masque.net 2499 warp 0.342238 0.000000 400 56 23.235.42.27
+ff-JP rjtf770.m1.fastly-masque.net 2499 прямо 0.357150 0.000000 400 56 23.235.42.27
+ff-KR icn145.m1.fastly-masque.net 2499 warp 0.353646 0.000000 400 56 23.235.42.37
+ff-KR icn145.m1.fastly-masque.net 2499 прямо 0.330599 0.000000 400 56 23.235.42.37
+ff-MX mmqt107.m1.fastly-masque.net 2499 warp 0.277788 0.000000 400 56 23.235.42.24
+ff-MX mmqt107.m1.fastly-masque.net 2499 прямо 0.287706 0.000000 400 56 23.235.42.24
+ff-MY kul98.m1.fastly-masque.net 2499 warp 0.341806 0.000000 421 56 23.235.42.21
+ff-MY kul98.m1.fastly-masque.net 2499 прямо 0.293735 0.000000 421 56 23.235.42.21
+ff-NL ehrd229.m1.fastly-masque.net 2499 warp 0.119663 0.000000 400 56 23.235.42.17
+ff-NL ehrd229.m1.fastly-masque.net 2499 прямо 0.114512 0.000000 400 56 23.235.42.17
+ff-NO osl65.m1.fastly-masque.net 2499 warp 0.102745 0.000000 400 56 23.235.42.26
+ff-NO osl65.m1.fastly-masque.net 2499 прямо 0.116127 0.000000 400 56 23.235.42.26
+ff-NZ akl103.m1.fastly-masque.net 2499 warp 0.391022 0.000000 400 56 23.235.42.12
+ff-NZ akl103.m1.fastly-masque.net 2499 прямо 0.393286 0.000000 400 56 23.235.42.12
+ff-PE spjc128.m1.fastly-masque.net 2499 warp 0.329781 0.000000 400 56 23.235.42.40
+ff-PE spjc128.m1.fastly-masque.net 2499 прямо 0.272860 0.000000 400 56 23.235.42.40
+ff-PH mnl215.m1.fastly-masque.net 2499 warp 0.318329 0.000000 400 56 23.235.42.38
+ff-PH mnl215.m1.fastly-masque.net 2499 прямо 0.322657 0.000000 400 56 23.235.42.38
+ff-PT lis149.m1.fastly-masque.net 2499 warp 0.143335 0.000000 400 56 23.235.42.23
+ff-PT lis149.m1.fastly-masque.net 2499 прямо 0.155099 0.000000 400 56 23.235.42.23
+ff-REC p.m1.fastly-masque.net 2499 warp 0.080769 0.000000 400 56 23.235.42.11
+ff-REC p.m1.fastly-masque.net 2499 прямо 0.116566 0.000000 400 56 23.235.42.11
+ff-SE essb127.m1.fastly-masque.net 2499 warp 0.105777 0.000000 400 56 23.235.42.18
+ff-SE essb127.m1.fastly-masque.net 2499 прямо 0.115763 0.000000 400 56 23.235.42.18
+ff-SG wsat188.m1.fastly-masque.net 2499 warp 0.321797 0.000000 400 56 23.235.42.32
+ff-SG wsat188.m1.fastly-masque.net 2499 прямо 0.289437 0.000000 400 56 23.235.42.32
+ff-TH bkk228.m1.fastly-masque.net 2499 warp 0.311020 0.000000 400 56 23.235.42.35
+ff-TH bkk228.m1.fastly-masque.net 2499 прямо 0.306805 0.000000 400 56 23.235.42.35
+ff-US p.m1.fastly-masque.net 2499 warp 0.079903 0.000000 400 56 23.235.42.11
+ff-US p.m1.fastly-masque.net 2499 прямо 0.115759 0.000000 400 56 23.235.42.11
+ff-US us.m1.fastly-masque.net 2499 warp 0.201731 0.000000 400 56 23.235.42.1
+ff-US us.m1.fastly-masque.net 2499 прямо 0.232078 0.000000 400 56 23.235.42.1
+ff-ZA faor73.m1.fastly-masque.net 2499 warp 0.336590 0.000000 400 56 23.235.42.20
+ff-ZA faor73.m1.fastly-masque.net 2499 прямо 0.264391 0.000000 400 56 23.235.42.20

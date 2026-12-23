@@ -717,6 +717,8 @@
 #   когда отвечает запасной по адресу, основной сыплет ошибками или 90 с не поднимаются ни WARP, ни Opera (zapret_wl_suspect).
 #   WARP (AmneziaWG): туннель под нагрузкой упёрся в 1,8–3,6 Мбит/с и два замера по 1 МБ это подтвердили — другое имя в I1
 #   (warp_cap_tick; YOTA 23.12: лимит на абонента по имени в первом пакете, 2,9 против 21–37 с ya.ru). Не помогло — прежнее, 6 ч не трогаем.
+#   Второй выход: Firefox VPN вместо Opera (OPERA_ENGINE=firefox; bin/vtfox, lib/opera.sh) — Opera на YOTA, МТС и Дом.ру
+#   закрыта. Нужен вход Mozilla (webctl fx-import), идёт через обход своим профилем (ZAPRET_FX_NAMES). По умолчанию Opera.
 # ============================================================================
 # ============================================================================
 
@@ -884,6 +886,7 @@ DNSPROXY_PORT=5354
 # Пусто = без исключения (DoH сломается, если HTTPS-фильтр AdGuard включён).
 DNSPROXY_GID=3999
 OPERA_GID=3997
+OPERA_FX_GID=3991       # vtfox (Firefox VPN): мимо AdGuard, как Opera, но через обход
 # проверки демона «мимо всего» (белые списки, есть ли сеть): мимо AdGuard (nat, как dnsproxy) и мимо обхода. Раньше шли
 # группой dnsproxy, и при DNS_VIA_ZAPRET их TCP 443 попадал в очередь nfqws вместе с DoH (03.12)
 CHECK_GID=3994
@@ -1168,7 +1171,9 @@ WARP_CHAIN_SKIP_TG=0    # 1 — сети Telegram мимо своего серв
 WARP_GOOGLE=0           # сети Google (goog.json) — в «волны» ТСПУ
 WARP_TELEGRAM=1         # сети Telegram (заблокирован по IP)
 WARP_APPS=""            # приложения телефона целиком (пакеты через пробел)
-OPERA_ENABLE=0          # запасной выход через прокси Opera (lib/opera.sh)
+OPERA_ENABLE=0          # запасной выход: прокси Opera или Firefox VPN (lib/opera.sh)
+OPERA_ENGINE=opera      # opera — прокси Opera, без аккаунта; firefox — Firefox VPN (Mozilla), нужен вход: WebUI «Выходы»
+OPERA_FX_COUNTRY=DE     # страна Firefox VPN: DE, US, JP, AU, ZA, AR (открытые в бесплатном доступе)
 OPERA_COUNTRY=EU        # регион серверов Opera: EU, AS (Азия), AM (Америка)
 OPERA_API_PROXY=""      # свой прокси только для регистрации: socks5://логин:пароль@адрес:порт; пусто — бесплатный список
 OPERA_TELEGRAM=0        # сети и клиенты Telegram через Opera
@@ -1363,6 +1368,10 @@ _conf_set() {   # _conf_set KEY VALUE  (KEY уже из белого списк�
             # домены через пробел; пусто — выключить
             case "$val" in *[!a-z0-9.\ -]*) ok=0 ;; esac
             [ ${#val} -le 2000 ] || ok=0 ;;
+        OPERA_ENGINE)
+            case "$val" in opera|firefox) ;; *) ok=0 ;; esac ;;
+        OPERA_FX_COUNTRY)
+            case "$val" in [A-Z][A-Z]) ;; *) ok=0 ;; esac ;;
         OPERA_COUNTRY)
             case "$val" in EU|AS|AM) ;; *) ok=0 ;; esac ;;
         OPERA_API_PROXY)
@@ -1413,7 +1422,7 @@ load_user_conf() {
 }
 
 # Ключи, которые можно задать в vpn_tether.conf (и из WebUI)
-CONF_KEYS="VT_PAUSE DNSPROXY_ENABLE DNS_DIRECT DNS_VPN DNS_PHONE DNS_UPSTREAMS DNS_FALLBACKS DNS_GEO_UPSTREAMS DNS_GEO_DOMAINS DNS_GEO_STRICT DNS_GEO_MODE DNS_VPN_UPSTREAMS DNS_BOOTSTRAP DNS_HEALTH_INTERVAL DNS_HEALTH_RECOVER KILL_SWITCH KILL_SWITCH_STRICT NET_PROFILE_ADAPTIVE STATUS_IN_DESCRIPTION QUIC_BLOCK_APPS QUIC_BLOCK_YT QUIC_YT_FAKE ZAPRET_ENABLE ZAPRET_ENGINE ZAPRET2_STRATEGY ZAPRET2_ARGS ZAPRET2_FAKE_SNI ZAPRET_MODE ZAPRET_PHONE ZAPRET_STRATEGY ZAPRET_ARGS ZAPRET_QUIC_BLOCK ZAPRET_QUIC_FAKE ZAPRET_EXCL_APPS ZAPRET_PER_NET DNS_META_EU DNS_META_ECS DNS_META_UPSTREAMS DNS_RU DNS_VIA_ZAPRET YT_GGC_BLOCK YT_DEAD_FAILFAST YT_WSSIZE_RAMP YT_RAMP_HOURS YT_RACE YT_RETRY_MAX ZAPRET_WATCHDOG ZAPRET_AUTOPICK ZAPRET_WATCHDOG_MIN TETHER_STEALTH TETHER_TTL_STRICT TETHER_TTL_FIX ZAPRET_ALT ZAPRET_ALT_MIN ZAPRET_AUTO_FAIL WARP_ENABLE WARP_CONF WARP_I1 WARP_ENGINE WARP_MASQUE_SNI WARP_MASQUE_PORT WARP_MASQUE_H2 WARP_CHAIN WARP_CHAIN_SKIP WARP_CHAIN_SKIP_TG WARP_STRICT WARP_STICK WARP_GOOGLE WARP_TELEGRAM WARP_APPS WARP_DOMAINS WARP_PHONE WARP_TETHER WARP_SPEED_HIST WARP_ALL_PHONE WARP_ALL_TETHER WARP_TCPDEAD WARP_WL WARP_ALL_EXCL OPERA_ALL_PHONE OPERA_ALL_TETHER OPERA_ENABLE OPERA_API_PROXY OPERA_COUNTRY OPERA_DOMAINS OPERA_TELEGRAM OPERA_GOOGLE OPERA_APPS OPERA_PHONE OPERA_TETHER"
+CONF_KEYS="VT_PAUSE DNSPROXY_ENABLE DNS_DIRECT DNS_VPN DNS_PHONE DNS_UPSTREAMS DNS_FALLBACKS DNS_GEO_UPSTREAMS DNS_GEO_DOMAINS DNS_GEO_STRICT DNS_GEO_MODE DNS_VPN_UPSTREAMS DNS_BOOTSTRAP DNS_HEALTH_INTERVAL DNS_HEALTH_RECOVER KILL_SWITCH KILL_SWITCH_STRICT NET_PROFILE_ADAPTIVE STATUS_IN_DESCRIPTION QUIC_BLOCK_APPS QUIC_BLOCK_YT QUIC_YT_FAKE ZAPRET_ENABLE ZAPRET_ENGINE ZAPRET2_STRATEGY ZAPRET2_ARGS ZAPRET2_FAKE_SNI ZAPRET_MODE ZAPRET_PHONE ZAPRET_STRATEGY ZAPRET_ARGS ZAPRET_QUIC_BLOCK ZAPRET_QUIC_FAKE ZAPRET_EXCL_APPS ZAPRET_PER_NET DNS_META_EU DNS_META_ECS DNS_META_UPSTREAMS DNS_RU DNS_VIA_ZAPRET YT_GGC_BLOCK YT_DEAD_FAILFAST YT_WSSIZE_RAMP YT_RAMP_HOURS YT_RACE YT_RETRY_MAX ZAPRET_WATCHDOG ZAPRET_AUTOPICK ZAPRET_WATCHDOG_MIN TETHER_STEALTH TETHER_TTL_STRICT TETHER_TTL_FIX ZAPRET_ALT ZAPRET_ALT_MIN ZAPRET_AUTO_FAIL WARP_ENABLE WARP_CONF WARP_I1 WARP_ENGINE WARP_MASQUE_SNI WARP_MASQUE_PORT WARP_MASQUE_H2 WARP_CHAIN WARP_CHAIN_SKIP WARP_CHAIN_SKIP_TG WARP_STRICT WARP_STICK WARP_GOOGLE WARP_TELEGRAM WARP_APPS WARP_DOMAINS WARP_PHONE WARP_TETHER WARP_SPEED_HIST WARP_ALL_PHONE WARP_ALL_TETHER WARP_TCPDEAD WARP_WL WARP_ALL_EXCL OPERA_ALL_PHONE OPERA_ALL_TETHER OPERA_ENABLE OPERA_ENGINE OPERA_FX_COUNTRY OPERA_API_PROXY OPERA_COUNTRY OPERA_DOMAINS OPERA_TELEGRAM OPERA_GOOGLE OPERA_APPS OPERA_PHONE OPERA_TETHER"
 # Убранные ключи: в старом конфиге — молча мимо, без «неизвестный ключ» (15.11)
 CONF_RETIRED="YT_DEAD_WARP YT_SLOW_RETRY"
 # Значения по умолчанию — снимок до чтения файла: при перечитывании (WebUI)
@@ -1825,10 +1834,12 @@ done
 USQUE_BIN=""
 case "$_WG_ARCH" in *arm64*) [ -x "$MODULE_DIR/bin/usque-arm64" ] && USQUE_BIN="$MODULE_DIR/bin/usque-arm64" ;; esac
 # --- Opera ---
-OPERA_BIN=""; OPERA_HEV_BIN=""
+OPERA_BIN=""; OPERA_HEV_BIN=""; OPERA_FX_BIN=""
 for _c in $_WG_ARCH; do
     [ -x "$MODULE_DIR/bin/opera-proxy-$_c" ] && [ -x "$MODULE_DIR/bin/hev-socks5-tproxy-$_c" ] && {
-        OPERA_BIN="$MODULE_DIR/bin/opera-proxy-$_c"; OPERA_HEV_BIN="$MODULE_DIR/bin/hev-socks5-tproxy-$_c"; break; }
+        OPERA_BIN="$MODULE_DIR/bin/opera-proxy-$_c"; OPERA_HEV_BIN="$MODULE_DIR/bin/hev-socks5-tproxy-$_c"
+        [ -x "$MODULE_DIR/bin/vtfox-$_c" ] && OPERA_FX_BIN="$MODULE_DIR/bin/vtfox-$_c"
+        break; }
 done
 ZAPRET_DIR="$MODULE_DIR/zapret"
 ZAPRET_LIST_DEFAULT="$ZAPRET_DIR/list-default.txt"

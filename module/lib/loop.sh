@@ -256,7 +256,7 @@ reload_config() {
     _conf_grp_sig s_wp0 $CONF_GRP_WARP
     _conf_grp_sig s_wr0 $CONF_GRP_WARPR
     local s_wm0="$WARP_MASQUE_SNI|$WARP_MASQUE_H2|$WARP_MASQUE_PORT"
-    local s_pause0="$VT_PAUSE" s_tgw0="$WARP_ENABLE$WARP_TELEGRAM" s_api0="$OPERA_API_PROXY|$OPERA_COUNTRY" s_wc0="$WARP_CHAIN" s_wcs0="$WARP_CHAIN_SKIP|$WARP_CHAIN_SKIP_TG" s_wk0="$WARP_STRICT|$WARP_STICK" s_td0="$WARP_TCPDEAD|$WARP_WL"
+    local s_pause0="$VT_PAUSE" s_tgw0="$WARP_ENABLE$WARP_TELEGRAM" s_api0="$OPERA_API_PROXY|$OPERA_COUNTRY|$OPERA_ENGINE|$OPERA_FX_COUNTRY" s_wc0="$WARP_CHAIN" s_wcs0="$WARP_CHAIN_SKIP|$WARP_CHAIN_SKIP_TG" s_wk0="$WARP_STRICT|$WARP_STICK" s_td0="$WARP_TCPDEAD|$WARP_WL"
     conf_restore_defaults
     USER_CONF_NOTE=""
     load_user_conf
@@ -276,7 +276,7 @@ reload_config() {
     # прошлые адреса — тоже: иначе убранный сайт шёл бы через Opera ещё 10 минут
     [ "$s_op0" != "$s_op1" ] && { OPERA_DOM_TS=0; OPERA_APP_TS=0; OPERA_NOSUPPORT=0; OPERA_DOM_LAST=""; OPERA_DOM_FLAST=""; }
     # прокси регистрации — аргумент opera-proxy: новый заработает только с новым запуском
-    [ "$s_api0" != "$OPERA_API_PROXY|$OPERA_COUNTRY" ] && [ "$OPERA_STATE" != "off" ] && { log "opera: сменился регион или свой прокси, перезапускаю"; opera_down quiet; }
+    [ "$s_api0" != "$OPERA_API_PROXY|$OPERA_COUNTRY|$OPERA_ENGINE|$OPERA_FX_COUNTRY" ] && [ "$OPERA_STATE" != "off" ] && { log "$OPERA_TAG: сменились движок, регион или свой прокси, перезапускаю"; opera_down quiet; }
     _conf_grp_sig s_wp1 $CONF_GRP_WARP
     [ "$WARP_ENGINE" = masque ] && [ "$s_wm0" != "$WARP_MASQUE_SNI|$WARP_MASQUE_H2|$WARP_MASQUE_PORT" ] && s_wp1="$s_wp1|masque"
     _conf_grp_sig s_wr1 $CONF_GRP_WARPR
@@ -292,7 +292,7 @@ reload_config() {
     [ "$s_wcs0" != "$WARP_CHAIN_SKIP|$WARP_CHAIN_SKIP_TG" ] && what="$what мимо-своего-сервера"
     [ "$s_wk0" != "$WARP_STRICT|$WARP_STICK" ] && what="$what блок-WARP/не-менять-сервер"
     [ "$s_td0" != "$WARP_TCPDEAD|$WARP_WL" ] && what="$what всё-через-WARP-при-мёртвом-TCP/белых-списках"
-    [ "$s_api0" != "$OPERA_API_PROXY|$OPERA_COUNTRY" ] && what="$what Opera"
+    [ "$s_api0" != "$OPERA_API_PROXY|$OPERA_COUNTRY|$OPERA_ENGINE|$OPERA_FX_COUNTRY" ] && what="$what Opera"
     [ "$s_pause0" != "$VT_PAUSE" ] && { [ "$VT_PAUSE" = 1 ] && what=" ПАУЗА МОДУЛЯ (обход, DNS, WARP, Opera, QUIC приложений — выкл.):$what" || what=" пауза снята:$what"; }
     log "Настройки перечитаны:${USER_CONF_NOTE:- (всё по умолчанию)}"
     log "Применяю:${what:- ничего не поменялось}$([ "$RELOAD_NEED_REBUILD" = 1 ] && echo ' — пересборка правил раздачи' || echo ' — без пересборки раздачи')"

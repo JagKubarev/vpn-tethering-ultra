@@ -30,7 +30,7 @@ KernelSU/Magisk-модуль (id `vpn-to-hotspot-usb`, автор Kubarev, те�
 - `module/zapret/` — `scan.sh` (подбор / сторож / сайты), `netid.sh`, списки.
 - `module/warp/` — `warp.sh` (хранилище конфигов WARP: создать, импорт, экспорт), списки
   сетей групп (Telegram, Google без GCP, общие CDN), `endpoints.txt` — пул адресов Cloudflare.
-- `module/bin/` — `nfqws`, `dnsproxy`, `conntrack`, `amneziawg-go`, `awg`, `opera-proxy`, `hev-socks5-tproxy`, `curl`, `vtpoke` и `vtgid` (свои, исходники `tools/vtpoke/`, `tools/vtgid/`) (arm64 + armv7; `curl` — запасной, если нет системного: `customize.sh` оставляет `bin/curl`, демон и скрипты ищут его по `PATH`).
+- `module/bin/` — `nfqws`, `dnsproxy`, `conntrack`, `amneziawg-go`, `awg`, `opera-proxy`, `vtfox` (Firefox VPN, свой, исходник `tools/vtfox/`), `hev-socks5-tproxy`, `curl`, `vtpoke` и `vtgid` (свои, исходники `tools/vtpoke/`, `tools/vtgid/`) (arm64 + armv7; `curl` — запасной, если нет системного: `customize.sh` оставляет `bin/curl`, демон и скрипты ищут его по `PATH`).
 - `third_party/conntrack/`, `third_party/amneziawg/` — тарболы исходников `bin/conntrack-*` и
   AmneziaWG (GPL), в zip не входят. awg/amneziawg-go собираются в Actions (`build-awg.yml`).
 - `tools/` — стенды и замеры для разработки (`zt_harness.sh`, `leakmon.py`,
@@ -85,6 +85,9 @@ KernelSU/Magisk-модуль (id `vpn-to-hotspot-usb`, автор Kubarev, те�
 
 - Хвосты из июля: IPv6 для клиентов (NDP proxy), ConnectivityManager вместо опроса
   `dumpsys`, фейловер двух аплинков, сторож апстрима с перезапуском VPN-клиента.
+- Вырезать nfqws1 (решение Kubarev 23.12: рудимент, основной движок — nfqws2): отдельным шагом. До того найти, что ещё
+  держится на нём: подбор и сторож (`scan.sh`), стратегии DoH, `ZAPRET_ENGINE=nfqws` в конфигах юзеров, раздел WebUI.
+- Firefox VPN (23.12, `tools/vtfox`, `OPERA_ENGINE=firefox`): вход через WebView в APK; вживую не проверены раздача, смена сети, armv7.
 - Идеи от 10.11 (не проверены, каждая — сначала замер):
   - WARP через MASQUE (HTTP/3, клиент `usque`) вместо WireGuard — от дневной полки 2,5 Мбит/с;
   - подбор I1 для WARP по замеру скорости (несколько имён, как сторож zapret);

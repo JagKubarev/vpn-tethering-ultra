@@ -33,6 +33,17 @@ OPERA_API_FILE="/data/adb/vpn_tether_op_api.txt"   # удачные прокси
 OPERA_API_URL="https://cdn.jsdelivr.net/gh/proxifly/free-proxy-list@main/proxies/protocols/socks5/data.txt"
 OPERA_DQ_DIR="/data/adb/vpn_tether_op_dq"
 OPERA_EP_FILE="/data/adb/vpn_tether_op_ep"        # «регион адрес:порт» — на чём Opera последний раз работала
+# Второй движок — Firefox VPN (OPERA_ENGINE=firefox, 23.12): bin/vtfox (свой, tools/vtfox) вместо opera-proxy на том же
+# порту SOCKS5; hev, правила, списки сайтов и приложений — общие. 23.12 YOTA, МТС, Дом.ру: Opera напрямую закрыта (1 адрес
+# из ~112), серверы Firefox (Fastly, 23.235.42.x:2499) живы. Нужен аккаунт Mozilla: сессия — OPERA_FX_DIR/session.json,
+# пропуск к серверам на 10 мин vtfox продлевает сам, а молчит API Mozilla — через свой же туннель.
+# Через обход, а не мимо, как Opera (своя группа OPERA_FX_GID и профиль, lib/zapret.sh): волнами ТСПУ глушит ClientHello ко
+# всей Fastly — без обхода 0 из 24, с ним в те же секунды 48 из 48
+OPERA_FX_DIR="/data/adb/vpn_tether_fx"
+OPERA_FX_HOLD=""        # «сессия|сеть|до_когда»: без человека повторять незачем (нет входа, доступ не выдан)
+OPERA_XGID=$OPERA_GID   # группа работающего движка
+OPERA_TAG="opera"       # для журнала
+OPERA_NAME="Opera"
 CHAIN_OPERA_IN="VPN_OPERA_IN"     # mangle PREROUTING
 CHAIN_OPERA_OUT="VPN_OPERA_OUT"   # mangle OUTPUT
 CHAIN_OPERA_TP="VPN_OPERA_TP"     # адреса сайтов -> TPROXY
@@ -98,7 +109,16 @@ _opera_pids() {
         esac
     done
 }
-opera_proxy_pids() { _opera_pids "$OPERA_BIN" "-bind-address 127.0.0.1:$OPERA_PORT "; }
+# обоих движков: при смене прежний ещё держит порт
+opera_proxy_pids() {
+    _opera_pids "$OPERA_BIN" "-bind-address 127.0.0.1:$OPERA_PORT "
+    _opera_pids "$OPERA_FX_BIN" "-socks 127.0.0.1:$OPERA_PORT "
+}
+opera_is_fx() { [ "$OPERA_ENGINE" = "firefox" ]; }
+opera_engine_set() {
+    if opera_is_fx; then OPERA_XGID=$OPERA_FX_GID; OPERA_TAG="firefox"; OPERA_NAME="Firefox VPN"
+    else OPERA_XGID=$OPERA_GID; OPERA_TAG="opera"; OPERA_NAME="Opera"; fi
+}
 opera_hev_pids()   { _opera_pids "$OPERA_HEV_BIN" "$OPERA_HEV_CONF"; }
 # без ss: на Android 8 его нет. hev слушает AF_INET6-сокетом. Состояние LISTEN — 0A,
 # но на ядре 4.9 (OnePlus 6T, 07.11) у сокета hev в tcp6 стоит 8A: hev работал, а мы
@@ -136,14 +156,17 @@ opera_ca_build() {
 # всё, код 12 (05.11 после перезагрузки). Не строго первым: первое место у dnsproxy_exempt
 opera_exempt() {
     [ "$OPERA_SU_G" = "1" ] || return 0
-    local want="-A OUTPUT -m owner --gid-owner $OPERA_GID -j RETURN"
+    local want="-A OUTPUT -m owner --gid-owner $OPERA_XGID -j RETURN"
     $iptables -t nat -S OUTPUT 2>/dev/null | sed -n '2,3p' | grep -qxF -- "$want" && return 0
     opera_exempt_down
-    $iptables -t nat -I OUTPUT 1 -m owner --gid-owner "$OPERA_GID" -j RETURN 2>/dev/null
+    $iptables -t nat -I OUTPUT 1 -m owner --gid-owner "$OPERA_XGID" -j RETURN 2>/dev/null
 }
 opera_exempt_down() {
-    local _n=0
-    while [ $_n -lt 8 ] && $iptables -t nat -D OUTPUT -m owner --gid-owner "$OPERA_GID" -j RETURN 2>/dev/null; do _n=$((_n + 1)); done
+    local _n g
+    for g in "$OPERA_GID" "$OPERA_FX_GID"; do
+        _n=0
+        while [ $_n -lt 8 ] && $iptables -t nat -D OUTPUT -m owner --gid-owner "$g" -j RETURN 2>/dev/null; do _n=$((_n + 1)); done
+    done
 }
 
 # Последний рабочий сервер региона, если он сейчас отвечает по TLS (407 — прокси без
@@ -162,16 +185,52 @@ opera_saved_ep() {   # регион [тайм-аут, с; 4]
     echo "$ep"
 }
 
+# Firefox VPN: повторять ли, если дальше нужен человек. Держим, пока та же сессия и сеть, но не дольше 30 мин
+opera_fx_sig() { echo "$(stat -c %Y_%i "$OPERA_FX_DIR/session.json" 2>/dev/null)|$LAST_WAN_IFACE|$NET_KEY|$OPERA_FX_COUNTRY"; }
+opera_fx_held() {
+    [ -n "$OPERA_FX_HOLD" ] && [ "${OPERA_FX_HOLD%|*}" = "$(opera_fx_sig)" ] && [ "${OPERA_FX_HOLD##*|}" -gt "$(date +%s)" ]
+}
+# последняя ошибка vtfox: «причина: текст». Причины, кроме net, повтором не лечатся
+opera_fx_err() { sed -n 's/^[^ ]* ERROR //p' "$OPERA_LOG" 2>/dev/null | tail -n 1 | cut -c1-160; }
+opera_fx_fail() {   # что случилось
+    local e
+    e=$(opera_fx_err)
+    case "$e" in
+        ''|net:*) opera_fail "$1${e:+: ${e#net: }}" ;;
+        *)  opera_fail "${e#*: }" "жду вход, другую сеть или 30 мин"
+            OPERA_FX_HOLD="$(opera_fx_sig)|$(( $(date +%s) + 1800 ))" ;;
+    esac
+}
+opera_fx_start() {
+    local args
+    OPERA_FX_HOLD=""
+    OPERA_CUR_COUNTRY="$OPERA_FX_COUNTRY"
+    mkdir -p "$OPERA_FX_DIR" 2>/dev/null; chmod 700 "$OPERA_FX_DIR" 2>/dev/null
+    args="run -root $OPERA_FX_DIR -socks 127.0.0.1:$OPERA_PORT -country $OPERA_FX_COUNTRY -tz $(date +%z)"
+    : > "$OPERA_LOG"
+    if [ "$OPERA_SU_G" = "1" ]; then
+        setsid $SUG_CMD "$OPERA_XGID" -c "SSL_CERT_FILE=$OPERA_CA exec $OPERA_FX_BIN $args" </dev/null >> "$OPERA_LOG" 2>&1 &
+    else
+        SSL_CERT_FILE="$OPERA_CA" setsid $OPERA_FX_BIN $args </dev/null >> "$OPERA_LOG" 2>&1 &
+    fi
+    OPERA_START_TS=$(date +%s)
+    OPERA_STATE="starting"
+    OPERA_ENDPOINT=""; OPERA_COLO=""; OPERA_LOC=""; OPERA_WHERE_N=0; OPERA_ERR=""; OPERA_OWN=0
+    log "firefox: подключаюсь ($OPERA_FX_COUNTRY)"
+    phone_status_refresh
+}
+
 opera_start() {
     local args cc="$OPERA_COUNTRY" ovr="" how="" r
     _opera_kill $(opera_proxy_pids)
     if [ -z "$OPERA_SU_G" ]; then
         OPERA_SU_G=0
         [ -n "$SUG_CMD" ] && $SUG_CMD "$OPERA_GID" -c true >/dev/null 2>&1 && OPERA_SU_G=1
-        [ "$OPERA_SU_G" = "1" ] || log "WARNING: opera: нет ни su -g, ни bin/vtgid — opera-proxy без своей группы, HTTPS-фильтр AdGuard ему помешает"
+        [ "$OPERA_SU_G" = "1" ] || log "WARNING: $OPERA_TAG: нет ни su -g, ни bin/vtgid — opera-proxy без своей группы, HTTPS-фильтр AdGuard ему помешает"
     fi
     opera_exempt
-    opera_ca_build || log "WARNING: opera: системные сертификаты не найдены"
+    opera_ca_build || log "WARNING: $OPERA_TAG: системные сертификаты не найдены"
+    opera_is_fx && { opera_fx_start; return 0; }
     # Неудачи подряд: API отдаёт случайный набор серверов, и бывает, что все они закрыты
     # (08.11 вечером с YOTA и с домашнего Wi-Fi закрыты 77.111.244.209/.210/.37, 247.25/.79/.80,
     # открыт 247.34; при смене сети API выдал 247.34 — и Opera заработала и на YOTA).
@@ -223,13 +282,19 @@ opera_start() {
     OPERA_ENDPOINT=""
     OPERA_COLO=""; OPERA_LOC=""; OPERA_WHERE_N=0
     OPERA_ERR=""
-    log "opera: запускаю opera-proxy$how"
+    log "$OPERA_TAG: запускаю opera-proxy$how"
     phone_status_refresh
 }
 
 # Готов: запомнить удачный прокси API и сервер
 opera_started() {
     local c
+    if opera_is_fx; then
+        OPERA_ENDPOINT=$(sed -n 's/.* SERVER \([^ ]*\) .*/\1/p' "$OPERA_LOG" 2>/dev/null | tail -n 1)
+        OPERA_WAN="$LAST_WAN_IFACE"; OPERA_FAILS=0; OPERA_BAD=0
+        log "firefox: готов за $(( $(date +%s) - OPERA_START_TS )) с (сервер ${OPERA_ENDPOINT:-?}, $OPERA_FX_COUNTRY)"
+        return 0
+    fi
     c=$(sed -n 's/.*Using API proxy candidate: \([^ ]*\).*/\1/p' "$OPERA_LOG" 2>/dev/null | tail -n 1)
     if [ -n "$c" ]; then
         { echo "$c"; grep -vxF -- "$c" "$OPERA_API_FILE" 2>/dev/null; } | head -n 20 > "$OPERA_API_FILE.tmp" && \
@@ -245,7 +310,7 @@ opera_started() {
     fi
     OPERA_WAN="$LAST_WAN_IFACE"
     OPERA_FAILS=0; OPERA_BAD=0
-    log "opera: готов за $(( $(date +%s) - OPERA_START_TS )) с (сервер ${OPERA_ENDPOINT:-?}${c:+, API через $c}$([ "$OPERA_OWN" = "1" ] && echo ', API через свой прокси'))"
+    log "$OPERA_TAG: готов за $(( $(date +%s) - OPERA_START_TS )) с (сервер ${OPERA_ENDPOINT:-?}${c:+, API через $c}$([ "$OPERA_OWN" = "1" ] && echo ', API через свой прокси'))"
 }
 
 opera_hev_start() {
@@ -425,7 +490,7 @@ opera_rules_on() {
         done
         echo "-A $CHAIN_OPERA_OUT -d 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10,169.254.0.0/16,224.0.0.0/4 -j RETURN"
         # сам opera-proxy, nfqws и dnsproxy — мимо, иначе петля
-        for u in $OPERA_GID $ZAPRET_GID $DNSPROXY_GID; do echo "-A $CHAIN_OPERA_OUT -m owner --gid-owner $u -j RETURN"; done
+        for u in $OPERA_GID $OPERA_FX_GID $ZAPRET_GID $DNSPROXY_GID; do echo "-A $CHAIN_OPERA_OUT -m owner --gid-owner $u -j RETURN"; done
         # root и системные — мимо: проверка сайтов и подбор идут от root и не
         # должны «открывать» адреса через Opera, иначе врут
         echo "-A $CHAIN_OPERA_OUT -m owner --uid-owner 0-9999 -j RETURN"
@@ -549,7 +614,7 @@ opera_rules_ok() {
 opera_probe() {
     local code g="sh -c"
     [ -n "$CURL_BIN" ] || return 0      # нечем проверить — не перезапускать рабочий прокси
-    [ "$OPERA_SU_G" = "1" ] && g="$SUG_CMD $OPERA_GID -c"
+    [ "$OPERA_SU_G" = "1" ] && g="$SUG_CMD $OPERA_XGID -c"
     code=$($g "$CURL_BIN -s -o /dev/null -m 6 --socks5-hostname 127.0.0.1:$OPERA_PORT -w %{http_code} http://www.example.com/" 2>/dev/null)
     [ -n "$code" ] && [ "$code" != "000" ]
 }
@@ -561,18 +626,18 @@ opera_where() {
     local g="sh -c" out
     [ -n "$CURL_BIN" ] && [ "$OPERA_WHERE_N" -lt 3 ] || return 0
     OPERA_WHERE_N=$((OPERA_WHERE_N + 1))
-    [ "$OPERA_SU_G" = "1" ] && g="$SUG_CMD $OPERA_GID -c"
+    [ "$OPERA_SU_G" = "1" ] && g="$SUG_CMD $OPERA_XGID -c"
     # -k, как у WARP (warp_probe): нужна только площадка, а корня сертификата 1.1.1.1 нет в
     # хранилище Android 8 (09.11 MT6580: «unable to get local issuer certificate», выход пустой)
     out=$($g "$CURL_BIN -s -k -m 6 --socks5-hostname 127.0.0.1:$OPERA_PORT https://1.1.1.1/cdn-cgi/trace" 2>/dev/null)
     OPERA_COLO=$(echo "$out" | sed -n 's/^colo=\([A-Z]*\).*/\1/p' | head -n 1)
     OPERA_LOC=$(echo "$out" | sed -n 's/^loc=\([A-Z]*\).*/\1/p' | head -n 1)
     [ -n "$OPERA_COLO$OPERA_LOC" ] || return 0
-    log "opera: выход ${OPERA_LOC:-?} (площадка Cloudflare ${OPERA_COLO:-?})"
+    log "$OPERA_TAG: выход ${OPERA_LOC:-?} (площадка Cloudflare ${OPERA_COLO:-?})"
     phone_status_refresh
 }
 
-opera_fail() {   # причина
+opera_fail() {   # причина [что дальше — вместо «повтор через»]
     local p
     opera_rules_off
     _opera_kill $(opera_hev_pids)
@@ -586,7 +651,7 @@ opera_fail() {   # причина
     OPERA_ERR="$1"
     OPERA_ENDPOINT=""
     OPERA_COLO=""; OPERA_LOC=""
-    log "WARNING: opera: $1 — сайты напрямую, повтор через ~$((p * 2)) с"
+    log "WARNING: $OPERA_TAG: $1 — сайты напрямую, ${2:-повтор через ~$((p * 2)) с}"
     phone_status_refresh
 }
 
@@ -595,8 +660,10 @@ opera_down() {   # [quiet | nonet — тихо и с адресами сайто
     _opera_kill $(opera_hev_pids)
     _opera_kill $(opera_proxy_pids)
     opera_exempt_down
-    [ "$OPERA_STATE" != "off" ] && [ -z "$1" ] && log "opera: выключен"
+    [ "$OPERA_STATE" != "off" ] && [ -z "$1" ] && log "$OPERA_TAG: выключен"
     OPERA_STATE="off"
+    # выключили и включили — человек просит попробовать снова
+    [ "$1" = "nonet" ] || OPERA_FX_HOLD=""
     OPERA_ENDPOINT=""
     OPERA_CUR_COUNTRY=""
     OPERA_COLO=""; OPERA_LOC=""
@@ -625,7 +692,10 @@ opera_nodir_check() {
     # журнал обнулили (новый запуск) или обрезали (opera_log_trim) — старое не перечитывать
     [ "${s:-0}" -lt "$OPERA_LOG_POS" ] && OPERA_LOG_POS=$s
     if [ "${s:-0}" -gt "$OPERA_LOG_POS" ]; then
-        new=$(tail -c +$((OPERA_LOG_POS + 1)) "$OPERA_LOG" 2>/dev/null | head -c 65536 | \
+        # vtfox: «NOCONN АДРЕС:ПОРТ 502». Firefox VPN пускает только 80, 443, 8080 и 8443
+        opera_is_fx && new=$(tail -c +$((OPERA_LOG_POS + 1)) "$OPERA_LOG" 2>/dev/null | head -c 65536 | \
+            sed -n 's/^[^ ]* NOCONN \([0-9.]*:[0-9]* 50[0-9]\)$/\1/p' | grep -vE ':(80|443) ' | sort -u)
+        opera_is_fx || new=$(tail -c +$((OPERA_LOG_POS + 1)) "$OPERA_LOG" 2>/dev/null | head -c 65536 | \
             grep -oE 'connect to [0-9]+\.[0-9]+\.[0-9]+\.[0-9]+:[0-9]+ failed, bad response from upstream proxy server: 50[02]' | \
             sed 's/^connect to \([^ ]*\) failed.*: \([0-9]*\)$/\1 \2/' | grep -vE ':(80|443) ' | sort -u)
         OPERA_LOG_POS=$s
@@ -640,11 +710,11 @@ opera_nodir_check() {
         case " $OPERA_NODIR_SEEN " in *" $ap "*) ;; *)
             OPERA_NODIR_SEEN="$OPERA_NODIR_SEEN $ap"
             if [ "$OPERA_ALL_PHONE" = "1" ] && [ "$OPERA_ALL_TETHER" = "1" ]; then
-                log "opera: $ap — Opera не соединяется (ответ $code); весь трафик через Opera — напрямую не пускаю"
+                log "$OPERA_TAG: $ap — $OPERA_NAME не соединяется (ответ $code); весь трафик через $OPERA_NAME — напрямую не пускаю"
             else
-                log "opera: $ap — Opera не соединяется (ответ $code), $((OPERA_NODIR_SECS / 60)) мин напрямую$(
-                    [ "$OPERA_ALL_PHONE" = "1" ] && echo " (только раздаче: телефон — весь трафик через Opera)"
-                    [ "$OPERA_ALL_TETHER" = "1" ] && echo " (только телефону: раздача — весь трафик через Opera)"): приложение уйдёт на запасной порт"
+                log "$OPERA_TAG: $ap — $OPERA_NAME не соединяется (ответ $code), $((OPERA_NODIR_SECS / 60)) мин напрямую$(
+                    [ "$OPERA_ALL_PHONE" = "1" ] && echo " (только раздаче: телефон — весь трафик через $OPERA_NAME)"
+                    [ "$OPERA_ALL_TETHER" = "1" ] && echo " (только телефону: раздача — весь трафик через $OPERA_NAME)"): приложение уйдёт на запасной порт"
             fi ;;
         esac
     done <<EOF
@@ -666,14 +736,15 @@ opera_log_trim() {
 # Каждая итерация цикла (после phone_dns_reconcile: он считает PHONE_VPN_STABLE)
 opera_reconcile() {
     local want=0 sig rc now ifaces="" n
+    opera_engine_set
     if ! opera_wanted; then
         [ "$OPERA_STATE" != "off" ] && opera_down
         return 0
     fi
     [ "$OPERA_NOSUPPORT" = "1" ] && return 0
-    if [ -z "$OPERA_BIN" ] || [ -z "$OPERA_HEV_BIN" ]; then
-        OPERA_NOSUPPORT=1; OPERA_STATE="fail"; OPERA_ERR="нет bin/opera-proxy или bin/hev-socks5-tproxy"
-        log "WARNING: opera: $OPERA_ERR"; phone_status_refresh
+    if { opera_is_fx && [ -z "$OPERA_FX_BIN" ]; } || { ! opera_is_fx && [ -z "$OPERA_BIN" ]; } || [ -z "$OPERA_HEV_BIN" ]; then
+        OPERA_NOSUPPORT=1; OPERA_STATE="fail"; OPERA_ERR="нет bin/$(opera_is_fx && echo vtfox || echo opera-proxy) или bin/hev-socks5-tproxy"
+        log "WARNING: $OPERA_TAG: $OPERA_ERR"; phone_status_refresh
         return 0
     fi
     # Нет сети — не запускаем и не проверяем. 09.11 на машине за минуту без сети было три
@@ -689,7 +760,7 @@ opera_reconcile() {
         [ "$OPERA_NONET" = "1" ] || { OPERA_NONET=1; OPERA_NONET_TS=$(date +%s); }
         case "$OPERA_STATE" in
             off) ;;
-            on) [ $(( $(date +%s) - OPERA_NONET_TS )) -ge 15 ] && { opera_down nonet; log "opera: остановлен (нет сети)"; } ;;
+            on) [ $(( $(date +%s) - OPERA_NONET_TS )) -ge 15 ] && { opera_down nonet; log "$OPERA_TAG: остановлен (нет сети)"; } ;;
             *) opera_down nonet ;;
         esac
         return 0
@@ -701,7 +772,7 @@ opera_reconcile() {
     if [ "$ZAPRET_WL" = "1" ] && [ "$OPERA_STATE" != "on" ] && ! vpn_up_now; then
         case "$OPERA_STATE" in
             off) ;;
-            *) opera_down nonet; log "opera: остановлен (у оператора белые списки)" ;;
+            *) opera_down nonet; log "$OPERA_TAG: остановлен (у оператора белые списки)" ;;
         esac
         OPERA_NONET=1
         return 0
@@ -709,7 +780,7 @@ opera_reconcile() {
     # TCP напрямую мёртв или белые списки, всё через WARP (warp_td_check): до серверов Opera не достучаться — и работающий снять,
     # иначе приложения из её групп ждали бы мёртвый прокси, а не шли в WARP
     if [ "$WARP_TD" = "1" ]; then
-        [ "$OPERA_STATE" = "off" ] || { opera_down nonet; log "opera: остановлен ($([ "$WARP_TD_WHY" = wl ] && echo 'белые списки оператора' || echo 'TCP напрямую не работает') — всё через WARP)"; }
+        [ "$OPERA_STATE" = "off" ] || { opera_down nonet; log "$OPERA_TAG: остановлен ($([ "$WARP_TD_WHY" = wl ] && echo 'белые списки оператора' || echo 'TCP напрямую не работает') — всё через WARP)"; }
         OPERA_NONET=1
         return 0
     fi
@@ -728,11 +799,16 @@ opera_reconcile() {
             [ "$want" = "1" ] && [ -n "$LAST_WAN_IFACE" ] || return 0
             # другая сеть — прошлые неудачи не в счёт
             { [ "$LAST_WAN_IFACE" != "$OPERA_WAN" ] || [ "$OPERA_NETCHG" = 1 ]; } && { OPERA_WAN="$LAST_WAN_IFACE"; OPERA_NETCHG=0; OPERA_RETRY=0; OPERA_FAILS=0; OPERA_OWN_BAD=0; }
+            if [ -n "$OPERA_FX_HOLD" ]; then
+                opera_is_fx && opera_fx_held && return 0
+                OPERA_FX_HOLD=""; OPERA_RETRY=0; OPERA_FAILS=0
+            fi
             if [ "$OPERA_RETRY" -gt 0 ]; then OPERA_RETRY=$((OPERA_RETRY - 1)); return 0; fi
             opera_start
             return 0 ;;
         starting)
             if [ -z "$(opera_proxy_pids)" ]; then
+                opera_is_fx && { opera_fx_fail "Firefox VPN не подключился"; return 0; }
                 # упал молча — значит, ни один адрес из discover не ответил
                 opera_fail "opera-proxy не запустился: $(grep -E 'CRITICAL|ERROR|Discovered endpoints' "$OPERA_LOG" 2>/dev/null | tail -n 1 | sed 's/.*Discovered endpoints: //; s/\. Starting.*//; s#://[^ ]*@#://***@#' | cut -c1-120)"
                 return 0
@@ -744,7 +820,7 @@ opera_reconcile() {
                     opera_fail "свой прокси не ответил за 45 с, регистрирую через бесплатный список"
                     return 0
                 fi
-                [ $(( $(date +%s) - OPERA_START_TS )) -ge 120 ] && opera_fail "opera-proxy не зарегистрировался за 2 мин"
+                [ $(( $(date +%s) - OPERA_START_TS )) -ge 120 ] && opera_fail "$(opera_is_fx && echo vtfox || echo opera-proxy) не зарегистрировался за 2 мин"
                 return 0
             fi
             opera_started
@@ -754,10 +830,10 @@ opera_reconcile() {
             phone_status_refresh
             opera_where ;;
         on)
-            [ -n "$(opera_proxy_pids)" ] || { opera_fail "opera-proxy завершился"; return 0; }
+            [ -n "$(opera_proxy_pids)" ] || { if opera_is_fx; then opera_fx_fail "vtfox завершился"; else opera_fail "opera-proxy завершился"; fi; return 0; }
             if [ -z "$(opera_hev_pids)" ]; then
                 opera_rules_off
-                log "WARNING: opera: hev-socks5-tproxy умер, перезапускаю"
+                log "WARNING: $OPERA_TAG: hev-socks5-tproxy умер, перезапускаю"
                 opera_hev_start || { opera_fail "hev-socks5-tproxy не перезапустился: $OPERA_HEV_WHY"; return 0; }
             fi ;;
     esac
@@ -767,6 +843,8 @@ opera_reconcile() {
     # интерфейсу: 23.12 Wi-Fi -> Wi-Fi (тот же wlan0) — мёртвая Opera держалась 66 с, сайты через неё висели
     if [ "$LAST_WAN_IFACE" != "$OPERA_WAN" ] || [ "$OPERA_NETCHG" = 1 ]; then
         OPERA_WAN="$LAST_WAN_IFACE"; OPERA_NETCHG=0; OPERA_TICK=15
+        # прежнее соединение с сервером осталось в старой сети: vtfox по HUP открывает новое, а не ждёт тайм-аута
+        opera_is_fx && kill -HUP $(_opera_pids "$OPERA_FX_BIN" "-socks 127.0.0.1:$OPERA_PORT ") 2>/dev/null
         [ "$OPERA_BAD" -ge 1 ] || OPERA_BAD=1
     fi
     if [ "$OPERA_TICK" -ge 15 ]; then   # ~30 с
@@ -787,7 +865,7 @@ opera_reconcile() {
     fi
 
     if [ "$want" != "1" ]; then
-        [ -n "$OPERA_RULES_SIG" ] && { opera_rules_off; log "opera: правила сняты (VPN поднят)"; }
+        [ -n "$OPERA_RULES_SIG" ] && { opera_rules_off; log "$OPERA_TAG: правила сняты (VPN поднят)"; }
         return 0
     fi
     now=$(date +%s)
@@ -814,12 +892,12 @@ opera_reconcile() {
         n=$(opera_dst4 | grep -c .)
         OPERA_NETS=$(echo $OPERA_APP_UIDS | wc -w)
         { [ "$OPERA_PHONE" = "1" ] || [ -n "$ifaces" ]; } && OPERA_NETS=$((OPERA_NETS + n))
-        log "opera: через Opera ${OPERA_ENDPOINT:-?}: сетей $n, приложений $(echo $OPERA_APP_UIDS | wc -w | tr -d ' '), общих CDN мимо: ${OPERA_DOM_SKIP:-0}, телефон: $OPERA_PHONE, раздача: ${ifaces:-нет}$([ "$OPERA_ALL_PHONE" = 1 ] && echo "; весь TCP телефона (мимо uid: ${OPERA_ALL_X:-нет})")$([ "$OPERA_ALL_TETHER" = 1 ] && [ -n "$ifaces" ] && echo "; весь TCP раздачи")"
+        log "$OPERA_TAG: через $OPERA_NAME ${OPERA_ENDPOINT:-?}: сетей $n, приложений $(echo $OPERA_APP_UIDS | wc -w | tr -d ' '), общих CDN мимо: ${OPERA_DOM_SKIP:-0}, телефон: $OPERA_PHONE, раздача: ${ifaces:-нет}$([ "$OPERA_ALL_PHONE" = 1 ] && echo "; весь TCP телефона (мимо uid: ${OPERA_ALL_X:-нет})")$([ "$OPERA_ALL_TETHER" = 1 ] && [ -n "$ifaces" ] && echo "; весь TCP раздачи")"
         phone_status_refresh
     elif [ "$rc" = 2 ]; then
         opera_rules_off
         OPERA_NOSUPPORT=1; OPERA_STATE="fail"; OPERA_ERR="ядро без TPROXY"
-        log "WARNING: opera: $OPERA_ERR"; phone_status_refresh
+        log "WARNING: $OPERA_TAG: $OPERA_ERR"; phone_status_refresh
     else
         opera_rules_off
         opera_fail "правила не встали: $OPERA_RULE_ERR"

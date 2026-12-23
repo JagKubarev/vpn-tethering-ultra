@@ -1,0 +1,123 @@
+20:22:57
+{
+  "automatic_renewal_ready": true,
+  "guardian": "https://vpn.mozilla.org",
+  "has_proxy_pass": true,
+  "proxy_pass": {
+    "algorithm_verified": false,
+    "seconds_left": 579,
+    "signature_verified": false,
+    "valid": true
+  },
+  "refresh_state": {
+    "schema": 1,
+    "result": "success",
+    "last_attempt_at": 1798028556,
+    "last_success_at": 1798028556,
+    "proxy_pass_expires_at": 1798029156,
+    "next_attempt_at": null,
+    "consecutive_failures": 0,
+    "http_status": 200,
+    "generation": 1
+  }
+}
+{
+  "unlimited": true,
+  "limit": null,
+  "remaining": null
+}
+порт за 1 с
+[*] pool running: nodes=1 (credentials omitted)
+colo=MUC
+loc=DE
+https://www.example.com/ 200 0.412720 с, код 0
+https://web.telegram.org/ 200 0.434311 с, код 0
+https://discord.com/ 200 0.609603 с, код 0
+https://4pda.to/ 403 0.618909 с, код 0
+https://www.instagram.com/ 200 1.301227 с, код 0
+https://rutracker.org/ 301 1.545225 с, код 0
+https://www.youtube.com/ 200 1.550100 с, код 0
+https://chatgpt.com/ 200 1.601684 с, код 0
+Firefox: 1972539 Б/с, 19729126 Б
+напрямую: 2978166 Б/с, 29785923 Б
+Firefox: 2175798 Б/с, 21760631 Б
+напрямую: 4064852 Б/с, 40652535 Б
+[*] pool running: nodes=1 (credentials omitted)
+https://claude.ai/ 403 0.433510 0
+https://github.com/ 200 0.746479 0
+https://4pda.to/ 200 0.917024 0
+https://api.openai.com/v1/models 401 1.452319 0
+https://x.com/ 200 1.446934 0
+https://gemini.google.com/ 200 1.456696 0
+https://www.speedtest.net/ 200 1.593931 0
+https://grok.com/ 200 1.639622 0
+https://play.google.com/ 200 3.098843 0
+https://www.netflix.com/ 200 3.727798 0
+https://www.facebook.com/ 400 3.741042 0
+https://app.4pda.to/ 000 10.153511 97
+ChatGPT регион: loc=DE
+порт 993: код 1
+порт 993 http: 000 код 97
+порт 22: код 1
+порт 22 http: 000 код 97
+порт 465: код 1
+порт 465 http: 000 код 97
+порт 5222: код 1
+порт 5222 http: 000 код 97
+порт 8080: код 1
+порт 8080 http: 200 код 0
+   RSS NAME                       
+ 19060 fxpool
+"data":"31.131.253.250"
+1.1.1.1:853 Firefox 000 tcp=0.000582 tls=0.000000 код=97 127.0.0.1
+1.1.1.1:853 Firefox 000 tcp=0.000691 tls=0.000000 код=97 127.0.0.1
+1.1.1.1:853 warp 000 tcp=0.085702 tls=0.194037 код=28 1.1.1.1
+1.1.1.1:853 warp 000 tcp=0.090882 tls=0.197790 код=28 1.1.1.1
+1.1.1.1:853 прямо 000 tcp=0.078221 tls=0.173753 код=28 1.1.1.1
+1.1.1.1:853 прямо 000 tcp=0.078265 tls=0.182252 код=28 1.1.1.1
+app.4pda.to:443 Firefox 000 tcp=0.000000 tls=0.000000 код=28 127.0.0.1
+app.4pda.to:443 Firefox 000 tcp=0.000000 tls=0.000000 код=28 127.0.0.1
+app.4pda.to:443 warp 000 tcp=0.000000 tls=0.000000 код=28 
+app.4pda.to:443 warp 000 tcp=0.000000 tls=0.000000 код=28 
+app.4pda.to:443 прямо 000 tcp=0.000000 tls=0.000000 код=28 
+app.4pda.to:443 прямо 000 tcp=0.000000 tls=0.000000 код=28 
+app.4pda.to:80 Firefox 000 tcp=0.000000 tls=0.000000 код=28 127.0.0.1
+app.4pda.to:80 Firefox 000 tcp=0.000000 tls=0.000000 код=28 127.0.0.1
+app.4pda.to:80 warp 000 tcp=0.000000 tls=0.000000 код=28 
+app.4pda.to:80 warp 000 tcp=0.000000 tls=0.000000 код=28 
+app.4pda.to:80 прямо 000 tcp=0.000000 tls=0.000000 код=28 
+app.4pda.to:80 прямо 000 tcp=0.000000 tls=0.000000 код=28 
+app.4pda.to:993 Firefox 000 tcp=0.000790 tls=0.000000 код=97 127.0.0.1
+app.4pda.to:993 Firefox 000 tcp=0.001588 tls=0.000000 код=97 127.0.0.1
+app.4pda.to:993 warp 000 tcp=0.122324 tls=0.000000 код=35 31.131.253.250
+app.4pda.to:993 warp 000 tcp=0.124718 tls=0.000000 код=35 31.131.253.250
+app.4pda.to:993 прямо 000 tcp=0.086508 tls=0.000000 код=35 31.131.253.250
+app.4pda.to:993 прямо 000 tcp=0.090992 tls=0.000000 код=35 31.131.253.250
+example.com:8443 Firefox 000 tcp=0.001012 tls=0.280972 код=28 127.0.0.1
+example.com:8443 Firefox 000 tcp=0.002247 tls=0.280153 код=28 127.0.0.1
+example.com:8443 warp 000 tcp=0.187702 tls=0.286315 код=28 8.6.112.5
+example.com:8443 warp 000 tcp=0.190615 tls=0.287736 код=28 8.6.112.5
+example.com:8443 прямо 000 tcp=0.000000 tls=0.000000 код=28 8.6.112.5
+example.com:8443 прямо 000 tcp=0.000000 tls=0.000000 код=28 8.6.112.5
+imap.gmail.com:993 Firefox 000 tcp=0.000858 tls=0.000000 код=97 127.0.0.1
+imap.gmail.com:993 Firefox 000 tcp=0.001262 tls=0.000000 код=97 127.0.0.1
+imap.gmail.com:993 warp 000 tcp=0.255099 tls=0.374100 код=1 64.233.161.109
+imap.gmail.com:993 warp 000 tcp=0.262560 tls=0.371204 код=1 64.233.161.109
+imap.gmail.com:993 прямо 000 tcp=0.000000 tls=0.000000 код=28 64.233.161.109
+imap.gmail.com:993 прямо 000 tcp=0.000000 tls=0.000000 код=28 64.233.161.109
+imap.yandex.ru:993 Firefox 000 tcp=0.000492 tls=0.000000 код=97 127.0.0.1
+imap.yandex.ru:993 Firefox 000 tcp=0.001458 tls=0.000000 код=97 127.0.0.1
+imap.yandex.ru:993 warp 000 tcp=0.458952 tls=0.600110 код=1 77.88.21.125
+imap.yandex.ru:993 warp 000 tcp=0.466027 tls=0.740364 код=1 77.88.21.125
+imap.yandex.ru:993 прямо 000 tcp=0.410557 tls=0.610521 код=1 77.88.21.125
+imap.yandex.ru:993 прямо 000 tcp=0.416909 tls=0.509867 код=1 77.88.21.125
+      2 [!] socks connect 1.1.1.1:853 failed: upstream CONNECT HTTP 502
+      3 [!] socks connect app.4pda.to:443 failed: upstream CONNECT HTTP 502
+      2 [!] socks connect app.4pda.to:80 failed: upstream CONNECT HTTP 502
+      2 [!] socks connect app.4pda.to:993 failed: upstream CONNECT HTTP 502
+      2 [!] socks connect imap.gmail.com:993 failed: upstream CONNECT HTTP 502
+      2 [!] socks connect imap.yandex.ru:993 failed: upstream CONNECT HTTP 502
+      1 [!] socks connect portquiz.net:22 failed: upstream CONNECT HTTP 502
+      1 [!] socks connect portquiz.net:465 failed: upstream CONNECT HTTP 502
+      1 [!] socks connect portquiz.net:5222 failed: upstream CONNECT HTTP 502
+      1 [!] socks connect portquiz.net:993 failed: upstream CONNECT HTTP 502

@@ -79,8 +79,8 @@
   в WebUI показывает пинг и скорость отдельно через WARP и через свой сервер. По желанию модуль раз в час замеряет
   скорость WARP (1 МБ) — график по часам в «Выходах». Если оператор отбивает весь TCP или включил белые
   списки, а WARP проходит, модуль сам ведёт через него всё, пока напрямую снова не заработает.
-- **Запасной выход через прокси Opera** — рядом с WARP: сайты, Telegram, Google, приложения или весь
-  TCP; регион серверов на выбор. По умолчанию выключен.
+- **Запасной выход: Firefox VPN или прокси Opera** — рядом с WARP: сайты, Telegram, Google, приложения или весь
+  TCP. Firefox VPN требует аккаунт Mozilla; Opera — без аккаунта, но у части операторов закрыта. По умолчанию выключен.
 - **YouTube и Google Play на мобильном интернете.** Повтор: рвётся только зависшее соединение
   (и запрос без ответа тоже, у загрузок Play — через 2–3 с), «малое окно» серверам, которые оператор
   глушит по ответу (телефону на пробу — гонка соединений, `YT_RACE`), пустой ACK вместо обрыва простаивающего видео, отдельная стратегия для YouTube,
@@ -336,6 +336,7 @@ VPN-клиента отвечает адресом вида `240.0.0.140`. Andro
 | `nfqws2` | zapret2 v1.0.8 (официальная сборка под Android) | [bol-van/zapret2](https://github.com/bol-van/zapret2) | MIT ([`zapret2/LICENSE`](module/zapret2/LICENSE), источники — [`zapret2/SOURCE.txt`](module/zapret2/SOURCE.txt)) |
 | Lua, подделки, стратегии nfqws2 | из nfqws2-android v3.0.0 и v3.1.1 | [Dea1hwa1cher/nfqws2-android](https://github.com/Dea1hwa1cher/nfqws2-android), [kinlay0/zapret2-discord-youtube-strats](https://github.com/kinlay0/zapret2-discord-youtube-strats); авторы стратегий — [`meta.tsv`](module/zapret2/strategies/meta.tsv) | MIT |
 | `opera-proxy` | v1.31.0 | [Alexey71/opera-proxy](https://github.com/Alexey71/opera-proxy) (форк Snawoot/opera-proxy) | MIT ([`opera-proxy.LICENSE`](module/bin/opera-proxy.LICENSE)) |
+| `vtfox` (клиент Firefox VPN) | свой | [`tools/vtfox`](tools/vtfox), порядок обмена — из fxpool-proxy | GPL-3.0; fxpool-proxy — MIT ([`vtfox.LICENSE`](module/bin/vtfox.LICENSE)) |
 | `hev-socks5-tproxy` | 2.13.1 | [heiher/hev-socks5-tproxy](https://github.com/heiher/hev-socks5-tproxy) | MIT ([`hev-socks5-tproxy.LICENSE`](module/bin/hev-socks5-tproxy.LICENSE)) |
 | `curl` (запасной, если в прошивке нет своего) | 8.23.0 с OpenSSL 3.6.5, ngtcp2 1.26.0, nghttp3 1.19.0 | [curl](https://github.com/curl/curl), [OpenSSL](https://github.com/openssl/openssl) | curl ([`curl.LICENSE`](module/bin/curl.LICENSE)), Apache-2.0 ([`openssl.LICENSE`](module/bin/openssl.LICENSE)), MIT ([`ngtcp2.LICENSE`](module/bin/ngtcp2.LICENSE), [`nghttp3.LICENSE`](module/bin/nghttp3.LICENSE)) |
 | `dnsproxy` | v0.86.0 | [AdguardTeam/dnsproxy](https://github.com/AdguardTeam/dnsproxy) | Apache-2.0 ([`dnsproxy.LICENSE`](module/bin/dnsproxy.LICENSE)) |
@@ -390,7 +391,7 @@ AmneziaWG or MASQUE (HTTP/3, like the 1.1.1.1 app) for selected groups — Teleg
 domains, whole apps — or for all traffic, separately for the phone and for tethered devices, with
 configs generated on the phone or imported from AmneziaVPN; your **own VPN server chained inside
 WARP** (the carrier sees only Cloudflare) and automatic all-through-WARP when the carrier drops TCP or
-enables whitelists; a fallback **Opera proxy** exit; **YouTube helpers** for mobile networks (retrying
+enables whitelists; a fallback exit via **Firefox VPN** (Mozilla account) or the **Opera proxy**; **YouTube helpers** for mobile networks (retrying
 stalled connections, a small receive window for servers the DPI kills by their reply, keep-alive ACKs,
 QUIC with fake Initials instead of blocking); tethering stealth (egress TTL 64) and per-app QUIC blocking.
 
