@@ -217,6 +217,7 @@ yt_bg_alive() {
 
 yt_dead_off() {
     yt_race_off
+    yt_qrace_off
     yt_dead_hooks_off
     $iptables -F "$CHAIN_YT_RST" 2>/dev/null; $iptables -X "$CHAIN_YT_RST" 2>/dev/null
     $iptables -F "$CHAIN_YT_FRONT" 2>/dev/null; $iptables -X "$CHAIN_YT_FRONT" 2>/dev/null
@@ -593,7 +594,7 @@ yt_ramp_chain() {
     # (выбирается по адресу), поэтому метка и на пакете: по ней vt_wssize_ramp их не трогает
     $iptables -t mangle -A "$CHAIN_YT_RAMP" -m connmark --mark "$YT_RACE_MARK/$YT_RACE_MARK" -j MARK --set-xmark "$YT_RACE_MARK/$YT_RACE_MARK" 2>/dev/null
     $iptables -t mangle -A "$CHAIN_YT_RAMP" -m connmark --mark "$YT_RACE_MARK/$YT_RACE_MARK" -j RETURN 2>/dev/null
-    YT_RACE_SIG=""      # список стоек поменялся — перенаправление гонки собрать заново
+    YT_RACE_SIG=""; YT_QRACE_SIG=""      # список стоек поменялся — перенаправление гонок собрать заново
     if [ "${YT_RAMP_QUIC:-0}" = 1 ]; then
         $iptables -A "$CHAIN_YT_RAMPQ" -o tun+ -j RETURN 2>/dev/null
         $iptables -A "$CHAIN_YT_RAMPQ" -o warp+ -j RETURN 2>/dev/null
@@ -885,6 +886,140 @@ yt_race_sync() {
         [ "$YT_RACE_STATE" = fail ] || log "WARNING: YouTube: гонка соединений не запустилась (vtrace или правила) — стойкам малое окно, повторяю раз в минуту"
         YT_RACE_STATE=fail; YT_RACE_TS=$now; YT_RACE_SIG=""; YT_RACE_IF=""
         phone_status_refresh
+    fi
+}
+# --- YT_QRACE: гонка QUIC к тем же стойкам — клиентам YouTube на телефоне (см. service.sh) ---------------
+# nat OUTPUT -> CHAIN_YT_QRACE: UDP 443 клиентов YouTube к стойкам малого окна -> vtqrace на 127.0.0.1. Отказ QUIC стойкам
+# (CHAIN_YT_RAMPQ) и AdGuard — позже, в filter, перенаправленного уже не видят; самой vtqrace там нужен свой пропуск. Хук —
+# перед AdGuard: QUIC клиентов YouTube с подделкой и так идёт мимо него (quic_adguard)
+yt_qrace_rules_off() {
+    local _n l
+    $iptables -t nat -S OUTPUT 2>/dev/null | sed -n "s/^-A \(OUTPUT .*-j $CHAIN_YT_QRACE\)\$/\1/p" | while read -r l; do
+        # shellcheck disable=SC2086
+        $iptables -t nat -D $l 2>/dev/null
+    done
+    $iptables -t nat -F "$CHAIN_YT_QRACE" 2>/dev/null; $iptables -t nat -X "$CHAIN_YT_QRACE" 2>/dev/null
+    _n=0; while [ $_n -lt 8 ] && $iptables -t nat -D OUTPUT -m owner --gid-owner "$YT_QRACE_GID" -j RETURN 2>/dev/null; do _n=$((_n + 1)); done
+    _n=0; while [ $_n -lt 8 ] && $iptables -D OUTPUT $YT_QRACE_PASS 2>/dev/null; do _n=$((_n + 1)); done
+    _n=0; while [ $_n -lt 8 ] && $iptables -D "$CHAIN_YT_RAMPQ" $YT_QRACE_FAKE 2>/dev/null; do _n=$((_n + 1)); done
+}
+yt_qrace_stop() {   # новое состояние; правила и программу — прочь
+    yt_qrace_rules_off
+    # shellcheck disable=SC2046
+    _opera_kill $(_opera_pids "$VTQRACE_BIN" "")
+    YT_QRACE_STATE="$1"; YT_QRACE_SIG=""; YT_QRACE_IF=""
+}
+yt_qrace_off() {
+    local s="$YT_QRACE_STATE"
+    [ "$s" = off ] && return 0      # пусто — запуск демона: хвост прошлого
+    yt_qrace_stop off
+    [ "$s" = on ] && log "YouTube: гонка QUIC выключена"
+    return 0
+}
+yt_qrace_listening() {
+    grep -qE "^ *[0-9]+: 0100007F:$(printf '%04X' "$YT_QRACE_PORT") " /proc/net/udp 2>/dev/null
+}
+# на месте ли всё: хук и исключение — выше AdGuard, пропуск vtqrace в filter — выше AdGuard и отказа стойкам
+yt_qrace_ok() {   # интерфейс
+    $iptables -t nat -S OUTPUT 2>/dev/null | awk -v g="--gid-owner $YT_QRACE_GID -j RETURN" -v h="-j $CHAIN_YT_QRACE" -v o="-o $1 " '
+        / -j ADGUARD_OUTPUT$/ { if (!e || !k) bad = 1 }
+        index($0, g) { e = 1 }
+        index($0, h) && index($0, o) { if (e) k = 1 }
+        END { exit !(k && !bad) }' || return 1
+    $iptables -S OUTPUT 2>/dev/null | awk -v g="--gid-owner $YT_QRACE_GID -j ACCEPT" -v r="-j $CHAIN_YT_RAMPQ" '
+        index($0, g) { a = 1 }
+        / -j ADGUARD_OUTPUT$/ || index($0, r) { if (!a) bad = 1 }
+        END { exit !(a && !bad) }' || return 1
+    # shellcheck disable=SC2086
+    $iptables -C "$CHAIN_YT_RAMPQ" $YT_QRACE_FAKE 2>/dev/null
+}
+yt_qrace_rules_on() {   # интерфейс, uid клиентов YouTube
+    local n u wo
+    wo=$(printf '0x%x' $((${WARP_MARK:-0x20000000} | OPERA_MARK)))
+    yt_qrace_rules_off
+    $iptables -t nat -N "$CHAIN_YT_QRACE" 2>/dev/null
+    $iptables -t nat -A "$CHAIN_YT_QRACE" -m mark ! --mark "0x0/$wo" -j RETURN 2>/dev/null || return 1
+    $iptables -t nat -A "$CHAIN_YT_QRACE" -m connmark ! --mark "0x0/$wo" -j RETURN 2>/dev/null || return 1
+    for n in $(grep -v '^0\.0\.0\.0/32$' "$YT_RAMP_RUN" 2>/dev/null); do
+        case "$n" in *[!0-9./]*|'') continue ;; esac
+        $iptables -t nat -A "$CHAIN_YT_QRACE" -d "$n" -p udp -j REDIRECT --to-ports "$YT_QRACE_PORT" 2>/dev/null || return 1
+    done
+    # shellcheck disable=SC2086
+    $iptables -I OUTPUT 1 $YT_QRACE_PASS 2>/dev/null || return 1
+    # подделки nfqws2 к тем же стойкам: сокет у них не vtqrace, узнаются по метке
+    # shellcheck disable=SC2086
+    $iptables -I "$CHAIN_YT_RAMPQ" 1 $YT_QRACE_FAKE 2>/dev/null || return 1
+    # перед AdGuard, а не первым: первые строки держат за собой dnsproxy и vtfox (как в yt_race_rules_on)
+    n=$($iptables -t nat -S OUTPUT 2>/dev/null | grep '^-A ' | grep -n ' -j ADGUARD_OUTPUT$' | head -n 1 | cut -d: -f1)
+    [ -n "$n" ] || n=$(($($iptables -t nat -S OUTPUT 2>/dev/null | grep -c '^-A ') + 1))
+    $iptables -t nat -I OUTPUT "$n" -m owner --gid-owner "$YT_QRACE_GID" -j RETURN 2>/dev/null || return 1
+    for u in $2; do
+        n=$((n + 1))
+        $iptables -t nat -I OUTPUT "$n" -o "$1" -p udp --dport 443 -m owner --uid-owner "$u" -j "$CHAIN_YT_QRACE" 2>/dev/null || return 1
+    done
+}
+# из цикла (~2 с), после yt_race_sync. Не работает — стойкам остаётся обычный порядок: отказ QUIC, дальше TCP
+yt_qrace_sync() {
+    local now ifc sig i u play uids=""
+    if [ "$YT_QRACE" = 1 ]; then
+        play=$(pkg_uid com.android.vending)     # Google Play — мимо: к стойкам он идёт по TCP (24.12)
+        for u in $QUIC_FAKE_UIDS; do [ "$u" = "$play" ] || uids="$uids $u"; done
+    fi
+    if [ "$YT_QRACE" != 1 ] || [ -z "$VTQRACE_BIN" ] || [ -z "$SUG_CMD" ] || [ "$ZAPRET_PHONE" != 1 ] || ! yt_ramp_on || \
+       ! zapret_cap own || ! zapret_cap cb || [ "$ZAPRET_STATE" != on ] || [ "$YT_DEAD_STATE" != on ] || [ -z "$LAST_WAN_IFACE" ] || \
+       [ "$YT_RAMP_N" -le 0 ] || [ -z "$uids" ]; then
+        [ "$YT_QRACE_STATE" = off ] || { yt_qrace_off; phone_status_refresh; }
+        return 0
+    fi
+    now=$(date +%s)
+    if [ "$YT_QRACE_STATE" = on ] && ! yt_qrace_listening; then
+        yt_qrace_stop fail; YT_QRACE_TS=$now
+        log "WARNING: YouTube: vtqrace (гонка QUIC) остановился — повтор через минуту"
+        phone_status_refresh
+        return 0
+    fi
+    # 6 гонок подряд без ответа не меньше чем к 3 адресам — QUIC здесь закрыт целиком или нет связи: 10 мин без гонки,
+    # чтобы приложение получало отказ сразу, а не ждало свой тайм-аут
+    if [ "$YT_QRACE_STATE" = on ] && grep ' портов ' "$YT_QRACE_LOG" 2>/dev/null | tail -n 6 | awk -v t="$YT_QRACE_TS" '
+        $1 > t && $6 == 0 { n++; sub(/:.*/, "", $2); if (!($2 in a)) { a[$2] = 1; d++ } } END { exit !(n == 6 && d >= 3) }'; then
+        yt_qrace_stop fail; YT_QRACE_TS=$((now + 540))
+        log "WARNING: YouTube: 6 гонок QUIC подряд без ответа — повтор через 10 мин"
+        phone_status_refresh
+        return 0
+    fi
+    [ "$YT_QRACE_STATE" = fail ] && [ $((now - YT_QRACE_TS)) -lt 60 ] && return 0
+    # YT_DEAD_ON_TS: yt_dead_on ставит отказ стойкам первым в OUTPUT — выше нашего пропуска
+    sig="$LAST_WAN_IFACE|$LAST_WAN_IP|$uids|$YT_DEAD_ON_TS|$QUIC_BLOCK_YT$QUIC_YT_FAKE$ZAPRET_ARGS_RUN"
+    YT_QRACE_TICK=$((YT_QRACE_TICK + 1))
+    if [ "$YT_QRACE_STATE" = on ] && [ "$sig" = "$YT_QRACE_SIG" ]; then
+        [ $((YT_QRACE_TICK % 15)) -eq 0 ] || return 0
+        yt_qrace_ok "$YT_QRACE_IF" && return 0
+    fi
+    # у стратегии нет подделки QUIC, которая пробивает ТСПУ, — гонка бесполезна
+    if ! yt_rampq_fake_ok; then
+        [ "$YT_QRACE_STATE" = off ] || { yt_qrace_off; phone_status_refresh; }
+        return 0
+    fi
+    # IPv4 в сети с CLAT — у v4-<WAN>
+    ifc="$LAST_WAN_IFACE"
+    $ip -4 addr show "$ifc" 2>/dev/null | grep -q "inet " || ifc="v4-$LAST_WAN_IFACE"
+    $ip -4 addr show "$ifc" 2>/dev/null | grep -q "inet " || return 0     # сеть ещё поднимается
+    # без /proc/net/nf_conntrack (бывает не у всех ядер) vtqrace не узнает адрес сервера
+    if [ -r /proc/net/nf_conntrack ] && { [ "$ifc" != "$YT_QRACE_IF" ] || ! yt_qrace_listening; }; then
+        yt_qrace_rules_off
+        # shellcheck disable=SC2046
+        _opera_kill $(_opera_pids "$VTQRACE_BIN" "")
+        # shellcheck disable=SC2086
+        setsid $SUG_CMD "$YT_QRACE_GID" -c "exec $VTQRACE_BIN $ifc $YT_QRACE_PORT $YT_QRACE_ARGS" </dev/null >>"$YT_QRACE_LOG" 2>&1 &
+        i=0; while [ $i -lt 10 ] && ! yt_qrace_listening; do sleep 0.2; i=$((i + 1)); done
+    fi
+    if [ -r /proc/net/nf_conntrack ] && yt_qrace_listening && yt_qrace_rules_on "$ifc" "$uids"; then
+        i="$YT_QRACE_STATE"; YT_QRACE_STATE=on; YT_QRACE_SIG="$sig"; YT_QRACE_IF="$ifc"
+        [ "$i" = on ] || { YT_QRACE_TS=$now; log "YouTube: гонка QUIC включена (телефон, стоек $YT_RAMP_N, через $ifc, uid:$uids)"; phone_status_refresh; }
+    else
+        i="$YT_QRACE_STATE"; yt_qrace_stop fail; YT_QRACE_TS=$now
+        [ "$i" = fail ] || log "WARNING: YouTube: гонка QUIC не запустилась ($([ -r /proc/net/nf_conntrack ] && echo 'vtqrace или правила' || echo 'у ядра нет /proc/net/nf_conntrack')) — пробую раз в минуту"
+        [ "$i" = fail ] || phone_status_refresh
     fi
 }
 

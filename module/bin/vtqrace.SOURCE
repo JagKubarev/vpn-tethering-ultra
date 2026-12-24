@@ -1,0 +1,2 @@
+vtqrace — свой код VPN Tethering Ultra (GPL-3.0, см. LICENSE модуля).
+Исходник и сборка — в репозитории: tools/vtqrace/vtqrace.c и qprobe.h, tools/vtqrace/build.sh (NDK r28, статически, android21).

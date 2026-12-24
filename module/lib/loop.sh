@@ -493,6 +493,7 @@ monitor_loop() {
         # до ~4 с ожидания плеера на каждом мёртвом узле
         yt_dead_scan
         yt_race_sync
+        yt_qrace_sync
         zapret_watchdog
         zapret_sites_check
         warp_reconcile

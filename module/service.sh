@@ -720,6 +720,7 @@
 #   Второй выход: Firefox VPN (bin/vtfox, lib/opera.sh) вместо прокси Opera — та вырезана: на YOTA, МТС и Дом.ру закрыта по
 #   адресам (24.12 YOTA: 1 из 113, через WARP 112). Нужен вход Mozilla (webctl fx-import), идёт через обход своим профилем
 #   (ZAPRET_FX_NAMES). OPERA_ENGINE, OPERA_COUNTRY и OPERA_API_PROXY больше нет, прочие OPERA_* — теперь о Firefox VPN.
+#   YouTube: гонка QUIC к молчащим стойкам (YT_QRACE, bin/vtqrace, yt_qrace_sync) — проба, по умолчанию выключена, только телефон.
 #   Play: загрузкам со стоек Google (gvt1.com) свой профиль nfqws2 — подделка с меткой времени. 24.12 YOTA: ТСПУ держит
 #   это имя на ~300 КБ/с, сдвиг seq его не прячет, метка прячет (0,23 -> 0,8 МБ/с на соединение, с гонкой TCP больше).
 # ============================================================================
@@ -1117,6 +1118,12 @@ YT_RAMP_HOURS=48
 # measurements/2026-12-22-rack-coin): 104 из 104 ответа, как у малого окна (101 из 104), TLS 0,27 с против 0,66, и окно
 # полное. Цена — в среднем 2,8 соединения вместо одного. vtrace не работает — у стоек остаётся малое окно
 YT_RACE=0
+# Гонка QUIC — клиентам YouTube на телефоне, к тем же стойкам (по умолчанию выключена). Обычно QUIC к ним закрыт (YT_RAMP_QUIC): с одного
+# порта стойка отвечает через раз. bin/vtqrace шлёт свои пробные Initial с 8 портов, через 0,5 с — ещё с 8, и ведёт приложение через тот
+# порт, что ответил. Замеры 23.12 (YOTA): стенд 47 из 48; шортсы, 8 прогонов вперемешку — видео стояло 1 раз из 32 против 4 из 32,
+# молчащих запросов по TCP 27 против 71. По числу затыков не доказано. Цена — отдачи в ~2,5 раза больше при частой перемотке.
+# Нужны YT_WSSIZE_RAMP, подделка QUIC (QUIC_YT_FAKE) и /proc/net/nf_conntrack; от YT_RACE не зависит
+YT_QRACE=0
 # Порог «ClientHello без ответа» — 1 с (у отбоя было 2): ложный разрыв стоит одного соединения;
 # сервер отвечает за 0,3–0,5 с. С RTT — 6×RTT, если больше.
 # Круг демона — 2–3 с (замер 14.11), поэтому при повторе соединения смотрятся и посередине паузы
@@ -1310,7 +1317,7 @@ _conf_set() {   # _conf_set KEY VALUE  (KEY уже из белого списк�
     case "$key" in
         VT_PAUSE|DNSPROXY_ENABLE|DNS_GEO_STRICT|DNS_PHONE|KILL_SWITCH|KILL_SWITCH_STRICT|NET_PROFILE_ADAPTIVE|STATUS_IN_DESCRIPTION|\
         DNS_VIA_ZAPRET|ZAPRET_ENABLE|ZAPRET_PHONE|ZAPRET_QUIC_BLOCK|ZAPRET_QUIC_FAKE|QUIC_BLOCK_YT|QUIC_YT_FAKE|ZAPRET_PER_NET|DNS_META_EU|DNS_RU|YT_GGC_BLOCK|\
-        OPERA_ENABLE|OPERA_TELEGRAM|OPERA_GOOGLE|OPERA_PHONE|OPERA_TETHER|YT_DEAD_FAILFAST|YT_WSSIZE_RAMP|YT_RACE|ZAPRET_WATCHDOG|ZAPRET_AUTOPICK|TETHER_STEALTH|TETHER_TTL_STRICT|TETHER_TTL_FIX|ZAPRET_ALT|WARP_ENABLE|WARP_GOOGLE|WARP_TELEGRAM|WARP_PHONE|WARP_TETHER|WARP_SPEED_HIST|WARP_STICK|WARP_CHAIN_SKIP_TG|WARP_MASQUE_H2|WARP_ALL_PHONE|WARP_ALL_TETHER|WARP_TCPDEAD|OPERA_ALL_PHONE|OPERA_ALL_TETHER)
+        OPERA_ENABLE|OPERA_TELEGRAM|OPERA_GOOGLE|OPERA_PHONE|OPERA_TETHER|YT_DEAD_FAILFAST|YT_WSSIZE_RAMP|YT_RACE|YT_QRACE|ZAPRET_WATCHDOG|ZAPRET_AUTOPICK|TETHER_STEALTH|TETHER_TTL_STRICT|TETHER_TTL_FIX|ZAPRET_ALT|WARP_ENABLE|WARP_GOOGLE|WARP_TELEGRAM|WARP_PHONE|WARP_TETHER|WARP_SPEED_HIST|WARP_STICK|WARP_CHAIN_SKIP_TG|WARP_MASQUE_H2|WARP_ALL_PHONE|WARP_ALL_TETHER|WARP_TCPDEAD|OPERA_ALL_PHONE|OPERA_ALL_TETHER)
             case "$val" in 0|1) ;; *) ok=0 ;; esac ;;
         ZAPRET_WATCHDOG_MIN)
             case "$val" in ''|*[!0-9]*) ok=0 ;; *) [ "$val" -ge 5 ] && [ "$val" -le 240 ] || ok=0 ;; esac ;;
@@ -1412,7 +1419,7 @@ load_user_conf() {
 }
 
 # Ключи, которые можно задать в vpn_tether.conf (и из WebUI)
-CONF_KEYS="VT_PAUSE DNSPROXY_ENABLE DNS_DIRECT DNS_VPN DNS_PHONE DNS_UPSTREAMS DNS_FALLBACKS DNS_GEO_UPSTREAMS DNS_GEO_DOMAINS DNS_GEO_STRICT DNS_GEO_MODE DNS_VPN_UPSTREAMS DNS_BOOTSTRAP DNS_HEALTH_INTERVAL DNS_HEALTH_RECOVER KILL_SWITCH KILL_SWITCH_STRICT NET_PROFILE_ADAPTIVE STATUS_IN_DESCRIPTION QUIC_BLOCK_APPS QUIC_BLOCK_YT QUIC_YT_FAKE ZAPRET_ENABLE ZAPRET_ENGINE ZAPRET2_STRATEGY ZAPRET2_ARGS ZAPRET2_FAKE_SNI ZAPRET_MODE ZAPRET_PHONE ZAPRET_STRATEGY ZAPRET_ARGS ZAPRET_QUIC_BLOCK ZAPRET_QUIC_FAKE ZAPRET_EXCL_APPS ZAPRET_PER_NET DNS_META_EU DNS_META_ECS DNS_META_UPSTREAMS DNS_RU DNS_VIA_ZAPRET YT_GGC_BLOCK YT_DEAD_FAILFAST YT_WSSIZE_RAMP YT_RAMP_HOURS YT_RACE YT_RETRY_MAX ZAPRET_WATCHDOG ZAPRET_AUTOPICK ZAPRET_WATCHDOG_MIN TETHER_STEALTH TETHER_TTL_STRICT TETHER_TTL_FIX ZAPRET_ALT ZAPRET_ALT_MIN ZAPRET_AUTO_FAIL WARP_ENABLE WARP_CONF WARP_I1 WARP_ENGINE WARP_MASQUE_SNI WARP_MASQUE_PORT WARP_MASQUE_H2 WARP_CHAIN WARP_CHAIN_SKIP WARP_CHAIN_SKIP_TG WARP_STRICT WARP_STICK WARP_GOOGLE WARP_TELEGRAM WARP_APPS WARP_DOMAINS WARP_PHONE WARP_TETHER WARP_SPEED_HIST WARP_ALL_PHONE WARP_ALL_TETHER WARP_TCPDEAD WARP_WL WARP_ALL_EXCL OPERA_ALL_PHONE OPERA_ALL_TETHER OPERA_ENABLE OPERA_FX_COUNTRY OPERA_DOMAINS OPERA_TELEGRAM OPERA_GOOGLE OPERA_APPS OPERA_PHONE OPERA_TETHER"
+CONF_KEYS="VT_PAUSE DNSPROXY_ENABLE DNS_DIRECT DNS_VPN DNS_PHONE DNS_UPSTREAMS DNS_FALLBACKS DNS_GEO_UPSTREAMS DNS_GEO_DOMAINS DNS_GEO_STRICT DNS_GEO_MODE DNS_VPN_UPSTREAMS DNS_BOOTSTRAP DNS_HEALTH_INTERVAL DNS_HEALTH_RECOVER KILL_SWITCH KILL_SWITCH_STRICT NET_PROFILE_ADAPTIVE STATUS_IN_DESCRIPTION QUIC_BLOCK_APPS QUIC_BLOCK_YT QUIC_YT_FAKE ZAPRET_ENABLE ZAPRET_ENGINE ZAPRET2_STRATEGY ZAPRET2_ARGS ZAPRET2_FAKE_SNI ZAPRET_MODE ZAPRET_PHONE ZAPRET_STRATEGY ZAPRET_ARGS ZAPRET_QUIC_BLOCK ZAPRET_QUIC_FAKE ZAPRET_EXCL_APPS ZAPRET_PER_NET DNS_META_EU DNS_META_ECS DNS_META_UPSTREAMS DNS_RU DNS_VIA_ZAPRET YT_GGC_BLOCK YT_DEAD_FAILFAST YT_WSSIZE_RAMP YT_RAMP_HOURS YT_RACE YT_QRACE YT_RETRY_MAX ZAPRET_WATCHDOG ZAPRET_AUTOPICK ZAPRET_WATCHDOG_MIN TETHER_STEALTH TETHER_TTL_STRICT TETHER_TTL_FIX ZAPRET_ALT ZAPRET_ALT_MIN ZAPRET_AUTO_FAIL WARP_ENABLE WARP_CONF WARP_I1 WARP_ENGINE WARP_MASQUE_SNI WARP_MASQUE_PORT WARP_MASQUE_H2 WARP_CHAIN WARP_CHAIN_SKIP WARP_CHAIN_SKIP_TG WARP_STRICT WARP_STICK WARP_GOOGLE WARP_TELEGRAM WARP_APPS WARP_DOMAINS WARP_PHONE WARP_TETHER WARP_SPEED_HIST WARP_ALL_PHONE WARP_ALL_TETHER WARP_TCPDEAD WARP_WL WARP_ALL_EXCL OPERA_ALL_PHONE OPERA_ALL_TETHER OPERA_ENABLE OPERA_FX_COUNTRY OPERA_DOMAINS OPERA_TELEGRAM OPERA_GOOGLE OPERA_APPS OPERA_PHONE OPERA_TETHER"
 # Убранные ключи: в старом конфиге — молча мимо, без «неизвестный ключ» (15.11)
 CONF_RETIRED="YT_DEAD_WARP YT_SLOW_RETRY OPERA_ENGINE OPERA_COUNTRY OPERA_API_PROXY"
 # Значения по умолчанию — снимок до чтения файла: при перечитывании (WebUI)
@@ -1758,6 +1765,12 @@ case "$(uname -m 2>/dev/null)" in
     *)             VTRACE_BIN="$MODULE_DIR/bin/vtrace-arm" ;;
 esac
 [ -x "$VTRACE_BIN" ] || VTRACE_BIN=""
+# vtqrace (свой, tools/vtqrace): гонка QUIC к ним же (YT_QRACE, yt_qrace_sync)
+case "$(uname -m 2>/dev/null)" in
+    aarch64|arm64) VTQRACE_BIN="$MODULE_DIR/bin/vtqrace-arm64" ;;
+    *)             VTQRACE_BIN="$MODULE_DIR/bin/vtqrace-arm" ;;
+esac
+[ -x "$VTQRACE_BIN" ] || VTQRACE_BIN=""
 # Запуск со своей группой при uid 0 (dnsproxy, vtfox, проверки мимо AdGuard): «$SUG_CMD GID -c КОМАНДА».
 # KernelSU, APatch и Magisk 26+ — su -g; Magisk старше его не умеет (MT6580, 25.2) — свой bin/vtgid
 # (tools/vtgid: группа и sh -c, то же самое). Без своей группы dnsproxy шёл от root, и мимо перехвата DNS
@@ -1917,6 +1930,16 @@ YT_RACE_CM_G="-p tcp --dport 443 -m owner --gid-owner $YT_RACE_GID -m connbytes 
 YT_RACE_STATE=""                # "" — ещё не смотрели, off / on / fail
 YT_RACE_SIG=""; YT_RACE_IF=""; YT_RACE_TS=0; YT_RACE_TICK=0
 YT_RACE_MISS_TS=0               # до какого времени журнал гонок уже учтён (yt_race_miss)
+# YT_QRACE
+CHAIN_YT_QRACE="VPN_YT_QRACE"   # nat OUTPUT: UDP 443 клиентов YouTube к стойкам малого окна — в vtqrace
+YT_QRACE_GID=3992
+YT_QRACE_PORT=5359
+YT_QRACE_ARGS="8 500 16 1"      # портов сразу, шаг мс, всего, 1 — разведка порта своими Initial
+YT_QRACE_LOG="/data/local/tmp/vpn_tether_ytqrace.log"  # сам себя обрезает (128 КБ)
+YT_QRACE_PASS="-p udp --dport 443 -m owner --gid-owner $YT_QRACE_GID -j ACCEPT"
+YT_QRACE_FAKE="-m mark --mark $ZAPRET_MARK/$ZAPRET_MARK -j RETURN"
+YT_QRACE_STATE=""               # "" — ещё не смотрели, off / on / fail
+YT_QRACE_SIG=""; YT_QRACE_IF=""; YT_QRACE_TS=0; YT_QRACE_TICK=0
 YT_RETRY_ESC=0          # за круг: адресов, которым не помогли повторы (сигнал сторожу)
 YT_RETRY_RJ=""          # раздача: "до_когда клиент порт сервер" — правила RST в CHAIN_YT_RST
 YT_RETRY_RSTS=0         # поставлено таких правил (status: yt_retry_rsts)
