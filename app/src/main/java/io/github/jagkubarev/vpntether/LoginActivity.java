@@ -33,7 +33,7 @@ import java.security.SecureRandom;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Вход в аккаунт Mozilla для Firefox VPN (OPERA_ENGINE=firefox): настоящая страница
+ * Вход в аккаунт Mozilla для Firefox VPN: настоящая страница
  * accounts.firefox.com. Пароль вводится на ней, приложение его не читает. После входа страница
  * сама отдаёт сессию событием WebChannelMessageToChrome (github.com/mozilla/fxa,
  * fxa-settings/src/lib/channels/firefox.ts). Режим service=vpn без keys_jwk: ключей синхронизации

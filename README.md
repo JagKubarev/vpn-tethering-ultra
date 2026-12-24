@@ -38,7 +38,7 @@
 <p align="center">
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-dark.png"><img src="docs/screenshots/home-light.png" width="19%" alt="Главная: путь трафика, режим раздачи и основные выключатели"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/bypass-dark.png"><img src="docs/screenshots/bypass-light.png" width="19%" alt="Обход: стратегия для каждой сети и подсказка про подбор"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/warp-dark.png"><img src="docs/screenshots/warp-light.png" width="19%" alt="Выходы: WARP и Opera, для кого и что через них идёт"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/warp-dark.png"><img src="docs/screenshots/warp-light.png" width="19%" alt="Выходы: WARP и запасной, для кого и что через них идёт"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/net-dark.png"><img src="docs/screenshots/net-light.png" width="19%" alt="DNS: сервер DoH, открывает ли он ИИ-сервисы, DNS для телефона и раздачи"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/tools-dark.png"><img src="docs/screenshots/tools-light.png" width="19%" alt="Сервис: переподключение сети, проверка оператора и сайтов"></picture>
 </p>
@@ -79,8 +79,8 @@
   в WebUI показывает пинг и скорость отдельно через WARP и через свой сервер. По желанию модуль раз в час замеряет
   скорость WARP (1 МБ) — график по часам в «Выходах». Если оператор отбивает весь TCP или включил белые
   списки, а WARP проходит, модуль сам ведёт через него всё, пока напрямую снова не заработает.
-- **Запасной выход: Firefox VPN или прокси Opera** — рядом с WARP: сайты, Telegram, Google, приложения или весь
-  TCP. Firefox VPN требует аккаунт Mozilla; Opera — без аккаунта, но у части операторов закрыта. По умолчанию выключен.
+- **Запасной выход: Firefox VPN** — рядом с WARP: сайты, Telegram, Google, приложения или весь TCP. Нужен бесплатный
+  аккаунт Mozilla. По умолчанию выключен.
 - **YouTube и Google Play на мобильном интернете.** Повтор: рвётся только зависшее соединение
   (и запрос без ответа тоже, у загрузок Play — через 2–3 с), «малое окно» серверам, которые оператор
   глушит по ответу (телефону на пробу — гонка соединений, `YT_RACE`), пустой ACK вместо обрыва простаивающего видео, отдельная стратегия для YouTube,
@@ -90,7 +90,7 @@
 - **Скрытие раздачи и удобство.** `noprovisioning` и TTL 64 на выходе (раздача переписывается), закрытие QUIC клиентам YouTube и выбранным
   приложениям, состояние модуля прямо в списке модулей, WebUI с проверками и журналами,
   обновление через менеджер модулей и окно «Вышла новая версия» со списком изменений.
-- **Пауза модуля.** Один выключатель («Основное» → «Пауза модуля») выключает обход, DoH, WARP и Opera, не трогая
+- **Пауза модуля.** Один выключатель («Основное» → «Пауза модуля») выключает обход, DoH, WARP и Firefox VPN, не трогая
   их настройки, — для своего обходчика (ByeDPI и т. п.) или чтобы проверить, не мешает ли модуль.
 
 Подробно о каждой функции и все ключи конфига — в [справочнике](docs/settings.md).
@@ -153,7 +153,7 @@ cd vpn-tethering-ultra/module && zip -r ../vpn-tethering-ultra.zip .
 - **Action** (кнопка ▶ у модуля в менеджере) переключает VPN ↔ напрямую. Демон подтверждает
   переключение, и Action показывает статус: где идёт раздача, режим, DNS раздачи и телефона,
   kill-switch.
-- **WebUI** — основное место для настроек: вкладки Главная, Обход, Выходы (WARP и Opera), DNS, Сервис. Кнопка
+- **WebUI** — основное место для настроек: вкладки Главная, Обход, Выходы (WARP и Firefox VPN), DNS, Сервис. Кнопка
   «Применить» перечитывает настройки без перезагрузки и без обрыва соединений клиентов, если
   не менялись DNS или kill-switch. В «Сервис → Настройки» — экспорт настроек и своего списка
   сайтов обхода файлом в «Загрузки», импорт из такого файла и сброс к умолчаниям. В «Сервис →
@@ -335,7 +335,6 @@ VPN-клиента отвечает адресом вида `240.0.0.140`. Andro
 | `nfqws` | из zapret v72.13 | [bol-van/zapret](https://github.com/bol-van/zapret) | MIT ([`nfqws.LICENSE`](module/bin/nfqws.LICENSE)) |
 | `nfqws2` | zapret2 v1.0.8 (официальная сборка под Android) | [bol-van/zapret2](https://github.com/bol-van/zapret2) | MIT ([`zapret2/LICENSE`](module/zapret2/LICENSE), источники — [`zapret2/SOURCE.txt`](module/zapret2/SOURCE.txt)) |
 | Lua, подделки, стратегии nfqws2 | из nfqws2-android v3.0.0 и v3.1.1 | [Dea1hwa1cher/nfqws2-android](https://github.com/Dea1hwa1cher/nfqws2-android), [kinlay0/zapret2-discord-youtube-strats](https://github.com/kinlay0/zapret2-discord-youtube-strats); авторы стратегий — [`meta.tsv`](module/zapret2/strategies/meta.tsv) | MIT |
-| `opera-proxy` | v1.31.0 | [Alexey71/opera-proxy](https://github.com/Alexey71/opera-proxy) (форк Snawoot/opera-proxy) | MIT ([`opera-proxy.LICENSE`](module/bin/opera-proxy.LICENSE)) |
 | `vtfox` (клиент Firefox VPN) | свой | [`tools/vtfox`](tools/vtfox), порядок обмена — из fxpool-proxy | GPL-3.0; fxpool-proxy — MIT ([`vtfox.LICENSE`](module/bin/vtfox.LICENSE)) |
 | `hev-socks5-tproxy` | 2.13.1 | [heiher/hev-socks5-tproxy](https://github.com/heiher/hev-socks5-tproxy) | MIT ([`hev-socks5-tproxy.LICENSE`](module/bin/hev-socks5-tproxy.LICENSE)) |
 | `curl` (запасной, если в прошивке нет своего) | 8.23.0 с OpenSSL 3.6.5, ngtcp2 1.26.0, nghttp3 1.19.0 | [curl](https://github.com/curl/curl), [OpenSSL](https://github.com/openssl/openssl) | curl ([`curl.LICENSE`](module/bin/curl.LICENSE)), Apache-2.0 ([`openssl.LICENSE`](module/bin/openssl.LICENSE)), MIT ([`ngtcp2.LICENSE`](module/bin/ngtcp2.LICENSE), [`nghttp3.LICENSE`](module/bin/nghttp3.LICENSE)) |
@@ -347,7 +346,7 @@ VPN-клиента отвечает адресом вида `240.0.0.140`. Andro
 
 `vtpoke` и `vtgid` в `module/bin/` — свои, исходники в [`tools/vtpoke/`](tools/vtpoke/) и [`tools/vtgid/`](tools/vtgid/) (GPL-3.0).
 
-Спасибо авторам zapret и zapret2 (bol-van), nfqws2-android (Dea1hwa1cher), kinlay0 и авторам стратегий из `meta.tsv`, dnsproxy (AdGuard), AmneziaWG (Amnezia), usque (Diniboy1123), opera-proxy (Snawoot, Alexey71), hev-socks5-tproxy (heiher), curl и netfilter. Некоторые идеи подбора
+Спасибо авторам zapret и zapret2 (bol-van), nfqws2-android (Dea1hwa1cher), kinlay0 и авторам стратегий из `meta.tsv`, dnsproxy (AdGuard), AmneziaWG (Amnezia), usque (Diniboy1123), hev-socks5-tproxy (heiher), curl и netfilter. Некоторые идеи подбора
 стратегий взяты из ZDT-D, byedpi (`--auto`) и zapret2 (circular), как указано в журнале
 изменений. Спасибо участникам темы на 4PDA за тесты на своих устройствах и сетях.
 
@@ -391,7 +390,7 @@ AmneziaWG or MASQUE (HTTP/3, like the 1.1.1.1 app) for selected groups — Teleg
 domains, whole apps — or for all traffic, separately for the phone and for tethered devices, with
 configs generated on the phone or imported from AmneziaVPN; your **own VPN server chained inside
 WARP** (the carrier sees only Cloudflare) and automatic all-through-WARP when the carrier drops TCP or
-enables whitelists; a fallback exit via **Firefox VPN** (Mozilla account) or the **Opera proxy**; **YouTube helpers** for mobile networks (retrying
+enables whitelists; a fallback exit via **Firefox VPN** (Mozilla account); **YouTube helpers** for mobile networks (retrying
 stalled connections, a small receive window for servers the DPI kills by their reply, keep-alive ACKs,
 QUIC with fake Initials instead of blocking); tethering stealth (egress TTL 64) and per-app QUIC blocking.
 
@@ -408,5 +407,5 @@ The module's own code is licensed under **GPL-3.0**. Bundled third-party binarie
 [zapret](https://github.com/bol-van/zapret) v72.13 (MIT), [dnsproxy](https://github.com/AdguardTeam/dnsproxy)
 v0.86.0 (Apache-2.0), `conntrack` v1.4.8 from conntrack-tools (GPL-2.0), [amneziawg-go](https://github.com/amnezia-vpn/amneziawg-go)
 (MIT) and `awg` from amneziawg-tools (GPL-2.0), [usque](https://github.com/Diniboy1123/usque) (MIT),
-[opera-proxy](https://github.com/Alexey71/opera-proxy) (MIT), [hev-socks5-tproxy](https://github.com/heiher/hev-socks5-tproxy)
+[hev-socks5-tproxy](https://github.com/heiher/hev-socks5-tproxy)
 (MIT) and a fallback `curl` 8.23.0 with OpenSSL (curl / Apache-2.0); GPL sources are in `third_party/`.

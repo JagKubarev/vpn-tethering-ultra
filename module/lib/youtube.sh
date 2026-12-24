@@ -445,7 +445,7 @@ yt_front_sync() {   # now
     $iptables -A "$CHAIN_YT_FRONT" -o tun+ -j RETURN 2>/dev/null
     $iptables -A "$CHAIN_YT_FRONT" -o warp+ -j RETURN 2>/dev/null
     # приложения телефона: метку получили в mangle OUTPUT, но «-o» здесь ещё видит прежний интерфейс — 23.12 приложение с
-    # выходом через WARP получало RST (3 из 3), с этим правилом 200. То же у Opera и Firefox VPN
+    # выходом через WARP получало RST (3 из 3), с этим правилом 200. То же у Firefox VPN
     $iptables -A "$CHAIN_YT_FRONT" -m mark --mark $WARP_MARK/$WARP_MARK -j RETURN 2>/dev/null
     $iptables -A "$CHAIN_YT_FRONT" -m mark --mark $OPERA_MARK/$OPERA_MARK -j RETURN 2>/dev/null
     # проверки модуля (connmark 0x08000000 ставится в mangle OUTPUT — до этой цепочки) видят сеть как есть, без нашего RST
@@ -762,7 +762,7 @@ $((now + 300)) $src $sp $dip"
 # --- YT_RACE: гонка соединений вместо малого окна — телефону (см. service.sh) ---------------
 # nat OUTPUT -> CHAIN_YT_RACE: TCP 443 приложений к стойкам малого окна -> vtrace на 127.0.0.1. Хук — в конце OUTPUT, после
 # AdGuard: что он берёт себе, фильтрует он, а к нам приходит уже его соединение. Не root (проверки модуля меряют сами
-# стойки), не «мимо обхода» и VPN-клиенты, не WARP и Opera (по их меткам), наружу — только через WAN
+# стойки), не «мимо обхода» и VPN-клиенты, не WARP и Firefox VPN (по их меткам), наружу — только через WAN
 yt_race_rules_off() {
     local _n l
     # хук — по строке правила: интерфейс в нём мог быть и от прошлого запуска
@@ -810,7 +810,7 @@ yt_race_rules_on() {   # интерфейс
     # метки: гонка (мимо малого окна) и видео (YT_CTMARK, у загрузок Play — свой бит): общие правила пометки root не берут
     $iptables -t mangle -A OUTPUT $YT_RACE_CM 2>/dev/null || return 1
     $iptables -t mangle -A OUTPUT $YT_RACE_CM_G 2>/dev/null
-    # исключение — сразу перед AdGuard, а не первым: первые строки держат за собой dnsproxy и opera-proxy (opera_exempt)
+    # исключение — сразу перед AdGuard, а не первым: первые строки держат за собой dnsproxy и vtfox (opera_exempt)
     n=$($iptables -t nat -S OUTPUT 2>/dev/null | grep '^-A ' | grep -n ' -j ADGUARD_OUTPUT$' | head -n 1 | cut -d: -f1)
     if [ -n "$n" ]; then $iptables -t nat -I OUTPUT "$n" -m owner --gid-owner "$YT_RACE_GID" -j RETURN 2>/dev/null || return 1
     else $iptables -t nat -A OUTPUT -m owner --gid-owner "$YT_RACE_GID" -j RETURN 2>/dev/null || return 1; fi

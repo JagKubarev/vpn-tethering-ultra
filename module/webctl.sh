@@ -48,7 +48,7 @@
 #   webctl.sh speed-hist              история скорости WARP (демон, 1 МБ раз в час): «время|площадка|сеть|кбит/с|мс|…»
 #   webctl.sh warp-reconnect          тот же конфиг заново (новая сессия Cloudflare)
 #   webctl.sh warp-mq-reset           новый аккаунт MASQUE: старый удалить, демон создаст новый при подъёме
-#   webctl.sh fx-status|fx-import UID СЕССИЯ|fx-logout   вход Mozilla для Firefox VPN (OPERA_ENGINE=firefox)
+#   webctl.sh fx-status|fx-import UID СЕССИЯ|fx-logout   вход Mozilla для Firefox VPN
 #                                     конфиги WARP (AmneziaWG) — см. warp/warp.sh
 # ============================================================================
 
@@ -369,7 +369,7 @@ case "$1" in
             echo; echo "=== свои стратегии сайтов"; cat "$ZALT" 2>/dev/null
             echo; echo "=== автосписок: домен|когда|сбросы/зависания/редиректы|кто"; sh "$MODDIR/webctl.sh" zauto-info 2>/dev/null
             echo; echo "=== nfqws (последние 50 строк)"; tail -n 50 /data/local/tmp/vpn_tether_nfqws.log 2>/dev/null
-            echo; echo "=== opera-proxy / vtfox (последние 60 строк)"; tail -n 60 /data/local/tmp/vpn_tether_op.log 2>/dev/null | sed 's#://[^ ]*@#://***@#'
+            echo; echo "=== vtfox (последние 60 строк)"; tail -n 60 /data/local/tmp/vpn_tether_op.log 2>/dev/null | sed 's#://[^ ]*@#://***@#'
             echo; echo "=== hev-socks5-tproxy (последние 20 строк)"; tail -n 20 /data/local/tmp/vpn_tether_ophev.log 2>/dev/null
             echo; echo "=== ip rule"; ip rule 2>/dev/null
             echo; echo "=== цепочки модуля (filter / nat / mangle)"

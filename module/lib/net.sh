@@ -219,7 +219,7 @@ has_private_ip4() {
         grep -qE 'inet (10|172\.1[6-9]|172\.2[0-9]|172\.3[01]|192\.168)\.'
 }
 
-# Сети нет: WAN пропал или ещё не появлялся после старта (WARP, Opera)
+# Сети нет: WAN пропал или ещё не появлялся после старта (WARP, Firefox VPN)
 wan_gone() { [ "$WAN_DOWN_LOGGED" = "1" ] || [ -z "$LAST_WAN_IFACE" ]; }
 
 get_wan_iface() {
@@ -781,7 +781,7 @@ wan_exit_probe() {   # [retry]
     # при поднятом VPN запросы ушли бы мимо него и показали бы адрес оператора
     vpn_up_now && return 0
     local w="$LAST_WAN_IFACE" via="" ts
-    # Google в WARP или Opera — проверка ушла бы в туннель и волну на адресе оператора не увидела
+    # Google в WARP или Firefox VPN — проверка ушла бы в туннель и волну на адресе оператора не увидела
     [ "$WARP_ENABLE" = 1 ] && [ "$WARP_GOOGLE" = 1 ] && [ "$WARP_PHONE" = 1 ] && [ "$WARP_STATE" = up ] && via=warp
     [ "$OPERA_ENABLE" = 1 ] && [ "$OPERA_GOOGLE" = 1 ] && [ "$OPERA_PHONE" = 1 ] && [ "$OPERA_STATE" = on ] && via=opera
     ts=$(date +%s)

@@ -1480,9 +1480,8 @@ warp_tg_pkgs() {   # установленные клиенты Telegram, есл�
 WARP_FX_PKGS="io.github.jagkubarev.vpntether io.github.jagkubarev.vpntether.debug"
 
 warp_app_uids() {
-    local p u out="" fx=""
-    [ "$OPERA_ENGINE" = "firefox" ] && fx="$WARP_FX_PKGS"
-    for p in $WARP_APPS $(warp_tg_pkgs) $fx; do
+    local p u out=""
+    for p in $WARP_APPS $(warp_tg_pkgs) $WARP_FX_PKGS; do
         u=$(pkg_uid "$p")
         case "$u" in ''|*[!0-9]*) continue ;; esac
         [ "$u" -ge 10000 ] || continue
@@ -1585,7 +1584,7 @@ warp_kill_each() {   # "фильтр" "только uid" "кроме uid" [uid �
             u = "-"; for (i = 6; i <= NF; i++) if ($i ~ /^uid:/) { u = substr($i, 5); break }
             if (m > 0 && (u == "-" || u + 0 < m || $5 ~ /^(127\.|\[::1\]|\[::ffff:127\.)/)) next
             if ((o == "  " || index(o, " " u " ")) && !index(x, " " u " ")) print $4 "|" $5 }'); do
-        lp=${l%%|*}; p=${l#*|}
+        lp=${l%%"|"*}; p=${l#*"|"}
         a=${p%:*}; a=${a#[}; a=${a%]}
         # сокет Java-приложения — v6 с адресом v4 внутри ([::ffff:31.13.72.34]); «::ffff:…» ss не разбирает («does not
         # look like a port») и не закрывал ничего, а по голому v4 такой сокет находит (18.12: Facebook, push Google и
@@ -1900,7 +1899,7 @@ warp_all_moved() {
 }
 
 # Приложения со своим выходом (WARP_APPS и клиенты Telegram целиком в WARP, OPERA_APPS) — мимо AdGuard: его root-прокси перенаправляет их TCP к себе (nat ADGUARD_OUTPUT), а наружу соединяется уже от своего uid —
-# метки по uid приложения на нём нет, и трафик шёл напрямую, а не в WARP/Opera (фильтрацию для них в AdGuard
+# метки по uid приложения на нём нет, и трафик шёл напрямую, а не в WARP/Firefox VPN (фильтрацию для них в AdGuard
 # приходилось выключать руками). RETURN в начало его цепочек nat и filter (там его REJECT QUIC), v4 и v6 — пока выход
 # стоит. DNS (порт 53) — по-прежнему через AdGuard: реклама по DNS у этих приложений режется. «Весь трафик» (WARP_ALL_*,
 # OPERA_ALL_*) — нет: это был бы AdGuard выключенный для всех. «Мимо своего сервера» (WARP_CHAIN_SKIP) — только если
@@ -1954,8 +1953,8 @@ adg_apps_sync() {   # [off]
         done
     done
     if [ "$want" != "$ADG_APPS_ON" ] && $iptables -t nat -L ADGUARD_OUTPUT -n >/dev/null 2>&1; then
-        if [ -n "$want" ]; then log "AdGuard: приложения с выходом через WARP/Opera и «мимо обхода» — мимо его фильтрации (DNS — через него; uid: $want)"
-        else log "AdGuard: приложения WARP/Opera и «мимо обхода» снова через его фильтрацию"; fi
+        if [ -n "$want" ]; then log "AdGuard: приложения с выходом через WARP/Firefox VPN и «мимо обхода» — мимо его фильтрации (DNS — через него; uid: $want)"
+        else log "AdGuard: приложения WARP/Firefox VPN и «мимо обхода» снова через его фильтрацию"; fi
     fi
     ADG_APPS_ON="$want"
 }
@@ -2207,14 +2206,14 @@ warp_tg6_reconcile() {
 # ============================================================================
 # TCP напрямую мёртв, WARP жив — всё через WARP (WARP_TCPDEAD, 04.12). 03.12 Wi-Fi соседей DOM.ru: на любой TCP
 # (ya.ru, 1.1.1.1, Opera, Telegram) BRAS отвечал «admin prohibited», а UDP — DNS 53, ping и WARP — проходил. Весной
-# в больнице на YOTA было так же. Модуль видел «DoH и Opera мертвы»: DNS — к оператору, гео выключен, обход и Opera
+# в больнице на YOTA было так же. Модуль видел «DoH и Opera мертвы»: DNS — к оператору, гео выключен, обход и Firefox VPN
 # дёргались впустую, а живой WARP возил только свои группы.
 #  - признак — только при откате DNS или «сети нет» (DoH молчит), раз в минуту: мимо туннеля, обхода и AdGuard
 #    (CHECK_GID, через WAN) не отвечает ни Яндекс по TLS, ни четыре зарубежных адреса по порту 80 (те же, что у
 #    белых списков; там Яндекс отвечает), а WARP поднят и проверка через него проходит. Вход — со второй проверки;
 #  - режим: весь трафик телефона и раздачи — в WARP (как WARP_ALL_PHONE/WARP_ALL_TETHER, исключения те же;
 #    настройку не трогаем — conf_apply_overrides), DoH dnsproxy (root с группой DNSPROXY_GID, только TCP: UDP 53
-#    живой, usque — uid 1000, его не задевает) — тоже; обход и Opera — на паузе, их TCP всё равно мёртв;
+#    живой, usque — uid 1000, его не задевает) — тоже; обход и Firefox VPN — на паузе, их TCP всё равно мёртв;
 #    DoH по IPv6 (WAN с глобальным v6) — отбиваем RST: dnsproxy сразу берёт IPv4, а тот — в WARP;
 #  - выход: напрямую отвечает любой из пяти адресов 2 проверки подряд (одна удача — не повод: каждое переключение
 #    рвёт все соединения телефона и раздачи), сменилась сеть, поднят VPN, выключены WARP или режим; и WARP 2 мин
@@ -2274,9 +2273,9 @@ warp_td_on() {   # причина: tcp | wl
     WARP_ALL_PHONE=1; WARP_ALL_TETHER=1
     WARP_APP_TS=0              # исключения «весь трафик» — пересчитать сразу
     if [ "$1" = wl ]; then
-        log "WARP: белые списки оператора (Яндекс открывается, четыре зарубежных адреса — нет, 2 проверки подряд), WARP жив — весь трафик телефона и раздачи и DoH — через WARP, обход и Opera на паузе$([ "$WARP_WL" = 2 ] && echo '; держу до смены сети')"
+        log "WARP: белые списки оператора (Яндекс открывается, четыре зарубежных адреса — нет, 2 проверки подряд), WARP жив — весь трафик телефона и раздачи и DoH — через WARP, обход и Firefox VPN на паузе$([ "$WARP_WL" = 2 ] && echo '; держу до смены сети')"
     else
-        log "WARP: TCP напрямую не работает (Яндекс и четыре зарубежных адреса молчат 2 проверки подряд), WARP жив — весь трафик телефона и раздачи и DoH — через WARP, обход и Opera на паузе"
+        log "WARP: TCP напрямую не работает (Яндекс и четыре зарубежных адреса молчат 2 проверки подряд), WARP жив — весь трафик телефона и раздачи и DoH — через WARP, обход и Firefox VPN на паузе"
     fi
     # правила — сейчас, до перезапуска dnsproxy: иначе его первые соединения ушли бы мимо
     [ "$WARP_RT_ON" = 1 ] && warp_routes_reconcile
@@ -2291,7 +2290,7 @@ warp_td_on() {   # причина: tcp | wl
 
 warp_td_off() {   # причина
     [ "$WARP_TD" = 1 ] || return 0
-    log "WARP: режим «$(warp_td_name)» снят ($1, держался $(( ($(date +%s) - WARP_TD_TS) / 60 )) мин) — весь трафик, DoH, обход и Opera — как в настройках"
+    log "WARP: режим «$(warp_td_name)» снят ($1, держался $(( ($(date +%s) - WARP_TD_TS) / 60 )) мин) — весь трафик, DoH, обход и Firefox VPN — как в настройках"
     WARP_TD=0; WARP_TD_WHY=""; WARP_TD_HITS=0; WARP_TD_OKS=0; WARP_TD_WDOWN=0
     WARP_ALL_PHONE="$WARP_ALL_P0"; WARP_ALL_TETHER="$WARP_ALL_T0"
     WARP_APP_TS=0
@@ -2317,7 +2316,7 @@ warp_td_check() {
     [ "$LAST_WAN_IFACE" != "$WARP_TD_WAN" ] && { WARP_TD_WAN="$LAST_WAN_IFACE"; WARP_TD_LAST=0; WARP_TD_HITS=0; WARP_WL_SEEN=0; }
     now=$(date +%s)
     # в режиме WARP не возит — каждый круг (дёшево): 2 мин подряд — снять. Переподключение и подъём своего сервера
-    # укладываются в секунды–15 с; дольше — режим только мешает (блок или напрямую без обхода и Opera)
+    # укладываются в секунды–15 с; дольше — режим только мешает (блок или напрямую без обхода и Firefox VPN)
     if [ "$WARP_TD" = 1 ]; then
         if warp_td_usable; then WARP_TD_WDOWN=0
         elif [ "$WARP_TD_WDOWN" = 0 ]; then WARP_TD_WDOWN=$now
@@ -2730,14 +2729,14 @@ warp_chain_reconcile() {
     # мимо своего сервера — и пока он не поднят или не отвечает; по подписи (список и uid), чтобы не трогать правила
     # на каждом круге; uid — раз в 30 с: переустановленное или поставленное позже приложение получает новый
     now=$(date +%s)
-    if [ -z "$WARP_CH_SKIP_ON" ] || [ "${WARP_CH_SKIP_ON%|*}" != "$WARP_CHAIN_SKIP|$(warp_chain_skip_tg)" ] || \
+    if [ -z "$WARP_CH_SKIP_ON" ] || [ "${WARP_CH_SKIP_ON%"|"*}" != "$WARP_CHAIN_SKIP|$(warp_chain_skip_tg)" ] || \
        [ $((now - WARP_CH_SKIP_TS)) -ge 30 ]; then
         n=$(warp_chain_skip_uids); WARP_CH_SKIP_TS=$now
-        o="${WARP_CH_SKIP_ON%|*}"; t=$(warp_chain_skip_tg)
+        o="${WARP_CH_SKIP_ON%"|"*}"; t=$(warp_chain_skip_tg)
         [ "$WARP_CH_SKIP_ON" = "$WARP_CHAIN_SKIP|$t|$n" ] || warp_chain_skip_set "$n"
         # сети Telegram мимо сервера включились или снялись сами (сменилась площадка): открытое к ним раздачей и
         # телефоном шло другим путём — закрыть, иначе висело бы до тайм-аута
-        if [ -n "$o" ] && [ "${o##*|}" != "$t" ] && [ "$WARP_CH_STATE" = up ]; then
+        if [ -n "$o" ] && [ "${o##*"|"}" != "$t" ] && [ "$WARP_CH_STATE" = up ]; then
             o=$(warp_drop_tether_ct "$(warp_tg4)")
             warp_kill_sockets "Telegram мимо своего сервера" "$(warp_tg4)" -
             log "WARP: площадка ${WARP_COLO_UP:-?} — сети Telegram $([ "$t" = 1 ] && echo 'мимо своего сервера' || echo 'через свой сервер (на российской площадке Telegram по IPv4 режется)'); закрыто соединений раздачи к Telegram: ${o:-0}"

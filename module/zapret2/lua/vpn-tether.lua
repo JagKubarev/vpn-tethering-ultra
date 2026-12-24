@@ -130,7 +130,7 @@ end
 -- vt_ttl (TETHER_TTL_FIX): TTL / hop limit пакета раздачи -> ttl= (демон даёт 65: при пересылке ядро сделает 64, как
 -- у телефона; 13.12, было 64 → 63). Ядро Android обычно без iptables-цели TTL (13T, 6.6 GKI — нет), поэтому через очередь, как nfqttl, но:
 -- в очередь идут только пакеты раздачи с TTL не 64 (Windows — 128), из raw PREROUTING последним правилом — пакет
--- после очереди идёт дальше по mangle/nat/filter, правила обхода, WARP и Opera его видят (03.12)
+-- после очереди идёт дальше по mangle/nat/filter, правила обхода, WARP и Firefox VPN его видят (03.12)
 -- Нужны пакеты обоих направлений nfqws2 (из PREROUTING он считает их входящими): --in-range=a --out-range=a --payload=all
 -- arg: ttl=N (64)
 function vt_ttl(ctx, desync)

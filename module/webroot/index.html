@@ -143,7 +143,7 @@ h2 { font-size: 17px; font-weight: 650; letter-spacing: -.005em; color: var(--te
 /* у строк со своей рамкой (таблица подбора, список сетей) линия — только их */
 .row:first-child, .row[style*="border-top"] { background: none; }
 .row .txt { flex: 1; min-width: 0; }
-/* подзаголовок группы строк в карточке (Opera: «Выбранные сервисы», 22.12): без линии под собой */
+/* подзаголовок группы строк в карточке (Firefox VPN: «Выбранные сервисы», 22.12): без линии под собой */
 .row.subh { padding: 16px 16px 0; font-size: 13px; font-weight: 600; color: var(--muted); }
 .row.subh + .row { background: none; }
 .row .t { font-weight: 500; overflow-wrap: anywhere; }
@@ -153,7 +153,7 @@ h2 { font-size: 17px; font-weight: 650; letter-spacing: -.005em; color: var(--te
 /* уточнение к строке выше: с отступом и только пока та включена */
 .row.sub { padding-left: 32px; background-position: 32px 0; background-size: calc(100% - 32px) 1px; }
 .row.sub.off { display: none; }
-/* шапка вкладки: главный выключатель, как плитки WARP и Opera */
+/* шапка вкладки: главный выключатель, как плитки WARP и Firefox VPN */
 .card.master { margin-top: 14px; }
 .card.master .row { padding: 16px; gap: 14px; }
 .card.master .dot.big { margin: 0 2px; }
@@ -168,7 +168,7 @@ h2 { font-size: 17px; font-weight: 650; letter-spacing: -.005em; color: var(--te
 .badge { font-size: 11px; color: var(--accent); border: 1px solid currentColor; border-radius: 6px; padding: 0 5px; margin-left: 6px; vertical-align: 1px; }
 
 .sw { position: relative; width: 46px; height: 28px; flex: none; }
-/* на паузе модуля выключатели обхода, DNS, WARP и Opera — серые: их значение сохранено, но не действует */
+/* на паузе модуля выключатели обхода, DNS, WARP и Firefox VPN — серые: их значение сохранено, но не действует */
 .sw.pz { opacity: .4; pointer-events: none; }
 #pauseCard.on .t { color: var(--amber); }
 .sw input { opacity: 0; position: absolute; top: -8px; right: -6px; bottom: -8px; left: -6px; inset: -8px -6px; width: calc(100% + 12px); height: calc(100% + 16px); margin: 0; z-index: 1; cursor: pointer; }
@@ -1171,19 +1171,19 @@ details.sect > summary:active { background: var(--input); }
     </div>
   </div>
   <div class="tile">
-    <div class="hd"><span class="nm" data-opn>Opera</span><label class="sw"><input type="checkbox" data-key="OPERA_ENABLE" aria-label="Opera"><span></span></label></div>
+    <div class="hd"><span class="nm">Firefox VPN</span><label class="sw"><input type="checkbox" data-key="OPERA_ENABLE" aria-label="Firefox VPN"><span></span></label></div>
     <div class="st"><span class="dot" id="operaDot"></span><div><b id="operaTitle">—</b><div id="operaSub"></div></div></div>
     <div class="tall" data-dep="OPERA_ENABLE">
-      <div class="tl"><span>Весь трафик телефона</span><label class="sw"><input type="checkbox" data-key="OPERA_ALL_PHONE" aria-label="Весь трафик телефона через Opera"><span></span></label></div>
-      <div class="tl"><span>Весь трафик раздачи</span><label class="sw"><input type="checkbox" data-key="OPERA_ALL_TETHER" aria-label="Весь трафик раздачи через Opera"><span></span></label></div>
+      <div class="tl"><span>Весь трафик телефона</span><label class="sw"><input type="checkbox" data-key="OPERA_ALL_PHONE" aria-label="Весь трафик телефона через Firefox VPN"><span></span></label></div>
+      <div class="tl"><span>Весь трафик раздачи</span><label class="sw"><input type="checkbox" data-key="OPERA_ALL_TETHER" aria-label="Весь трафик раздачи через Firefox VPN"><span></span></label></div>
     </div>
   </div>
 </div>
-<div class="hint">WARP — бесплатный туннель Cloudflare. Второй выход — Firefox VPN или прокси Opera, на выбор ниже. Работают, когда VPN на телефоне выключен: для того, что не открывает обход. «Весь трафик» — как VPN: все приложения телефона или всё с раздачи, а не только выбранное ниже; у Opera — только TCP (QUIC отбивается, звонки — напрямую). Включены оба — главнее WARP. Российские сайты увидят зарубежный адрес: банки и Госуслуги — в «Мимо туннеля».</div>
+<div class="hint">WARP — бесплатный туннель Cloudflare. Второй выход — Firefox VPN, нужен аккаунт Mozilla. Работают, когда VPN на телефоне выключен: для того, что не открывает обход. «Весь трафик» — как VPN: все приложения телефона или всё с раздачи, а не только выбранное ниже; у Firefox VPN — только TCP (QUIC отбивается, звонки — напрямую). Включены оба — главнее WARP. Российские сайты увидят зарубежный адрес: банки и Госуслуги — в «Мимо туннеля».</div>
 <div class="card" id="waxRow" hidden>
   <div class="row col">
     <div class="txt"><div class="t">Мимо туннеля</div>
-      <div class="s">Приложения телефона, которые при «весь трафик» (WARP или Opera) идут напрямую. Выбранное в «Что куда идёт» (Telegram и др.) у них по-прежнему через туннель. Если приложение фильтрует AdGuard, исключите его и там: в сеть за него ходит AdGuard.</div></div>
+      <div class="s">Приложения телефона, которые при «весь трафик» (WARP или Firefox VPN) идут напрямую. Выбранное в «Что куда идёт» (Telegram и др.) у них по-прежнему через туннель. Если приложение фильтрует AdGuard, исключите его и там: в сеть за него ходит AdGuard.</div></div>
     <div class="chips" id="waxChips"></div>
     <div class="mt8"><button class="btn small" id="waxAdd">Добавить приложение</button></div>
   </div>
@@ -1253,12 +1253,12 @@ details.sect > summary:active { background: var(--input); }
 <div class="card">
   <div class="row" data-dep="WARP_ENABLE">
     <div class="txt"><div class="t">Всё через WARP, если TCP напрямую не работает</div>
-      <div class="s">Бывает, что сеть режет любой TCP (сайты, DoH, Opera), а WARP по UDP жив. Тогда модуль сам пустит весь трафик телефона и раздачи и DoH через WARP, обход и Opera поставит на паузу. Напрямую снова отвечает или сменилась сеть — всё как в настройках.</div></div>
+      <div class="s">Бывает, что сеть режет любой TCP (сайты, DoH, Firefox VPN), а WARP по UDP жив. Тогда модуль сам пустит весь трафик телефона и раздачи и DoH через WARP, обход и Firefox VPN поставит на паузу. Напрямую снова отвечает или сменилась сеть — всё как в настройках.</div></div>
     <label class="sw"><input type="checkbox" data-key="WARP_TCPDEAD"><span></span></label>
   </div>
   <div class="row col" data-dep="WARP_ENABLE">
     <div class="txt"><div class="t">Белые списки оператора</div>
-      <div class="s">Как в больнице: напрямую открываются только разрешённые российские сайты, а WARP по UDP проходит. Модуль пустит весь трафик телефона и раздачи и DoH через WARP, обход и Opera поставит на паузу. Российские сайты тоже пойдут через WARP — банки и Госуслуги добавьте в «Мимо туннеля».</div></div>
+      <div class="s">Как в больнице: напрямую открываются только разрешённые российские сайты, а WARP по UDP проходит. Модуль пустит весь трафик телефона и раздачи и DoH через WARP, обход и Firefox VPN поставит на паузу. Российские сайты тоже пойдут через WARP — банки и Госуслуги добавьте в «Мимо туннеля».</div></div>
     <select data-key="WARP_WL">
       <option value="0">Не включать сам — только подсказка на главной</option>
       <option value="1">Включать сам, снимать, когда списки уберут</option>
@@ -1398,16 +1398,11 @@ details.sect > summary:active { background: var(--input); }
 </details>
 
 <details class="sect" data-fold="opera">
-<summary><div class="sx"><h2>Firefox VPN и Opera</h2><div class="sv" data-sv="opera"></div></div></summary>
+<summary><div class="sx"><h2>Firefox VPN</h2><div class="sv" data-sv="opera"></div></div></summary>
 <div class="card">
   <div class="row col" data-dep="OPERA_ENABLE">
-    <div class="txt"><div class="t">Через что выходить</div>
-      <div class="s" id="opEngSub"></div></div>
-    <div class="seg" data-key="OPERA_ENGINE" role="radiogroup" aria-label="Через что выходить" style="margin-top:10px"><button data-v="firefox" role="radio">Firefox VPN</button><button data-v="opera" role="radio">Opera</button></div>
-  </div>
-  <div data-opbox="firefox">
-  <div class="row col" data-dep="OPERA_ENABLE">
     <div class="txt"><div class="t">Аккаунт Mozilla</div>
+      <div class="s">Бесплатный VPN браузера Firefox, нужен аккаунт.</div>
       <div class="s" id="fxSess">Проверяю…</div></div>
     <div style="margin-top:10px;display:flex;gap:10px"><button class="btn small" id="fxWeb" hidden>Войти</button><button class="btn small" id="fxImp">Войти файлом</button><button class="btn small" id="fxOut" hidden>Выйти</button></div>
     <!-- без accept: выбор файлов Android делает .json серым, содержимое проверяет fxImport -->
@@ -1424,40 +1419,25 @@ details.sect > summary:active { background: var(--input); }
       <div class="s">Какие страны открыты, решает Mozilla. Из Европы сейчас только Германия.</div></div>
     <select data-key="OPERA_FX_COUNTRY" aria-label="Страна Firefox VPN"><option value="DE">Германия</option><option value="US">США</option><option value="JP">Япония</option><option value="AU">Австралия</option><option value="ZA">ЮАР</option><option value="AR">Аргентина</option></select>
   </div>
-  </div>
-  <div data-opbox="opera">
-  <div class="row col" data-dep="OPERA_ENABLE">
-    <div class="txt"><div class="t">Регион</div>
-      <div class="s">Амстердам, Сингапур или Вашингтон — Европа обычно быстрее. Регион закрыт — модуль сам попробует последний рабочий сервер и другие регионы.</div></div>
-    <div class="seg" data-key="OPERA_COUNTRY" role="radiogroup" aria-label="Регион Opera" style="margin-top:10px"><button data-v="EU" role="radio">Европа</button><button data-v="AS" role="radio">Азия</button><button data-v="AM" role="radio">Америка</button></div>
-  </div>
-  </div>
   <div class="row subh" data-dep="OPERA_ENABLE">Выбранные сервисы</div>
   <div class="row" data-dep="OPERA_ENABLE">
     <div class="txt"><div class="t">Для самого телефона</div>
       <div class="s">Сервисы и сайты из «Что куда идёт» — через этот выход у приложений телефона. Остальное — как обычно.</div></div>
-    <label class="sw"><input type="checkbox" data-key="OPERA_PHONE" aria-label="Выбранные сервисы через Opera — телефону"><span></span></label>
+    <label class="sw"><input type="checkbox" data-key="OPERA_PHONE" aria-label="Выбранные сервисы через Firefox VPN — телефону"><span></span></label>
   </div>
   <div class="row" data-dep="OPERA_ENABLE">
     <div class="txt"><div class="t">Для раздачи</div>
       <div class="s" id="operaTetherSub">То же — у устройств раздачи.</div></div>
-    <label class="sw"><input type="checkbox" data-key="OPERA_TETHER" aria-label="Выбранные сервисы через Opera — раздаче"><span></span></label>
+    <label class="sw"><input type="checkbox" data-key="OPERA_TETHER" aria-label="Выбранные сервисы через Firefox VPN — раздаче"><span></span></label>
   </div>
-  <details data-dep="OPERA_ENABLE" data-opbox="opera">
-    <summary>Свой прокси для регистрации</summary>
-    <div class="row col" style="border-top:0;padding-top:0">
-      <div class="txt"><div class="s">Нужен, только если бесплатные не отвечают: через него opera-proxy получает адреса серверов, трафик сайтов через него не идёт. Логин и пароль попадут в файл экспорта настроек, в логи — нет.</div></div>
-      <input type="text" data-key="OPERA_API_PROXY" placeholder="socks5://логин:пароль@адрес:порт" aria-label="Свой прокси для регистрации Opera" autocapitalize="off" autocorrect="off" spellcheck="false">
-    </div>
-  </details>
-  <div class="row"><div class="txt"><div class="s" id="opNote"></div></div></div>
+  <div class="row"><div class="txt"><div class="s">Только TCP и IPv4, звонков нет. Firefox VPN пускает порты 80, 443, 8080 и 8443; на остальных выбранным сайтам и приложениям — отказ, чтобы не ушли с адреса оператора. Mozilla и Fastly видят, куда вы ходите.</div></div></div>
 </div>
 </details>
 
 <div class="card" style="margin-top:16px">
   <div class="row wrap">
     <div class="txt"><div class="t">Сбросить настройки вкладки</div>
-      <div class="s">Вернёт умолчания «Выходы» после «Применить»: что идёт в WARP и Opera, их настройки. Выключатели WARP и Opera и конфиги WARP не трогаются.</div></div>
+      <div class="s">Вернёт умолчания «Выходы» после «Применить»: что идёт в WARP и Firefox VPN, их настройки. Выключатели WARP и Firefox VPN и конфиги WARP не трогаются.</div></div>
     <button class="btn small bad" data-tabreset="warp">Сбросить</button>
   </div>
 </div>
@@ -1969,7 +1949,7 @@ function renderStatus(s) {
   const ex = (s.exit || '').split('|');
   let exTxt = '', exCls = '';
   if (ex[2] || ex[4]) {
-    const g = ex[4] === 'warp' || ex[4] === 'opera' ? 'идёт через ' + (ex[4] === 'warp' ? 'WARP' : opName()) + ', не проверяю'
+    const g = ex[4] === 'warp' || ex[4] === 'opera' ? 'идёт через ' + (ex[4] === 'warp' ? 'WARP' : 'Firefox VPN') + ', не проверяю'
       : ex[4] && ex[4] !== '000' ? 'работает' : ex[5] && ex[5] !== '000' ? 'HTTPS молчит, HTTP отвечает' : 'не отвечает';
     const age = Math.round((Date.now() / 1000 - +ex[0]) / 60);
     exTxt = (ex[2] || 'адрес не узнан') + (ex[3] ? ' (' + ex[3] + ')' : '') + ' · Google: ' + g + (age > 1 ? ' · ' + age + ' мин назад' : '');
@@ -1980,8 +1960,8 @@ function renderStatus(s) {
   if (exOld && Date.now() / 1000 - renewTs > 120) renewTs = 0;
   if ($('#netExit')) $('#netExit').textContent = exOld ? 'Проверяю новый выход и Google…' : exTxt ? 'Сейчас: ' + exTxt : '';
   renderTop(s, names, exTxt, exOld);
-  if (s.opera && s.opera !== 'disabled') { const o = operaState(s); h += kvRow(opName(), esc(o[1] + (o[2] ? ' · ' + o[2] : '')), o[0]); }
-  // выход — после WARP и Opera, не между ними
+  if (s.opera && s.opera !== 'disabled') { const o = operaState(s); h += kvRow('Firefox VPN', esc(o[1] + (o[2] ? ' · ' + o[2] : '')), o[0]); }
+  // выход — после WARP и Firefox VPN, не между ними
   if (exTxt) h += kvRow('Выход', esc(exTxt), exCls);
   if (s.quic_uids) h += kvRow('Без QUIC', esc(String(s.quic_uids.split(' ').length)) + ' прил.');
   const bad = (s.conf_note || '').split(' ').filter((x) => x[0] === '!' || x[0] === '?');
@@ -1998,14 +1978,14 @@ function renderHealth(s, w, confBad) {
     it.push('<span class="hi"><span class="dot ' + d + '"></span>' + name + '</span>');
     if (hint) hints.push('<span class="hint' + (d === 'red' ? ' red' : '') + '">' + esc(hint) + '</span>');
   };
-  // пауза модуля (VT_PAUSE): обход, DNS, WARP и Opera выключены — их точек нет, вместо них одна жёлтая
-  if (s.pause === '1') add('Пауза модуля', 'amber', 'Обход, DoH, WARP и Opera выключены, их настройки сохранены; DNS раздачи — обычный. Снять — «Основное» → «Пауза модуля».');
+  // пауза модуля (VT_PAUSE): обход, DNS, WARP и Firefox VPN выключены — их точек нет, вместо них одна жёлтая
+  if (s.pause === '1') add('Пауза модуля', 'amber', 'Обход, DoH, WARP и Firefox VPN выключены, их настройки сохранены; DNS раздачи — обычный. Снять — «Основное» → «Пауза модуля».');
   if (s.zapret === 'on') add('Обход', 'green');
   else if (s.zapret === 'fail') add('Обход', 'red', 'Обход не запустился, повтор через минуту. Не поможет — отправьте логи (вкладка «Сервис»).');
   else if (s.zapret === 'nokernel') add('Обход', 'red', 'Ядро телефона не поддерживает обход.');
   else if (s.zapret === 'wl' && s.warp_wl_seen !== '1') add('Белый список', 'amber', 'Оператор открывает только свои сайты. Обход на паузе, смена адреса не поможет: нужен VPN через разрешённый сервер.');
-  if (s.warp_td === '1' && s.warp_td_why === 'wl') add('Белый список', 'amber', 'Оператор открывает только свои сайты, а WARP работает: весь трафик телефона и раздачи и DoH идут через WARP, обход и Opera на паузе. ' + (CUR.WARP_WL === '2' ? 'Держится до смены сети.' : 'Списки уберут — модуль вернёт как было.'));
-  else if (s.warp_td === '1') add('TCP напрямую', 'amber', 'Сеть не пропускает TCP напрямую, а WARP работает: весь трафик телефона и раздачи и DoH идут через WARP, обход и Opera на паузе. Модуль проверяет раз в минуту и вернёт как было.');
+  if (s.warp_td === '1' && s.warp_td_why === 'wl') add('Белый список', 'amber', 'Оператор открывает только свои сайты, а WARP работает: весь трафик телефона и раздачи и DoH идут через WARP, обход и Firefox VPN на паузе. ' + (CUR.WARP_WL === '2' ? 'Держится до смены сети.' : 'Списки уберут — модуль вернёт как было.'));
+  else if (s.warp_td === '1') add('TCP напрямую', 'amber', 'Сеть не пропускает TCP напрямую, а WARP работает: весь трафик телефона и раздачи и DoH идут через WARP, обход и Firefox VPN на паузе. Модуль проверяет раз в минуту и вернёт как было.');
   // белые списки, WARP возит, а «Белые списки оператора» выключены (warp_td_check): предложить
   else if (s.warp_wl_seen === '1') {
     add('Белый список', 'amber', 'Похоже на белые списки оператора, а WARP работает. Можно пустить через него весь трафик телефона и раздачи — откроется всё, но российские сайты увидят зарубежный адрес.');
@@ -2019,7 +1999,7 @@ function renderHealth(s, w, confBad) {
   }
   // пауза и подъём — не проблема: подсказка только у красного и у жёлтого с пояснением
   if (s.warp && s.warp !== 'disabled') add('WARP', w.d, w.d === 'red' || (w.d === 'amber' && w.s) ? w.t + (w.s ? '. ' + w.s : '') : '');
-  if (s.opera && s.opera !== 'disabled') { const o = operaState(s); add(opName(), o[0], o[0] === 'red' || (o[0] === 'amber' && o[2]) ? o[1] + (o[2] ? '. ' + o[2] : '') : ''); }
+  if (s.opera && s.opera !== 'disabled') { const o = operaState(s); add('Firefox VPN', o[0], o[0] === 'red' || (o[0] === 'amber' && o[2]) ? o[1] + (o[2] ? '. ' + o[2] : '') : ''); }
   // волна: по сторожу или по проверке после смены сети (свежей, до 30 мин)
   const ex = (s.exit || '').split('|'), exw = ex[4] === '000' && ex[5] && ex[5] !== '000' && Date.now() / 1000 - +ex[0] < 1800;
   // волна с живым QUIC (qwave): TLS по TCP к Google режут, QUIC отвечает — модуль переводит приложения на QUIC
@@ -2027,8 +2007,8 @@ function renderHealth(s, w, confBad) {
   else if ((s.zwave === '1' || exw) && (s.net_key || '').indexOf('mobile:') === 0) add('Волна', 'amber', s.mode === 'vpn' ? 'ТСПУ душит Google на этом адресе. Без VPN поможет «Переподключить сеть» на вкладке «Сервис».' : '');
   if (s.curl_src === 'none') add('curl', 'red', 'Нет curl: WARP, подбор и проверки сайтов не работают. Отправьте логи (вкладка «Сервис»).');
   if (s.stealth_rivals) add('Лишний модуль', 'amber', s.stealth_rivals + ': подробности в «Подробнее».');
-  // чужая NFQUEUE (nfqttl и подобные) забирает весь трафик: не работают обход, Opera и WARP
-  if (s.nfq_rivals) add('Мешает модуль', 'red', s.nfq_rivals + ' пропускает весь трафик через свою программу: с ним не работают обход, Opera и WARP. Выключите его в менеджере модулей; TTL раздачи умеет «Скрытие раздачи».');
+  // чужая NFQUEUE (nfqttl и подобные) забирает весь трафик: не работают обход, Firefox VPN и WARP
+  if (s.nfq_rivals) add('Мешает модуль', 'red', s.nfq_rivals + ' пропускает весь трафик через свою программу: с ним не работают обход, Firefox VPN и WARP. Выключите его в менеджере модулей; TTL раздачи умеет «Скрытие раздачи».');
   if (confBad) add('Настройки', 'amber', 'Часть настроек пропущена: подробности в «Подробнее».');
   $('#health').innerHTML = it.join('') + hints.join('');
 }
@@ -2053,7 +2033,7 @@ const KEYS = ['VT_PAUSE','DNSPROXY_ENABLE','DNS_DIRECT','DNS_VPN','DNS_PHONE','D
   'STATUS_IN_DESCRIPTION','QUIC_BLOCK_APPS','QUIC_BLOCK_YT','QUIC_YT_FAKE','ZAPRET_ENABLE','ZAPRET_ENGINE','ZAPRET2_STRATEGY','ZAPRET2_ARGS','ZAPRET2_FAKE_SNI','ZAPRET_MODE','ZAPRET_PHONE','ZAPRET_STRATEGY','ZAPRET_ARGS','ZAPRET_QUIC_BLOCK','ZAPRET_QUIC_FAKE','ZAPRET_EXCL_APPS',
   'ZAPRET_PER_NET','DNS_META_EU','DNS_META_ECS','DNS_META_UPSTREAMS','DNS_VIA_ZAPRET','YT_GGC_BLOCK','YT_DEAD_FAILFAST','YT_WSSIZE_RAMP','YT_RAMP_HOURS','YT_RACE','YT_RETRY_MAX','ZAPRET_WATCHDOG','ZAPRET_AUTOPICK','ZAPRET_WATCHDOG_MIN',
   'TETHER_STEALTH','TETHER_TTL_STRICT','TETHER_TTL_FIX','ZAPRET_ALT','ZAPRET_ALT_MIN','ZAPRET_AUTO_FAIL',
-  'WARP_ENABLE','WARP_SPEED_HIST','WARP_CONF','WARP_I1','WARP_ENGINE','WARP_MASQUE_SNI','WARP_MASQUE_PORT','WARP_MASQUE_H2','WARP_CHAIN','WARP_CHAIN_SKIP','WARP_CHAIN_SKIP_TG','WARP_STRICT','WARP_STICK','WARP_GOOGLE','WARP_TELEGRAM','WARP_APPS','WARP_DOMAINS','WARP_PHONE','WARP_TETHER','WARP_ALL_PHONE','WARP_ALL_TETHER','WARP_TCPDEAD','WARP_WL','WARP_ALL_EXCL','OPERA_ALL_PHONE','OPERA_ALL_TETHER','OPERA_ENABLE','OPERA_ENGINE','OPERA_FX_COUNTRY','OPERA_API_PROXY','OPERA_COUNTRY','OPERA_DOMAINS','OPERA_TELEGRAM','OPERA_GOOGLE','OPERA_APPS','OPERA_PHONE','OPERA_TETHER'];   // = CONF_KEYS в service.sh
+  'WARP_ENABLE','WARP_SPEED_HIST','WARP_CONF','WARP_I1','WARP_ENGINE','WARP_MASQUE_SNI','WARP_MASQUE_PORT','WARP_MASQUE_H2','WARP_CHAIN','WARP_CHAIN_SKIP','WARP_CHAIN_SKIP_TG','WARP_STRICT','WARP_STICK','WARP_GOOGLE','WARP_TELEGRAM','WARP_APPS','WARP_DOMAINS','WARP_PHONE','WARP_TETHER','WARP_ALL_PHONE','WARP_ALL_TETHER','WARP_TCPDEAD','WARP_WL','WARP_ALL_EXCL','OPERA_ALL_PHONE','OPERA_ALL_TETHER','OPERA_ENABLE','OPERA_FX_COUNTRY','OPERA_DOMAINS','OPERA_TELEGRAM','OPERA_GOOGLE','OPERA_APPS','OPERA_PHONE','OPERA_TETHER'];   // = CONF_KEYS в service.sh
 // интервал в минутах человеческим языком: 15 -> «15 минут», 180 -> «3 часа»
 function fmtMin(v, def) {
   const m = +v || def;
@@ -2156,10 +2136,9 @@ function renderForm() {
 }
 
 // ---------------------------------------------------------------- что куда идёт (выходы)
-const GROUPS = [['TELEGRAM', 'Telegram', 'Без VPN Telegram закрыт по IP. Через Firefox VPN и Opera звонки не идут.'],
+const GROUPS = [['TELEGRAM', 'Telegram', 'Без VPN Telegram закрыт по IP. Через Firefox VPN звонки не идут.'],
   ['GOOGLE', 'Google', 'Поиск, YouTube, Play — если оператор режет Google. Скорость — как у выхода.']];
-// второй выход: движок меняется (OPERA_ENGINE), ключи и правила общие
-const opName = () => (CUR.OPERA_ENGINE === 'firefox' ? 'Firefox VPN' : 'Opera');
+// второй выход — Firefox VPN; ключи OPERA_* названы по прокси Opera, который был до него
 const domList = (k) => (CUR[k] || '').split(/\s+/).filter(Boolean);
 // клиенты Telegram — как WARP_TG_PKGS в lib/warp.sh: при WARP_TELEGRAM и WARP_PHONE идут в WARP целиком
 const TG_PKGS = ['org.telegram.messenger', 'org.telegram.messenger.web', 'org.telegram.messenger.beta', 'org.thunderdog.challegram',
@@ -2184,27 +2163,27 @@ const segHtml = (attr, opts, cur, dis) => '<div class="seg" role="radiogroup">' 
 let ROUTE_HTML = '';
 function renderRoutes() {
   const w = CUR.WARP_ENABLE === '1', o = CUR.OPERA_ENABLE === '1', dis = { warp: !w, opera: !o };
-  const goneTxt = (r) => (r === 'warp' ? 'WARP выключен' : opName() + ': выключено') + ', идёт напрямую';
+  const goneTxt = (r) => (r === 'warp' ? 'WARP выключен' : 'Firefox VPN выключен') + ', идёт напрямую';
   const gone = (r) => (r === 'warp' && !w) || (r === 'opera' && !o);
   const cn = chainNotes(), cs = (r, t) => r === 'warp' && t ? '<div class="s">' + esc(t) + '</div>' : '';
   const g = GROUPS.map(([k, t, sub]) => {
     const r = CUR['WARP_' + k] === '1' ? 'warp' : CUR['OPERA_' + k] === '1' ? 'opera' : 'direct';
     return '<div class="row col route-row"><div class="txt"><div class="t">' + t + '</div><div class="s">' + (gone(r) ? goneTxt(r) : sub) + '</div>' +
       (gone(r) ? '' : cs(r, cn.grp(k))) + '</div>' +
-      segHtml('data-grp="' + k + '"', [['direct', 'Прямо'], ['warp', 'WARP'], ['opera', CUR.OPERA_ENGINE === 'firefox' ? 'Firefox' : 'Opera']], r, dis) + '</div>';
+      segHtml('data-grp="' + k + '"', [['direct', 'Прямо'], ['warp', 'WARP'], ['opera', 'Firefox']], r, dis) + '</div>';
   }).join('');
   const item = (kind, id, name, sub, r) => '<div class="row item' + (gone(r) ? ' gone' : '') + '"><div class="txt"><div class="t">' + esc(name) + '</div>' +
     (gone(r) ? '<div class="s">' + goneTxt(r) + '</div>' : (sub ? '<div class="s">' + esc(sub) + '</div>' : '') + cs(r, kind === 'app' ? cn.app(id) : cn.site())) + '</div>' +
-    segHtml('data-' + kind + '="' + esc(id) + '"', [['warp', 'WARP'], ['opera', CUR.OPERA_ENGINE === 'firefox' ? 'Firefox' : 'Opera']], r, {}) +
+    segHtml('data-' + kind + '="' + esc(id) + '"', [['warp', 'WARP'], ['opera', 'Firefox']], r, {}) +
     '<button class="x" data-rm' + kind + '="' + esc(id) + '" aria-label="Убрать ' + esc(name) + '">✕</button></div>';
   const sites = domList('WARP_DOMAINS').map((d) => [d, 'warp']).concat(domList('OPERA_DOMAINS').map((d) => [d, 'opera']));
   const sh = sites.map(([d, r]) => item('site', d, d.replace(/^!/, ''), /^!/.test(d) ? 'Вместе с соседями по адресу CDN' : '', r)).join('') +
     '<div class="row col"><div class="inline" style="margin-top:-10px"><input type="text" id="routeSiteIn" placeholder="Сайт, например claude.ai" aria-label="Новый сайт" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn" id="routeSiteAdd">Добавить</button></div>' +
-    '<div class="s">Новый сайт идёт через WARP. Сайты на общих CDN (Cloudflare, Akamai) так не направить; для Firefox VPN и Opera можно поставить «!» перед именем — тогда пойдут и соседи по адресу.</div></div>';
+    '<div class="s">Новый сайт идёт через WARP. Сайты на общих CDN (Cloudflare, Akamai) так не направить; для Firefox VPN можно поставить «!» перед именем — тогда пойдут и соседи по адресу.</div></div>';
   const apps = appKeyList('WARP_APPS').map((p) => [p, 'warp']).concat(appKeyList('OPERA_APPS').map((p) => [p, 'opera']));
   const ah = apps.map(([p, r]) => item('app', p, label(p), label(p) !== p ? p : '', r)).join('') +
     '<div class="row col"><div><button class="btn small" id="routeAppAdd">Добавить приложение</button></div>' +
-    '<div class="s mt8">Весь трафик приложения целиком, пока выход поднят. Через Firefox VPN и Opera — только TCP. Если приложение фильтрует AdGuard, исключите его там: иначе его HTTPS идёт мимо выхода. Клиенты Telegram добавлять не нужно.</div></div>';
+    '<div class="s mt8">Весь трафик приложения целиком, пока выход поднят. Через Firefox VPN — только TCP. Если приложение фильтрует AdGuard, исключите его там: иначе его HTTPS идёт мимо выхода. Клиенты Telegram добавлять не нужно.</div></div>';
   const html = g + '\u0001' + sh + '\u0001' + ah;
   if (html === ROUTE_HTML) return;   // перерисовка сбивала бы набор в поле «Новый сайт»
   const typed = $('#routeSiteIn') ? $('#routeSiteIn').value : '';
@@ -2424,7 +2403,7 @@ function renderFakeSni() {
     : 'В общем профиле работающей стратегии нет подделки Google — имя ставить некуда.') +
     (other ? ' Сейчас в этой сети работает «' + eff + '» — подпись и имя про неё.' : '');
 }
-// «Пауза модуля» (VT_PAUSE, 14.12): демон считает выключенными обход, DNS, WARP и Opera (conf_apply_overrides),
+// «Пауза модуля» (VT_PAUSE, 14.12): демон считает выключенными обход, DNS, WARP и Firefox VPN (conf_apply_overrides),
 // а их выключатели в форме остаются как есть — сняли паузу, всё как было
 const PAUSE_KEYS = ['ZAPRET_ENABLE', 'DNSPROXY_ENABLE', 'WARP_ENABLE', 'OPERA_ENABLE'];
 const paused = () => CUR.VT_PAUSE === '1';
@@ -2434,10 +2413,10 @@ function renderDeps() {
   // какие DNS спрашивать: ненужный список гасим (data-gm — режим, в котором он не нужен; data-gm2 — второй такой)
   $$('[data-gm]').forEach((el) => el.classList.toggle('gm-off', CUR.DNS_GEO_MODE === el.dataset.gm || (!!el.dataset.gm2 && CUR.DNS_GEO_MODE === el.dataset.gm2)));
   if ($('#geoModeSub')) $('#geoModeSub').textContent = GEO_MODE_SUB[CUR.DNS_GEO_MODE] || GEO_MODE_SUB.split;
-  // «Для раздачи» в выбранных сервисах WARP и Opera: подпись по состоянию (была всегда «Выключено — …», 21.12)
+  // «Для раздачи» в выбранных сервисах WARP и Firefox VPN: подпись по состоянию (была всегда «Выключено — …», 21.12)
   $('#warpTetherSub').textContent = CUR.WARP_TETHER === '1' ? 'То же — у устройств раздачи.' : 'Раздача ходит без WARP: обход и DNS как обычно.';
   $('#operaTetherSub').textContent = CUR.OPERA_TETHER === '1' ? 'То же — у устройств раздачи.' : 'Раздача ходит без этого выхода: обход и DNS как обычно.';
-  renderOpEngine();
+  if (FX_SESS === null && CUR.OPERA_ENABLE === '1') fxStatus();
   if ($('#dnsVpnSub')) $('#dnsVpnSub').textContent = DNS_VPN_SUB[CUR.DNS_VPN] || 'DNS для устройств раздачи, когда VPN включён.';
   $$('.seg[data-key]').forEach((g) => g.querySelectorAll('button').forEach((b) => {
     const on = b.dataset.v === CUR[g.dataset.key]; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
@@ -2445,14 +2424,14 @@ function renderDeps() {
   // data-depoff — настройка, которая главнее: включена — эта не действует (гасим)
   // data-dep2 — вторая нужная настройка (обе включены — строка действует)
   $$('[data-dep]').forEach((row) => { row.classList.toggle('off', depVal(row.dataset.dep) !== '1' || (!!row.dataset.dep2 && depVal(row.dataset.dep2) !== '1') || (!!row.dataset.depoff && CUR[row.dataset.depoff] === '1')); });
-  // пауза модуля: выключатель и серые выключатели обхода, DNS, WARP и Opera (значения не трогаем)
+  // пауза модуля: выключатель и серые выключатели обхода, DNS, WARP и Firefox VPN (значения не трогаем)
   $('#pauseSw').checked = paused(); $('#pauseCard').classList.toggle('on', paused());
-  $('#pauseSub').textContent = paused() ? 'Включена: обход, DoH, WARP, Opera и QUIC приложений выключены, их настройки сохранены. Снимите — всё вернётся как было.'
-    : 'Выключает обход, DoH, WARP и Opera — для своего обходчика (ByeDPI и т. п.) или проверки, не мешает ли модуль. Остаются kill-switch, скрытие раздачи и обычный DNS раздачи (без VPN — 1.1.1.1).';
+  $('#pauseSub').textContent = paused() ? 'Включена: обход, DoH, WARP, Firefox VPN и QUIC приложений выключены, их настройки сохранены. Снимите — всё вернётся как было.'
+    : 'Выключает обход, DoH, WARP и Firefox VPN — для своего обходчика (ByeDPI и т. п.) или проверки, не мешает ли модуль. Остаются kill-switch, скрытие раздачи и обычный DNS раздачи (без VPN — 1.1.1.1).';
   PAUSE_KEYS.forEach((k) => $$('[data-key="' + k + '"]').forEach((el) => { const l = el.closest('label.sw'); if (l) l.classList.toggle('pz', paused()); }));
   renderFakeSni();
   renderOwn();
-  // «Мимо туннеля» — только когда включён «весь трафик телефона» (WARP или Opera)
+  // «Мимо туннеля» — только когда включён «весь трафик телефона» (WARP или Firefox VPN)
   $('#waxRow').hidden = !((depVal('WARP_ENABLE') === '1' && CUR.WARP_ALL_PHONE === '1') || (depVal('OPERA_ENABLE') === '1' && CUR.OPERA_ALL_PHONE === '1'));
   // MASQUE: своё имя и HTTP/2; I1 у него нет — строку I1 прячем
   const mq = CUR.WARP_ENGINE === 'masque';
@@ -2471,7 +2450,7 @@ function renderDeps() {
   $('#wcsNote').textContent = !wcsIdle.length ? '' : wcsIdle.map(label).join(', ') + (CUR.WARP_PHONE === '1'
     ? ' — не в WARP целиком: мимо своего сервера пойдёт только то, что идёт в WARP по группам и сайтам.'
     : ' — в WARP не идёт (в «WARP: выбранные сервисы» выключено «Для самого телефона»), здесь не действует.');
-  // главный выключатель — на Главной и в шапке своей вкладки (у WARP и Opera — только во вкладке)
+  // главный выключатель — на Главной и в шапке своей вкладки (у WARP и Firefox VPN — только во вкладке)
   // шапка вкладки: точка и подпись по состоянию главного выключателя
   $$('[data-mdot]').forEach((d) => { d.className = 'dot big' + (CUR[d.dataset.mdot] === '1' ? ' green' : ''); });
   $$('[data-msub]').forEach((d) => { d.textContent = CUR[d.dataset.msub] === '1' ? MASTER_SUB[d.dataset.msub] : 'Выключен — настройки ниже не действуют.'; });
@@ -2574,7 +2553,7 @@ const isOn = (k) => CUR[k] === '1';
 const nWords = (k) => (CUR[k] || '').split(/\s+/).filter(Boolean).length;
 const sumJoin = (a) => a.filter(Boolean).join(' · ');
 const QUIC_SUM = { off: 'как есть', block: 'закрыт', fake: 'пробивать' };
-const routeSum = (g) => (CUR['WARP_' + g] === '1' ? 'WARP' : CUR['OPERA_' + g] === '1' ? opName() : 'прямо');
+const routeSum = (g) => (CUR['WARP_' + g] === '1' ? 'WARP' : CUR['OPERA_' + g] === '1' ? 'Firefox VPN' : 'прямо');
 let AI_LAST = '';
 // «Свой сервер»: раздел виден, пока WARP включён и есть свои серверы (OWN_N — из loadWarp) или каскад включён;
 // выключенный каскад — WARP_CHAIN пусто, последний сервер помнит WebUI (localStorage vtChainLast), настройки
@@ -2644,7 +2623,7 @@ const SUMS = {
     ? (isOn('WARP_MASQUE_H2') ? sumJoin(['MASQUE', 'HTTP/2 · TCP ' + (CUR.WARP_MASQUE_PORT || '4443'), 'имя по кругу'])
       : sumJoin(['MASQUE', 'QUIC ' + (CUR.WARP_MASQUE_PORT || '4443'), CUR.WARP_MASQUE_SNI || 'имя Cloudflare']))
     : sumJoin(['AmneziaWG', 'профиль: ' + optText('WARP_I1').replace(/ \(.*\)$/, '').replace(/^Как /, 'как '), isOn('WARP_STICK') ? 'не менять сервер' : '']),
-  opera: () => !isOn('OPERA_ENABLE') ? 'выключено' : sumJoin([opName(), CUR.OPERA_ENGINE === 'firefox' ? optText('OPERA_FX_COUNTRY') : { EU: 'Европа', AS: 'Азия', AM: 'Америка' }[CUR.OPERA_COUNTRY] || 'Европа',
+  opera: () => !isOn('OPERA_ENABLE') ? 'выключено' : sumJoin([optText('OPERA_FX_COUNTRY'),
     isOn('OPERA_ALL_PHONE') ? 'весь TCP телефона' : isOn('OPERA_PHONE') ? 'телефон' : '', isOn('OPERA_ALL_TETHER') ? 'весь TCP раздачи' : isOn('OPERA_TETHER') ? 'раздача' : '']),
   tnet: () => (isOn('NET_PROFILE_ADAPTIVE') ? 'переподключить сеть · адаптация TCP включена' : 'переподключить сеть'),
   tmod: () => 'обновления, перезапуск, оформление',
@@ -2960,7 +2939,7 @@ $('#appList').addEventListener('click', (e) => {
   const row = e.target.closest('.app'); if (!row) return;
   const p = row.dataset.pkg, list = quicList();
   setCur(SHEET_KEY, (list.includes(p) ? list.filter((x) => x !== p) : list.concat(p)).join(' '));
-  // у приложения один выход: добавили в WARP — убираем из Opera, и наоборот
+  // у приложения один выход: добавили в WARP — убираем из Firefox VPN, и наоборот
   const other = { WARP_APPS: 'OPERA_APPS', OPERA_APPS: 'WARP_APPS' }[SHEET_KEY];
   if (other && !list.includes(p) && appKeyList(other).includes(p)) setCur(other, appKeyList(other).filter((x) => x !== p).join(' '));
   row.classList.toggle('sel');
@@ -2976,7 +2955,7 @@ $('#waxAdd').addEventListener('click', () => { SHEET_KEY = 'WARP_ALL_EXCL'; $('#
 $('#quicAdd').addEventListener('click', async (e) => {
   if (e.isTrusted) SHEET_KEY = 'QUIC_BLOCK_APPS';
   $('#chainPickHint').hidden = SHEET_KEY !== 'WARP_CHAIN_SKIP';
-  $('#sheetTitle').textContent = { WARP_APPS: 'Приложения через WARP', OPERA_APPS: 'Приложения через ' + opName(), ZAPRET_EXCL_APPS: 'Исключения из обхода', WARP_CHAIN_SKIP: 'Через WARP без своего сервера', WARP_ALL_EXCL: 'Мимо туннеля' }[SHEET_KEY] || 'Приложения без QUIC';
+  $('#sheetTitle').textContent = { WARP_APPS: 'Приложения через WARP', OPERA_APPS: 'Приложения через Firefox VPN', ZAPRET_EXCL_APPS: 'Исключения из обхода', WARP_CHAIN_SKIP: 'Через WARP без своего сервера', WARP_ALL_EXCL: 'Мимо туннеля' }[SHEET_KEY] || 'Приложения без QUIC';
   $('#appSearch').value = ''; $('#appList').innerHTML = '<div class="empty" style="padding:0 16px">Загружаю список…</div>';
   openSheet(true);
   await loadApps(); renderAppList(); renderChips();
@@ -3015,12 +2994,12 @@ async function waitAck(token, sec) {
 }
 
 // ошибка сохранения — с названием настройки со страницы, а не с ключом конфига
-const KEY_TITLE = { WARP_TELEGRAM: 'Telegram через WARP', OPERA_TELEGRAM: 'Telegram через Opera', WARP_GOOGLE: 'Google через WARP',
-  OPERA_GOOGLE: 'Google через Opera', WARP_DOMAINS: 'Сайты через WARP', OPERA_DOMAINS: 'Сайты через Opera',
-  WARP_APPS: 'Приложения через WARP', OPERA_APPS: 'Приложения через Opera', OPERA_COUNTRY: 'Регион Opera', OPERA_ENGINE: 'Второй выход: Firefox VPN или Opera', OPERA_FX_COUNTRY: 'Страна Firefox VPN', WARP_CHAIN_SKIP: 'Через WARP без своего сервера', WARP_CHAIN_SKIP_TG: 'Telegram мимо своего сервера',
+const KEY_TITLE = { WARP_TELEGRAM: 'Telegram через WARP', OPERA_TELEGRAM: 'Telegram через Firefox VPN', WARP_GOOGLE: 'Google через WARP',
+  OPERA_GOOGLE: 'Google через Firefox VPN', WARP_DOMAINS: 'Сайты через WARP', OPERA_DOMAINS: 'Сайты через Firefox VPN',
+  WARP_APPS: 'Приложения через WARP', OPERA_APPS: 'Приложения через Firefox VPN', OPERA_FX_COUNTRY: 'Страна Firefox VPN', WARP_CHAIN_SKIP: 'Через WARP без своего сервера', WARP_CHAIN_SKIP_TG: 'Telegram мимо своего сервера',
   WARP_ENGINE: 'Как подключаться', WARP_MASQUE_SNI: 'Имя для MASQUE', WARP_MASQUE_PORT: 'Порт MASQUE', WARP_MASQUE_H2: 'MASQUE по TCP (HTTP/2)',
   WARP_ALL_PHONE: 'Весь трафик телефона через WARP', WARP_ALL_TETHER: 'Весь трафик раздачи через WARP', WARP_TCPDEAD: 'Всё через WARP, если TCP напрямую не работает', WARP_WL: 'Белые списки оператора', WARP_ALL_EXCL: 'Мимо туннеля',
-  OPERA_ALL_PHONE: 'Весь трафик телефона через Opera', OPERA_ALL_TETHER: 'Весь трафик раздачи через Opera' };
+  OPERA_ALL_PHONE: 'Весь трафик телефона через Firefox VPN', OPERA_ALL_TETHER: 'Весь трафик раздачи через Firefox VPN' };
 // стратегия nfqws2 из статуса: «имя» или «имя+» (свои приёмы TCP)
 function z2Name(v) {
   v = v || 'hardcorp74';
@@ -3073,7 +3052,7 @@ const TAB_NAMES = { net: 'DNS', bypass: 'Обход', warp: 'Выходы' };
 $$('[data-tabreset]').forEach((b) => b.addEventListener('click', () => {
   if (busy) { toast('Подождите — применяются настройки'); return; }
   const t = b.dataset.tabreset, sec = $('.tab[data-tab="' + t + '"]');
-  // главные выключатели (WARP, Opera, обход, DNS) стоят на этой же вкладке — сброс их не трогает
+  // главные выключатели (WARP, Firefox VPN, обход, DNS) стоят на этой же вкладке — сброс их не трогает
   const keys = Array.from(new Set(Array.from(sec.querySelectorAll('[data-key]')).map((e) => e.dataset.key).concat(TAB_KEYS_EXTRA[t] || [])))
     .filter((k) => KEYS.includes(k) && !['WARP_ENABLE', 'OPERA_ENABLE', 'ZAPRET_ENABLE', 'DNSPROXY_ENABLE'].includes(k));
   if (!confirm('Вернуть настройки вкладки «' + TAB_NAMES[t] + '» к значениям по умолчанию?')) return;
@@ -3084,9 +3063,9 @@ $$('[data-tabreset]').forEach((b) => b.addEventListener('click', () => {
 $('#resetAll').addEventListener('click', () => {
   // как у импорта: «Применить» в конце перечитывает форму — сброс пропал бы
   if (busy) { toast('Подождите — применяются настройки'); return; }
-  // «Сбросить всё» трогает и главные выключатели: WARP и Opera по умолчанию выключены, а без них на многих
+  // «Сбросить всё» трогает и главные выключатели: WARP и Firefox VPN по умолчанию выключены, а без них на многих
   // операторах закрыты Telegram и 4PDA (19.11, Kubarev: нужно предупреждение)
-  const on = [CUR.WARP_ENABLE === '1' && DEF.WARP_ENABLE !== '1' ? 'WARP' : '', CUR.OPERA_ENABLE === '1' && DEF.OPERA_ENABLE !== '1' ? 'Opera' : ''].filter(Boolean);
+  const on = [CUR.WARP_ENABLE === '1' && DEF.WARP_ENABLE !== '1' ? 'WARP' : '', CUR.OPERA_ENABLE === '1' && DEF.OPERA_ENABLE !== '1' ? 'Firefox VPN' : ''].filter(Boolean);
   if (!confirm('Вернуть все настройки к значениям по умолчанию?' + (on.length ? '\n\n' + on.join(' и ') + (on.length > 1 ? ' выключатся' : ' выключится') +
     ' — то, что через ' + (on.length > 1 ? 'них' : 'него') + ' шло (Telegram, 4PDA и др.), может перестать открываться. Включить обратно — во вкладке «Выходы».' : '') +
     '\n\nСвой список сайтов, конфиги WARP и стратегии сетей останутся.')) return;
@@ -3260,7 +3239,7 @@ function warpState0(s) {
     default: return { d: '', t: 'Выключен', s: '' };
   }
 }
-// где выход Opera: площадка Cloudflare (как у WARP) или страна; не узнали — регион из настроек
+// где выход Firefox VPN: площадка Cloudflare (как у WARP) или страна; не узнали — страна из настроек
 function operaWhere(s) {
   if (s.opera_colo && COLO[s.opera_colo]) return 'Выход: ' + coloName(s.opera_colo);
   if (s.opera_loc) {
@@ -3268,7 +3247,7 @@ function operaWhere(s) {
     try { if (REGION_RU) cn = REGION_RU.of(s.opera_loc) || cn; } catch (e) { /* кодом */ }
     return 'Выход: ' + cn;
   }
-  return { EU: 'Европа', AS: 'Азия', AM: 'Америка', DE: 'Германия', US: 'США', JP: 'Япония', AU: 'Австралия', ZA: 'ЮАР', AR: 'Аргентина' }[s.opera_country] || '';
+  return { DE: 'Германия', US: 'США', JP: 'Япония', AU: 'Австралия', ZA: 'ЮАР', AR: 'Аргентина' }[s.opera_country] || '';
 }
 // [цвет, заголовок, подпись]: плитка на вкладке «Выходы» и строка на Главной
 function operaState(s) {
@@ -3283,7 +3262,6 @@ function operaState(s) {
     off: s.vpn_up === '1' ? ['', 'Пауза: включён VPN', 'Без VPN включится сам'] : ['', 'Ждёт список сайтов или сеть', ''],
   }[s.opera] || ['', 'Выключен', ''];
 }
-// выбор движка: лишнее скрыть, имя выхода — в плитку
 let FX_SESS = null, FX_TS = 0;   // есть ли сессия Mozilla (null — ещё не спрашивали) и когда спросили
 // «unlimited» или «лимит остаток срок», байты; срок 0 — неизвестен
 function fxQuota(t) {
@@ -3292,17 +3270,6 @@ function fxQuota(t) {
   const u = +m[1] % 1e9 === 0 ? 1e9 : 1073741824, gb = (n) => (n / u).toLocaleString('ru', { maximumFractionDigits: 1 });
   return (m[2] === '0' ? 'Лимит кончился: ' + gb(+m[1]) + ' ГБ' : 'Трафик: осталось ' + gb(+m[2]) + ' из ' + gb(+m[1]) + ' ГБ') +
     (+m[3] ? ', сброс ' + new Date(+m[3] * 1000).toLocaleDateString('ru', { day: 'numeric', month: 'long' }) : '') + '.';
-}
-function renderOpEngine() {
-  const fx = CUR.OPERA_ENGINE === 'firefox';
-  $$('[data-opbox]').forEach((el) => { el.hidden = el.dataset.opbox !== (fx ? 'firefox' : 'opera'); });
-  $$('[data-opn]').forEach((el) => { el.textContent = opName(); });
-  $('#opEngSub').textContent = fx ? 'Бесплатный VPN браузера Firefox. Нужен аккаунт Mozilla.'
-    : 'Прокси браузера Opera, без аккаунта. У части операторов закрыт целиком (YOTA, МТС, Дом.ру).';
-  $('#opNote').textContent = 'Только TCP и IPv4, звонков нет. ' + (fx
-    ? 'Firefox VPN пускает порты 80, 443, 8080 и 8443; на остальных выбранным сайтам и приложениям — отказ, чтобы не ушли с адреса оператора. Mozilla и Fastly видят, куда вы ходите.'
-    : 'Opera видит, куда вы ходите.');
-  if (fx && FX_SESS === null) fxStatus();
 }
 const FX_WEB = HAS_KSU && typeof ksu.fxLogin === 'function';   // окно входа есть только в приложении VPN Tether
 // окно входа закрылось с сессией; то же — при запуске страницы, если её пересоздали посреди входа
@@ -3327,7 +3294,7 @@ async function fxImport(text, web) {
 }
 function renderOpera(s) {
   // остаток меняется при каждом продлении пропуска (~5 мин)
-  if (CUR.OPERA_ENGINE === 'firefox' && FX_SESS !== null && !document.hidden && $('#fxSess').offsetParent && Date.now() - FX_TS > 60000) fxStatus();
+  if (!document.hidden && $('#fxSess').offsetParent && (FX_SESS === null || Date.now() - FX_TS > 60000)) fxStatus();
   const e = $('#operaTitle');
   if (!e) return;
   const m = operaState(s);
@@ -3491,7 +3458,7 @@ $('#pauseSw').addEventListener('change', async (e) => {
     if (on) { USR.VT_PAUSE = '1'; setCur('VT_PAUSE', '1'); } else { delete USR.VT_PAUSE; setCur('VT_PAUSE', saved('VT_PAUSE') || ''); }
     const a = await ctl('apply');
     toast(!isOk(a) ? 'Сохранено, применится после перезагрузки (' + errText(a, 'модуль не ответил') + ')'
-      : on ? 'Пауза: обход, DNS, WARP и Opera выключаются — несколько секунд' : 'Пауза снята: всё включается как было — несколько секунд');
+      : on ? 'Пауза: обход, DNS, WARP и Firefox VPN выключаются — несколько секунд' : 'Пауза снята: всё включается как было — несколько секунд');
   } finally { pauseBusy = false; }
 });
 $('#chainSw').addEventListener('change', (e) => {
@@ -4837,7 +4804,7 @@ function mockExec(cmd) {
     '\ntarget=' + M.target + '\nifaces=wlan2 rndis0\nvpn_up=1\ndns_state=' + (M.target === 'vpn' ? 'DNAT 8.8.8.8' : 'dnsproxy doh') +
     '\nzapret=on\nzapret_auto=2\nzapret_per_net=1\nzapret_strategy=custom\nzapret_eff_args=--dpi-desync=fake,multidisorder --dpi-desync-fooling=md5sig --dpi-desync-split-pos=1,midsld --dpi-desync-fake-tls=@G\nzapret_src=net\nnet_key=' + (M.target === 'vpn' ? 'wifi:Дом_5G' : 'mobile:25011') + '\nnet_label=' + (M.target === 'vpn' ? 'Дом_5G' : 'YOTA') + '\nmeta_eu=1\nmeta_eu_on=1\nmeta_ecs=185.15.56.0\ndns_degraded=0\ndns_alt=0\nggc=on\nyt_dead=2\nyt_dead_hits=37\nyt_slow=on\nyt_slow_kills=43\nyt_slow_fast=5\nstealth=on\nstealth_strict=0\nttl_foreign=3055\nstealth_rivals=Tether Unblock\nstealth_rival_rules=3\nzwd=1\nzwd_last=13:45|починил: прежняя стратегия\nwan=rmnet_data1\nexit=' + (Math.floor(Date.now() / 1000) - 120) + '|rmnet_data1|188.162.73.24|RU|' + (M.wave ? '000|204' : '204|204') + (M.wave ? '\ngprobe=' + (Math.floor(Date.now() / 1000) - 90) + ' 000 204 204 302 200\nqwave=1\nqwave_adg=1' : '') + '\nphone_dns=0\ndns_phone_enabled=1\ndnsproxy_enable=1\ndns_upstream=dns.google\ndns_geo=dns.zapret.moe\nkill_switch=1\nmtu=1420\nmss=1380\nquic_uids=10538\nwarp=up\nwarp_conf=warp-2\nwarp_note=\nconf_note= DNSPROXY_ENABLE\nupdated=20:15:04\n' };
   if (/^z2-reserve [01]$/.test(a)) { M.res = a.slice(-1) === '1'; return { errno: 0, out: 'OK' }; }
-  if (a === 'conf') return { errno: 0, out: (M.res ? 'R enabled\n' : '') + 'R name exp\nR name rostelecom\nR name simple_fake\nD DNSPROXY_ENABLE=1\nD ZAPRET_ENGINE=nfqws2\nD ZAPRET2_STRATEGY=vt_soft_crck\nD ZAPRET2_ARGS=\nD ZAPRET2_FAKE_SNI=\nD DNS_DIRECT=doh\nD DNS_VPN=dnat\nD DNS_PHONE=1\nD DNS_UPSTREAMS=https://dns.google/dns-query\nD DNS_FALLBACKS=https://cloudflare-dns.com/dns-query https://dns.quad9.net/dns-query https://dns.adguard-dns.com/dns-query https://doh.libredns.gr/dns-query https://1.1.1.1/dns-query https://8.8.8.8/dns-query https://9.9.9.9/dns-query\nD DNS_GEO_UPSTREAMS=https://dns.semqka.xyz/dns-query https://doh.fuckingspeedtest.com/dns-query https://dns.commonnet.work/dns-query https://not-a-dns.quic.best/dns-query https://w.quic.best/dns-query https://sync.bezmezhau.com/dns-query https://dns.geodema.love/dns-query https://dns.dagami.ru/dns-query https://dns.zapret.moe/dns-query https://dns.keyoneday.ru/dns-query https://d.webshiftvpn.ru/dns-query https://cf.dns-ai.ru/dns-query\nD DNS_GEO_DOMAINS=\nD DNS_GEO_STRICT=1\nD DNS_GEO_MODE=split\nD DNS_VPN_UPSTREAMS=https://dns.google/dns-query https://cloudflare-dns.com/dns-query\nD DNS_BOOTSTRAP=77.88.8.8:53 1.1.1.1:53 8.8.8.8:53\nD DNS_HEALTH_INTERVAL=5\nD DNS_HEALTH_RECOVER=30\nD KILL_SWITCH=1\nD KILL_SWITCH_STRICT=0\nD NET_PROFILE_ADAPTIVE=0\nD STATUS_IN_DESCRIPTION=1\nD QUIC_BLOCK_APPS=\nD QUIC_BLOCK_YT=1\nD QUIC_YT_FAKE=1\nD ZAPRET_ENABLE=1\nD ZAPRET_MODE=all\nD ZAPRET_PHONE=1\nD ZAPRET_STRATEGY=fakeddisorder\nD ZAPRET_ARGS=\nD ZAPRET_QUIC_BLOCK=1\nD ZAPRET_QUIC_FAKE=1\nD ZAPRET_PER_NET=1\nD DNS_META_EU=1\nD DNS_META_ECS=185.15.56.0\nD DNS_META_UPSTREAMS=https://dns.google/dns-query\nD DNS_VIA_ZAPRET=1\nD YT_GGC_BLOCK=0\nD YT_DEAD_FAILFAST=1\nD YT_WSSIZE_RAMP=1\nD YT_RAMP_HOURS=48\nD YT_RACE=0\nD YT_RETRY_MAX=3\nD ZAPRET_WATCHDOG=1\nD ZAPRET_AUTOPICK=0\nD OPERA_API_PROXY=\nD OPERA_COUNTRY=EU\nD ZAPRET_WATCHDOG_MIN=15\nD TETHER_STEALTH=1\nD TETHER_TTL_STRICT=0\nD TETHER_TTL_FIX=1\nD ZAPRET_ALT=1\nD ZAPRET_ALT_MIN=360\nD ZAPRET_AUTO_FAIL=3\nD WARP_ENABLE=0\nD WARP_CONF=\nD WARP_GOOGLE=0\nD WARP_TELEGRAM=1\nD WARP_APPS=\nD WARP_DOMAINS=\nD WARP_PHONE=1\nD WARP_TETHER=1\nD WARP_ENGINE=awg\nD WARP_MASQUE_SNI=apteka.ru\nD WARP_MASQUE_PORT=4443\nD WARP_MASQUE_H2=0\nD WARP_ALL_PHONE=0\nD WARP_ALL_TETHER=0\nD WARP_TCPDEAD=1\nD WARP_WL=0\nD WARP_ALL_EXCL=\nD OPERA_ALL_PHONE=0\nD OPERA_ALL_TETHER=0\n' +
+  if (a === 'conf') return { errno: 0, out: (M.res ? 'R enabled\n' : '') + 'R name exp\nR name rostelecom\nR name simple_fake\nD DNSPROXY_ENABLE=1\nD ZAPRET_ENGINE=nfqws2\nD ZAPRET2_STRATEGY=vt_soft_crck\nD ZAPRET2_ARGS=\nD ZAPRET2_FAKE_SNI=\nD DNS_DIRECT=doh\nD DNS_VPN=dnat\nD DNS_PHONE=1\nD DNS_UPSTREAMS=https://dns.google/dns-query\nD DNS_FALLBACKS=https://cloudflare-dns.com/dns-query https://dns.quad9.net/dns-query https://dns.adguard-dns.com/dns-query https://doh.libredns.gr/dns-query https://1.1.1.1/dns-query https://8.8.8.8/dns-query https://9.9.9.9/dns-query\nD DNS_GEO_UPSTREAMS=https://dns.semqka.xyz/dns-query https://doh.fuckingspeedtest.com/dns-query https://dns.commonnet.work/dns-query https://not-a-dns.quic.best/dns-query https://w.quic.best/dns-query https://sync.bezmezhau.com/dns-query https://dns.geodema.love/dns-query https://dns.dagami.ru/dns-query https://dns.zapret.moe/dns-query https://dns.keyoneday.ru/dns-query https://d.webshiftvpn.ru/dns-query https://cf.dns-ai.ru/dns-query\nD DNS_GEO_DOMAINS=\nD DNS_GEO_STRICT=1\nD DNS_GEO_MODE=split\nD DNS_VPN_UPSTREAMS=https://dns.google/dns-query https://cloudflare-dns.com/dns-query\nD DNS_BOOTSTRAP=77.88.8.8:53 1.1.1.1:53 8.8.8.8:53\nD DNS_HEALTH_INTERVAL=5\nD DNS_HEALTH_RECOVER=30\nD KILL_SWITCH=1\nD KILL_SWITCH_STRICT=0\nD NET_PROFILE_ADAPTIVE=0\nD STATUS_IN_DESCRIPTION=1\nD QUIC_BLOCK_APPS=\nD QUIC_BLOCK_YT=1\nD QUIC_YT_FAKE=1\nD ZAPRET_ENABLE=1\nD ZAPRET_MODE=all\nD ZAPRET_PHONE=1\nD ZAPRET_STRATEGY=fakeddisorder\nD ZAPRET_ARGS=\nD ZAPRET_QUIC_BLOCK=1\nD ZAPRET_QUIC_FAKE=1\nD ZAPRET_PER_NET=1\nD DNS_META_EU=1\nD DNS_META_ECS=185.15.56.0\nD DNS_META_UPSTREAMS=https://dns.google/dns-query\nD DNS_VIA_ZAPRET=1\nD YT_GGC_BLOCK=0\nD YT_DEAD_FAILFAST=1\nD YT_WSSIZE_RAMP=1\nD YT_RAMP_HOURS=48\nD YT_RACE=0\nD YT_RETRY_MAX=3\nD ZAPRET_WATCHDOG=1\nD ZAPRET_AUTOPICK=0\nD ZAPRET_WATCHDOG_MIN=15\nD TETHER_STEALTH=1\nD TETHER_TTL_STRICT=0\nD TETHER_TTL_FIX=1\nD ZAPRET_ALT=1\nD ZAPRET_ALT_MIN=360\nD ZAPRET_AUTO_FAIL=3\nD WARP_ENABLE=0\nD WARP_CONF=\nD WARP_GOOGLE=0\nD WARP_TELEGRAM=1\nD WARP_APPS=\nD WARP_DOMAINS=\nD WARP_PHONE=1\nD WARP_TETHER=1\nD WARP_ENGINE=awg\nD WARP_MASQUE_SNI=apteka.ru\nD WARP_MASQUE_PORT=4443\nD WARP_MASQUE_H2=0\nD WARP_ALL_PHONE=0\nD WARP_ALL_TETHER=0\nD WARP_TCPDEAD=1\nD WARP_WL=0\nD WARP_ALL_EXCL=\nD OPERA_ALL_PHONE=0\nD OPERA_ALL_TETHER=0\n' +
     Object.keys(M.usr).map((k) => 'U ' + k + '=' + M.usr[k] + '\n').join('') };
   if (a === 'znet') return { errno: 0, out: 'C wifi:Дом_5G|Дом_5G\n' + (M.znets || (M.znets =
     'wifi:Дом_5G|custom|--dpi-desync=fake,multidisorder --dpi-desync-fooling=md5sig --dpi-desync-split-pos=1,midsld --dpi-desync-fake-tls=@G|Дом_5G|подбор: открыла 8 из 8|2026-10-20 13:05\n' +

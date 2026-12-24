@@ -24,7 +24,7 @@ done
 STEALTH_RIVALS=""           # другие включённые модули, которые трогают TTL/раздачу
 # TETHER_TTL_FIX (03.12): TTL раздачи не 64 (Windows — 128) переписывает свой nfqws2 (Lua vt_ttl): iptables-цели TTL в
 # ядре Android обычно нет (13T, 6.6 GKI). В отличие от nfqttl — только такие пакеты и из raw PREROUTING последним
-# правилом: после очереди пакет идёт дальше по mangle/nat/filter, обход, WARP и Opera его видят как обычно
+# правилом: после очереди пакет идёт дальше по mangle/nat/filter, обход, WARP и Firefox VPN его видят как обычно
 CHAIN_TTLFIX="VPN_TETHER_TTLFIX"   # raw PREROUTING -i <раздача>
 CHAIN_TTLIN="VPN_TETHER_TTLIN"     # raw PREROUTING -i <мобильная сеть>, TTL 1 к раздаче (ttlfix_in_hooks)
 TTLFIX_QNUM=205                    # наши очереди: 200 nfqws, 202–204 проверки, 205 TTL, 206 порт Telegram v6 (warp.sh)

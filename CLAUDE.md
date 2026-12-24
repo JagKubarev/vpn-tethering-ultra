@@ -22,7 +22,7 @@ KernelSU/Magisk-модуль (id `vpn-to-hotspot-usb`, автор Kubarev, те�
   (nfqws, QUIC приложений), `youtube` (GGC, мёртвые и медленные видеосерверы),
   `stealth` (TTL), `rules` (правила, kill-switch, conntrack, offload, `apply_state`),
   `loop` (`handle_change`, `reload_config`, `monitor_loop`), `warp` (туннель WARP,
-  группы маршрутизации, `ss -K`), `opera` (запасной выход: opera-proxy, hev, TPROXY). В некоторых есть и свои
+  группы маршрутизации, `ss -K`), `opera` (запасной выход Firefox VPN: vtfox, hev, TPROXY; имена `OPERA_*` — от вырезанного 24.12 прокси Opera). В некоторых есть и свои
   переменные состояния — порядок подключения не менять. Новая функция — в файл своей
   области; ранний код до lock (`--check`, `--get` …) не может звать функции из `lib/`.
 - `module/action.sh` — кнопка Action (тоггл VPN ↔ напрямую, ждёт ack от демона).
@@ -30,7 +30,7 @@ KernelSU/Magisk-модуль (id `vpn-to-hotspot-usb`, автор Kubarev, те�
 - `module/zapret/` — `scan.sh` (подбор / сторож / сайты), `netid.sh`, списки.
 - `module/warp/` — `warp.sh` (хранилище конфигов WARP: создать, импорт, экспорт), списки
   сетей групп (Telegram, Google без GCP, общие CDN), `endpoints.txt` — пул адресов Cloudflare.
-- `module/bin/` — `nfqws`, `dnsproxy`, `conntrack`, `amneziawg-go`, `awg`, `opera-proxy`, `vtfox` (Firefox VPN, свой, исходник `tools/vtfox/`), `hev-socks5-tproxy`, `curl`, `vtpoke` и `vtgid` (свои, исходники `tools/vtpoke/`, `tools/vtgid/`) (arm64 + armv7; `curl` — запасной, если нет системного: `customize.sh` оставляет `bin/curl`, демон и скрипты ищут его по `PATH`).
+- `module/bin/` — `nfqws`, `dnsproxy`, `conntrack`, `amneziawg-go`, `awg`, `vtfox` (Firefox VPN, свой, исходник `tools/vtfox/`), `hev-socks5-tproxy`, `curl`, `vtpoke` и `vtgid` (свои, исходники `tools/vtpoke/`, `tools/vtgid/`) (arm64 + armv7; `curl` — запасной, если нет системного: `customize.sh` оставляет `bin/curl`, демон и скрипты ищут его по `PATH`).
 - `third_party/conntrack/`, `third_party/amneziawg/` — тарболы исходников `bin/conntrack-*` и
   AmneziaWG (GPL), в zip не входят. awg/amneziawg-go собираются в Actions (`build-awg.yml`).
 - `tools/` — стенды и замеры для разработки (`zt_harness.sh`, `leakmon.py`,
@@ -87,7 +87,7 @@ KernelSU/Magisk-модуль (id `vpn-to-hotspot-usb`, автор Kubarev, те�
   `dumpsys`, фейловер двух аплинков, сторож апстрима с перезапуском VPN-клиента.
 - Вырезать nfqws1 (решение Kubarev 23.12: рудимент, основной движок — nfqws2): отдельным шагом. До того найти, что ещё
   держится на нём: подбор и сторож (`scan.sh`), стратегии DoH, `ZAPRET_ENGINE=nfqws` в конфигах юзеров, раздел WebUI.
-- Firefox VPN (23.12, `tools/vtfox`, `OPERA_ENGINE=firefox`): вход через WebView в APK; вживую не проверены раздача, смена сети, armv7.
+- Firefox VPN (23.12, `tools/vtfox`): вход через WebView в APK; вживую не проверены раздача, смена сети, armv7.
 - Идеи от 10.11 (не проверены, каждая — сначала замер):
   - WARP через MASQUE (HTTP/3, клиент `usque`) вместо WireGuard — от дневной полки 2,5 Мбит/с;
   - подбор I1 для WARP по замеру скорости (несколько имён, как сторож zapret);
@@ -127,10 +127,6 @@ KernelSU/Magisk-модуль (id `vpn-to-hotspot-usb`, автор Kubarev, те�
     ошибка стенда). Подделки с началом TLS (`16 03 01 02`) окно не тратят и проводят googlevideo на кэш без разреза (11/12).
     `WARP_PRE_PKTS` поднят до 10 (17.12, генератор — Jc 9).
     Заморозка «16 КБ» похожа на deny `after_n_packets` (порог в пакетах, у операторов разный).
-  - Opera внутри WARP (23.12, `measurements/2026-12-23-opera`): на Domru4 напрямую ответил 1 из 111 адресов Opera (и трафик не несёт), через WARP —
-    110; Opera в туннеле встала за 3 с, выход NL, ~2,5 Мбит/с. Идея: напрямую не встала, а WARP поднят — вести через него. Пока не делать:
-    сначала `op.sh` и `scan.sh` в других сетях — вдруг там жива и найдётся способ без WARP. Вырезать Opera рано.
-    На IoTa (Сибирские сети) в тот же день напрямую живы 107 из 112, ~18 Мбит/с — блок зависит от сети; осталось YOTA и другие.
   - Onesie («быстрый запуск» YouTube) на Domru4 (23.12, `measurements/2026-12-23-yt-doctor`): кэш Дом.ру молчит 4,1 с и отдаёт пустой ответ, шортс
     стоит без описания (25 из 26, через WARP 0 из 9). Отказ кэшу не лечит. Не проверено: приложение с настройками, полученными через WARP, слало
     Onesie на сервер Google и получало ответ — но тогда и видео идёт с дальних стоек, а они в этой сети часто молчат.

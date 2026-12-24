@@ -714,11 +714,12 @@
 #   (warp_pre_up), на случай если ТСПУ расширит окно распознавания; у кого поднимается — без изменений.
 #   DNS: в запасные добавлены DoH по адресу — 1.1.1.1, 8.8.8.8, 9.9.9.9; обход серверы по адресу не трогает (имени в
 #   ClientHello нет, а с приёмами 1.1.1.1 соединялся 1,8 с вместо 0,2). Белые списки проверяются и без отката к оператору:
-#   когда отвечает запасной по адресу, основной сыплет ошибками или 90 с не поднимаются ни WARP, ни Opera (zapret_wl_suspect).
+#   когда отвечает запасной по адресу, основной сыплет ошибками или 90 с не поднимаются ни WARP, ни Firefox VPN (zapret_wl_suspect).
 #   WARP (AmneziaWG): туннель под нагрузкой упёрся в 1,8–3,6 Мбит/с и два замера по 1 МБ это подтвердили — другое имя в I1
 #   (warp_cap_tick; YOTA 23.12: лимит на абонента по имени в первом пакете, 2,9 против 21–37 с ya.ru). Не помогло — прежнее, 6 ч не трогаем.
-#   Второй выход: Firefox VPN вместо Opera (OPERA_ENGINE=firefox; bin/vtfox, lib/opera.sh) — Opera на YOTA, МТС и Дом.ру
-#   закрыта. Нужен вход Mozilla (webctl fx-import), идёт через обход своим профилем (ZAPRET_FX_NAMES). По умолчанию Opera.
+#   Второй выход: Firefox VPN (bin/vtfox, lib/opera.sh) вместо прокси Opera — та вырезана: на YOTA, МТС и Дом.ру закрыта по
+#   адресам (24.12 YOTA: 1 из 113, через WARP 112). Нужен вход Mozilla (webctl fx-import), идёт через обход своим профилем
+#   (ZAPRET_FX_NAMES). OPERA_ENGINE, OPERA_COUNTRY и OPERA_API_PROXY больше нет, прочие OPERA_* — теперь о Firefox VPN.
 # ============================================================================
 # ============================================================================
 
@@ -744,7 +745,7 @@ fi
 
 # ==================== USER CONFIG (0=выкл, 1=вкл) ====================
 # «Пауза модуля» (14.12): модуль не вмешивается в трафик — для своего обходчика (ByeDPI и т. п.) или проверки,
-# виноват ли модуль. Обход, свой DNS, WARP, Opera и QUIC приложений выключены (conf_apply_overrides), их
+# виноват ли модуль. Обход, свой DNS, WARP, Firefox VPN и QUIC приложений выключены (conf_apply_overrides), их
 # настройки в конфиге остаются — сняли паузу, всё как было. Kill-switch и скрытие раздачи (TTL) работают
 VT_PAUSE=0
 DISABLE_HW_OFFLOAD=1   # выключать аппаратный tethering offload
@@ -830,7 +831,7 @@ DNS_UPSTREAMS="https://dns.google/dns-query"
 # даже через WARP, zapret.moe — ~270 мс в соединении, прокси для всех трёх ИИ)
 # 12.11: de.magicdns.ru — вторым (0,37 с, настоящие адреса, прокси 94.249.177.102 для ИИ);
 # not-a-dns — третьим (до 12.11 самый ровный, вдруг оживёт); sync.bezmezhau.com (0,53 с,
-# прокси для ИИ, но 4pda.to отдаёт через свой прокси — у нас 4PDA ведёт Opera); wlrus ниже:
+# прокси для ИИ, но 4pda.to отдаёт через свой прокси — у нас 4PDA ведёт Firefox VPN); wlrus ниже:
 # 12.11 его прокси для ИИ с YOTA мертвы, для 4pda.to — заглушка 8.6.112.0, Instagram —
 # 31.13.72.174 (тайм-аут). dagami не взят: прокси с YOTA не отвечают.
 # Владельцы неизвестны — только в запасных: api.magicinfo.art (1 с, настоящие адреса, прокси
@@ -885,8 +886,7 @@ DNSPROXY_PORT=5354
 # исключается из перехвата AdGuard и прочих transparent-proxy (nat OUTPUT).
 # Пусто = без исключения (DoH сломается, если HTTPS-фильтр AdGuard включён).
 DNSPROXY_GID=3999
-OPERA_GID=3997
-OPERA_FX_GID=3991       # vtfox (Firefox VPN): мимо AdGuard, как Opera, но через обход
+OPERA_FX_GID=3991       # vtfox (Firefox VPN): мимо AdGuard, но через обход
 # проверки демона «мимо всего» (белые списки, есть ли сеть): мимо AdGuard (nat, как dnsproxy) и мимо обхода. Раньше шли
 # группой dnsproxy, и при DNS_VIA_ZAPRET их TCP 443 попадал в очередь nfqws вместе с DoH (03.12)
 CHECK_GID=3994
@@ -1171,13 +1171,10 @@ WARP_CHAIN_SKIP_TG=0    # 1 — сети Telegram мимо своего серв
 WARP_GOOGLE=0           # сети Google (goog.json) — в «волны» ТСПУ
 WARP_TELEGRAM=1         # сети Telegram (заблокирован по IP)
 WARP_APPS=""            # приложения телефона целиком (пакеты через пробел)
-OPERA_ENABLE=0          # запасной выход: прокси Opera или Firefox VPN (lib/opera.sh)
-OPERA_ENGINE=opera      # opera — прокси Opera, без аккаунта; firefox — Firefox VPN (Mozilla), нужен вход: WebUI «Выходы»
+OPERA_ENABLE=0          # запасной выход: Firefox VPN (Mozilla), нужен вход — WebUI «Выходы» (lib/opera.sh)
 OPERA_FX_COUNTRY=DE     # страна Firefox VPN: DE, US, JP, AU, ZA, AR (открытые в бесплатном доступе)
-OPERA_COUNTRY=EU        # регион серверов Opera: EU, AS (Азия), AM (Америка)
-OPERA_API_PROXY=""      # свой прокси только для регистрации: socks5://логин:пароль@адрес:порт; пусто — бесплатный список
-OPERA_TELEGRAM=0        # сети и клиенты Telegram через Opera
-OPERA_GOOGLE=0          # сети Google через Opera
+OPERA_TELEGRAM=0        # сети и клиенты Telegram через Firefox VPN
+OPERA_GOOGLE=0          # сети Google через Firefox VPN
 OPERA_APPS=""           # приложения телефона целиком (только TCP)
 OPERA_PHONE=1           # группы и сайты — для телефона
 OPERA_TETHER=1          # группы и сайты — для раздачи
@@ -1189,21 +1186,21 @@ WARP_SPEED_HIST=0       # история скорости: раз в час 1 М
 # «Весь трафик» (28.11): как VPN — всё, а не только группы. Телефон: все приложения (uid ≥ 10000), кроме VPN-клиентов,
 # «мимо обхода» (ZAPRET_EXCL_APPS) и WARP_ALL_EXCL; система и сам модуль — мимо всегда. Раздача: всё, кроме локальных
 # сетей. IPv6 при этом отбивается (уходят на v4). Выход упал — как в WARP_STRICT: блок или напрямую.
-# Российские сервисы (банки, Госуслуги) увидят зарубежный адрес — их в WARP_ALL_EXCL. Оба — WARP и Opera — для одного
-# и того же: телефону главнее WARP (его ip rule раньше), Opera — запасная, пока WARP не поднят
+# Российские сервисы (банки, Госуслуги) увидят зарубежный адрес — их в WARP_ALL_EXCL. Оба — WARP и Firefox VPN — для одного
+# и того же: телефону главнее WARP (его ip rule раньше), Firefox VPN — запасной, пока WARP не поднят
 WARP_ALL_PHONE=0        # 1 — весь трафик приложений телефона через WARP
 WARP_ALL_TETHER=0       # 1 — весь трафик раздачи через WARP
 # TCP напрямую мёртв (DoH, Яндекс и зарубежные адреса молчат), а WARP жив — весь трафик телефона и раздачи и DoH
-# через WARP, обход и Opera на паузе, пока напрямую снова не ответят (03.12 Wi-Fi DOM.ru: TCP отбит, UDP жив)
+# через WARP, обход и Firefox VPN на паузе, пока напрямую снова не ответят (03.12 Wi-Fi DOM.ru: TCP отбит, UDP жив)
 WARP_TCPDEAD=1          # 1 — включать такой режим сам (только при WARP_ENABLE=1)
 # Белые списки оператора (больница, 11.11 YOTA): Яндекс по TLS открывается, зарубежные адреса — нет, а WARP (UDP)
 # проходит — тот же режим: весь трафик телефона и раздачи и DoH через WARP (российские сайты тоже увидят зарубежный
 # адрес — банки и Госуслуги в WARP_ALL_EXCL). 0 — только подсказка в WebUI; 1 — сам, снимается, когда зарубежные
 # адреса напрямую отвечают 2 проверки подряд; 2 — сам и держать до смены сети (список то снимают, то ставят)
 WARP_WL=0
-WARP_ALL_EXCL=""        # приложения мимо «весь трафик» (и WARP, и Opera): пакеты, pkg@N; группы для них — как обычно
-OPERA_ALL_PHONE=0       # 1 — весь TCP приложений телефона через Opera; QUIC отбивается (уйдут на TCP), прочий UDP — напрямую
-OPERA_ALL_TETHER=0      # 1 — весь TCP раздачи через Opera; так же
+WARP_ALL_EXCL=""        # приложения мимо «весь трафик» (и WARP, и Firefox VPN): пакеты, pkg@N; группы для них — как обычно
+OPERA_ALL_PHONE=0       # 1 — весь TCP приложений телефона через Firefox VPN; QUIC отбивается (уйдут на TCP), прочий UDP — напрямую
+OPERA_ALL_TETHER=0      # 1 — весь TCP раздачи через Firefox VPN; так же
 WARP_STRICT=0           # выход не работает: 0 — запасной путь (свой сервер -> WARP -> напрямую), 1 — не напрямую
                         # (WARP упал — то, что идёт в WARP, блокируется), 2 — только свой сервер (WARP_CHAIN упал — тоже блок)
 WARP_STICK=0            # 1 — не менять сервер: только основной (WARP_CONF), замолчал — он же заново
@@ -1368,17 +1365,8 @@ _conf_set() {   # _conf_set KEY VALUE  (KEY уже из белого списк�
             # домены через пробел; пусто — выключить
             case "$val" in *[!a-z0-9.\ -]*) ok=0 ;; esac
             [ ${#val} -le 2000 ] || ok=0 ;;
-        OPERA_ENGINE)
-            case "$val" in opera|firefox) ;; *) ok=0 ;; esac ;;
         OPERA_FX_COUNTRY)
             case "$val" in [A-Z][A-Z]) ;; *) ok=0 ;; esac ;;
-        OPERA_COUNTRY)
-            case "$val" in EU|AS|AM) ;; *) ok=0 ;; esac ;;
-        OPERA_API_PROXY)
-            # идёт в команду opera-proxy: только адрес, без пробелов и знаков шелла
-            case "$val" in ''|socks5://?*|socks5h://?*|http://?*|https://?*) ;; *) ok=0 ;; esac
-            case "$val" in *[!A-Za-z0-9._~:/@%+-]*) ok=0 ;; esac
-            [ ${#val} -le 300 ] || ok=0 ;;
         OPERA_DOMAINS)
             # как WARP_DOMAINS, плюс «!домен» — и через адреса общих CDN
             case "$val" in *[!a-z0-9.\ !-]*) ok=0 ;; esac
@@ -1422,9 +1410,9 @@ load_user_conf() {
 }
 
 # Ключи, которые можно задать в vpn_tether.conf (и из WebUI)
-CONF_KEYS="VT_PAUSE DNSPROXY_ENABLE DNS_DIRECT DNS_VPN DNS_PHONE DNS_UPSTREAMS DNS_FALLBACKS DNS_GEO_UPSTREAMS DNS_GEO_DOMAINS DNS_GEO_STRICT DNS_GEO_MODE DNS_VPN_UPSTREAMS DNS_BOOTSTRAP DNS_HEALTH_INTERVAL DNS_HEALTH_RECOVER KILL_SWITCH KILL_SWITCH_STRICT NET_PROFILE_ADAPTIVE STATUS_IN_DESCRIPTION QUIC_BLOCK_APPS QUIC_BLOCK_YT QUIC_YT_FAKE ZAPRET_ENABLE ZAPRET_ENGINE ZAPRET2_STRATEGY ZAPRET2_ARGS ZAPRET2_FAKE_SNI ZAPRET_MODE ZAPRET_PHONE ZAPRET_STRATEGY ZAPRET_ARGS ZAPRET_QUIC_BLOCK ZAPRET_QUIC_FAKE ZAPRET_EXCL_APPS ZAPRET_PER_NET DNS_META_EU DNS_META_ECS DNS_META_UPSTREAMS DNS_RU DNS_VIA_ZAPRET YT_GGC_BLOCK YT_DEAD_FAILFAST YT_WSSIZE_RAMP YT_RAMP_HOURS YT_RACE YT_RETRY_MAX ZAPRET_WATCHDOG ZAPRET_AUTOPICK ZAPRET_WATCHDOG_MIN TETHER_STEALTH TETHER_TTL_STRICT TETHER_TTL_FIX ZAPRET_ALT ZAPRET_ALT_MIN ZAPRET_AUTO_FAIL WARP_ENABLE WARP_CONF WARP_I1 WARP_ENGINE WARP_MASQUE_SNI WARP_MASQUE_PORT WARP_MASQUE_H2 WARP_CHAIN WARP_CHAIN_SKIP WARP_CHAIN_SKIP_TG WARP_STRICT WARP_STICK WARP_GOOGLE WARP_TELEGRAM WARP_APPS WARP_DOMAINS WARP_PHONE WARP_TETHER WARP_SPEED_HIST WARP_ALL_PHONE WARP_ALL_TETHER WARP_TCPDEAD WARP_WL WARP_ALL_EXCL OPERA_ALL_PHONE OPERA_ALL_TETHER OPERA_ENABLE OPERA_ENGINE OPERA_FX_COUNTRY OPERA_API_PROXY OPERA_COUNTRY OPERA_DOMAINS OPERA_TELEGRAM OPERA_GOOGLE OPERA_APPS OPERA_PHONE OPERA_TETHER"
+CONF_KEYS="VT_PAUSE DNSPROXY_ENABLE DNS_DIRECT DNS_VPN DNS_PHONE DNS_UPSTREAMS DNS_FALLBACKS DNS_GEO_UPSTREAMS DNS_GEO_DOMAINS DNS_GEO_STRICT DNS_GEO_MODE DNS_VPN_UPSTREAMS DNS_BOOTSTRAP DNS_HEALTH_INTERVAL DNS_HEALTH_RECOVER KILL_SWITCH KILL_SWITCH_STRICT NET_PROFILE_ADAPTIVE STATUS_IN_DESCRIPTION QUIC_BLOCK_APPS QUIC_BLOCK_YT QUIC_YT_FAKE ZAPRET_ENABLE ZAPRET_ENGINE ZAPRET2_STRATEGY ZAPRET2_ARGS ZAPRET2_FAKE_SNI ZAPRET_MODE ZAPRET_PHONE ZAPRET_STRATEGY ZAPRET_ARGS ZAPRET_QUIC_BLOCK ZAPRET_QUIC_FAKE ZAPRET_EXCL_APPS ZAPRET_PER_NET DNS_META_EU DNS_META_ECS DNS_META_UPSTREAMS DNS_RU DNS_VIA_ZAPRET YT_GGC_BLOCK YT_DEAD_FAILFAST YT_WSSIZE_RAMP YT_RAMP_HOURS YT_RACE YT_RETRY_MAX ZAPRET_WATCHDOG ZAPRET_AUTOPICK ZAPRET_WATCHDOG_MIN TETHER_STEALTH TETHER_TTL_STRICT TETHER_TTL_FIX ZAPRET_ALT ZAPRET_ALT_MIN ZAPRET_AUTO_FAIL WARP_ENABLE WARP_CONF WARP_I1 WARP_ENGINE WARP_MASQUE_SNI WARP_MASQUE_PORT WARP_MASQUE_H2 WARP_CHAIN WARP_CHAIN_SKIP WARP_CHAIN_SKIP_TG WARP_STRICT WARP_STICK WARP_GOOGLE WARP_TELEGRAM WARP_APPS WARP_DOMAINS WARP_PHONE WARP_TETHER WARP_SPEED_HIST WARP_ALL_PHONE WARP_ALL_TETHER WARP_TCPDEAD WARP_WL WARP_ALL_EXCL OPERA_ALL_PHONE OPERA_ALL_TETHER OPERA_ENABLE OPERA_FX_COUNTRY OPERA_DOMAINS OPERA_TELEGRAM OPERA_GOOGLE OPERA_APPS OPERA_PHONE OPERA_TETHER"
 # Убранные ключи: в старом конфиге — молча мимо, без «неизвестный ключ» (15.11)
-CONF_RETIRED="YT_DEAD_WARP YT_SLOW_RETRY"
+CONF_RETIRED="YT_DEAD_WARP YT_SLOW_RETRY OPERA_ENGINE OPERA_COUNTRY OPERA_API_PROXY"
 # Значения по умолчанию — снимок до чтения файла: при перечитывании (WebUI)
 # ключ, убранный из файла, должен вернуться к умолчанию, а не к старому.
 for _k in $CONF_KEYS; do eval "DEF_$_k=\"\$$_k\""; done
@@ -1768,7 +1756,7 @@ case "$(uname -m 2>/dev/null)" in
     *)             VTRACE_BIN="$MODULE_DIR/bin/vtrace-arm" ;;
 esac
 [ -x "$VTRACE_BIN" ] || VTRACE_BIN=""
-# Запуск со своей группой при uid 0 (dnsproxy, opera-proxy, проверки мимо AdGuard): «$SUG_CMD GID -c КОМАНДА».
+# Запуск со своей группой при uid 0 (dnsproxy, vtfox, проверки мимо AdGuard): «$SUG_CMD GID -c КОМАНДА».
 # KernelSU, APatch и Magisk 26+ — su -g; Magisk старше его не умеет (MT6580, 25.2) — свой bin/vtgid
 # (tools/vtgid: группа и sh -c, то же самое). Без своей группы dnsproxy шёл от root, и мимо перехвата DNS
 # телефона пускался весь root к его серверам — с ним и системный резолвер Android 8 (netd, тоже root):
@@ -1833,12 +1821,11 @@ done
 # MASQUE (WARP_ENGINE=masque): usque — только arm64, сборки armv7 в релизе нет
 USQUE_BIN=""
 case "$_WG_ARCH" in *arm64*) [ -x "$MODULE_DIR/bin/usque-arm64" ] && USQUE_BIN="$MODULE_DIR/bin/usque-arm64" ;; esac
-# --- Opera ---
-OPERA_BIN=""; OPERA_HEV_BIN=""; OPERA_FX_BIN=""
+# --- Firefox VPN ---
+OPERA_HEV_BIN=""; OPERA_FX_BIN=""
 for _c in $_WG_ARCH; do
-    [ -x "$MODULE_DIR/bin/opera-proxy-$_c" ] && [ -x "$MODULE_DIR/bin/hev-socks5-tproxy-$_c" ] && {
-        OPERA_BIN="$MODULE_DIR/bin/opera-proxy-$_c"; OPERA_HEV_BIN="$MODULE_DIR/bin/hev-socks5-tproxy-$_c"
-        [ -x "$MODULE_DIR/bin/vtfox-$_c" ] && OPERA_FX_BIN="$MODULE_DIR/bin/vtfox-$_c"
+    [ -x "$MODULE_DIR/bin/vtfox-$_c" ] && [ -x "$MODULE_DIR/bin/hev-socks5-tproxy-$_c" ] && {
+        OPERA_FX_BIN="$MODULE_DIR/bin/vtfox-$_c"; OPERA_HEV_BIN="$MODULE_DIR/bin/hev-socks5-tproxy-$_c"
         break; }
 done
 ZAPRET_DIR="$MODULE_DIR/zapret"
@@ -2179,7 +2166,7 @@ clear_rules_file
 quic_block_down            # хвосты от убитого демона
 zapret_rules_off
 zapret_kill_all
-opera_down quiet           # opera-proxy, hev и правила от убитого демона
+opera_down quiet           # vtfox, hev и правила от убитого демона
 quic_block_apply
 sleep 2
 

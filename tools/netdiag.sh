@@ -83,7 +83,7 @@ fi
 iptables -t mangle -I VPN_WARP_OUT 1 -m owner --gid-owner 3994 -j RETURN 2>/dev/null && RULE=1
 
 say "--- напрямую через $WAN (без обхода и без WARP)"
-OPS=$(grep -oE "opera: готов за [0-9]+ с \(сервер [0-9.]+" $LOGF 2>/dev/null | tail -n 1 | grep -oE "[0-9.]+$")
+OPS=$(grep -oE "firefox: готов за [0-9]+ с \(сервер [0-9.]+" $LOGF 2>/dev/null | tail -n 1 | grep -oE "[0-9.]+$")
 {
     echo "ya.ru 77.88.55.242|3994||https://77.88.55.242/"
     echo "www.google.com https|3994||https://www.google.com/generate_204"
@@ -91,7 +91,7 @@ OPS=$(grep -oE "opera: готов за [0-9]+ с \(сервер [0-9.]+" $LOGF 2
     echo "1.1.1.1 (Cloudflare)|3994||https://1.1.1.1/cdn-cgi/trace"
     echo "dns.google 8.8.8.8|3994||https://8.8.8.8/resolve?name=ya.ru"
     echo "MASQUE 162.159.198.2:443|3994||https://162.159.198.2/"
-    [ -n "$OPS" ] && echo "Opera $OPS|3994||https://$OPS/"
+    [ -n "$OPS" ] && echo "Firefox VPN $OPS:2499|3994||https://$OPS:2499/"
     for a in $TG4; do echo "Telegram $a|3994||https://$a/"; done
 } > "$T.list"
 run "$T.list"
@@ -110,12 +110,12 @@ fi
 
 r=$(su 0 -g 3999 -c "$CURL -sk -m 6 --socks5 127.0.0.1:18080 https://1.1.1.1/cdn-cgi/trace" 2>/dev/null | grep -E '^(colo|loc)=' | tr '\n' ' ')
 if [ -n "$r" ]; then
-    say "--- через Opera (SOCKS 127.0.0.1:18080): $r"
+    say "--- через Firefox VPN (SOCKS 127.0.0.1:18080): $r"
     : > "$T.list"
     for a in $TG4; do echo "Telegram $a|3999|--socks5 127.0.0.1:18080|https://$a/" >> "$T.list"; done
     run "$T.list"
 else
-    say "--- Opera: прокси не отвечает"
+    say "--- Firefox VPN: прокси не отвечает"
 fi
 
 iptables -t mangle -D VPN_WARP_OUT -m owner --gid-owner 3994 -j RETURN 2>/dev/null; RULE=0
@@ -127,5 +127,5 @@ else
     say "--- ICMP-отказов на $WAN не было"
 fi
 say "--- журнал демона, последние события"
-grep -E "Network change|WARNING|DoH|площадк|opera: (готов|прокси)" $LOGF 2>/dev/null | tail -n 8 | cut -c1-160 | tee -a "$OUT"
+grep -E "Network change|WARNING|DoH|площадк|firefox: (готов|прокси)" $LOGF 2>/dev/null | tail -n 8 | cut -c1-160 | tee -a "$OUT"
 say "=== итог в $OUT"

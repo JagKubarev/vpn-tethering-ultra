@@ -88,7 +88,7 @@ handle_change() {
         # «трёх промахов» (warp_reconcile). «Плохие» конфиги, пул и пауза
         # прошлой сети к этой не относятся
         WARP_CHECK_TS=0; WARP_NETCHG=1; WARP_BAD=""; WARP_EP_FULL=0; WARP_RETRY_TS=0
-        OPERA_NETCHG=1   # и Opera: её сервер на новой сети может быть закрыт (lib/opera.sh)
+        OPERA_NETCHG=1   # и Firefox VPN: его сервер на новой сети может быть закрыт (lib/opera.sh)
         # MASQUE на запасном варианте (UDP 443 и др.) — вердикт прошлой сети: здесь снова с выбранного порта. 04.12: запасной
         # держался до «Применить» или перезапуска демона, и на YOTA MASQUE ездил по UDP 443 (днём там полка 2,5 Мбит/с)
         if [ "$WARP_MQ_IDX" -gt 0 ]; then
@@ -256,7 +256,7 @@ reload_config() {
     _conf_grp_sig s_wp0 $CONF_GRP_WARP
     _conf_grp_sig s_wr0 $CONF_GRP_WARPR
     local s_wm0="$WARP_MASQUE_SNI|$WARP_MASQUE_H2|$WARP_MASQUE_PORT"
-    local s_pause0="$VT_PAUSE" s_tgw0="$WARP_ENABLE$WARP_TELEGRAM" s_api0="$OPERA_API_PROXY|$OPERA_COUNTRY|$OPERA_ENGINE|$OPERA_FX_COUNTRY" s_wc0="$WARP_CHAIN" s_wcs0="$WARP_CHAIN_SKIP|$WARP_CHAIN_SKIP_TG" s_wk0="$WARP_STRICT|$WARP_STICK" s_td0="$WARP_TCPDEAD|$WARP_WL"
+    local s_pause0="$VT_PAUSE" s_tgw0="$WARP_ENABLE$WARP_TELEGRAM" s_api0="$OPERA_FX_COUNTRY" s_wc0="$WARP_CHAIN" s_wcs0="$WARP_CHAIN_SKIP|$WARP_CHAIN_SKIP_TG" s_wk0="$WARP_STRICT|$WARP_STICK" s_td0="$WARP_TCPDEAD|$WARP_WL"
     conf_restore_defaults
     USER_CONF_NOTE=""
     load_user_conf
@@ -273,10 +273,10 @@ reload_config() {
     _conf_grp_sig s_st1 $CONF_GRP_STEALTH
     _conf_grp_sig s_op1 $CONF_GRP_OPERA
     # прокси не трогаем: выключение и новые правила — в opera_reconcile
-    # прошлые адреса — тоже: иначе убранный сайт шёл бы через Opera ещё 10 минут
+    # прошлые адреса — тоже: иначе убранный сайт шёл бы через Firefox VPN ещё 10 минут
     [ "$s_op0" != "$s_op1" ] && { OPERA_DOM_TS=0; OPERA_APP_TS=0; OPERA_NOSUPPORT=0; OPERA_DOM_LAST=""; OPERA_DOM_FLAST=""; }
-    # прокси регистрации — аргумент opera-proxy: новый заработает только с новым запуском
-    [ "$s_api0" != "$OPERA_API_PROXY|$OPERA_COUNTRY|$OPERA_ENGINE|$OPERA_FX_COUNTRY" ] && [ "$OPERA_STATE" != "off" ] && { log "$OPERA_TAG: сменились движок, регион или свой прокси, перезапускаю"; opera_down quiet; }
+    # страна — аргумент vtfox: новая заработает только с новым запуском
+    [ "$s_api0" != "$OPERA_FX_COUNTRY" ] && [ "$OPERA_STATE" != "off" ] && { log "$OPERA_TAG: сменилась страна, перезапускаю"; opera_down quiet; }
     _conf_grp_sig s_wp1 $CONF_GRP_WARP
     [ "$WARP_ENGINE" = masque ] && [ "$s_wm0" != "$WARP_MASQUE_SNI|$WARP_MASQUE_H2|$WARP_MASQUE_PORT" ] && s_wp1="$s_wp1|masque"
     _conf_grp_sig s_wr1 $CONF_GRP_WARPR
@@ -292,8 +292,8 @@ reload_config() {
     [ "$s_wcs0" != "$WARP_CHAIN_SKIP|$WARP_CHAIN_SKIP_TG" ] && what="$what мимо-своего-сервера"
     [ "$s_wk0" != "$WARP_STRICT|$WARP_STICK" ] && what="$what блок-WARP/не-менять-сервер"
     [ "$s_td0" != "$WARP_TCPDEAD|$WARP_WL" ] && what="$what всё-через-WARP-при-мёртвом-TCP/белых-списках"
-    [ "$s_api0" != "$OPERA_API_PROXY|$OPERA_COUNTRY|$OPERA_ENGINE|$OPERA_FX_COUNTRY" ] && what="$what Opera"
-    [ "$s_pause0" != "$VT_PAUSE" ] && { [ "$VT_PAUSE" = 1 ] && what=" ПАУЗА МОДУЛЯ (обход, DNS, WARP, Opera, QUIC приложений — выкл.):$what" || what=" пауза снята:$what"; }
+    [ "$s_api0" != "$OPERA_FX_COUNTRY" ] && what="$what Firefox VPN"
+    [ "$s_pause0" != "$VT_PAUSE" ] && { [ "$VT_PAUSE" = 1 ] && what=" ПАУЗА МОДУЛЯ (обход, DNS, WARP, Firefox VPN, QUIC приложений — выкл.):$what" || what=" пауза снята:$what"; }
     log "Настройки перечитаны:${USER_CONF_NOTE:- (всё по умолчанию)}"
     log "Применяю:${what:- ничего не поменялось}$([ "$RELOAD_NEED_REBUILD" = 1 ] && echo ' — пересборка правил раздачи' || echo ' — без пересборки раздачи')"
     log "Config: DNSPROXY=$DNSPROXY_ENABLE KILL_SWITCH=$KILL_SWITCH STRICT=$KILL_SWITCH_STRICT DNS_DIRECT=$DNS_DIRECT DNS_VPN=$DNS_VPN DNS_PHONE=$DNS_PHONE UPSTREAMS=[$DNS_UPSTREAMS] QUIC_BLOCK=[$QUIC_BLOCK_APPS]/yt=$QUIC_BLOCK_YT/fake=$QUIC_YT_FAKE ZAPRET=$ZAPRET_ENABLE/$ZAPRET_MODE/$ZAPRET_STRATEGY/phone=$ZAPRET_PHONE/quic=$ZAPRET_QUIC_BLOCK/qfake=$ZAPRET_QUIC_FAKE/per_net=$ZAPRET_PER_NET META_EU=$DNS_META_EU/$DNS_META_ECS HEALTH=${DNS_HEALTH_INTERVAL}/${DNS_HEALTH_RECOVER}s"
@@ -364,12 +364,12 @@ reload_config() {
         local _wu="$WARP_APP_UIDS" _wn _wp _wt=""
         warp_chain_skip_set
         _wn=0
-        if [ "${s_wcs0%|*}" != "$WARP_CHAIN_SKIP" ]; then
-            WARP_APP_UIDS=$(for _wp in ${s_wcs0%|*} $WARP_CHAIN_SKIP; do pkg_uid "$_wp"; done | sort -u | tr '\n' ' ')
+        if [ "${s_wcs0%"|"*}" != "$WARP_CHAIN_SKIP" ]; then
+            WARP_APP_UIDS=$(for _wp in ${s_wcs0%"|"*} $WARP_CHAIN_SKIP; do pkg_uid "$_wp"; done | sort -u | tr '\n' ' ')
             _wn=$(warp_kill_app_sockets); WARP_APP_UIDS="$_wu"
         fi
         # сети Telegram: путь сменился и у раздачи, и у сокетов телефона к ним
-        if [ "${s_wcs0##*|}" != "$WARP_CHAIN_SKIP_TG" ] && [ "$WARP_TELEGRAM" = 1 ]; then
+        if [ "${s_wcs0##*"|"}" != "$WARP_CHAIN_SKIP_TG" ] && [ "$WARP_TELEGRAM" = 1 ]; then
             _wt=$(warp_drop_tether_ct "$(warp_tg4)")
             warp_kill_sockets "Telegram мимо своего сервера" "$(warp_tg4)" -
         fi
@@ -498,7 +498,7 @@ monitor_loop() {
         warp_reconcile
         warp_tg_silent  # AWG: молчащие соединения Telegram (Cloudflare принял за любой адрес)
         opera_reconcile
-        adg_apps_sync   # приложения WARP/Opera и «мимо обхода» — мимо AdGuard
+        adg_apps_sync   # приложения WARP/Firefox VPN и «мимо обхода» — мимо AdGuard
         wan_exit_retry  # выход и Google для WebUI: первая проверка после смены сети не удалась — ещё раз
         # волна в WebUI — что у Google отвечает (HTTPS, QUIC, HTTP, UDP): смотрим раз в ~30 с, проверка — не чаще раза в 10 мин
         [ $((_loop_count % 15)) -eq 9 ] && yt_wave_gprobe "$(date +%s)"
