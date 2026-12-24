@@ -560,6 +560,10 @@ ZAPRET2_UP="443,590:600,1400,3478:3481,5349,19294:19344,49152:65535"
 # Тот же урок у nfqws1 — 08.11 (9 -> 20, ZAPRET_CB_OUT)
 ZAPRET2_PKT=40
 ZAPRET2_PKT_IN=15
+# Почта Gmail в почтовых программах (IMAP, порт 993) — только к сетям Google (из ipset.list; весь порт нельзя: на нём же
+# приложение 4PDA). 24.12 YOTA: в волну imap.gmail.com без обхода молчит (0 из 5), с приёмами стратегии отвечает (5 из 5,
+# measurements/2026-12-24-gmail). Только IPv4
+ZAPRET2_IMAP_NETS="64.233.160.0/19,66.102.0.0/20,74.125.0.0/16,108.177.0.0/17,142.250.0.0/15,172.217.0.0/16,172.253.0.0/16,173.194.0.0/16,209.85.128.0/17,216.58.192.0/19"
 # Каким движком запускать: nfqws2 — если выбран, есть бинарник и Lua; иначе прежний nfqws1.
 # Ядро без connbytes — тоже nfqws2, в упрощённом режиме, как у nfqws1: в очередь весь исходящий TCP, кроме
 # порта 80 и пустых ACK (zapret2_rules), приёмы — на первых 20 перехваченных пакетах (zapret2_args): пустые ACK в счёт
@@ -1036,6 +1040,9 @@ zapret2_args() {
     # окна — нет: их профиль первый и берёт SYN по адресу. Из локальной копии: Z2_* к этому месту перезаписаны
     # стратегиями сайтов (zapret2_alt_profiles) — 17.11 на 13T synack из-за этого не встал
     [ -n "$syn" ] && _z2p "--filter-tcp=443 $syn"
+    # Gmail по IMAP (ZAPRET2_IMAP_NETS) — те же приёмы и «мимо обхода», что у адресов на 443, и так же с приёмом на SYN последним
+    _z2p "$(echo "$tcpt" | sed "s|--filter-tcp=[^ ]*|--filter-tcp=993 --ipset-ip=$ZAPRET2_IMAP_NETS|g")"
+    [ -n "$syn" ] && _z2p "--filter-tcp=993 --ipset-ip=$ZAPRET2_IMAP_NETS $syn"
     # малое окно: настоящий масштаб окна соединения vt_wssize_ramp держит в conntrack nfqws2, а тот по
     # умолчанию забывает соединение через 300 с без пакетов (60:300:60:60) — пул YouTube простаивает
     # дольше, и после простоя сервер видел бы окно в ~128 раз меньше. Закрытые уходят по FIN/RST (их
@@ -1099,6 +1106,9 @@ zapret2_rules() {   # таблица: правила очереди nfqws2 в у
     [ "$cb" = 1 ] && zapret2_rule "$t" "$CHAIN_ZAPRET" udp dports "$ZAPRET2_UP" "" $co $q
     # shellcheck disable=SC2086
     zapret2_rule "$t" "$CHAIN_ZAPRET" tcp dports "$tp" "" $co $q
+    # Gmail по IMAP: порт 993 только к сетям Google
+    # shellcheck disable=SC2086
+    [ "$t" = "$iptables" ] && $t -t mangle -A "$CHAIN_ZAPRET" -p tcp -d "$ZAPRET2_IMAP_NETS" --dport 993 $co $q 2>/dev/null
     # FIN/RST — в nfqws2: по ним он закрывает соединения у себя (circular)
     # shellcheck disable=SC2086
     zapret2_rule "$t" "$CHAIN_ZAPRET" tcp dports "$ZAPRET2_TP" "--tcp-flags fin fin" $q

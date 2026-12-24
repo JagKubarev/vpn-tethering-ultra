@@ -536,6 +536,18 @@ dnsproxy_start() {
         meta="$meta + веб-Telegram на 149.154.167.220"
     fi
 
+    # Картинки Instagram на YOTA: сервер, который ТСПУ временами глушит, — на соседний (dns/yota-hosts.txt). Только YOTA:
+    # у других операторов адрес замены не проверен. Сеть спрашиваем здесь: NET_KEY при запуске и смене WAN ещё прежний;
+    # netid.sh не быстрый — только если YOTA есть среди SIM (getprop)
+    local yh="$MODULE_DIR/dns/yota-hosts.txt"
+    if [ "$tag" = "direct-doh" ] && [ "$DNS_META_EU" = "1" ] && [ -f "$yh" ] && [ -n "$LAST_WAN_IFACE" ] && \
+        getprop | grep -q '^\[gsm\.\(sim\.\)*operator\.numeric\]:.*25011'; then
+        case "$(sh "$ZAPRET_NETID" "$LAST_WAN_IFACE" 2>/dev/null | head -1)" in "mobile:25011|"*)
+            args="$args --hosts-file-enabled --hosts-files=$yh"
+            meta="$meta + картинки Instagram на 31.13.72.53" ;;
+        esac
+    fi
+
     dnsproxy_spawn "$args" "$DNSPROXY_LOG"
 
     # $! тут — su/env, а не сам dnsproxy: ищем по argv[0]
