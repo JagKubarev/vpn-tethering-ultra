@@ -1196,7 +1196,7 @@ details.sect > summary:active { background: var(--input); }
   </div>
   <div class="tile">
     <div class="hd"><span class="nm">Firefox VPN</span><label class="sw"><input type="checkbox" data-key="OPERA_ENABLE" aria-label="Firefox VPN"><span></span></label></div>
-    <div class="st"><span class="dot" id="operaDot"></span><div><b id="operaTitle">—</b><div id="operaSub"></div></div></div>
+    <div class="st"><span class="dot" id="operaDot"></span><div><b id="operaTitle">—</b><div id="operaSub"></div><div id="operaQuota" hidden></div></div></div>
     <div class="tall" data-dep="OPERA_ENABLE">
       <div class="tl"><span>Весь трафик телефона</span><label class="sw"><input type="checkbox" data-key="OPERA_ALL_PHONE" aria-label="Весь трафик телефона через Firefox VPN"><span></span></label></div>
       <div class="tl"><span>Весь трафик раздачи</span><label class="sw"><input type="checkbox" data-key="OPERA_ALL_TETHER" aria-label="Весь трафик раздачи через Firefox VPN"><span></span></label></div>
@@ -1986,7 +1986,7 @@ function renderStatus(s) {
   if (exOld && Date.now() / 1000 - renewTs > 120) renewTs = 0;
   if ($('#netExit')) $('#netExit').textContent = exOld ? 'Проверяю новый выход и Google…' : exTxt ? 'Сейчас: ' + exTxt : '';
   renderTop(s, names, exTxt, exOld);
-  if (s.opera && s.opera !== 'disabled') { const o = operaState(s); h += kvRow('Firefox VPN', esc(o[1] + (o[2] ? ' · ' + o[2] : '')), o[0]); }
+  if (s.opera && s.opera !== 'disabled') { const o = operaState(s); h += kvRow('Firefox', esc(o[1] + (o[2] ? ' · ' + o[2] : '')), o[0]); }
   // выход — после WARP и Firefox VPN, не между ними
   if (exTxt) h += kvRow('Выход', esc(exTxt), exCls);
   if (s.quic_uids) h += kvRow('Без QUIC', esc(String(s.quic_uids.split(' ').length)) + ' прил.');
@@ -2025,7 +2025,7 @@ function renderHealth(s, w, confBad) {
   }
   // пауза и подъём — не проблема: подсказка только у красного и у жёлтого с пояснением
   if (s.warp && s.warp !== 'disabled') add('WARP', w.d, w.d === 'red' || (w.d === 'amber' && w.s) ? w.t + (w.s ? '. ' + w.s : '') : '');
-  if (s.opera && s.opera !== 'disabled') { const o = operaState(s); add('Firefox VPN', o[0], o[0] === 'red' || (o[0] === 'amber' && o[2]) ? o[1] + (o[2] ? '. ' + o[2] : '') : ''); }
+  if (s.opera && s.opera !== 'disabled') { const o = operaState(s); add('Firefox', o[0], o[0] === 'red' || (o[0] === 'amber' && o[2]) ? o[1] + (o[2] ? '. ' + o[2] : '') : ''); }
   // волна: по сторожу или по проверке после смены сети (свежей, до 30 мин)
   const ex = (s.exit || '').split('|'), exw = ex[4] === '000' && ex[5] && ex[5] !== '000' && Date.now() / 1000 - +ex[0] < 1800;
   // волна с живым QUIC (qwave): TLS по TCP к Google режут, QUIC отвечает — модуль переводит приложения на QUIC
@@ -3327,7 +3327,9 @@ async function fxStatus() {
   FX_SESS = FX_SESS || ''; FX_TS = Date.now();
   const r = await ctl('fx-status');
   FX_SESS = /^OK yes/.test(r.out || '') ? 'yes' : 'no';
-  $('#fxSess').textContent = FX_SESS === 'yes' ? 'Вход выполнен. ' + (fxQuota((r.out || '').trim().replace(/^OK yes ?/, '')) || 'Не подключается — посмотрите причину на плитке вверху.') : FX_WEB ? 'Входа нет. Нажмите «Войти»: откроется страница Mozilla.' : 'Входа нет. Войти прямо с телефона можно в приложении VPN Tether, здесь — только файлом из Firefox на компьютере.';
+  const qt = FX_SESS === 'yes' ? fxQuota((r.out || '').trim().replace(/^OK yes ?/, '')) : '';
+  $('#operaQuota').textContent = qt; $('#operaQuota').hidden = !qt;   // и на плитке с выключателем
+  $('#fxSess').textContent = FX_SESS === 'yes' ? 'Вход выполнен. ' + (qt || 'Не подключается — посмотрите причину на плитке вверху.') : FX_WEB ? 'Входа нет. Нажмите «Войти»: откроется страница Mozilla.' : 'Входа нет. Войти прямо с телефона можно в приложении VPN Tether, здесь — только файлом из Firefox на компьютере.';
   $('#fxOut').hidden = FX_SESS !== 'yes';
 }
 // из файла на телефон модуля уходят только uid и сессия: почта и ключи синхронизации остаются в файле
@@ -3343,7 +3345,7 @@ async function fxImport(text, web) {
 }
 function renderOpera(s) {
   // остаток меняется при каждом продлении пропуска (~5 мин)
-  if (!document.hidden && $('#fxSess').offsetParent && (FX_SESS === null || Date.now() - FX_TS > 60000)) fxStatus();
+  if (!document.hidden && ($('#fxSess').offsetParent || $('#operaTitle').offsetParent) && (FX_SESS === null || Date.now() - FX_TS > 60000)) fxStatus();
   const e = $('#operaTitle');
   if (!e) return;
   const m = operaState(s);
