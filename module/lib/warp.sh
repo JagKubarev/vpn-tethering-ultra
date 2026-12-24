@@ -739,9 +739,9 @@ warp_mq_seq() {   # варианты по порядку: q<порт> — QUIC, 
     if [ "$WARP_MASQUE_H2" = 1 ]; then
         # выбран HTTP/2 (UDP у оператора закрыт): он на выбранном порту и на 443, потом QUIC; запасные адреса — HTTP/2
         # первым. 12.12 YOTA режет ClientHello usque по имени Cloudflare на любом порту; не на 443 его проводит только
-        # свой профиль nfqws2 (zapret_mq_ports, lib/zapret.sh). Обход не на nfqws2 — 443 первым: иначе каждый подъём
+        # свой профиль nfqws2 (zapret_mq_ports, lib/zapret.sh). Обход выключен — 443 первым: иначе каждый подъём
         # ждал мёртвый выбранный порт 25 с (по умолчанию 4443 — он подобран под QUIC, UDP 443 днём — полка)
-        if [ "$WARP_MASQUE_PORT" != 443 ] && [ "$ZAPRET_STATE" = on ] && [ "$ZAPRET_RULES_ENGINE" = nfqws2 ] && zapret_cap own; then
+        if [ "$WARP_MASQUE_PORT" != 443 ] && [ "$ZAPRET_STATE" = on ] && zapret_cap own; then
             out="h$WARP_MASQUE_PORT h443"
         else
             out="h443"; [ "$WARP_MASQUE_PORT" = 443 ] || out="$out h$WARP_MASQUE_PORT"
@@ -772,7 +772,7 @@ warp_mq_next() {
 warp_mq_fake_next() {
     local cur n=0 f first="" next=""
     case "$WARP_MQ_VIA" in UDP*) ;; TCP*) warp_mq_h2sni_next; return 0 ;; *) return 0 ;; esac
-    [ "$ZAPRET_STATE" = on ] && [ "$ZAPRET_RULES_ENGINE" = nfqws2 ] && zapret_cap cb || return 0
+    [ "$ZAPRET_STATE" = on ] && zapret_cap cb || return 0
     cur=$(head -n 1 "$ZAPRET_MQ_FAKE_FILE" 2>/dev/null)
     for f in $ZAPRET_MQ_FAKES; do
         [ -z "$first" ] && first="$f"

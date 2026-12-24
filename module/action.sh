@@ -149,7 +149,7 @@ show_status() {
 
     case "$(st zapret)" in
         on)   echo "Обход блокировок: включён" ;;
-        fail) echo "Обход блокировок: nfqws не запустился" ;;
+        fail) echo "Обход блокировок: nfqws2 не запустился" ;;
     esac
 
     if [ "$mode" = "vpn" ] && [ "$ks" = "1" ]; then

@@ -147,7 +147,6 @@ yt_dead_on() {
         yt_dead_off
         return 0
     fi
-    # оба движка (15.11: проба nfqws1 — те же механизмы, сравнивались стратегии)
     YT_DEAD_MODE=retry
     # сети Google числами — для соединений раздачи, где пометку стирает
     # tether_unblock (CONNMARK 0x40/0xffffffff на каждом пакете с TTL≠63)
@@ -481,13 +480,12 @@ yt_front_netchg() {
 # соединения (ClientHello из одного или двух сегментов) со строкой googlevideo.com, пока у соединения нет YT_CHD_MARK:
 # пометить и отбросить — повтор ядра (через ~0,25 с, тот же сегмент) уже с пометкой и уходит в nfqws как обычно.
 # uid 0 (nfqws, проверки модуля) мимо, VPN (tun) и WARP (connmark WARP_MARK) мимо. Ядро без string/connbytes/connmark — правило не встанет, без паузы
-# Пауза нужна, если видеопрофиль кэшей — с прежними подделками (плохой ack) или обход на nfqws1. 20.12 подделки со сдвигом
+# Пауза нужна, если видеопрофиль кэшей — с прежними подделками (плохой ack). 20.12 подделки со сдвигом
 # seq (профиль кэшей zapret2_gv_cache) обрыв на 2-й секунде снимают сами: 0/180 без паузы против 26/180 у прежних. Профиль —
 # из аргументов запущенного nfqws2 (ZAPRET_ARGS_RUN): от первого --hostlist-domains=googlevideo до следующего --new —
 # профиль кэшей (стоит впереди), иначе свой профиль стратегии или ядро; не Z2_CUSTOM — его перезаписывают стратегии сайтов (ZAPRET_ALT), загруженные после основной (ревью 20.12)
 yt_chd_need() {
     local p
-    [ "$ZAPRET_ENGINE_RUN" = nfqws2 ] || return 0
     p=${ZAPRET_ARGS_RUN#*--hostlist-domains=googlevideo}
     [ "$p" = "$ZAPRET_ARGS_RUN" ] && return 0   # видеопрофиля нет — с паузой, как было
     p=${p%% --new *}
@@ -579,7 +577,7 @@ yt_hold_check() {
 }
 
 # --- YT_WSSIZE_RAMP: малое окно для молчащих стоек (см. service.sh) -------------------
-yt_ramp_on() { [ "$YT_WSSIZE_RAMP" = 1 ] && [ "$YT_DEAD_FAILFAST" = 1 ] && [ "$ZAPRET_ENGINE_RUN" = nfqws2 ]; }
+yt_ramp_on() { [ "$YT_WSSIZE_RAMP" = 1 ] && [ "$YT_DEAD_FAILFAST" = 1 ] && [ -n "$ZAPRET_ARGS_RUN" ]; }
 # цепочка CHAIN_YT_RAMP по списку текущей сети: все исходящие пакеты к стойкам — в nfqws2 (без
 # connbytes: vt_wssize_ramp правит окно в каждом пакете соединения); 0.0.0.0/32 — заглушка файла
 yt_ramp_chain() {

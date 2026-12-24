@@ -31,7 +31,7 @@
 подключённые устройства выходили в сеть **через VPN-клиент телефона** или **напрямую через
 оператора** — по выбору, одной кнопкой. Если VPN отключился, трафик раздачи не уходит мимо него.
 В режиме «напрямую» DNS шифруется (DoH), а сайты, заблокированные через DPI, открываются
-с помощью zapret2/nfqws2 (прежний nfqws — запасной). Всё настраивается в WebUI, без правки файлов.
+с помощью zapret2/nfqws2. Всё настраивается в WebUI, без правки файлов.
 
 ## Скриншоты
 
@@ -183,7 +183,7 @@ cd vpn-tethering-ultra/module && zip -r ../vpn-tethering-ultra.zip .
 `TETHER_TTL_FIX` («Исправлять TTL раздачи», с 3.29.0 включено по умолчанию): модуль сам поставит пакетам
 Windows TTL как у телефона.
 
-**Ноутбук на Windows через раздачу пишет «Нет подключения к интернету», часть сайтов не открывается (движок nfqws2).**
+**Ноутбук на Windows через раздачу пишет «Нет подключения к интернету», часть сайтов не открывается.**
 Приёмы стратегии hardcorp74 держатся на метках времени TCP, а Windows по умолчанию их не ставит:
 поддельные пакеты доходят до сервера как настоящие. Модуль это видит по каждому соединению и для
 соединений без метки меняет приём (свой `fool_nots` в `zapret2/lua/vpn-tether.lua`: стенд 12.11 — без
@@ -334,7 +334,6 @@ VPN-клиента отвечает адресом вида `240.0.0.140`. Andro
 
 | Компонент | Версия | Проект | Лицензия |
 |---|---|---|---|
-| `nfqws` | из zapret v72.13 | [bol-van/zapret](https://github.com/bol-van/zapret) | MIT ([`nfqws.LICENSE`](module/bin/nfqws.LICENSE)) |
 | `nfqws2` | zapret2 v1.0.9, своя сборка с одной правкой ([`tools/nfqws2-build`](tools/nfqws2-build)) | [bol-van/zapret2](https://github.com/bol-van/zapret2) | MIT ([`zapret2/LICENSE`](module/zapret2/LICENSE), источники — [`zapret2/SOURCE.txt`](module/zapret2/SOURCE.txt)) |
 | Lua, подделки, стратегии nfqws2 | из nfqws2-android v3.0.0 и v3.1.1 | [Dea1hwa1cher/nfqws2-android](https://github.com/Dea1hwa1cher/nfqws2-android), [kinlay0/zapret2-discord-youtube-strats](https://github.com/kinlay0/zapret2-discord-youtube-strats); авторы стратегий — [`meta.tsv`](module/zapret2/strategies/meta.tsv) | MIT |
 | `vtfox` (клиент Firefox VPN) | свой | [`tools/vtfox`](tools/vtfox), порядок обмена — из fxpool-proxy | GPL-3.0; fxpool-proxy — MIT ([`vtfox.LICENSE`](module/bin/vtfox.LICENSE)) |
@@ -385,7 +384,7 @@ It provides a fail-closed **kill-switch** with a rule watchdog and removes hardw
 offload that could leak traffic past the VPN; **encrypted DNS** via dnsproxy (DoH) for tethered
 clients and the phone itself, with health checks, an ordered fallback chain and EU-located answers
 for Meta domains (ECS), geo-unblocking DoH for AI services; **DPI circumvention** with zapret2's
-`nfqws2` (the old `nfqws` is a fallback) for traffic outside the VPN — 73 strategies with its own
+`nfqws2` for traffic outside the VPN — 73 strategies with its own
 default, per-network strategies, a strategy scanner, a watchdog, nightly per-site strategies and an
 exclusion list for banks and government services; a built-in **WARP tunnel** (no VPN app needed) over
 AmneziaWG or MASQUE (HTTP/3, like the 1.1.1.1 app) for selected groups — Telegram, Google, custom
@@ -405,8 +404,7 @@ documentation are in Russian; the full reference is [docs/settings.md](docs/sett
 
 The module's own code is licensed under **GPL-3.0**. Bundled third-party binaries: `nfqws2` from
 [zapret2](https://github.com/bol-van/zapret2) v1.0.9 (own build with one patch) with Lua and strategies from
-[nfqws2-android](https://github.com/Dea1hwa1cher/nfqws2-android) (MIT), `nfqws` from
-[zapret](https://github.com/bol-van/zapret) v72.13 (MIT), [dnsproxy](https://github.com/AdguardTeam/dnsproxy)
+[nfqws2-android](https://github.com/Dea1hwa1cher/nfqws2-android) (MIT), [dnsproxy](https://github.com/AdguardTeam/dnsproxy)
 v0.87.1 (Apache-2.0), `conntrack` v1.4.8 from conntrack-tools (GPL-2.0), [amneziawg-go](https://github.com/amnezia-vpn/amneziawg-go)
 (MIT) and `awg` from amneziawg-tools (GPL-2.0), [usque](https://github.com/Diniboy1123/usque) (MIT),
 [hev-socks5-tproxy](https://github.com/heiher/hev-socks5-tproxy)

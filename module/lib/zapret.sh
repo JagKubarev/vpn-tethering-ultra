@@ -69,8 +69,7 @@ quic_adguard() {   # uid клиентов YouTube с подделкой; пус�
         for u in $QUIC_AG_UIDS; do
             case " $1 " in *" $u "*) ;; *) $t -D ADGUARD_OUTPUT -p udp --dport 443 -m owner --uid-owner "$u" -j RETURN 2>/dev/null ;; esac
         done
-        # gid nfqws — и при подделке QUIC раздачи: её подделки тоже идут через OUTPUT
-        if [ -n "$1" ] || [ "$ZAPRET_QF_ON" = "1" ]; then
+        if [ -n "$1" ]; then
             $t -C ADGUARD_OUTPUT -p udp --dport 443 -m owner --gid-owner "$ZAPRET_GID" -j RETURN 2>/dev/null || \
                 $t -I ADGUARD_OUTPUT 1 -p udp --dport 443 -m owner --gid-owner "$ZAPRET_GID" -j RETURN 2>/dev/null
             for u in $1; do
@@ -247,7 +246,7 @@ zapret_caps() {
         log "WARNING: zapret: без NFQUEUE обход невозможен — выключен до перезагрузки; нужен VPN или другое ядро"
     elif [ "$cb" = 0 ]; then
         ZAPRET_CB_OUT=""
-        log "WARNING: zapret: упрощённый режим (ядро без connbytes) — в nfqws все исходящие пакеты TCP, кроме пустых ACK (больше нагрузка), без подстройки по ответу сервера (autottl, --wssize), UDP (звонки, QUIC) — мимо обхода; автосписок — только по зависаниям$([ "$ZAPRET_ENGINE" = nfqws2 ] && [ -s "$ZAPRET_NETS_FILE" ] && echo ". Движок nfqws2: стратегии сетей, подобранные для nfqws1, не действуют — до подбора nfqws2 общая (сайты могут не открываться, подбор — в WebUI)")"
+        log "WARNING: zapret: упрощённый режим (ядро без connbytes) — в nfqws все исходящие пакеты TCP, кроме пустых ACK (больше нагрузка), без подстройки по ответу сервера (autottl, --wssize), UDP (звонки, QUIC) — мимо обхода; автосписок — только по зависаниям"
         # GGC и отбой мёртвых — по одной строке SNI, без «первых пакетов»
         GGC_MATCH="-p tcp --dport 443 -m string --string googlevideo.com --algo bm"
         GVT_MATCH="-p tcp --dport 443 -m string --string gvt1.com --algo bm"
@@ -384,41 +383,6 @@ zapret_learn_vpn_owner() {
     log "zapret: uid $u (владелец VPN) — в исключения"
 }
 
-# Профили nfqws для сайтов со своей стратегией (ZALT_FILE, пишет scan.sh
-# sites) — по профилю на стратегию, до 3. Своих записей у сети нет — берём
-# записи сети с тем же названием (YOTA = 25011 и 25002). Файлы списков
-# переписываются только при изменении: nfqws сам перечитывает их.
-zapret_alt_profiles() {
-    local ex="$1" i=0 a f out="" nre
-    nre=$(zapret_zone_re "$ZAPRET_LIST_NOAUTO")
-    if [ "$ZAPRET_ALT" = "1" ] && [ "$ZAPRET_PER_NET" = "1" ] && [ -n "$NET_KEY" ] && [ -f "$ZALT_FILE" ]; then
-        # записи nfqws2 (z2:) — мимо: иначе сеть только с ними не брала бы записи nfqws1 сети с тем же названием
-        K="$NET_KEY" L="$NET_LABEL" awk -F'|' '
-            $4 ~ /^z2:/ { next }
-            $1 == ENVIRON["K"] { k[++nk] = $4 "|" $3 }
-            ENVIRON["L"] != "" && $2 == ENVIRON["L"] { l[++nl] = $4 "|" $3 }
-            END { if (nk) { for (i = 1; i <= nk; i++) print k[i] } else for (i = 1; i <= nl; i++) print l[i] }' \
-            "$ZALT_FILE" 2>/dev/null > "$ZALT_RUN.lst"
-        cut -d'|' -f1 "$ZALT_RUN.lst" | awk '!s[$0]++' > "$ZALT_RUN.args"
-        while IFS= read -r a <&3; do
-            [ "$i" -lt 3 ] || break
-            zapret_args_valid "$a" || continue
-            i=$((i + 1)); f="$ZALT_RUN.$i"
-            # Google (list-noauto) — только сайты из списков (ZAPRET_RU_RUN):
-            # остальные попадали сюда из автосписка (29.10: 93 записи разом)
-            A="$a" R="$nre" KS=" $(tr '\n' ' ' < "$ZAPRET_RU_RUN" 2>/dev/null) " awk -F'|' '
-                $1 == ENVIRON["A"] && $2 ~ /^[a-z0-9.-]+$/ &&
-                (ENVIRON["R"] == "" || $2 !~ ENVIRON["R"] || index(ENVIRON["KS"], " " $2 " ")) { print $2 }' \
-                "$ZALT_RUN.lst" | sort -u > "$f.new"
-            if [ ! -s "$f.new" ]; then rm -f "$f.new"; i=$((i - 1)); continue; fi
-            if cmp -s "$f.new" "$f"; then rm -f "$f.new"; else mv -f "$f.new" "$f"; fi
-            out="$out--filter-tcp=443 $ex --hostlist=$f $(zapret_strategy_args "$ZAPRET_DIR" custom "$a") --new "
-        done 3< "$ZALT_RUN.args"
-    fi
-    i=$((i + 1))
-    while [ "$i" -le 3 ]; do rm -f "$ZALT_RUN.$i"; i=$((i + 1)); done
-    printf '%s' "$out"
-}
 # сколько сайтов в профилях запущенного nfqws (по его аргументам)
 zapret_alt_count() {
     local i n=0
@@ -442,11 +406,11 @@ zapret_zone_re() {
 # .ru/.su/.рф-сайты и сайты Google (list-noauto), которые явно есть во
 # встроенном или своём списке — им обход нужен (заблокированные СМИ, YouTube);
 # файл переписывается только при изменении
-zapret_ru_listed() {   # [встроенный список]: у nfqws2 — его user.list, а не list-default
+zapret_ru_listed() {   # встроенный список (user.list nfqws2)
     local re
     re=$(zapret_zone_re "$ZAPRET_LIST_RUTLD" "$ZAPRET_LIST_NOAUTO")
     [ -n "$re" ] || re='^$'
-    { sed 's/#.*//' "${1:-$ZAPRET_LIST_DEFAULT}"; sed 's/#.*//' "$ZAPRET_LIST_USER" 2>/dev/null; } | \
+    { sed 's/#.*//' "$1"; sed 's/#.*//' "$ZAPRET_LIST_USER" 2>/dev/null; } | \
         tr -d ' \r' | tr 'A-Z' 'a-z' | grep -E "$re" | sort -u > "$ZAPRET_RU_RUN.new"
     if cmp -s "$ZAPRET_RU_RUN.new" "$ZAPRET_RU_RUN"; then rm -f "$ZAPRET_RU_RUN.new"; else mv -f "$ZAPRET_RU_RUN.new" "$ZAPRET_RU_RUN"; fi
 }
@@ -544,7 +508,7 @@ zapret_doh_targets() {
     printf '%s|%s|%s|%s\n' "$(_zdt_j $n)" "$(_zdt_j $i)" "$(_zdt_j $ps)" "$(_zdt_j $x)"
 }
 
-# --- движок nfqws2 (ZAPRET_ENGINE=nfqws2): zapret2, стратегии nfqws2-android ---------------
+# --- движок nfqws2: zapret2, стратегии nfqws2-android ---------------
 # Стратегия — файл zapret2/strategies/<ZAPRET2_STRATEGY>.conf в формате nfqws2-android v3.0.0
 # (авторы — strategies/meta.tsv, файлы — zapret2/SOURCE.txt). Из него берутся только приёмы: основа
 # (Lua, подделки), TCP, QUIC, UDP и свои профили стратегии. Порты, режимы, списки, исключения и
@@ -557,7 +521,7 @@ ZAPRET2_UP="443,590:600,1400,3478:3481,5349,19294:19344,49152:65535"
 # 17.11, 13T, YOTA: до первых данных от сервера телефон отправил 14 пакетов (SYN, ACK, 2 поддельных SYN-ACK,
 # 2 подделки, 8 кусков разреза) — повтор потерянного ClientHello (метро, слабый Wi-Fi) уходил 15-м и дальше
 # мимо nfqws2 целиком, с открытым именем: ТСПУ резал соединение и, похоже, копил штраф до волны Google.
-# Тот же урок у nfqws1 — 08.11 (9 -> 20, ZAPRET_CB_OUT)
+# Тот же урок у прежнего движка (nfqws1) — 08.11 (9 -> 20, ZAPRET_CB_OUT)
 ZAPRET2_PKT=40
 ZAPRET2_PKT_IN=15
 # Почта Gmail в почтовых программах (IMAP, порт 993) — только к сетям Google (из ipset.list; весь порт нельзя: на нём же
@@ -568,17 +532,9 @@ ZAPRET2_IMAP_NETS="64.233.160.0/19,66.102.0.0/20,74.125.0.0/16,108.177.0.0/17,14
 # 10 из 165, с 11 — 33 из 40, с 16 — 69 из 80, больше не прибавляет; без подделок 0 из 45, мелкие (не QUIC) не считаются
 # (measurements/2026-12-24-instagram, qv.sh). TTL 7 мало, 11 и 18 хватает. Только IPv4
 ZAPRET2_META_NETS="31.13.24.0/21,31.13.64.0/18,45.64.40.0/22,57.141.0.0/16,57.142.0.0/15,57.144.0.0/14,66.220.144.0/20,69.63.176.0/20,69.171.224.0/19,102.132.96.0/20,129.134.0.0/16,157.240.0.0/16,163.70.128.0/17,173.252.64.0/18,179.60.192.0/22,185.60.216.0/22"
-# Каким движком запускать: nfqws2 — если выбран, есть бинарник и Lua; иначе прежний nfqws1.
-# Ядро без connbytes — тоже nfqws2, в упрощённом режиме, как у nfqws1: в очередь весь исходящий TCP, кроме
-# порта 80 и пустых ACK (zapret2_rules), приёмы — на первых 20 перехваченных пакетах (zapret2_args): пустые ACK в счёт
-# не идут, так что это примерно connbytes 1:40, где считаются все исходящие (ревью 18.11).
-# 17.11 стенд cbbench: на пакет nfqws2 не дороже nfqws1 — 13T ~47 мкс против ~66, Redmi 4X (3.18) 120–160 против 200–240
-ZAPRET2_FAIL=0     # nfqws2 не запустился — до выключения обхода работаю на nfqws1
-zapret_engine() {
-    [ "$ZAPRET2_FAIL" != 1 ] && [ "$ZAPRET_ENGINE" = nfqws2 ] && [ -n "$NFQWS2_BIN" ] && [ -f "$ZAPRET2_DIR/lua/zapret-lib.lua" ] && \
-        { echo nfqws2; return 0; }
-    echo nfqws1
-}
+# Ядро без connbytes — упрощённый режим: в очередь весь исходящий TCP, кроме порта 80 и пустых ACK (zapret2_rules),
+# приёмы — на первых 20 перехваченных пакетах (zapret2_args): пустые ACK в счёт не идут, так что это примерно
+# connbytes 1:40, где считаются все исходящие (ревью 18.11)
 # Файл выбранной стратегии; нет такого — vt_soft_crck
 zapret2_strat_file() {
     local f="$ZAPRET2_DIR/strategies/${ZAPRET2_EFF:-${ZAPRET2_STRATEGY:-vt_soft_crck}}.conf"
@@ -785,7 +741,7 @@ zapret2_circ_wrap() {   # приёмы_сайта приёмы_основной 
               print "" }'
 }
 # Сайты со своей стратегией у nfqws2 (ZAPRET_ALT; записи «z2:<стратегия>» в ZALT_FILE пишет scan.sh
-# sites) — как zapret_alt_profiles у nfqws1: до 3 стратегий, по профилю на каждую со своим списком
+# sites): до 3 стратегий, по профилю на каждую со своим списком
 # сайтов (файлы ZALT_RUN.1..3; nfqws2 сам перечитывает их при изменении). Профиль — zapret2_site_tcp;
 # основа стратегии (Lua, подделки) — к основе nfqws2, кроме уже объявленных подделок с тем же именем.
 # Разные файлы под одним именем бывали только у UDP (discord_udp, stun_fake — приёмам TCP не нужны);
@@ -813,7 +769,8 @@ zapret2_alt_profiles() {   # «мимо обхода» основа
             c=$(zapret2_blob_clash "$2$Z2_ALT_BASE" "$Z2_BASE" "$Z2_SITE")
             [ -n "$c" ] && { w="$w $n ($c)"; continue; }
             f="$ZALT_RUN.$((i + 1))"
-            # Google (list-noauto) — только сайты из списков (ZAPRET_RU_RUN), как у nfqws1
+            # Google (list-noauto) — только сайты из списков (ZAPRET_RU_RUN): остальные
+            # попадали сюда из автосписка (29.10: 93 записи разом)
             A="$s" R="$nre" KS=" $(tr '\n' ' ' < "$ZAPRET_RU_RUN" 2>/dev/null) " awk -F'|' '
                 $1 == ENVIRON["A"] && $2 ~ /^[a-z0-9.-]+$/ &&
                 (ENVIRON["R"] == "" || $2 !~ ENVIRON["R"] || index(ENVIRON["KS"], " " $2 " ")) { print $2 }' \
@@ -927,12 +884,12 @@ zapret2_args() {
     quic=$(zapret2_add "$quic" "$ex")
     tcp=$(zapret2_add "$tcp" "$ex")
     # только TLS — для адресов (ipset) и «всех сайтов»: те же приёмы, без порта 80 и HTTP;
-    # HTTP-обход — только сайтам из списков, как у nfqws1 (тот порт 80 не трогал вовсе). Сняли 12.11,
+    # HTTP-обход — только сайтам из списков. Сняли 12.11,
     # пока у Windows-клиентов раздачи HTTP к адресам ipset (Akamai, Cloudflare, Google) приходил
     # испорченным — «нет интернета» (msftconnecttest — 400), падала проверка отзыва сертификата
     # (OCSP по HTTP). Причину с тех пор лечит fool_nots; вернуть — только после замера
     tcpt=$(echo "$tcp" | sed 's/--filter-tcp=[^ ]*/--filter-tcp=443,1984,5222/g; s/--filter-l7=[^ ]*/--filter-l7=tls/g')
-    # .ru/.su/.рф и Google (list-noauto) — как у nfqws1: профиль по именам их не трогает и в автосписок
+    # .ru/.su/.рф и Google (list-noauto): профиль по именам их не трогает и в автосписок
     # не берёт; такие сайты из списков (user.list nfqws2 и свой) — своим профилем перед ним. Google
     # (Play, YouTube) это не задевает: его адреса — в ipset.list, а профиль по адресам идёт раньше
     local rux="" ruh=""
@@ -944,7 +901,7 @@ zapret2_args() {
         [ -s "$ZAPRET_RU_RUN" ] && ruh="--hostlist=$ZAPRET_RU_RUN --hostlist-exclude=$S/exclude.list"
     fi
     # ZAPRET_MODE: list — списки nfqws2 и свой + автосписок (MODE_AUTO nfqws2-android) с нашим
-    # порогом. all — как у nfqws1: все сайты только по TLS; QUIC и HTTP (порт 80) — по спискам, как
+    # порогом. all — все сайты только по TLS; QUIC и HTTP (порт 80) — по спискам, как
     # в list. Без автосписка: профиль с ним забирает себе все сайты (следит за обрывами), и до
     # профиля «все сайты» после него дело бы не дошло
     if [ "$ZAPRET_MODE" = "all" ]; then
@@ -1099,9 +1056,9 @@ zapret2_rules() {   # таблица: правила очереди nfqws2 в у
     local co="-m connbytes --connbytes-dir=original --connbytes-mode=packets --connbytes 1:$ZAPRET2_PKT"
     local ci="-m connbytes --connbytes-dir=reply --connbytes-mode=packets --connbytes 1:$ZAPRET2_PKT_IN" cb=1
     # ядро без connbytes: правила с ним не встают (2>/dev/null) — в очереди не было бы ничего. Исходящий TCP —
-    # весь (как nfqws1 в упрощённом режиме), UDP (звонки, QUIC; QUIC раздачи закрыт, как у nfqws1) и ответы с
+    # весь, UDP (звонки, QUIC; QUIC раздачи закрыт) и ответы с
     # данными — мимо: это был бы весь поток. Ответы SYN-ACK/FIN/RST — по флагам, их мало
-    # Порт 80 — тоже мимо: закачки по HTTP (обновления Windows, Steam) шли бы через nfqws2 целиком; nfqws1 брал только 443
+    # Порт 80 — тоже мимо: закачки по HTTP (обновления Windows, Steam) шли бы через nfqws2 целиком
     local tp="$ZAPRET2_TP"
     zapret_cap cb || { co=""; cb=0; tp=$(echo ",$ZAPRET2_TP," | sed 's/,80,/,/; s/^,//; s/,$//'); }
     # молчащие стойки (YT_WSSIZE_RAMP) — все исходящие пакеты, раньше правил с connbytes; только IPv4
@@ -1137,84 +1094,14 @@ zapret2_rules() {   # таблица: правила очереди nfqws2 в у
     zapret2_rule "$t" "$CHAIN_ZAPRET_IN" tcp sports "$ZAPRET2_TP" "" $ci $q
 }
 
-# режим, которым на деле работает nfqws1 (zapret_args): запасным движком — всегда list
-zapret1_mode() { [ "$ZAPRET_ENGINE" = nfqws1 ] && echo "$ZAPRET_MODE" || echo "list (запасной движок)"; }
-zapret_args() {
-    [ "$ZAPRET_ENGINE_EFF" = nfqws2 ] && { zapret2_args; return 0; }
-    local a="--qnum=$ZAPRET_QNUM --uid=0:$ZAPRET_GID --bind-fix4 --bind-fix6" ex="" g alt rup="" rux="" q dp=""
-    # банки и Госуслуги — мимо обхода в любом профиле (и в автосписок не попадут)
-    grep -q '[a-z0-9]' "$ZAPRET_LIST_EXCL" 2>/dev/null && ex="--hostlist-exclude=$ZAPRET_LIST_EXCL"
-    # .ru/.su/.рф: основной профиль их не трогает и в автосписок не берёт;
-    # такие сайты из списков — своим профилем перед ним, с той же стратегией
-    # Google (list-noauto) — так же: в основной профиль и автосписок не берём
-    if grep -q '^[a-z]' "$ZAPRET_LIST_RUTLD" "$ZAPRET_LIST_NOAUTO" 2>/dev/null; then
-        grep -q '^[a-z]' "$ZAPRET_LIST_RUTLD" 2>/dev/null && rux="--hostlist-exclude=$ZAPRET_LIST_RUTLD"
-        grep -q '^[a-z]' "$ZAPRET_LIST_NOAUTO" 2>/dev/null && rux="$rux --hostlist-exclude=$ZAPRET_LIST_NOAUTO"
-        zapret_ru_listed
-        [ -s "$ZAPRET_RU_RUN" ] && rup="--filter-tcp=443 $ex --hostlist=$ZAPRET_RU_RUN $(zapret_strategy_args "$ZAPRET_DIR" "$ZAPRET_EFF_STRATEGY" "$ZAPRET_EFF_ARGS") --new "
-    fi
-    g="--filter-tcp=443 $ex $rux"
-    # nfqws1 запасным (nfqws2 не запустился / его нет) — по спискам, как до умолчания all (19.11): на таких
-    # ядрах слабые телефоны, а all на nfqws1 не меряли. «Все сайты» — только если nfqws1 выбран руками
-    if [ "$ZAPRET_MODE" = "list" ] || [ "$ZAPRET_ENGINE" != nfqws1 ]; then
-        g="$g --hostlist=$ZAPRET_LIST_DEFAULT"
-        # пустой список не передаём: не полагаемся на то, как nfqws его трактует
-        grep -q '[a-z0-9]' "$ZAPRET_LIST_USER" 2>/dev/null && g="$g --hostlist=$ZAPRET_LIST_USER"
-        g="$g --hostlist-auto=$ZAPRET_LIST_AUTO --hostlist-auto-fail-threshold=$ZAPRET_AUTO_FAIL --hostlist-auto-debug=$ZAPRET_AUTO_LOG"
-    fi
-    g="$g $(zapret_strategy_args "$ZAPRET_DIR" "$ZAPRET_EFF_STRATEGY" "$ZAPRET_EFF_ARGS")"
-    # сайты со своей стратегией — самыми первыми профилями, затем YouTube:
-    # nfqws берёт первый подходящий
-    alt=$(zapret_alt_profiles "$ex")
-    # QUIC клиентов YouTube (QUIC_YT_FAKE): в очередь попадает только их UDP 443
-    # (quic_block_apply), по нему — 6 поддельных QUIC Initial google.com.
-    # Раздаче (ZAPRET_QUIC_FAKE) — весь UDP 443, поэтому банки/Госуслуги мимо ($ex)
-    q=""
-    { [ "$QUIC_BLOCK_YT" = "1" ] && [ "$QUIC_YT_FAKE" = "1" ]; } || [ "$ZAPRET_QUIC_FAKE" = "1" ] && \
-        q="--filter-udp=443 $ex --dpi-desync=fake --dpi-desync-repeats=6 --dpi-desync-fake-quic=$ZAPRET_DIR/quic_initial_www_google_com.bin --new "
-    if [ -n "$ZAPRET_EFF_DC" ] && grep -q '[a-z0-9]' "$ZAPRET_LIST_DC" 2>/dev/null; then
-        rup="--filter-tcp=443 $ex --hostlist=$ZAPRET_LIST_DC $(zapret_strategy_args "$ZAPRET_DIR" custom "$ZAPRET_EFF_DC") --new $rup"
-    fi
-    # DoH через обход (DNS_VIA_ZAPRET): серверы из настроек — своим профилем первым. Отдельно
-    # от основного: тот не трогает .ru (MagicDNS, GeoHide тоже могут резать), и в режиме «всё»
-    # тоже. Стратегия своя, постоянная — md5sig, а не стратегия сети: 09.11 из 31 стратегии
-    # подбора одна (multisplit с --dup) ломала весь DoH, три не открывали dns.zapret.moe, md5sig
-    # прошла все 8 серверов (так же устроено в nfqws2-android-ext). Имена — прямо в аргументах:
-    # смена серверов в настройках меняет аргументы, и nfqws перезапускается сам. Адреса без
-    # имени (8.8.4.4) — мимо
-    # Серверы, заданные адресом (и bootstrap DoH 1.1.1.1/8.8.8.8), — отдельным профилем по
-    # адресу: в режиме «всё» иначе они шли бы стратегией сети. Порты — из URL (dns.geohide.ru:444)
-    if [ "$DNS_VIA_ZAPRET" = "1" ]; then
-        local dt dn di dpp dx ds
-        dt=$(zapret_doh_targets)
-        dn=${dt%%"|"*}; dt=${dt#*"|"}; di=${dt%%"|"*}; dt=${dt#*"|"}; dpp=${dt%%"|"*}; dx=${dt#*"|"}
-        ds=$(zapret_strategy_args "$ZAPRET_DIR" md5sig)
-        [ -n "$dn" ] && dp="--filter-tcp=$dpp $ex --hostlist-domains=$dn $ds --new "
-        [ -n "$di" ] && dp="$dp--filter-tcp=$dpp --ipset-ip=$di $ds --new "
-        [ -n "$dx" ] && dp="--filter-tcp=$dpp --hostlist-domains=$dx --new $dp"
-    fi
-    # Firefox VPN (vtfox) — как в zapret2_args; приём здесь — md5sig, что и для DoH
-    dp="--filter-tcp=$ZAPRET_FX_PORTS --hostlist-domains=$ZAPRET_FX_NAMES $(zapret_strategy_args "$ZAPRET_DIR" md5sig) --new --filter-tcp=2499 --ipset-ip=$ZAPRET_FX_NET $(zapret_strategy_args "$ZAPRET_DIR" md5sig) --new $dp"
-    if [ -n "$ZAPRET_EFF_YT" ] && grep -q '[a-z0-9]' "$ZAPRET_LIST_YT" 2>/dev/null; then
-        echo "$a $q$dp$alt--filter-tcp=443 $ex --hostlist=$ZAPRET_LIST_YT $(zapret_strategy_args "$ZAPRET_DIR" custom "$ZAPRET_EFF_YT") --new $rup$g"
-    else
-        echo "$a $q$dp$alt$rup$g"
-    fi
-}
-
 # Какая стратегия для текущей сети: запомненная для неё или общая
 zapret_pick_strategy() {
-    local e rc
-    ZAPRET_EFF_STRATEGY="$ZAPRET_STRATEGY"
-    ZAPRET_EFF_ARGS="$ZAPRET_ARGS"
-    ZAPRET_EFF_YT=""
-    ZAPRET_EFF_DC=""
-    ZAPRET_NET_SRC="default"
+    local rc
     ZAPRET2_EFF="$ZAPRET2_STRATEGY"
     ZAPRET2_NET_SRC="default"
     QUIC_NET=""
     [ "$ZAPRET_PER_NET" = "1" ] && [ -n "$NET_KEY" ] || return 0
-    # nfqws2 — своя запись сети (свой файл); не годится — общая, как у nfqws1
+    # nfqws2 — своя запись сети (ZAPRET2_NETS_FILE); не годится — общая
     local n2
     n2=$(zapret2_net_entry "$NET_KEY" "$NET_LABEL" "$ZAPRET2_DIR/strategies"); rc=$?
     if [ -n "$n2" ]; then
@@ -1224,21 +1111,6 @@ zapret_pick_strategy() {
         ZAPRET2_NET_BAD="$NET_KEY"
     fi
     QUIC_NET=$(K="$NET_KEY" L="$NET_LABEL" awk -F'|' '$1 == ENVIRON["K"] { k = $3 } ENVIRON["L"] != "" && $2 == ENVIRON["L"] { l = $3 } END { print ((k != "") ? k : l) }' "$ZAPRET_QUIC_FILE" 2>/dev/null)
-    e=$(zapret_net_entry "$NET_KEY" "$NET_LABEL"); rc=$?
-    if [ "$rc" = 2 ]; then
-        [ "$ZAPRET_NET_BAD" = "$NET_KEY" ] || log "WARNING: zapret: запись для сети «$NET_LABEL» в $ZAPRET_NETS_FILE не прошла проверку — общая стратегия"
-        ZAPRET_NET_BAD="$NET_KEY"
-        return 0
-    fi
-    [ -n "$e" ] || return 0
-    ZAPRET_EFF_STRATEGY="${e%%"|"*}"
-    e="${e#*"|"}"
-    ZAPRET_EFF_ARGS="${e%%"|"*}"
-    e="${e#*"|"}"
-    ZAPRET_EFF_YT="${e%%"|"*}"
-    ZAPRET_EFF_DC="${e#*"|"}"
-    ZAPRET_NET_SRC="net"
-    [ "$rc" = 3 ] && ZAPRET_NET_SRC="label"
 }
 
 # Узнать сеть (zapret/netid.sh): при смене WAN / по сигналу смены сети, а на
@@ -1294,68 +1166,20 @@ zapret_start() {
     [ -f "$ZAPRET_AUTO_LOG" ] || { : > "$ZAPRET_AUTO_LOG"; chmod 600 "$ZAPRET_AUTO_LOG"; }
     zapret_auto_clean_ru
     : > "$ZAPRET_LOG"
-    # $1 без кавычек: это список аргументов, собранный zapret_args
-    local bin="$NFQWS_BIN"
-    [ "$ZAPRET_ENGINE_EFF" = nfqws2 ] && bin="$NFQWS2_BIN"
-    "$bin" $1 >> "$ZAPRET_LOG" 2>&1 &
+    # $1 без кавычек: это список аргументов, собранный zapret2_args
+    "$NFQWS2_BIN" $1 >> "$ZAPRET_LOG" 2>&1 &
     pid=$!
     sleep 0.5
     if kill -0 "$pid" 2>/dev/null; then
         echo "$pid" > "$ZAPRET_PID_FILE"
-        ZAPRET_ENGINE_RUN="$ZAPRET_ENGINE_EFF"
-        if [ "$ZAPRET_ENGINE_EFF" = nfqws2 ]; then
-            ZAPRET_ALT_N=$(zapret_alt_count "$1")
-            yt_ramp_on && yt_ramp_kill
-            log "zapret: nfqws2 запущен (pid $pid, стратегия $(zapret2_strat_label)$([ "$ZAPRET_ALT_N" -gt 0 ] && echo ", своя стратегия у $ZAPRET_ALT_N сайтов"), $([ "$ZAPRET_MODE" = all ] && echo "TLS всех сайтов, кроме .ru и Google не из списков; QUIC и HTTP — по спискам" || echo "свои списки и автосписок"))"
-            return 0
-        fi
+        ZAPRET_ARGS_RUN="$1"   # запущен — для yt_ramp_on
         ZAPRET_ALT_N=$(zapret_alt_count "$1")
-        [ "$ZAPRET_ALT_N" -gt 0 ] && log "zapret: своя стратегия у $ZAPRET_ALT_N сайтов (их основная не открывала)"
-        if [ "$ZAPRET_NET_SRC" = "net" ] || [ "$ZAPRET_NET_SRC" = "label" ]; then
-            log "zapret: nfqws запущен (pid $pid, стратегия сети «$NET_LABEL»$([ "$ZAPRET_NET_SRC" = label ] && echo " — взята у сети с тем же названием, своей у $NET_KEY нет"): $ZAPRET_EFF_STRATEGY${ZAPRET_EFF_ARGS:+ [$ZAPRET_EFF_ARGS]}${ZAPRET_EFF_YT:+, YouTube: [$ZAPRET_EFF_YT]}, режим $(zapret1_mode))"
-        else
-            log "zapret: nfqws запущен (pid $pid, стратегия $ZAPRET_EFF_STRATEGY — общая${NET_LABEL:+, для «$NET_LABEL» своей нет}, режим $(zapret1_mode))"
-        fi
+        yt_ramp_on && yt_ramp_kill
+        log "zapret: nfqws2 запущен (pid $pid, стратегия $(zapret2_strat_label)$([ "$ZAPRET_ALT_N" -gt 0 ] && echo ", своя стратегия у $ZAPRET_ALT_N сайтов"), $([ "$ZAPRET_MODE" = all ] && echo "TLS всех сайтов, кроме .ru и Google не из списков; QUIC и HTTP — по спискам" || echo "свои списки и автосписок"))"
         return 0
     fi
-    log "WARNING: zapret: $([ "$ZAPRET_ENGINE_EFF" = nfqws2 ] && echo nfqws2 || echo nfqws) не запустился: $(tail -n 2 "$ZAPRET_LOG" 2>/dev/null | tr '\n' ' ' | cut -c1-200)"
+    log "WARNING: zapret: nfqws2 не запустился: $(tail -n 2 "$ZAPRET_LOG" 2>/dev/null | tr '\n' ' ' | cut -c1-200)"
     return 1
-}
-
-# QUIC раздачи — подделка вместо закрытия (ZAPRET_QUIC_FAKE). Пакеты раздачи
-# без uid, приложение не отличить — весь UDP 443 мимо VPN/WARP: первые 9 пакетов
-# в nfqws (профиль --filter-udp=443). Только если профиль уже у запущенного
-# nfqws и есть connbytes — иначе QUIC ушёл бы голым и умер молча (ТСПУ, 29.10)
-# Хук — в mangle POSTROUTING, как у TCP раздачи (VPN_ZAPRET), а не в FORWARD:
-# mangle FORWARD идёт раньше filter FORWARD, где kill-switch (VPN_GUARD), —
-# при отвалившемся VPN nfqws успел бы отправить подделки мимо туннеля
-CHAIN_ZAPRET_QF="VPN_ZAPRET_QF"
-ZAPRET_QF_ON=0                    # 1 — подделка QUIC раздачи стоит (iptables)
-zapret_qf_off() {   # таблица
-    local _n=0
-    while [ $_n -lt 8 ] && $1 -t mangle -D POSTROUTING -p udp --dport 443 -j "$CHAIN_ZAPRET_QF" 2>/dev/null; do _n=$((_n + 1)); done
-    # хук в FORWARD — от сборки до ревью (стояла на 13T)
-    _n=0; while [ $_n -lt 8 ] && $1 -t mangle -D FORWARD -p udp --dport 443 -j "$CHAIN_ZAPRET_QF" 2>/dev/null; do _n=$((_n + 1)); done
-    $1 -t mangle -F "$CHAIN_ZAPRET_QF" 2>/dev/null
-    $1 -t mangle -X "$CHAIN_ZAPRET_QF" 2>/dev/null
-}
-
-zapret_qf_on() {   # таблица, локальные сети; 0 — подделка QUIC для раздачи стоит
-    zapret_qf_off "$1"
-    [ "$ZAPRET_QUIC_FAKE" = "1" ] && zapret_cap cb || return 1
-    case "$ZAPRET_ARGS_RUN" in *quic_initial_www_google_com.bin*) ;; *) return 1 ;; esac
-    $1 -t mangle -N "$CHAIN_ZAPRET_QF" 2>/dev/null
-    $1 -t mangle -A "$CHAIN_ZAPRET_QF" -o tun+ -j RETURN 2>/dev/null
-    $1 -t mangle -A "$CHAIN_ZAPRET_QF" -o warp+ -j RETURN 2>/dev/null
-    $1 -t mangle -A "$CHAIN_ZAPRET_QF" -d "$2" -j RETURN 2>/dev/null
-    # только раздача: у её пакетов нет локального сокета (телефон — VPN_QUIC_FAKE)
-    $1 -t mangle -A "$CHAIN_ZAPRET_QF" -m owner --socket-exists -j RETURN 2>/dev/null || \
-        { zapret_qf_off "$1"; return 1; }
-    # shellcheck disable=SC2086
-    $1 -t mangle -A "$CHAIN_ZAPRET_QF" $ZAPRET_CB_OUT -j NFQUEUE --queue-num "$ZAPRET_QNUM" --queue-bypass 2>/dev/null || \
-        { zapret_qf_off "$1"; return 1; }
-    $1 -t mangle -A POSTROUTING -p udp --dport 443 -j "$CHAIN_ZAPRET_QF" 2>/dev/null || \
-        { zapret_qf_off "$1"; return 1; }
 }
 
 zapret_rules_on() {
@@ -1381,7 +1205,7 @@ zapret_rules_on() {
         zapret_cap own && $t -t mangle -A "$CHAIN_ZAPRET" -m owner --gid-owner "$ZAPRET_GID" -j RETURN 2>/dev/null
         # проверки демона (белые списки, есть ли сеть) — мимо обхода при любых настройках, до правила DoH ниже
         # кроме адресов Meta из dns/yota-alt.txt: их проверка (yalt_ok, tls) — через обход, как у приложений
-        if [ "$t" = "$iptables" ] && [ "$ZAPRET_ENGINE_RUN" = nfqws2 ] && zapret_cap own && [ -f "$DNS_YALT_LIST" ]; then
+        if [ "$t" = "$iptables" ] && zapret_cap own && [ -f "$DNS_YALT_LIST" ]; then
             u=$(awk '$1 == "tls" { for (i = 3; i <= NF; i++) printf "%s%s", (n++ ? "," : ""), $i }' "$DNS_YALT_LIST")
             # shellcheck disable=SC2086
             [ -n "$u" ] && $t -t mangle -A "$CHAIN_ZAPRET" -p tcp -d "$u" --dport 443 -m owner --gid-owner "$CHECK_GID" \
@@ -1415,10 +1239,10 @@ zapret_rules_on() {
             $t -t mangle -A "$CHAIN_ZAPRET" -p tcp --dport 443 -m owner --uid-owner "$WARP_MQ_UID" --gid-owner "$DNSPROXY_GID" \
                 $ZAPRET_CB_OUT -j NFQUEUE --queue-num "$ZAPRET_QNUM" --queue-bypass 2>/dev/null
             # и другие порты MASQUE (своим профилем nfqws2 — zapret_mq_ports в zapret2_args)
-            [ "$ZAPRET_ENGINE_RUN" = nfqws2 ] && [ -n "$(zapret_mq_ports)" ] && \
+            [ -n "$(zapret_mq_ports)" ] && \
                 $t -t mangle -A "$CHAIN_ZAPRET" -p tcp -m multiport --dports "$(zapret_mq_ports)" -m owner --uid-owner "$WARP_MQ_UID" \
                     --gid-owner "$DNSPROXY_GID" $ZAPRET_CB_OUT -j NFQUEUE --queue-num "$ZAPRET_QNUM" --queue-bypass 2>/dev/null
-            [ "$t" = "$iptables" ] && [ "$ZAPRET_ENGINE_RUN" = nfqws2 ] && zapret_cap cb && [ -n "$(zapret_mq_uports)" ] && \
+            [ "$t" = "$iptables" ] && zapret_cap cb && [ -n "$(zapret_mq_uports)" ] && \
                 $t -t mangle -A "$CHAIN_ZAPRET" -p udp -d "$ZAPRET_MQ_NET" -m multiport --dports "$(zapret_mq_uports)" \
                     -m owner --uid-owner "$WARP_MQ_UID" --gid-owner "$DNSPROXY_GID" \
                     -m connbytes --connbytes-dir=original --connbytes-mode=packets --connbytes 1:6 \
@@ -1446,10 +1270,6 @@ zapret_rules_on() {
             # только раздача: у её пакетов нет локального сокета
             $t -t mangle -A "$CHAIN_ZAPRET" -m owner --socket-exists -j RETURN 2>/dev/null
         fi
-        # shellcheck disable=SC2086
-        [ "$ZAPRET_ENGINE_RUN" = nfqws2 ] || zapret_ack_skip "$t"
-        [ "$ZAPRET_ENGINE_RUN" = nfqws2 ] || $t -t mangle -A "$CHAIN_ZAPRET" -p tcp --dport 443 $ZAPRET_CB_OUT \
-            -j NFQUEUE --queue-num "$ZAPRET_QNUM" --queue-bypass 2>/dev/null
         $t -t mangle -C POSTROUTING -j "$CHAIN_ZAPRET" 2>/dev/null || \
             $t -t mangle -A POSTROUTING -j "$CHAIN_ZAPRET" 2>/dev/null
 
@@ -1460,27 +1280,18 @@ zapret_rules_on() {
         $t -t mangle -A "$CHAIN_ZAPRET_IN" -i warp+ -j RETURN 2>/dev/null
         $t -t mangle -A "$CHAIN_ZAPRET_IN" -i lo -j RETURN 2>/dev/null
         $t -t mangle -A "$CHAIN_ZAPRET_IN" -s "$lan" -j RETURN 2>/dev/null
-        # без connbytes ответы не шлём: в nfqws ушла бы вся закачка
-        [ "$ZAPRET_ENGINE_RUN" = nfqws2 ] && zapret2_rules "$t"
-        [ "$ZAPRET_ENGINE_RUN" != nfqws2 ] && zapret_cap cb && $t -t mangle -A "$CHAIN_ZAPRET_IN" -p tcp --sport 443 \
-            -m connbytes --connbytes-dir=reply --connbytes-mode=packets --connbytes 1:3 \
-            -j NFQUEUE --queue-num "$ZAPRET_QNUM" --queue-bypass 2>/dev/null
+        zapret2_rules "$t"   # очередь — и исходящие, и ответы
         $t -t mangle -C PREROUTING -j "$CHAIN_ZAPRET_IN" 2>/dev/null || \
             $t -t mangle -A PREROUTING -j "$CHAIN_ZAPRET_IN" 2>/dev/null
 
-        # QUIC раздачи мимо VPN: подделка (ZAPRET_QUIC_FAKE) главнее закрытия
+        # QUIC раздачи мимо VPN: «пробивать» (ZAPRET_QUIC_FAKE) главнее закрытия
         $t -N "$CHAIN_ZAPRET_QUIC" 2>/dev/null
         $t -F "$CHAIN_ZAPRET_QUIC" 2>/dev/null
-        [ "$t" = "$iptables" ] && ZAPRET_QF_ON=0
         # nfqws2 берёт QUIC раздачи сам (профили UDP) — только с connbytes: без него UDP в очередь не идёт
         # (zapret2_rules), и QUIC ушёл бы голым — ни подделки, ни закрытия (ревью 17.11). И только при «пробивать»
         # (ZAPRET_QUIC_FAKE): раньше nfqws2 брал его всегда, и «закрыть» на nfqws2 не действовало (19.11) —
         # теперь закрытие ниже, в FORWARD до очереди nfqws2 (та в mangle POSTROUTING)
-        if [ "$ZAPRET_ENGINE_RUN" = nfqws2 ] && zapret_cap cb && [ "$ZAPRET_QUIC_FAKE" = "1" ]; then
-            zapret_qf_off "$t"
-            while $t -D FORWARD -j "$CHAIN_ZAPRET_QUIC" 2>/dev/null; do :; done
-        elif zapret_qf_on "$t" "$lan"; then
-            [ "$t" = "$iptables" ] && ZAPRET_QF_ON=1
+        if zapret_cap cb && [ "$ZAPRET_QUIC_FAKE" = "1" ]; then
             while $t -D FORWARD -j "$CHAIN_ZAPRET_QUIC" 2>/dev/null; do :; done
         elif [ "$ZAPRET_QUIC_BLOCK" = "1" ]; then
             $t -A "$CHAIN_ZAPRET_QUIC" -o tun+ -j RETURN 2>/dev/null
@@ -1560,9 +1371,7 @@ zapret_rules_off() {
         $t -t mangle -F "$CHAIN_ZAPRET_IN" 2>/dev/null; $t -t mangle -X "$CHAIN_ZAPRET_IN" 2>/dev/null
         $t -F "$CHAIN_ZAPRET_QUIC" 2>/dev/null;         $t -X "$CHAIN_ZAPRET_QUIC" 2>/dev/null
         $t -t mangle -F "$CHAIN_YT_RAMP" 2>/dev/null;   $t -t mangle -X "$CHAIN_YT_RAMP" 2>/dev/null
-        zapret_qf_off "$t"
     done
-    ZAPRET_QF_ON=0
     zapret_ggc_off
     yt_dead_off
 }
@@ -1575,9 +1384,6 @@ zapret_down() {
     quic_block_apply    # nfqws нет — клиенты YouTube обратно на закрытие QUIC
     ZAPRET_ARGS_RUN=""
     ZAPRET_EXCL_RUN=""
-    ZAPRET_ENGINE_RUN=""
-    ZAPRET_RULES_ENGINE=""
-    ZAPRET2_FAIL=0
     ZAPRET_RETRY=0
     ZAPRET_TICK=0
     ZAPRET_NETS_STAMP=""
@@ -1641,7 +1447,7 @@ zapret_whitelist_check() {
     zapret_wl_suspect && s=0
     # дешёвое — первым: поводов и паузы нет — делать нечего
     [ "$ZAPRET_WL" = "1" ] || [ "$s" = 0 ] || { ZAPRET_WL_HITS=0; return 0; }
-    [ "$ZAPRET_ENABLE" = "1" ] && [ -n "$NFQWS_BIN" ] && [ -n "$LAST_WAN_IFACE" ] || { ZAPRET_WL=0; ZAPRET_WL_HITS=0; return 0; }
+    [ "$ZAPRET_ENABLE" = "1" ] && [ -n "$NFQWS2_BIN" ] && [ -n "$LAST_WAN_IFACE" ] || { ZAPRET_WL=0; ZAPRET_WL_HITS=0; return 0; }
     # VPN: прямой путь не проверить, и обход раздаче не нужен
     vpn_up_now && { ZAPRET_WL=0; ZAPRET_WL_HITS=0; return 0; }
     # DoH ожил — белых списков нет (в них молчат все DoH), даже если проверочные
@@ -1691,7 +1497,7 @@ zapret_reconcile() {
     # возможности ядра — и при выключенном zapret: по файлу их берут проверка
     # сайта и регистрация WARP (ядро без connbytes, ревью 27.10)
     [ -n "$ZAPRET_CAPS" ] || zapret_caps
-    if [ "$ZAPRET_ENABLE" != "1" ] || { [ -z "$NFQWS_BIN" ] && [ -z "$NFQWS2_BIN" ]; }; then
+    if [ "$ZAPRET_ENABLE" != "1" ] || [ -z "$NFQWS2_BIN" ]; then
         [ "$ZAPRET_STATE" != "off" ] && zapret_down
         return 0
     fi
@@ -1722,7 +1528,7 @@ zapret_reconcile() {
     # файл стратегий сетей поменяли (WebUI, подбор) — подхватываем сразу
     local stamp=""
     # (и файл своих стратегий сайтов — scan.sh sites)
-    [ "$ZAPRET_PER_NET" = "1" ] && stamp=$(stat -c '%Y %s %i' "$ZAPRET_NETS_FILE" "$ZALT_FILE" "$ZAPRET_QUIC_FILE" 2>/dev/null)
+    [ "$ZAPRET_PER_NET" = "1" ] && stamp=$(stat -c '%Y %s %i' "$ZAPRET2_NETS_FILE" "$ZALT_FILE" "$ZAPRET_QUIC_FILE" 2>/dev/null)
     [ "$stamp" != "$ZAPRET_NETS_STAMP" ] && ZAPRET_NET_DIRTY=1
     ZAPRET_TICK=$((ZAPRET_TICK + 1))
     if [ "$ZAPRET_TICK" -ge 15 ] || [ "$ZAPRET_STATE" != "on" ] || [ "$ZAPRET_NET_DIRTY" = "1" ]; then
@@ -1739,44 +1545,24 @@ zapret_reconcile() {
             [ "$_ti" != "$ZAPRET_OWNER_TUN" ] && { zapret_learn_vpn_owner; ZAPRET_OWNER_TUN="$_ti"; }
         fi
         local _qn="$QUIC_NET" _en
-        _en=$(zapret_engine)
-        [ "$_en" != "$ZAPRET_ENGINE" ] && [ "$_en" != "$ZAPRET_ENGINE_EFF" ] && \
-            log "zapret: движок $ZAPRET_ENGINE недоступен ($([ -z "$NFQWS2_BIN" ] && echo "нет nfqws2" || { [ "$ZAPRET2_FAIL" = 1 ] && echo "не запустился"; } || echo "нет файлов Lua")) — работаю на $_en"
-        ZAPRET_ENGINE_EFF="$_en"
         zapret_pick_strategy
         # итог проверки QUIC сменился: в WebUI он виден сразу, а не со следующим событием
         [ "$_qn" != "$QUIC_NET" ] && phone_status_refresh
-        args=$(zapret_args)
+        args=$(zapret2_args)
         # выбранной стратегии нет (v2–v5 убраны 05.12, переименование) — работает vt_soft_crck; в лог один раз на имя
-        if [ "$ZAPRET_ENGINE_EFF" = nfqws2 ]; then
-            _en="${ZAPRET2_EFF:-${ZAPRET2_STRATEGY:-vt_soft_crck}}"
-            if [ ! -f "$ZAPRET2_DIR/strategies/$_en.conf" ] && [ "$_en" != "$Z2_MISS_LOGGED" ]; then
-                log "WARNING: zapret: стратегии $_en нет в модуле (удалена или переименована) — работает vt_soft_crck"
-                Z2_MISS_LOGGED="$_en"
-            fi
+        _en="${ZAPRET2_EFF:-${ZAPRET2_STRATEGY:-vt_soft_crck}}"
+        if [ ! -f "$ZAPRET2_DIR/strategies/$_en.conf" ] && [ "$_en" != "$Z2_MISS_LOGGED" ]; then
+            log "WARNING: zapret: стратегии $_en нет в модуле (удалена или переименована) — работает vt_soft_crck"
+            Z2_MISS_LOGGED="$_en"
         fi
         excl=$(zapret_vpn_uids)
-        [ "$ZAPRET_STATE" = "on" ] && [ "$args" != "$ZAPRET_ARGS_RUN" ] && [ "$ZAPRET_ENGINE_EFF" != nfqws2 ] && \
-            log "zapret: аргументы nfqws сменились (сеть «${NET_LABEL:-не определена}», стратегия $ZAPRET_EFF_STRATEGY — $(case "$ZAPRET_NET_SRC" in net) echo своя ;; label) echo "как у «$NET_LABEL»" ;; *) echo общая ;; esac)) — перезапускаю"
     fi
 
     # nfqws: не запущен / умер / сменились аргументы (свой список, другая сеть)
     if [ "$args" != "$ZAPRET_ARGS_RUN" ] || ! zapret_alive; then
         [ "$ZAPRET_STATE" = "on" ] && [ "$args" = "$ZAPRET_ARGS_RUN" ] && \
             log "WARNING: zapret: nfqws умер, перезапускаю"
-        # nfqws2 упал при запуске (Lua, файлы, старое ядро) — не ждать минуту без обхода, а сразу nfqws1
-        local _st=0
-        if [ "$ZAPRET_ENGINE_EFF" = nfqws2 ]; then
-            if zapret_start "$args"; then
-                _st=1
-            else
-                ZAPRET2_FAIL=1
-                ZAPRET_ENGINE_EFF=nfqws1
-                log "WARNING: zapret: nfqws2 не запустился — работаю на nfqws1 до выключения обхода"
-                args=$(zapret_args)
-            fi
-        fi
-        if [ "$_st" = 0 ] && ! zapret_start "$args"; then
+        if ! zapret_start "$args"; then
             zapret_rules_off
             ZAPRET_STATE="fail"
             ZAPRET_ARGS_RUN=""
@@ -1787,8 +1573,6 @@ zapret_reconcile() {
             return 0
         fi
         ZAPRET_ARGS_RUN="$args"
-        # сменился движок — у nfqws2 другие правила очереди: пересобрать их ниже
-        [ "$ZAPRET_STATE" = "on" ] && [ "$ZAPRET_ENGINE_RUN" != "$ZAPRET_RULES_ENGINE" ] && ZAPRET_STATE="starting"
         # Был включён (смена стратегии, nfqws умер) — правила на месте, их
         # не трогаем: пока nfqws перезапускался, --queue-bypass пропускал пакеты
         # (подделка QUIC — по новым аргументам: профиль UDP мог появиться или уйти)
@@ -1803,8 +1587,7 @@ zapret_reconcile() {
     if [ "$ZAPRET_STATE" = "on" ] && [ "$ZAPRET_HOOK_TICK" -ge 5 ]; then
         ZAPRET_HOOK_TICK=0
         if ! $iptables -t mangle -C POSTROUTING -j "$CHAIN_ZAPRET" 2>/dev/null || \
-           { [ "$ZAPRET_QF_ON" = "1" ] && ! $iptables -t mangle -C POSTROUTING -p udp --dport 443 -j "$CHAIN_ZAPRET_QF" 2>/dev/null; } || \
-           { [ "$ZAPRET_QF_ON" != "1" ] && [ "$ZAPRET_QUIC_BLOCK" = "1" ] && { [ "$ZAPRET_ENGINE_RUN" != nfqws2 ] || ! zapret_cap cb || [ "$ZAPRET_QUIC_FAKE" != "1" ]; } && ! $iptables -C FORWARD -j "$CHAIN_ZAPRET_QUIC" 2>/dev/null; } || \
+           { [ "$ZAPRET_QUIC_BLOCK" = "1" ] && { ! zapret_cap cb || [ "$ZAPRET_QUIC_FAKE" != "1" ]; } && ! $iptables -C FORWARD -j "$CHAIN_ZAPRET_QUIC" 2>/dev/null; } || \
            { case "$GGC_STATE" in v4*) ! $iptables -C FORWARD $GGC_MATCH -j "$CHAIN_ZAPRET_GGC" 2>/dev/null ;; *) false ;; esac; } || \
            { [ "$YT_DEAD_STATE" = "on" ] && ! $iptables -t mangle -C FORWARD $YT_MARK_FWD 2>/dev/null; } || \
            { [ "$YT_GGC_BLOCK" = "1" ] && [ "$GGC_FAILS" -gt 0 ] && [ "$GGC_FAILS" -lt 3 ] && zapret_cap str; } || \
@@ -1820,7 +1603,7 @@ zapret_reconcile() {
     if [ "$ZAPRET_STATE" != "on" ] || [ "$excl" != "$ZAPRET_EXCL_RUN" ] || [ "$_hooks_bad" = 1 ]; then
         zapret_rules_on "$excl"
         if [ "$ZAPRET_STATE" != "on" ]; then
-            log "zapret: включён (режим $ZAPRET_MODE, телефон: $ZAPRET_PHONE, QUIC раздачи: $(if [ "$ZAPRET_ENGINE_RUN" = nfqws2 ] && zapret_cap cb && [ "$ZAPRET_QUIC_FAKE" = 1 ]; then echo "через nfqws2"; elif [ "$ZAPRET_QF_ON" = 1 ]; then echo подделка; elif [ "$ZAPRET_QUIC_BLOCK" = 1 ]; then echo закрыт; else echo открыт; fi); в исключениях (VPN-клиенты и «мимо обхода»): ${excl:-нет}$([ "$DNS_VIA_ZAPRET" = 1 ] && echo "; DoH через обход: $(zapret_doh_targets | cut -d'|' -f1,2 | tr ',|' '\n\n' | grep -c .) серверов, порты $(zapret_doh_targets | cut -d'|' -f3)"))"
+            log "zapret: включён (режим $ZAPRET_MODE, телефон: $ZAPRET_PHONE, QUIC раздачи: $(if zapret_cap cb && [ "$ZAPRET_QUIC_FAKE" = 1 ]; then echo "через nfqws2"; elif [ "$ZAPRET_QUIC_BLOCK" = 1 ]; then echo закрыт; else echo открыт; fi); в исключениях (VPN-клиенты и «мимо обхода»): ${excl:-нет}$([ "$DNS_VIA_ZAPRET" = 1 ] && echo "; DoH через обход: $(zapret_doh_targets | cut -d'|' -f1,2 | tr ',|' '\n\n' | grep -c .) серверов, порты $(zapret_doh_targets | cut -d'|' -f3)"))"
         elif [ "$excl" != "$ZAPRET_EXCL_RUN" ]; then
             log "zapret: исключения (VPN-клиенты и «мимо обхода»): ${excl:-нет}"
         else
@@ -1828,7 +1611,6 @@ zapret_reconcile() {
             ZAPRET_RETRY_LOGGED=0
         fi
         ZAPRET_EXCL_RUN="$excl"
-        ZAPRET_RULES_ENGINE="$ZAPRET_ENGINE_RUN"
         ZAPRET_STATE="on"
         quic_block_apply    # подделка QUIC возможна только при работающем nfqws
         phone_status_refresh

@@ -113,7 +113,7 @@ update_status() {
     # action.sh: он собирает из них понятный человеку текст.
     local vpn_up=0 up_host
     vpn_up_now && vpn_up=1
-    [ "$ZAPRET_ENGINE_RUN" = nfqws2 ] && zapret2_gfake_upd
+    [ -n "$ZAPRET_ARGS_RUN" ] && zapret2_gfake_upd
     up_host=$(echo "${DNS_ALT_UPS:-$DNS_UPSTREAMS}" | awk '{print $1}' | sed -E 's#^[a-z0-9]+://##; s#[/:].*##')
     {
         printf '%s\n%s\n' "$status_line" "$ifaces"
@@ -167,18 +167,12 @@ update_status() {
         echo "curl_src=$CURL_SRC"
         echo "zapret_auto=$(cat "$ZAPRET_LIST_AUTO" 2>/dev/null | grep -c '[a-z0-9]')"
         echo "zapret_per_net=$ZAPRET_PER_NET"
-        echo "zapret_engine=$ZAPRET_ENGINE_RUN"
         # стратегия nfqws2, которой он запущен (имя файла; нет файла — vt_soft_crck), и свои приёмы
-        [ "$ZAPRET_ENGINE_RUN" = nfqws2 ] && echo "zapret2_strategy=$(basename "$(zapret2_strat_file)" .conf)$([ -n "$ZAPRET2_ARGS" ] && echo +)"
-        [ "$ZAPRET_ENGINE_RUN" = nfqws2 ] && echo "zapret2_src=$ZAPRET2_NET_SRC"
-        [ "$ZAPRET_ENGINE_RUN" = nfqws2 ] && echo "zapret2_gfake=$Z2_GF"
-        [ "$ZAPRET_ENGINE_RUN" = nfqws2 ] && echo "zapret2_ts=$Z2_TS"
-        echo "zapret_strategy=$ZAPRET_EFF_STRATEGY"
-        echo "zapret_eff_args=$ZAPRET_EFF_ARGS"
-        echo "zapret_eff_yt=$ZAPRET_EFF_YT"
-        echo "zapret_eff_dc=$ZAPRET_EFF_DC"
+        [ -n "$ZAPRET_ARGS_RUN" ] && echo "zapret2_strategy=$(basename "$(zapret2_strat_file)" .conf)$([ -n "$ZAPRET2_ARGS" ] && echo +)"
+        [ -n "$ZAPRET_ARGS_RUN" ] && echo "zapret2_src=$ZAPRET2_NET_SRC"
+        [ -n "$ZAPRET_ARGS_RUN" ] && echo "zapret2_gfake=$Z2_GF"
+        [ -n "$ZAPRET_ARGS_RUN" ] && echo "zapret2_ts=$Z2_TS"
         echo "zapret_alt_n=$ZAPRET_ALT_N"
-        echo "zapret_src=$ZAPRET_NET_SRC"
         echo "net_key=$NET_KEY"
         echo "net_label=$NET_LABEL"
         echo "meta_eu=$DNS_META_EU"

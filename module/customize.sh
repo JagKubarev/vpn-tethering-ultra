@@ -2,10 +2,9 @@
 # Оставляем бинари под архитектуру устройства ($ARCH ставит Magisk/KSU/Apatch)
 case "$ARCH" in
     arm64)
-        rm -f "$MODPATH/bin/conntrack-arm" "$MODPATH/bin/dnsproxy-arm" "$MODPATH/bin/nfqws-arm" "$MODPATH/bin/vtfox-arm" "$MODPATH/bin/hev-socks5-tproxy-arm"               "$MODPATH/bin/amneziawg-go-arm" "$MODPATH/bin/awg-arm"
+        rm -f "$MODPATH/bin/conntrack-arm" "$MODPATH/bin/dnsproxy-arm" "$MODPATH/bin/vtfox-arm" "$MODPATH/bin/hev-socks5-tproxy-arm"               "$MODPATH/bin/amneziawg-go-arm" "$MODPATH/bin/awg-arm"
         set_perm "$MODPATH/bin/conntrack-arm64" 0 0 0755
         set_perm "$MODPATH/bin/dnsproxy-arm64"  0 0 0755
-        set_perm "$MODPATH/bin/nfqws-arm64"     0 0 0755
         rm -f "$MODPATH/bin/nfqws2-arm"
         set_perm "$MODPATH/bin/nfqws2-arm64"    0 0 0755
         set_perm "$MODPATH/bin/amneziawg-go-arm64" 0 0 0755
@@ -21,13 +20,12 @@ case "$ARCH" in
         rm -f "$MODPATH/bin/vtgid-arm"
         set_perm "$MODPATH/bin/vtgid-arm64"     0 0 0755
         set_perm "$MODPATH/bin/usque-arm64"     0 0 0755
-        ui_print "- conntrack v1.4.8 + dnsproxy v0.87.1 + nfqws (zapret v72.13) + nfqws2 (zapret2) + AmneziaWG + curl 8.23.0 + vtfox + hev-socks5-tproxy 2.15.0 + usque v4.2.1, arm64"
+        ui_print "- conntrack v1.4.8 + dnsproxy v0.87.1 + nfqws2 (zapret2) + AmneziaWG + curl 8.23.0 + vtfox + hev-socks5-tproxy 2.15.0 + usque v4.2.1, arm64"
         ;;
     arm)
-        rm -f "$MODPATH/bin/conntrack-arm64" "$MODPATH/bin/dnsproxy-arm64" "$MODPATH/bin/nfqws-arm64" "$MODPATH/bin/vtfox-arm64" "$MODPATH/bin/hev-socks5-tproxy-arm64"               "$MODPATH/bin/amneziawg-go-arm64" "$MODPATH/bin/awg-arm64"
+        rm -f "$MODPATH/bin/conntrack-arm64" "$MODPATH/bin/dnsproxy-arm64" "$MODPATH/bin/vtfox-arm64" "$MODPATH/bin/hev-socks5-tproxy-arm64"               "$MODPATH/bin/amneziawg-go-arm64" "$MODPATH/bin/awg-arm64"
         set_perm "$MODPATH/bin/conntrack-arm" 0 0 0755
         set_perm "$MODPATH/bin/dnsproxy-arm"  0 0 0755
-        set_perm "$MODPATH/bin/nfqws-arm"     0 0 0755
         rm -f "$MODPATH/bin/nfqws2-arm64"
         set_perm "$MODPATH/bin/nfqws2-arm"    0 0 0755
         set_perm "$MODPATH/bin/amneziawg-go-arm" 0 0 0755
@@ -43,7 +41,7 @@ case "$ARCH" in
         rm -f "$MODPATH/bin/vtgid-arm64"
         set_perm "$MODPATH/bin/vtgid-arm"       0 0 0755
         rm -f "$MODPATH/bin/usque-arm64"   # сборки usque для armv7 нет — WARP только AmneziaWG
-        ui_print "- conntrack v1.4.8 + dnsproxy v0.87.1 + nfqws (zapret v72.13) + nfqws2 (zapret2) + AmneziaWG + curl 8.23.0 + vtfox + hev-socks5-tproxy 2.15.0, armv7"
+        ui_print "- conntrack v1.4.8 + dnsproxy v0.87.1 + nfqws2 (zapret2) + AmneziaWG + curl 8.23.0 + vtfox + hev-socks5-tproxy 2.15.0, armv7"
         ;;
     *)
         # неизвестная арх — оставляем оба, service.sh выберет по uname -m
@@ -51,8 +49,6 @@ case "$ARCH" in
         set_perm "$MODPATH/bin/conntrack-arm"   0 0 0755
         set_perm "$MODPATH/bin/dnsproxy-arm64"  0 0 0755
         set_perm "$MODPATH/bin/dnsproxy-arm"    0 0 0755
-        set_perm "$MODPATH/bin/nfqws-arm64"     0 0 0755
-        set_perm "$MODPATH/bin/nfqws-arm"       0 0 0755
         set_perm "$MODPATH/bin/nfqws2-arm64"    0 0 0755
         set_perm "$MODPATH/bin/nfqws2-arm"      0 0 0755
         set_perm "$MODPATH/bin/amneziawg-go-arm64" 0 0 0755
@@ -72,7 +68,7 @@ case "$ARCH" in
         set_perm "$MODPATH/bin/vtgid-arm64"     0 0 0755
         set_perm "$MODPATH/bin/vtgid-arm"       0 0 0755
         set_perm "$MODPATH/bin/usque-arm64"     0 0 0755
-        ui_print "- conntrack v1.4.8 + dnsproxy v0.87.1 + nfqws (zapret v72.13) + nfqws2 (zapret2) + AmneziaWG + curl 8.23.0 + vtfox + hev-socks5-tproxy 2.15.0 + usque v4.2.1, arm64+armv7"
+        ui_print "- conntrack v1.4.8 + dnsproxy v0.87.1 + nfqws2 (zapret2) + AmneziaWG + curl 8.23.0 + vtfox + hev-socks5-tproxy 2.15.0 + usque v4.2.1, arm64+armv7"
         ;;
 esac
 # свой curl — на прошивках без системного (Xiaomi): модуль находит его по PATH
@@ -163,15 +159,14 @@ else
         ui_print "- ! Прокси Opera убран: у большинства операторов закрыт. Вместо него Firefox VPN, список сайтов тот же."
         ui_print "    Нужен вход Mozilla: вкладка «Выходы». Пока его нет, эти сайты идут напрямую"
     fi
-    # nfqws1 скрыт из WebUI (18.11) и будет вырезан: кто на нём — на nfqws2 (умолчание), строка уходит. nfqws2
-    # работает и без connbytes; не запустится на этом ядре — демон сам вернётся на nfqws1 (ZAPRET2_FAIL)
+    # nfqws1 вырезан (24.12): кто на нём — на nfqws2, он работает и без connbytes; строка из конфига уходит
     # как читает демон (load_user_conf): кавычки " или ', хвост после # — комментарий
     _e="^[[:space:]]*ZAPRET_ENGINE[[:space:]]*=[[:space:]]*[\"']?nfqws1[\"']?[[:space:]]*(#.*)?\$"
     if grep -qE "$_e" "$CONF" 2>/dev/null; then
         grep -vE "$_e" "$CONF" > "$CONF.tmp"
         cat "$CONF.tmp" > "$CONF"
         rm -f "$CONF.tmp"
-        ui_print "- Движок обхода: nfqws1 -> nfqws2 (прежний больше не поддерживается)"
+        ui_print "- Движок обхода: nfqws1 -> nfqws2 (прежнего в модуле больше нет)"
     fi
 fi
 ui_print " "

@@ -737,6 +737,8 @@
 #   (DNS_GEO_AUTO), список модуля только дополняется.
 #   vt_soft_crck_v6_mix: подделка с плохим ack заменена на плохой seq — из-за ack на YOTA глохли соединения к Fastly и Akamai (GitHub и др.).
 #   QUIC к Meta — 16 подделок вместо 8 (ZAPRET2_META_NETS): на YOTA он открывается с 11-й.
+#   Прежний движок обхода nfqws (zapret1) вырезан: бинарники, подбор, раздел WebUI, ключи ZAPRET_ENGINE, ZAPRET_STRATEGY и
+#   ZAPRET_ARGS (в старом конфиге не читаются). nfqws2 не запустился — обхода нет, новая попытка через ~минуту.
 # ============================================================================
 # ============================================================================
 
@@ -747,7 +749,7 @@ umask 022
 # второй демон. 20.10 так и было: "service.sh --get" у 2.2.1 запускал второй
 # демон, два экземпляра сносили правила друг друга (и MTU каскадом вниз).
 case "$1" in
-    ''|--defaults|--check|--check-lines|--get|--zapret-strategy|--zapret2-strategy) ;;
+    ''|--defaults|--check|--check-lines|--get|--zapret2-strategy) ;;
     *) echo "service.sh: неизвестный аргумент '$1'" >&2; exit 2 ;;
 esac
 # Служебные вызовы зовут обычным sh (scan.sh, webctl.sh), а в Android 8 awk нет, в 9 он падает на
@@ -974,14 +976,8 @@ ZAPRET_ENABLE=1         # по умолчанию с 3.3
 # С 19.11 по умолчанию all (Kubarev): сайты, которых нет в списках, открываются сразу, а не после автосписка.
 # У nfqws2 «все» — TLS всех сайтов, кроме .ru/.su/.рф и Google не из списков; QUIC и HTTP — по спискам
 ZAPRET_MODE=all         # list = встроенный + свой + автосписок, all = все HTTPS (у nfqws2 — тоже, 3.26.2)
-# Движок обхода. nfqws2 (zapret2, Lua) со стратегией hardcorp74 из nfqws2-android: сам
-# переключает приёмы для сайта после двух неудач (circular), видит ответы сервера. 12.11 на YOTA,
-# шортсы по 80: не начался за 12 с — nfqws2 19, наш nfqws1 без отбоя 45–47 (QUIC не причина),
-# среднее ожидание 4,1 против 7,2–8,0 с. В режиме nfqws2 стратегии сетей и сайтов, сторож,
-# подбор, отбой мёртвых и обрыв медленных видеосерверов не работают — они построены вокруг
-# аргументов nfqws1. nfqws1 — прежний движок; на него же модуль уходит, если nfqws2 нет
-# или он не запустился (ядро без connbytes — с 17.11 тоже nfqws2, в упрощённом режиме)
-ZAPRET_ENGINE=nfqws2    # nfqws2 | nfqws1
+# Движок обхода — nfqws2 (zapret2, Lua). Прежний nfqws (zapret1) убран 24.12: с 17.11 nfqws2 работает и на ядрах без
+# connbytes, и откатов на прежний в логах не нашлось. Его ключи в старом конфиге — молча мимо (CONF_RETIRED)
 # Стратегия nfqws2 — файл zapret2/strategies/<имя>.conf (стратегии nfqws2-android, авторы — meta.tsv);
 # нет такого файла — vt_soft_crck. ZAPRET2_ARGS — свои приёмы TCP (--payload/--lua-desync…) вместо
 # приёмов стратегии: её подделки и Lua те же. По умолчанию с 13.12 — vt_soft_crck_v6: то же, что vt_soft_crck, но подделки
@@ -1002,8 +998,6 @@ ZAPRET_PHONE=1         # 1 = и приложения телефона (кром�
 # 30.10, 4PDA: OnePlus 6 (ядро 4.9, без connbytes) — ВТБ и ОТП не ходили в сеть
 # с обходом для телефона; на 13T тот же режим их не ломал, причина не найдена
 ZAPRET_EXCL_APPS=""
-ZAPRET_STRATEGY=fakeddisorder  # fakeddisorder | md5sig | md5sig2 | badseq | disorder | seqovl | custom (ZAPRET_ARGS)
-ZAPRET_ARGS=""          # для custom: аргументы --dpi-desync*, файлы подделок только @G/@Q (подбирает сканер в WebUI)
 ZAPRET_QUIC_BLOCK=1     # закрыть QUIC раздаче, пока zapret включён: браузер сразу идёт по TCP
 # QUIC раздачи не закрывать, а пробивать подделкой (nfqws, fake QUIC x6, как
 # в magisk-zapret2) — главнее ZAPRET_QUIC_BLOCK. 29.10: смартфон на раздаче
@@ -1035,7 +1029,7 @@ YT_DEAD_FAILFAST=1
 # Видеосерверы в WARP (YT_DEAD_WARP) и обрыв медленных (YT_SLOW_RETRY, zapret/ytslow.sh) убраны 15.11:
 # с хорошей стратегией и разрывом молчащих без них лучше (YOTA: шортсы за 3–5 с), а отлаживать проще.
 # Ключи в старом конфиге демон молча пропускает (CONF_RETIRED)
-# Повтор (оба движка). Застрявшее видеосоединение (ClientHello без ответа или сервер
+# Повтор. Застрявшее видеосоединение (ClientHello без ответа или сервер
 # принял его и молчит) рвём, приложение сразу открывает новое: DPI на пути пропускает обход не
 # каждый раз, а внутри старого соединения повтор не поможет — ядро шлёт тот же ClientHello в поток,
 # который DPI уже закрыл. 14.11 YOTA, hardcorp74, по 10–12 проб: с 1-й попытки 28/40, за 2 — 35/40;
@@ -1251,8 +1245,8 @@ TETHER_TTL_STRICT=0
 TETHER_TTL_FIX=1
 # Своя стратегия для каждой сети: Wi-Fi — по названию, мобильная — по
 # оператору (zapret/netid.sh). Запоминается подбором в WebUI (лучшая) или
-# выбором вручную, хранится в ZAPRET_NETS_FILE; при смене сети nfqws сам
-# перезапускается с её стратегией. Сети без своей — ZAPRET_STRATEGY.
+# выбором вручную, хранится в ZAPRET2_NETS_FILE; при смене сети nfqws2 сам
+# перезапускается с её стратегией. Сети без своей — ZAPRET2_STRATEGY.
 ZAPRET_PER_NET=1
 # DNS для доменов Meta (Instagram, Facebook, Threads, Messenger) "как из
 # Европы": отдельный dnsproxy на 127.0.0.1 с EDNS Client Subnet. Google
@@ -1288,28 +1282,10 @@ DNS_RU=1
 # ------------------------------------------------------------------------
 USER_CONF="/data/adb/vpn_tether.conf"
 USER_CONF_NOTE=""
-ZAPRET_NETS_FILE="/data/adb/vpn_tether_zapret_nets"   # ключ|стратегия|аргументы|название|заметка|дата
-# nfqws2 — свои файлы (стратегия — имя файла zapret2/strategies): записи двух движков не смешиваются
+# стратегии сетей (стратегия — имя файла zapret2/strategies)
 ZAPRET2_NETS_FILE="/data/adb/vpn_tether_zapret2_nets" # ключ|стратегия|название|заметка|дата
 ZAPRET2_HIST_FILE="/data/adb/vpn_tether_zapret2_hist" # ключ|стратегия|дата|заметка — прежние рабочие (сторож)
 
-zapret_strategy_valid() {
-    case "$1" in fakeddisorder|md5sig|md5sig2|badseq|disorder|seqovl|custom) return 0 ;; esac
-    return 1
-}
-# Только --dpi-desync*; @ — лишь встроенные подделки (=@G / =@Q), никаких
-# путей: строка уходит в nfqws, запущенный от root. И для vpn_tether.conf,
-# и для стратегий сетей (файл пишут WebUI и подбор).
-zapret_args_valid() {
-    local _t
-    case "$1" in *[!A-Za-z0-9,.:+_@=\ -]*) return 1 ;; esac
-    for _t in $1; do
-        # 3.6: и --dup*, --orig-*, --wssize* (новые приёмы подбора)
-        case "$_t" in --dpi-desync|--dpi-desync=*|--dpi-desync-*|--dup=*|--dup-*|--orig-*|--wssize=*|--wssize-*) ;; *) return 1 ;; esac
-        case "$_t" in *@*) case "$_t" in *=@G|*=@Q) ;; *) return 1 ;; esac ;; esac
-    done
-    return 0
-}
 # свои приёмы nfqws2 (ZAPRET2_ARGS): только --payload, --lua-desync, --in-range, --out-range — без
 # файлов (подделки — по имени из стратегии), кавычек и других ключей nfqws2
 zapret2_args_valid() {
@@ -1348,7 +1324,6 @@ _conf_set() {   # _conf_set KEY VALUE  (KEY уже из белого списк�
         YT_RAMP_HOURS)
             case "$val" in ''|0*|*[!0-9]*) ok=0 ;; *) [ "$val" -le 720 ] || ok=0 ;; esac ;;
         ZAPRET_MODE)     case "$val" in list|all) ;; *) ok=0 ;; esac ;;
-        ZAPRET_ENGINE)   case "$val" in nfqws1|nfqws2) ;; *) ok=0 ;; esac ;;
         ZAPRET2_STRATEGY) case "$val" in ''|*[!A-Za-z0-9_]*) ok=0 ;; esac
             [ ${#val} -le 40 ] || ok=0 ;;
         ZAPRET2_ARGS)    zapret2_args_valid "$val" || ok=0 ;;
@@ -1368,8 +1343,6 @@ _conf_set() {   # _conf_set KEY VALUE  (KEY уже из белого списк�
         WARP_CONF|WARP_CHAIN)  # имя конфига, как в warp/warp.sh; пусто — по порядку / выкл
             case "$val" in *[!A-Za-z0-9_.-]*|.*) ok=0 ;; esac
             [ ${#val} -le 40 ] || ok=0 ;;
-        ZAPRET_STRATEGY) zapret_strategy_valid "$val" || ok=0 ;;
-        ZAPRET_ARGS)     zapret_args_valid "$val" || ok=0 ;;
         DNS_META_ECS)    _ip4_valid "$val" || ok=0 ;;
         DNS_DIRECT) case "$val" in doh|plain) ;; *) ok=0 ;; esac ;;
         DNS_VPN)    case "$val" in dnat|cache|doh|geo) ;; *) ok=0 ;; esac ;;
@@ -1437,9 +1410,9 @@ load_user_conf() {
 }
 
 # Ключи, которые можно задать в vpn_tether.conf (и из WebUI)
-CONF_KEYS="VT_PAUSE DNSPROXY_ENABLE DNS_DIRECT DNS_VPN DNS_PHONE DNS_UPSTREAMS DNS_FALLBACKS DNS_GEO_UPSTREAMS DNS_GEO_DOMAINS DNS_GEO_STRICT DNS_GEO_MODE DNS_GEO_AUTO DNS_VPN_UPSTREAMS DNS_BOOTSTRAP DNS_HEALTH_INTERVAL DNS_HEALTH_RECOVER KILL_SWITCH KILL_SWITCH_STRICT NET_PROFILE_ADAPTIVE STATUS_IN_DESCRIPTION QUIC_BLOCK_APPS QUIC_BLOCK_YT QUIC_YT_FAKE ZAPRET_ENABLE ZAPRET_ENGINE ZAPRET2_STRATEGY ZAPRET2_ARGS ZAPRET2_FAKE_SNI ZAPRET_MODE ZAPRET_PHONE ZAPRET_STRATEGY ZAPRET_ARGS ZAPRET_QUIC_BLOCK ZAPRET_QUIC_FAKE ZAPRET_EXCL_APPS ZAPRET_PER_NET DNS_META_EU DNS_META_ECS DNS_META_UPSTREAMS DNS_RU DNS_VIA_ZAPRET YT_GGC_BLOCK YT_DEAD_FAILFAST YT_WSSIZE_RAMP YT_RAMP_HOURS YT_RACE YT_QRACE YT_RETRY_MAX ZAPRET_WATCHDOG ZAPRET_AUTOPICK ZAPRET_WATCHDOG_MIN TETHER_STEALTH TETHER_TTL_STRICT TETHER_TTL_FIX ZAPRET_ALT ZAPRET_ALT_MIN ZAPRET_AUTO_FAIL WARP_ENABLE WARP_CONF WARP_I1 WARP_ENGINE WARP_MASQUE_SNI WARP_MASQUE_PORT WARP_MASQUE_H2 WARP_CHAIN WARP_CHAIN_SKIP WARP_CHAIN_SKIP_TG WARP_STRICT WARP_STICK WARP_GOOGLE WARP_TELEGRAM WARP_APPS WARP_DOMAINS WARP_PHONE WARP_TETHER WARP_SPEED_HIST WARP_ALL_PHONE WARP_ALL_TETHER WARP_TCPDEAD WARP_WL WARP_ALL_EXCL OPERA_ALL_PHONE OPERA_ALL_TETHER OPERA_ENABLE OPERA_FX_COUNTRY OPERA_DOMAINS OPERA_TELEGRAM OPERA_GOOGLE OPERA_APPS OPERA_PHONE OPERA_TETHER"
+CONF_KEYS="VT_PAUSE DNSPROXY_ENABLE DNS_DIRECT DNS_VPN DNS_PHONE DNS_UPSTREAMS DNS_FALLBACKS DNS_GEO_UPSTREAMS DNS_GEO_DOMAINS DNS_GEO_STRICT DNS_GEO_MODE DNS_GEO_AUTO DNS_VPN_UPSTREAMS DNS_BOOTSTRAP DNS_HEALTH_INTERVAL DNS_HEALTH_RECOVER KILL_SWITCH KILL_SWITCH_STRICT NET_PROFILE_ADAPTIVE STATUS_IN_DESCRIPTION QUIC_BLOCK_APPS QUIC_BLOCK_YT QUIC_YT_FAKE ZAPRET_ENABLE ZAPRET2_STRATEGY ZAPRET2_ARGS ZAPRET2_FAKE_SNI ZAPRET_MODE ZAPRET_PHONE ZAPRET_QUIC_BLOCK ZAPRET_QUIC_FAKE ZAPRET_EXCL_APPS ZAPRET_PER_NET DNS_META_EU DNS_META_ECS DNS_META_UPSTREAMS DNS_RU DNS_VIA_ZAPRET YT_GGC_BLOCK YT_DEAD_FAILFAST YT_WSSIZE_RAMP YT_RAMP_HOURS YT_RACE YT_QRACE YT_RETRY_MAX ZAPRET_WATCHDOG ZAPRET_AUTOPICK ZAPRET_WATCHDOG_MIN TETHER_STEALTH TETHER_TTL_STRICT TETHER_TTL_FIX ZAPRET_ALT ZAPRET_ALT_MIN ZAPRET_AUTO_FAIL WARP_ENABLE WARP_CONF WARP_I1 WARP_ENGINE WARP_MASQUE_SNI WARP_MASQUE_PORT WARP_MASQUE_H2 WARP_CHAIN WARP_CHAIN_SKIP WARP_CHAIN_SKIP_TG WARP_STRICT WARP_STICK WARP_GOOGLE WARP_TELEGRAM WARP_APPS WARP_DOMAINS WARP_PHONE WARP_TETHER WARP_SPEED_HIST WARP_ALL_PHONE WARP_ALL_TETHER WARP_TCPDEAD WARP_WL WARP_ALL_EXCL OPERA_ALL_PHONE OPERA_ALL_TETHER OPERA_ENABLE OPERA_FX_COUNTRY OPERA_DOMAINS OPERA_TELEGRAM OPERA_GOOGLE OPERA_APPS OPERA_PHONE OPERA_TETHER"
 # Убранные ключи: в старом конфиге — молча мимо, без «неизвестный ключ» (15.11)
-CONF_RETIRED="YT_DEAD_WARP YT_SLOW_RETRY OPERA_ENGINE OPERA_COUNTRY OPERA_API_PROXY"
+CONF_RETIRED="YT_DEAD_WARP YT_SLOW_RETRY OPERA_ENGINE OPERA_COUNTRY OPERA_API_PROXY ZAPRET_ENGINE ZAPRET_STRATEGY ZAPRET_ARGS"
 # Значения по умолчанию — снимок до чтения файла: при перечитывании (WebUI)
 # ключ, убранный из файла, должен вернуться к умолчанию, а не к старому.
 for _k in $CONF_KEYS; do eval "DEF_$_k=\"\$$_k\""; done
@@ -1519,57 +1492,6 @@ if [ "$1" = "--get" ]; then
     exit 0
 fi
 
-# Аргументы стратегии nfqws. $1 — папка с fake-файлами (module/zapret).
-# Стратегии проверены сканером в 10 сетях (МегаФон, Дом.ру x2, Сибирский
-# телеком x3, Сибирские сети x3): fakeddisorder — полная или почти полная
-# везде; md5sig (midsld) теряет facebook у "Сибирских сетей"; md5sig2
-# (1,midsld) там идеальна, но у "Сибирского телекома" иногда рвёт TLS.
-# $2/$3 — стратегия и ZAPRET_ARGS (по умолчанию — общие из настроек).
-zapret_strategy_args() {
-    local g="$1/tls_clienthello_www_google_com.bin" st="${2-$ZAPRET_STRATEGY}" za="${3-$ZAPRET_ARGS}"
-    case "$st" in
-        md5sig)   echo "--dpi-desync=fake,multidisorder --dpi-desync-fooling=md5sig --dpi-desync-split-pos=midsld --dpi-desync-fake-tls=@$g" ;;
-        md5sig2)  echo "--dpi-desync=fake,multidisorder --dpi-desync-fooling=md5sig --dpi-desync-split-pos=1,midsld --dpi-desync-fake-tls=@$g" ;;
-        # badseq и seqovl — только ack (seq не трогаем): 09.11 на YOTA со сдвигом seq (любым, и в паре
-        # с md5sig) facebook, rutracker, linkedin, medium, patreon не открывались 3 круга из 3, только ack — 10 из 10
-        badseq)   echo "--dpi-desync=fake,multidisorder --dpi-desync-split-pos=1,midsld --dpi-desync-fooling=badseq --dpi-desync-badseq-increment=0 --dpi-desync-fake-tls=@$g" ;;
-        disorder) echo "--dpi-desync=multidisorder --dpi-desync-split-pos=1,midsld" ;;
-        seqovl)   echo "--dpi-desync=fake,multisplit --dpi-desync-split-seqovl=681 --dpi-desync-split-pos=1 --dpi-desync-fooling=badseq --dpi-desync-badseq-increment=0 --dpi-desync-repeats=8 --dpi-desync-split-seqovl-pattern=@$g --dpi-desync-fake-tls=@$g" ;;
-        custom)
-            if [ -n "$za" ]; then
-                echo "$za" | sed "s#=@G#=@$g#g; s#=@Q#=@$1/quic_initial_www_google_com.bin#g"
-            else
-                echo "--dpi-desync=fake,fakeddisorder --dpi-desync-fooling=md5sig --dpi-desync-split-pos=midsld --dpi-desync-fake-tls=@$g"
-            fi ;;
-        *)        echo "--dpi-desync=fake,fakeddisorder --dpi-desync-fooling=md5sig --dpi-desync-split-pos=midsld --dpi-desync-fake-tls=@$g" ;;
-    esac
-}
-# Стратегия, запомненная для сети $1: "стратегия|аргументы" или ничего
-# (нет записи / запись не прошла проверку — тогда общая). Своей нет, а
-# передано название $2 — стратегия сети с тем же названием (YOTA видна то
-# как 25011, то как 25002 — сеть МегаФона), код возврата 3.
-zapret_net_entry() {
-    local line st za yt dc rc=0
-    [ -n "$1" ] && [ -f "$ZAPRET_NETS_FILE" ] || return 1
-    line=$(K="$1" awk -F'|' '$1 == ENVIRON["K"] { l = $0 } END { if (l != "") print l }' "$ZAPRET_NETS_FILE" 2>/dev/null)
-    if [ -z "$line" ] && [ -n "$2" ]; then
-        line=$(L="$2" awk -F'|' '$4 == ENVIRON["L"] { l = $0 } END { if (l != "") print l }' "$ZAPRET_NETS_FILE" 2>/dev/null)
-        rc=3
-    fi
-    [ -n "$line" ] || return 1
-    st=$(printf '%s\n' "$line" | cut -d'|' -f2)
-    za=$(printf '%s\n' "$line" | cut -d'|' -f3)
-    yt=$(printf '%s\n' "$line" | cut -d'|' -f7)
-    dc=$(printf '%s\n' "$line" | cut -d'|' -f8)
-    zapret_strategy_valid "$st" || return 2
-    zapret_args_valid "$za" || return 2
-    zapret_args_valid "$yt" || yt=""
-    zapret_args_valid "$dc" || dc=""
-    [ "$st" = custom ] && [ -z "$za" ] && return 2
-    [ "$st" = custom ] || za=""
-    printf '%s|%s|%s|%s\n' "$st" "$za" "$yt" "$dc"
-    return $rc
-}
 # nfqws2: стратегия, запомненная для сети $1 (или сети с тем же названием $2 — код 3);
 # нет записи — код 1, имя не годится или нет такого файла ($3 — каталог стратегий) — код 2
 zapret2_net_entry() {
@@ -1597,35 +1519,6 @@ if [ "$1" = "--zapret2-strategy" ]; then
     echo "$_n"
     exit 0
 fi
-# Для WebUI ("проверить сайт"): стратегия с учётом vpn_tether.conf и, если
-# передан ключ сети, — запомненной для неё
-#   --zapret-strategy КЛЮЧ [НАЗВАНИЕ] [yt|dc|full]
-#     ""   — стратегия остальных сайтов;
-#     yt   — стратегия YouTube (своя или та же); dc — то же для Discord;
-#     full — все профили nfqws (--filter/--hostlist ... --new ...) для проверок
-if [ "$1" = "--zapret-strategy" ]; then
-    _e=""; _z="${0%/*}/zapret"
-    [ "$ZAPRET_PER_NET" = "1" ] && _e=$(zapret_net_entry "$2" "$3")
-    if [ -n "$_e" ]; then
-        _st="${_e%%"|"*}"; _r="${_e#*"|"}"; _za="${_r%%"|"*}"; _r="${_r#*"|"}"; _yt="${_r%%"|"*}"; _dc="${_r#*"|"}"
-        _gen=$(zapret_strategy_args "$_z" "$_st" "$_za")
-    else
-        _yt=""; _dc=""; _gen=$(zapret_strategy_args "$_z")
-    fi
-    _ytg="$_gen"; [ -n "$_yt" ] && _ytg=$(zapret_strategy_args "$_z" custom "$_yt")
-    _dcg="$_gen"; [ -n "$_dc" ] && _dcg=$(zapret_strategy_args "$_z" custom "$_dc")
-    case "$4" in
-        yt)   echo "$_ytg" ;;
-        dc)   echo "$_dcg" ;;
-        full) _p=""
-              [ -n "$_yt" ] && _p="--filter-tcp=443 --hostlist=$_z/list-youtube.txt $_ytg --new "
-              [ -n "$_dc" ] && _p="$_p--filter-tcp=443 --hostlist=$_z/list-discord.txt $_dcg --new "
-              if [ -n "$_p" ]; then echo "$_p--filter-tcp=443 $_gen"; else echo "$_gen"; fi ;;
-        *)    echo "$_gen" ;;
-    esac
-    exit 0
-fi
-
 FORCE_PUBLIC_DNS=0
 
 # (NET_PROFILE_ADAPTIVE — выше, в блоке настроек: раньше он задавался здесь,
@@ -1831,25 +1724,17 @@ DNS_GEO_FILE="/data/local/tmp/vpn_tether_geo.ups"     # строка «[/име�
 DNS_GEO_FB_FILE="/data/local/tmp/vpn_tether_geo_fb.ups"  # запасные (-f) + та же строка — при DNS_GEO_STRICT
 DNS_GEO_STATE_FILE="/data/adb/vpn_tether_geo_state"  # выбор гео-DoH и «плохие» — переживают перезапуск демона
 
-# --- zapret / nfqws ---
+# --- zapret (nfqws2): бинарник, Lua, подделки и стратегии — zapret2/ ---
 case "$(uname -m 2>/dev/null)" in
-    aarch64|arm64) _NQ_CANDIDATES="$MODULE_DIR/bin/nfqws-arm64" ;;
-    armv*|arm)     _NQ_CANDIDATES="$MODULE_DIR/bin/nfqws-arm" ;;
-    *)             _NQ_CANDIDATES="$MODULE_DIR/bin/nfqws-arm64 $MODULE_DIR/bin/nfqws-arm" ;;
+    aarch64|arm64) _NQ_CANDIDATES="$MODULE_DIR/bin/nfqws2-arm64" ;;
+    armv*|arm)     _NQ_CANDIDATES="$MODULE_DIR/bin/nfqws2-arm" ;;
+    *)             _NQ_CANDIDATES="$MODULE_DIR/bin/nfqws2-arm64 $MODULE_DIR/bin/nfqws2-arm" ;;
 esac
-NFQWS_BIN=""
-for _c in $_NQ_CANDIDATES; do
-    [ -x "$_c" ] && NFQWS_BIN="$_c" && break
-done
-# nfqws2 (ZAPRET_ENGINE=nfqws2): бинарник той же архитектуры, Lua, подделки и списки — zapret2/
 NFQWS2_BIN=""
-for _c in $(echo "$_NQ_CANDIDATES" | sed 's#/bin/nfqws-#/bin/nfqws2-#g'); do
+for _c in $_NQ_CANDIDATES; do
     [ -x "$_c" ] && NFQWS2_BIN="$_c" && break
 done
 ZAPRET2_DIR="$MODULE_DIR/zapret2"
-ZAPRET_ENGINE_RUN=""      # каким движком запущен обход сейчас (nfqws1 | nfqws2)
-ZAPRET_ENGINE_EFF=""      # каким движком будет запущен (zapret_engine: выбран и доступен)
-ZAPRET_RULES_ENGINE=""    # под какой движок стоят правила очереди
 # --- WARP (AmneziaWG) ---
 case "$(uname -m 2>/dev/null)" in
     aarch64|arm64) _WG_ARCH="arm64" ;;
@@ -1872,12 +1757,9 @@ for _c in $_WG_ARCH; do
         break; }
 done
 ZAPRET_DIR="$MODULE_DIR/zapret"
-ZAPRET_LIST_DEFAULT="$ZAPRET_DIR/list-default.txt"
-ZAPRET_LIST_YT="$ZAPRET_DIR/list-youtube.txt"        # своя стратегия YouTube (3.4)
 ZAPRET_LIST_EXCL="$ZAPRET_DIR/list-exclude.txt"      # банки/Госуслуги — обход не трогает
 ZAPRET_LIST_RUTLD="$ZAPRET_DIR/list-rutld.txt"       # .ru/.su/.рф — мимо обхода (кроме списков)
 ZAPRET_QUIC_FILE="/data/adb/vpn_tether_zapret_quic"  # итог проверки QUIC по сетям (scan.sh quic)
-ZAPRET_LIST_DC="$ZAPRET_DIR/list-discord.txt"        # своя стратегия Discord
 ZAPRET_LIST_NOAUTO="$ZAPRET_DIR/list-noauto.txt"     # Google: сам не берёт (автосписок, свои стратегии), 3.20.2
 ZAPRET_RU_RUN="/data/local/tmp/vpn_tether_zru.txt"   # .ru-сайты (и Google) из встроенного и своего списка
 ZAPRET_LIST_USER="/data/adb/vpn_tether_zapret.txt"        # свой список (WebUI)
@@ -1998,18 +1880,12 @@ NET_LABEL=""
 NET_ID_WAN="-"         # для какого WAN считали NET_KEY ("-" = ещё не считали)
 NET_ID_TICK=0
 NET_ID_FORCE=0         # 1 = пересчитать сейчас (смена сети)
-ZAPRET_EFF_STRATEGY="" # что реально запущено: своя стратегия сети или общая
-ZAPRET_EFF_ARGS=""
-ZAPRET_EFF_YT=""       # своя стратегия YouTube для сети (пусто = как у остальных)
-ZAPRET_EFF_DC=""       # то же для Discord
 QUIC_NET=""            # итог проверки QUIC этой сети: 1, 0 или пусто
-ZAPRET_NET_SRC=""      # net | default
 ZAPRET2_EFF=""         # стратегия nfqws2 сейчас: своя сети или общая (ZAPRET2_STRATEGY)
 ZAPRET2_NET_SRC=""     # net | label | default — откуда ZAPRET2_EFF
 ZAPRET2_NET_BAD=""     # сеть, про чью негодную запись nfqws2 уже написали в журнал
 ZAPRET_NETS_STAMP=""   # stat файла стратегий сетей на прошлой проверке
 ZAPRET_NET_DIRTY=0     # 1 = пересобрать аргументы nfqws сейчас
-ZAPRET_NET_BAD=""      # ключ, про битую запись которого уже написали в лог
 CHAIN_DNSP="VPN_TETHER_DNSP"
 CHAIN_PHONE_DNS="VPN_PHONE_DNS"
 CHAIN_GEO_DNS="VPN_GEO_DNS"   # filter OUTPUT/FORWARD: при откате на обычный DNS гео-имена — не оператору (dns_geo_block_on)
@@ -2107,7 +1983,7 @@ LOG_REPEAT_THRESHOLD=5
 
 # ------------------------------------------------------------------------
 # Функции демона — в lib/, по областям. Подключает только сам демон:
-# служебные вызовы (--defaults, --check, --check-lines, --get, --zapret-strategy, --zapret2-strategy) выходят
+# служебные вызовы (--defaults, --check, --check-lines, --get, --zapret2-strategy) выходят
 # выше и lib/ не читают. MODULE_DIR задан выше (раньше нельзя: см.
 # is_our_daemon). В файлах есть и переменные состояния — порядок подключения
 # тот же, в каком они шли здесь, когда всё было одним файлом.
@@ -2165,7 +2041,7 @@ fi
 # post-fs-data.sh написал «запускается»; без статуса в описании — вернуть обычное
 [ "$STATUS_IN_DESCRIPTION" = "1" ] || set_description "$MODULE_DESC_DEFAULT"
 [ -f "$USER_CONF" ] && log "Настройки из $USER_CONF:${USER_CONF_NOTE:- (ничего не задано)}"
-log "Config: DNSPROXY=$DNSPROXY_ENABLE HW_OFFLOAD_OFF=$DISABLE_HW_OFFLOAD CT_FLUSH=$TARGETED_CT_FLUSH KILL_SWITCH=$KILL_SWITCH STRICT=$KILL_SWITCH_STRICT WATCHDOG=$RULE_WATCHDOG DNS_DIRECT=$DNS_DIRECT DNS_VPN=$DNS_VPN DNS_PHONE=$DNS_PHONE QUIC_BLOCK=[${QUIC_BLOCK_APPS}]/yt=$QUIC_BLOCK_YT/fake=$QUIC_YT_FAKE ZAPRET=$ZAPRET_ENABLE/$ZAPRET_ENGINE/$ZAPRET_MODE/$([ "$ZAPRET_ENGINE" = nfqws2 ] && echo "$ZAPRET2_STRATEGY" || echo "$ZAPRET_STRATEGY")/per_net=$ZAPRET_PER_NET YT_DEAD=$YT_DEAD_FAILFAST/retry=$YT_RETRY_MAX WATCHDOG=$ZAPRET_WATCHDOG/${ZAPRET_WATCHDOG_MIN}m META_EU=$DNS_META_EU/$DNS_META_ECS HEALTH=${DNS_HEALTH_INTERVAL}/${DNS_HEALTH_RECOVER}s ct_bin=${CONNTRACK_BIN:-none} dnsproxy=${DNSPROXY_BIN:-none}"
+log "Config: DNSPROXY=$DNSPROXY_ENABLE HW_OFFLOAD_OFF=$DISABLE_HW_OFFLOAD CT_FLUSH=$TARGETED_CT_FLUSH KILL_SWITCH=$KILL_SWITCH STRICT=$KILL_SWITCH_STRICT WATCHDOG=$RULE_WATCHDOG DNS_DIRECT=$DNS_DIRECT DNS_VPN=$DNS_VPN DNS_PHONE=$DNS_PHONE QUIC_BLOCK=[${QUIC_BLOCK_APPS}]/yt=$QUIC_BLOCK_YT/fake=$QUIC_YT_FAKE ZAPRET=$ZAPRET_ENABLE/$ZAPRET_MODE/$ZAPRET2_STRATEGY/per_net=$ZAPRET_PER_NET YT_DEAD=$YT_DEAD_FAILFAST/retry=$YT_RETRY_MAX WATCHDOG=$ZAPRET_WATCHDOG/${ZAPRET_WATCHDOG_MIN}m META_EU=$DNS_META_EU/$DNS_META_ECS HEALTH=${DNS_HEALTH_INTERVAL}/${DNS_HEALTH_RECOVER}s ct_bin=${CONNTRACK_BIN:-none} dnsproxy=${DNSPROXY_BIN:-none}"
 
 disable_hw_offload
 stealth_apply

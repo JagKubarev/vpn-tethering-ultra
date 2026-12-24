@@ -2,7 +2,7 @@
 
 KernelSU/Magisk-модуль (id `vpn-to-hotspot-usb`, автор Kubarev, тема на 4PDA
 `showtopic=1097835`, канал t.me/kubarev_mods). Раздаёт Wi-Fi/USB через VPN телефона или напрямую: kill-switch,
-свой DNS через dnsproxy (DoH), обход DPI ТСПУ через zapret/nfqws, приёмы для YouTube.
+свой DNS через dnsproxy (DoH), обход DPI ТСПУ через zapret2/nfqws2, приёмы для YouTube.
 Лицензия кода — GPL-3.0 (`LICENSE`, копия в `module/LICENSE`).
 
 - **Что умеет и все настройки** — `README.md`.
@@ -13,13 +13,13 @@ KernelSU/Magisk-модуль (id `vpn-to-hotspot-usb`, автор Kubarev, те�
 
 - `module/service.sh` (~1150 строк) — демон: журнал изменений в шапке, блок
   `USER CONFIG`, чтение конфига и проверка значений, служебные вызовы из WebUI
-  (`--defaults | --check | --check-lines | --get | --zapret-strategy`; с любым другим аргументом —
+  (`--defaults | --check | --check-lines | --get | --zapret2-strategy`; с любым другим аргументом —
   выход, защита от второго демона), lock, все глобальные переменные, запуск.
 - `module/lib/*.sh` — функции демона по областям, подключаются из `service.sh`
   (`. "$MODULE_DIR/lib/…"`) после всех переменных; служебные вызовы до них не доходят:
   `common` (log, статус, описание), `net` (интерфейсы, tun/VPN, WAN, раздача, профили
   сети), `dns` (DNS клиентов, dnsproxy, DoH-проверки, Meta, DNS телефона), `zapret`
-  (nfqws, QUIC приложений), `youtube` (GGC, мёртвые и медленные видеосерверы),
+  (nfqws2, QUIC приложений), `youtube` (GGC, мёртвые и медленные видеосерверы),
   `stealth` (TTL), `rules` (правила, kill-switch, conntrack, offload, `apply_state`),
   `loop` (`handle_change`, `reload_config`, `monitor_loop`), `warp` (туннель WARP,
   группы маршрутизации, `ss -K`), `opera` (запасной выход Firefox VPN: vtfox, hev, TPROXY; имена `OPERA_*` — от вырезанного 24.12 прокси Opera). В некоторых есть и свои
@@ -30,7 +30,7 @@ KernelSU/Magisk-модуль (id `vpn-to-hotspot-usb`, автор Kubarev, те�
 - `module/zapret/` — `scan.sh` (подбор / сторож / сайты), `netid.sh`, списки.
 - `module/warp/` — `warp.sh` (хранилище конфигов WARP: создать, импорт, экспорт), списки
   сетей групп (Telegram, Google без GCP, общие CDN), `endpoints.txt` — пул адресов Cloudflare.
-- `module/bin/` — `nfqws`, `dnsproxy`, `conntrack`, `amneziawg-go`, `awg`, `vtfox` (Firefox VPN, свой, исходник `tools/vtfox/`), `hev-socks5-tproxy`, `curl`, `vtpoke` и `vtgid` (свои, исходники `tools/vtpoke/`, `tools/vtgid/`) (arm64 + armv7; `curl` — запасной, если нет системного: `customize.sh` оставляет `bin/curl`, демон и скрипты ищут его по `PATH`).
+- `module/bin/` — `nfqws2`, `dnsproxy`, `conntrack`, `amneziawg-go`, `awg`, `vtfox` (Firefox VPN, свой, исходник `tools/vtfox/`), `hev-socks5-tproxy`, `curl`, `vtpoke` и `vtgid` (свои, исходники `tools/vtpoke/`, `tools/vtgid/`) (arm64 + armv7; `curl` — запасной, если нет системного: `customize.sh` оставляет `bin/curl`, демон и скрипты ищут его по `PATH`).
 - `third_party/conntrack/`, `third_party/amneziawg/` — тарболы исходников `bin/conntrack-*` и
   AmneziaWG (GPL), в zip не входят. awg/amneziawg-go собираются в Actions (`build-awg.yml`).
 - `tools/` — стенды и замеры для разработки (`zt_harness.sh`, `leakmon.py`,
@@ -85,8 +85,6 @@ KernelSU/Magisk-модуль (id `vpn-to-hotspot-usb`, автор Kubarev, те�
 
 - Хвосты из июля: IPv6 для клиентов (NDP proxy), ConnectivityManager вместо опроса
   `dumpsys`, фейловер двух аплинков, сторож апстрима с перезапуском VPN-клиента.
-- Вырезать nfqws1 (решение Kubarev 23.12: рудимент, основной движок — nfqws2): отдельным шагом. До того найти, что ещё
-  держится на нём: подбор и сторож (`scan.sh`), стратегии DoH, `ZAPRET_ENGINE=nfqws` в конфигах юзеров, раздел WebUI.
 - Firefox VPN (23.12, `tools/vtfox`): вход через WebView в APK; вживую не проверены раздача, смена сети, armv7.
 - Идеи от 10.11 (не проверены, каждая — сначала замер):
   - WARP через MASQUE (HTTP/3, клиент `usque`) вместо WireGuard — от дневной полки 2,5 Мбит/с;
