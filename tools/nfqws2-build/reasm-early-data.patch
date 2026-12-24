@@ -1,0 +1,21 @@
+--- a/nfq2/conntrack.c
++++ b/nfq2/conntrack.c
+@@ -427,8 +427,16 @@
+ 	if (szignore>=len) return true; // everyting is before the starting pos
+ 	szcopy = len - szignore;
+ 	neg_overlap -= szignore;
+-	if ((reasm->size_present - neg_overlap + szcopy) > reasm->size)
+-		return false; // buffer overflow
++	size_t need = reasm->size_present - neg_overlap + szcopy;
++	if (need > reasm->size)
++	{
++		// the last piece may carry data beyond the message : TLS 1.3 early data right after ClientHello
++		// keep it. lua desync functions drop replayed pieces and resend only what is in reasm
++		uint8_t *packet = realloc(reasm->packet, need);
++		if (!packet) return false;
++		reasm->packet = packet;
++		reasm->size = need;
++	}
+ 	// in case of seq overlap new data replaces old - unix behavior
+ 	memcpy(reasm->packet + reasm->size_present - neg_overlap, (const uint8_t*)payload + szignore, szcopy);
+ 	if (szcopy>neg_overlap)

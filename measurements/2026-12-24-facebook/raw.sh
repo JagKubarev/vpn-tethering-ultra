@@ -1,0 +1,5 @@
+P=/data/local/tmp/fb/f.pcap
+tcpdump -nn -r $P 'tcp dst port 443 or tcp src port 443' 2>/dev/null | awk '{s=$3;d=$5;sub(/:$/,"",d);l=0;if(match($0,/length [0-9]+/))l=substr($0,RSTART+7,RLENGTH-7)+0; if(l==0)next; if(d~/\.443$/){k=d" "s; if(!(k in a)){a[k]=l;t[k]=$1;ord[++m]=k} if(!i[k]&&match($0,/seq [0-9]+:[0-9]+/)){split(substr($0,RSTART+4,RLENGTH-4),q,":"); if(q[2]>e[k])e[k]=q[2]}} else {k=s" "d;i[k]+=l}} END{for(j=1;j<=m;j++){k=ord[j];z=(a[k]<=101)?"обход-сразу":"открытым"; b=e[k]-1; c=(b<=1348)?"1пак":(b<=2696)?"2пак":"3пак"; r=z" "c; n[r]++; if(i[k]>7)g[r]++; if(z=="открытым"&&x++<25)print substr(t[k],1,8),k,"первый",a[k],"до ответа",b,"обратно",i[k]+0} for(r in n)print "ИТОГ",r,"отвечено",g[r]+0"/"n[r]}'
+for p in 46252 55826; do echo "== $p"; tcpdump -nn -x -r $P "tcp and src port $p and host 31.13.72.5 and greater 700" 2>/dev/null | head -9 | cut -c1-60; done
+echo; tr '\0' '\n' < /proc/$(pidof nfqws2 | awk '{print $1}')/cmdline | grep -nE 'reasm|filter-tcp|filter-l7|payload|--new|in-range|out-range' | cut -c1-110 | head -40
+iptables -t mangle -S VPN_ZAPRET | grep -vE 'RETURN' | grep -E 'dport 443|dports' | grep tcp | cut -c1-230 | tail -6
