@@ -333,7 +333,7 @@ VPN-клиента отвечает адресом вида `240.0.0.140`. Andro
 | Компонент | Версия | Проект | Лицензия |
 |---|---|---|---|
 | `nfqws` | из zapret v72.13 | [bol-van/zapret](https://github.com/bol-van/zapret) | MIT ([`nfqws.LICENSE`](module/bin/nfqws.LICENSE)) |
-| `nfqws2` | zapret2 v1.0.9: arm64 — своя сборка с одной правкой ([`tools/nfqws2-build`](tools/nfqws2-build)), armv7 — официальная | [bol-van/zapret2](https://github.com/bol-van/zapret2) | MIT ([`zapret2/LICENSE`](module/zapret2/LICENSE), источники — [`zapret2/SOURCE.txt`](module/zapret2/SOURCE.txt)) |
+| `nfqws2` | zapret2 v1.0.9, своя сборка с одной правкой ([`tools/nfqws2-build`](tools/nfqws2-build)) | [bol-van/zapret2](https://github.com/bol-van/zapret2) | MIT ([`zapret2/LICENSE`](module/zapret2/LICENSE), источники — [`zapret2/SOURCE.txt`](module/zapret2/SOURCE.txt)) |
 | Lua, подделки, стратегии nfqws2 | из nfqws2-android v3.0.0 и v3.1.1 | [Dea1hwa1cher/nfqws2-android](https://github.com/Dea1hwa1cher/nfqws2-android), [kinlay0/zapret2-discord-youtube-strats](https://github.com/kinlay0/zapret2-discord-youtube-strats); авторы стратегий — [`meta.tsv`](module/zapret2/strategies/meta.tsv) | MIT |
 | `vtfox` (клиент Firefox VPN) | свой | [`tools/vtfox`](tools/vtfox), порядок обмена — из fxpool-proxy | GPL-3.0; fxpool-proxy — MIT ([`vtfox.LICENSE`](module/bin/vtfox.LICENSE)) |
 | `hev-socks5-tproxy` | 2.13.1 | [heiher/hev-socks5-tproxy](https://github.com/heiher/hev-socks5-tproxy) | MIT ([`hev-socks5-tproxy.LICENSE`](module/bin/hev-socks5-tproxy.LICENSE)) |
@@ -402,7 +402,7 @@ questions: [chat](https://t.me/+0PwX1WxG4wYxYTky); bug reports: [Issues](https:/
 documentation are in Russian; the full reference is [docs/settings.md](docs/settings.md).
 
 The module's own code is licensed under **GPL-3.0**. Bundled third-party binaries: `nfqws2` from
-[zapret2](https://github.com/bol-van/zapret2) v1.0.9 (arm64: own build with one patch) with Lua and strategies from
+[zapret2](https://github.com/bol-van/zapret2) v1.0.9 (own build with one patch) with Lua and strategies from
 [nfqws2-android](https://github.com/Dea1hwa1cher/nfqws2-android) (MIT), `nfqws` from
 [zapret](https://github.com/bol-van/zapret) v72.13 (MIT), [dnsproxy](https://github.com/AdguardTeam/dnsproxy)
 v0.86.0 (Apache-2.0), `conntrack` v1.4.8 from conntrack-tools (GPL-2.0), [amneziawg-go](https://github.com/amnezia-vpn/amneziawg-go)

@@ -26,6 +26,7 @@ sha256 android-arm   56194e618ddbb9b83dd5faf63b9f1645d39a4799f0ec922d0d48a5c5b82
 другим именем в ClientHello (Initial расшифрован, имя заменено, зашифрован заново; размер тот же, 1200 байт). Подделки
 перед QUIC MASQUE (функция vt_mq_fake в lua/vpn-tether.lua).
 
-24.12.2026 bin/nfqws2-arm64 — своя сборка zapret2 v1.0.9 с правкой nfq2/conntrack.c (ClientHello длиннее пакета с данными 0-RTT следом);
-патч и сборка — tools/nfqws2-build в репозитории; bin/nfqws2-arm — прежняя официальная v1.0.9:
+24.12.2026 bin/nfqws2-arm64 и bin/nfqws2-arm — своя сборка zapret2 v1.0.9 с правкой nfq2/conntrack.c (ClientHello длиннее пакета с данными 0-RTT следом);
+патч и сборка — tools/nfqws2-build в репозитории:
   3b392633a49f96d9235dfb2d9e2a455e665f76bdba7f4f7f41c5edaf3c2fe6a6  nfqws2-arm64
+  15c96666e11722fbe693f7a830ac9333e43cf07e950a2ae15d7e86647f6e15dd  nfqws2-arm
