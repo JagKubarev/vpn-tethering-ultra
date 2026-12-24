@@ -903,6 +903,7 @@ warp_probe() {
     # живой туннель считался мёртвым (27.10 09:52)
     # -k: в Android 8 нет корня сертификата 1.1.1.1, а запрос и так идёт в туннель
     local cmd="$CURL_BIN -s -k -m 5 --interface $WARP_IF https://1.1.1.1/cdn-cgi/trace" out rc a
+    dnsproxy_exempt force   # AdGuard мог только что встать первым — см. warp_chain_probe
     if [ -z "$WARP_SU_G" ]; then
         WARP_SU_G=0
         [ -n "$SUG_CMD" ] && $SUG_CMD "$DNSPROXY_GID" -c true >/dev/null 2>&1 && WARP_SU_G=1
@@ -2569,11 +2570,16 @@ warp_chain_fail() {   # заметка — в журнал один раз, по
 }
 
 # Живость: trace Cloudflare (ip= — адрес выхода), иначе любой ответ, как у своего сервера в warp_probe
+# Перед проверкой — исключение AdGuard на место (force): после перезагрузки телефона он ставит свой переход первым как раз,
+# пока поднимается цепочка, curl с привязкой к туннелю уходил в его прокси и молчал при живом туннеле — «рукопожатие есть,
+# трафика нет» (22 и 24.12 на 13T; стенд 24.12: переход AdGuard первым — 0 из 3 адресов, наше правило первым — 3 из 3)
 warp_chain_probe() {
     local cmd="$CURL_BIN -s -k -m 6 --interface $WARP_CH_IF https://1.1.1.1/cdn-cgi/trace" out a
+    dnsproxy_exempt force
     if [ "$WARP_SU_G" = "1" ]; then out=$($SUG_CMD "$DNSPROXY_GID" -c "$cmd" 2>/dev/null); else out=$(eval "$cmd" 2>/dev/null); fi
     WARP_CH_IP=$(echo "$out" | sed -n 's/^ip=//p' | head -1); WARP_CH_LOC=$(echo "$out" | sed -n 's/^loc=//p' | head -1)
     [ -n "$WARP_CH_IP" ] && return 0
+    dnsproxy_exempt force   # AdGuard встал за время trace
     for a in 8.8.8.8 140.82.121.3; do
         cmd="$CURL_BIN -s -k -m 4 -o /dev/null -w %{http_code} --interface $WARP_CH_IF https://$a/"
         if [ "$WARP_SU_G" = "1" ]; then out=$($SUG_CMD "$DNSPROXY_GID" -c "$cmd" 2>/dev/null); else out=$(eval "$cmd" 2>/dev/null); fi
