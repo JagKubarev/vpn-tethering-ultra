@@ -17,8 +17,12 @@ VARS=${VARS:-"v6 dis v6r1 fack fmd5 fsum fttl ovl hfs"}
 UP=/; [ -n "$RACKS" ] && UP=/generate_204
 CMK="-o $W -m owner --uid-owner 0 --gid-owner $GR -j CONNMARK --set-xmark 0x08000000/0x08000000"
 NPS=""
+# ответы сервера — в ту же очередь (по порту телефона LP+100·i): без них ip_autottl не знает расстояния и подделка летит до сервера
+LP=${LP:-45000}   # без --interface: с именем интерфейса curl молча бросает --local-port
+RI() { echo "PREROUTING -i $W -p tcp --sport 443 --dport $((LP + $1 * 100)):$((LP + $1 * 100 + 99)) -m connbytes --connbytes-dir=reply --connbytes-mode=packets --connbytes 1:15 -j NFQUEUE --queue-num $((Q0 + $1)) --queue-bypass"; }
 clean() {
     for p in $NPS; do kill $p 2>/dev/null; done
+    i=1; while [ $i -le 18 ]; do iptables -w 2 -t mangle -D $(RI $i) 2>/dev/null; i=$((i + 1)); done
     i=1; while [ $i -le 19 ]; do
         while iptables -w 2 -t mangle -D POSTROUTING -o $W -m owner --gid-owner $((G0 + i)) -p tcp --dport 443 -m mark ! --mark 0x40000000/0x40000000 -m connbytes --connbytes-dir=original --connbytes-mode=packets --connbytes 1:40 -j NFQUEUE --queue-num $((Q0 + i)) --queue-bypass 2>/dev/null; do :; done
         i=$((i + 1))
@@ -59,6 +63,7 @@ vargs() {
         fmd5) F tcp_md5 ;;
         fsum) F badsum ;;
         fseq) F tcp_seq=-10000 ;;
+        fat*) F tcp_ack=-66000:ip_ttl=${1#fat} ;;           # ack, но до сервера не долетает
         fttl*) F ip_ttl=${1#fttl} ;;                        # подделка безупречна, просто не долетает до сервера
         ovl)  echo "$HEAD $T --lua-desync=multisplit:pos=midsld:seqovl=664:seqovl_pattern=tls_max $SY" ;;   # подделок нет: чужое имя — в перекрытии слева от окна
         ovl1) echo "$HEAD $T --lua-desync=multisplit:pos=1,midsld:seqovl=664:seqovl_pattern=tls_max $SY" ;;
@@ -85,6 +90,7 @@ for v in $VARS; do
     echo "V $v ${a#*vpn-tether.lua }" >> $O
     set -f; $NQ $a > $D/nq.$i 2>&1 & NPS="$NPS $!"; set +f
     [ $v = raw ] || iptables -w 2 -t mangle -I POSTROUTING 1 -o $W -m owner --gid-owner $((G0 + i)) -p tcp --dport 443 -m mark ! --mark 0x40000000/0x40000000 -m connbytes --connbytes-dir=original --connbytes-mode=packets --connbytes 1:40 -j NFQUEUE --queue-num $((Q0 + i)) --queue-bypass
+    [ $v = raw ] || iptables -w 2 -t mangle -I $(RI $i)
 done
 NV=$i; sleep 1.5
 for p in $NPS; do kill -0 $p 2>/dev/null || { echo "nfqws2 не встал:"; tail -n 2 $D/nq.*; exit 1; }; done
@@ -93,7 +99,7 @@ for p in $NPS; do kill -0 $p 2>/dev/null || { echo "nfqws2 не встал:"; ta
 # BODY="имя/путь …" (вместе с SITES из тех же имён) — страница целиком: rc 0 = докачана; поля: код, TCP, TLS, первый байт, всего, байт
 # 24.12: 5 запросов одним соединением с шагом STEP (1) с, NR — сколько; ответ — строка из «+» (ответил тем же), «N» (новым), «-» (молчит)
 one() {   # gid имя адрес кривые
-    u=https://$2/robots.txt; OO=; UU=; q=0; while [ $q -lt ${NR:-5} ]; do OO="$OO -o /dev/null"; UU="$UU $u"; q=$((q+1)); done; $VG $1 -c "$M/bin/curl -sk $OO -m 4 --rate $((3600 / ${STEP:-1}))/h ${4:+--curves $4} --interface $W --resolve $2:443:$3 -w '%{http_code} %{num_connects}\n' $UU" 2>/dev/null | awk '{c="+"; if(NR>1 && $2!="0")c="N"; if($1=="000")c="-"; printf "%s", c}'
+    u=https://$2/robots.txt; OO=; UU=; q=0; while [ $q -lt ${NR:-5} ]; do OO="$OO -o /dev/null"; UU="$UU $u"; q=$((q+1)); done; $VG $1 -c "$M/bin/curl -sk $OO -m 4 --rate $((3600 / ${STEP:-1}))/h ${4:+--curves $4} --local-port $((LP + ($1 - G0) * 100))-$((LP + ($1 - G0) * 100 + 99)) --resolve $2:443:$3 -w '%{http_code} %{num_connects}\n' $UU" 2>/dev/null | awk '{c="+"; if(NR>1 && $2!="0")c="N"; if($1=="000")c="-"; printf "%s", c}'
 }
 site() {  # круг кривые имя адрес — все варианты разом
     j=0; for v in $VARS; do j=$((j + 1)); ( echo "R $1 $v $3 $(one $((G0 + j)) $3 $4 $2)" > $D/r.$3.$j ) & done; wait
