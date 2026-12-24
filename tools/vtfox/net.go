@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"sort"
 	"strconv"
@@ -208,6 +209,8 @@ type node struct {
 	city    string
 }
 
+var oldOnly = regexp.MustCompile(`versionCompare\([^)]*\)\s*<`)
+
 // parseServers берёт из списка Mozilla открытые серверы с CONNECT
 func parseServers(raw []byte) ([]node, error) {
 	var e struct {
@@ -240,8 +243,9 @@ func parseServers(raw []byte) ([]node, error) {
 	}
 	var out []node
 	for _, r := range e.Data {
-		// условия по версии Firefox и стране клиента не разбираем: запись с условием не для нас
-		if r.Locked || strings.Contains(r.Filter, "env.country") {
+		// условия по стране клиента не разбираем: запись не для нас. По версии — считаем себя новым Firefox: для старых
+		// («< 0») под кодом US лежит общий сервер p.m1, и «США» выходили в Амстердаме (24.12)
+		if r.Locked || strings.Contains(r.Filter, "env.country") || oldOnly.MatchString(r.Filter) {
 			continue
 		}
 		for _, c := range r.Cities {

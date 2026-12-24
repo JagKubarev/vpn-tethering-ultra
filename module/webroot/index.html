@@ -987,6 +987,11 @@ details.sect > summary:active { background: var(--input); }
       <div class="s" id="geoModeSub"></div></div>
     <div class="seg" data-key="DNS_GEO_MODE" role="radiogroup" aria-label="Какие DNS спрашивать" style="margin-top:10px"><button data-v="split" role="radio">Оба</button><button data-v="off" role="radio">Обычные</button><button data-v="all" role="radio">Гео-DoH</button></div>
   </div>
+  <div class="row" data-dep="DNSPROXY_ENABLE">
+    <div class="txt"><div class="t">Яндекс DNS для российских сайтов</div>
+      <div class="s">Адреса .ru, .рф и .su спрашиваются у Яндекса, тоже зашифрованно: через зарубежный DNS бывало, что не открывалась оплата в банке. Только когда VPN выключен. Яндекс молчит — спросим остальные DNS.</div></div>
+    <label class="sw"><input type="checkbox" data-key="DNS_RU" aria-label="Яндекс DNS для российских сайтов"><span></span></label>
+  </div>
 </div>
 <details class="sect" data-fold="ai">
 <summary><div class="sx"><h2>Сервисы для ИИ</h2><div class="sv" data-sv="ai"></div></div></summary>
@@ -1416,8 +1421,8 @@ details.sect > summary:active { background: var(--input); }
   </details>
   <div class="row col" data-dep="OPERA_ENABLE">
     <div class="txt"><div class="t">Страна</div>
-      <div class="s">Какие страны открыты, решает Mozilla. Из Европы сейчас только Германия.</div></div>
-    <select data-key="OPERA_FX_COUNTRY" aria-label="Страна Firefox VPN"><option value="DE">Германия</option><option value="US">США</option><option value="JP">Япония</option><option value="AU">Австралия</option><option value="ZA">ЮАР</option><option value="AR">Аргентина</option></select>
+      <div class="s">«Рекомендуемая» — ближайший сервер, страна может меняться. Сервер молчит — модуль сам возьмёт соседний, при любом выборе.</div></div>
+    <select data-key="OPERA_FX_COUNTRY" aria-label="Страна Firefox VPN"><option value="REC">Рекомендуемая</option><option value="DE">Германия</option><option value="US">США</option><option value="JP">Япония</option><option value="AU">Австралия</option><option value="ZA">ЮАР</option><option value="AR">Аргентина</option></select>
   </div>
   <div class="row subh" data-dep="OPERA_ENABLE">Выбранные сервисы</div>
   <div class="row" data-dep="OPERA_ENABLE">
@@ -2028,7 +2033,7 @@ async function loadStatus() {
 
 // ---------------------------------------------------------------- настройки
 let DEF = {}, USR = {}, CUR = {};   // умолчания, из файла, текущие в форме
-const KEYS = ['VT_PAUSE','DNSPROXY_ENABLE','DNS_DIRECT','DNS_VPN','DNS_PHONE','DNS_UPSTREAMS','DNS_FALLBACKS','DNS_GEO_UPSTREAMS','DNS_GEO_DOMAINS','DNS_GEO_STRICT','DNS_GEO_MODE','DNS_VPN_UPSTREAMS',
+const KEYS = ['VT_PAUSE','DNSPROXY_ENABLE','DNS_DIRECT','DNS_VPN','DNS_PHONE','DNS_UPSTREAMS','DNS_FALLBACKS','DNS_GEO_UPSTREAMS','DNS_GEO_DOMAINS','DNS_GEO_STRICT','DNS_GEO_MODE','DNS_RU','DNS_VPN_UPSTREAMS',
   'DNS_BOOTSTRAP','DNS_HEALTH_INTERVAL','DNS_HEALTH_RECOVER','KILL_SWITCH','KILL_SWITCH_STRICT','NET_PROFILE_ADAPTIVE',
   'STATUS_IN_DESCRIPTION','QUIC_BLOCK_APPS','QUIC_BLOCK_YT','QUIC_YT_FAKE','ZAPRET_ENABLE','ZAPRET_ENGINE','ZAPRET2_STRATEGY','ZAPRET2_ARGS','ZAPRET2_FAKE_SNI','ZAPRET_MODE','ZAPRET_PHONE','ZAPRET_STRATEGY','ZAPRET_ARGS','ZAPRET_QUIC_BLOCK','ZAPRET_QUIC_FAKE','ZAPRET_EXCL_APPS',
   'ZAPRET_PER_NET','DNS_META_EU','DNS_META_ECS','DNS_META_UPSTREAMS','DNS_VIA_ZAPRET','YT_GGC_BLOCK','YT_DEAD_FAILFAST','YT_WSSIZE_RAMP','YT_RAMP_HOURS','YT_RACE','YT_RETRY_MAX','ZAPRET_WATCHDOG','ZAPRET_AUTOPICK','ZAPRET_WATCHDOG_MIN',
@@ -3247,7 +3252,7 @@ function operaWhere(s) {
     try { if (REGION_RU) cn = REGION_RU.of(s.opera_loc) || cn; } catch (e) { /* кодом */ }
     return 'Выход: ' + cn;
   }
-  return { DE: 'Германия', US: 'США', JP: 'Япония', AU: 'Австралия', ZA: 'ЮАР', AR: 'Аргентина' }[s.opera_country] || '';
+  return { REC: 'Рекомендуемая', DE: 'Германия', US: 'США', JP: 'Япония', AU: 'Австралия', ZA: 'ЮАР', AR: 'Аргентина' }[s.opera_country] || '';
 }
 // [цвет, заголовок, подпись]: плитка на вкладке «Выходы» и строка на Главной
 function operaState(s) {

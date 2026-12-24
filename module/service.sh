@@ -1172,7 +1172,7 @@ WARP_GOOGLE=0           # сети Google (goog.json) — в «волны» ТС
 WARP_TELEGRAM=1         # сети Telegram (заблокирован по IP)
 WARP_APPS=""            # приложения телефона целиком (пакеты через пробел)
 OPERA_ENABLE=0          # запасной выход: Firefox VPN (Mozilla), нужен вход — WebUI «Выходы» (lib/opera.sh)
-OPERA_FX_COUNTRY=DE     # страна Firefox VPN: DE, US, JP, AU, ZA, AR (открытые в бесплатном доступе)
+OPERA_FX_COUNTRY=REC    # страна Firefox VPN: REC — рекомендуемая, ближайший сервер; DE, US, JP, AU, ZA, AR (открытые в бесплатном доступе)
 OPERA_TELEGRAM=0        # сети и клиенты Telegram через Firefox VPN
 OPERA_GOOGLE=0          # сети Google через Firefox VPN
 OPERA_APPS=""           # приложения телефона целиком (только TCP)
@@ -1366,7 +1366,7 @@ _conf_set() {   # _conf_set KEY VALUE  (KEY уже из белого списк�
             case "$val" in *[!a-z0-9.\ -]*) ok=0 ;; esac
             [ ${#val} -le 2000 ] || ok=0 ;;
         OPERA_FX_COUNTRY)
-            case "$val" in [A-Z][A-Z]) ;; *) ok=0 ;; esac ;;
+            case "$val" in [A-Z][A-Z]|REC) ;; *) ok=0 ;; esac ;;
         OPERA_DOMAINS)
             # как WARP_DOMAINS, плюс «!домен» — и через адреса общих CDN
             case "$val" in *[!a-z0-9.\ !-]*) ok=0 ;; esac

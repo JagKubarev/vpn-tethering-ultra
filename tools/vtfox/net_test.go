@@ -161,3 +161,21 @@ func TestSparesOnlyNearMozilla(t *testing.T) {
 		t.Fatal("чужой сервер")
 	}
 }
+
+// запись для старых версий Firefox не должна подменять США общим сервером; «рекомендуемая» — отдельным кодом
+func TestParseServersVersion(t *testing.T) {
+	raw := `{"data":[
+{"code":"US","locked":false,"filter_expression":"env.version|versionCompare(\"151.0a1\") >= 0","cities":[{"code":"US","servers":[{"port":2499,"hostname":"us.m1.fastly-masque.net"}]}]},
+{"code":"US","locked":false,"filter_expression":"env.version|versionCompare(\"151.0a1\") < 0","cities":[{"code":"Q30","servers":[{"port":2499,"hostname":"p.m1.fastly-masque.net"}]}]},
+{"code":"REC","locked":false,"cities":[{"code":"REC","servers":[{"port":2499,"hostname":"p.m1.fastly-masque.net"}]}]}]}`
+	all, err := parseServers([]byte(raw))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if us := pick(all, "US"); len(us) != 1 || us[0].host != "us.m1.fastly-masque.net" {
+		t.Fatalf("США: %v", us)
+	}
+	if rec := pick(all, "REC"); len(rec) != 1 || rec[0].host != "p.m1.fastly-masque.net" {
+		t.Fatalf("рекомендуемая: %v", rec)
+	}
+}
