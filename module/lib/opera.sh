@@ -333,7 +333,8 @@ opera_tproxy_ok() {
 # Сети групп — сотни правил: одним iptables-restore, как у WARP. Цепочки
 # перезаполняются на месте, ip rule и таблица стоят
 opera_rules_on() {
-    local excl="$1" uids="$2" f="$OPERA_DQ_DIR/.rules" tp fxr m u i s6; shift 2
+    local excl="$1" uids="$2" f="$OPERA_DQ_DIR/.rules" tp fxr m u i s6 ru=0; shift 2
+    ru_opera && { ru=1; ru_chain; }
     # раздача: то, что уже в WARP, не трогать
     fxr="-p tcp -m mark ! --mark $WARP_MARK/$WARP_MARK -m multiport ! --dports $OPERA_FX_TCP -j REJECT --reject-with tcp-reset"
     tp="-j TPROXY --on-ip 127.0.0.1 --on-port $OPERA_TP_PORT --tproxy-mark $OPERA_MARK/$OPERA_MARK"
@@ -348,12 +349,18 @@ opera_rules_on() {
         # перенаправляет приложения на свой порт, метка остаётся, и hev получил бы
         # «127.0.0.1:33611» как адрес сайта (502 на всё, приложение молчит)
         echo "-A $CHAIN_OPERA_IN -i lo ! -d 127.0.0.0/8 -p tcp -m mark --mark $OPERA_MARK/$OPERA_MARK $tp"
+        # российский ли адрес (lib/ru.sh) — у всего, что от раздачи: UDP 443 к ним ниже не отбивается
+        [ $ru = 1 ] && [ "$OPERA_ALL_TETHER" = "1" ] && for i in "$@"; do echo "-A $CHAIN_OPERA_IN -i $i -m conntrack --ctstate NEW -j $CHAIN_RU"; done
         for i in "$@"; do echo "-A $CHAIN_OPERA_IN -i $i -p tcp -j $CHAIN_OPERA_TP"; done
         # закрытые порты Firefox VPN: раздаче — мимо TPROXY, отказ даст FORWARD ниже
         echo "-A $CHAIN_OPERA_TP -p tcp -m multiport ! --dports $OPERA_FX_TCP -j RETURN"
         if [ -n "$*" ] && [ "$OPERA_ALL_TETHER" = "1" ]; then
             # весь TCP раздачи — кроме локальных сетей (WebUI и DNS телефона, локалка клиента)
             echo "-A $CHAIN_OPERA_TP -p tcp -d 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10,169.254.0.0/16 -j RETURN"
+            if [ $ru = 1 ]; then   # группы и сайты — в туннель, даже если адрес российский; остальное российское — напрямую
+                [ "$OPERA_TETHER" = "1" ] && opera_dst4 | while read -r m; do echo "-A $CHAIN_OPERA_TP -p tcp -d $m $tp"; done
+                echo "-A $CHAIN_OPERA_TP -m connmark --mark $RU_CTMARK/$RU_CTMARK -j RETURN"
+            fi
             echo "-A $CHAIN_OPERA_TP -p tcp $tp"
         elif [ -n "$*" ] && [ "$OPERA_TETHER" = "1" ]; then
             opera_dst4 | while read -r m; do echo "-A $CHAIN_OPERA_TP -p tcp -d $m $tp"; done
@@ -376,6 +383,10 @@ opera_rules_on() {
         # весь TCP приложений телефона — после групп (у «мимо» группы остаются)
         if [ "$OPERA_ALL_PHONE" = "1" ]; then
             for u in $OPERA_ALL_X; do echo "-A $CHAIN_OPERA_OUT -m owner --uid-owner $u -j RETURN"; done
+            if [ $ru = 1 ]; then   # метка групп и приложений выше уже стоит — RETURN её не снимает
+                echo "-A $CHAIN_OPERA_OUT -m conntrack --ctstate NEW -j $CHAIN_RU"
+                echo "-A $CHAIN_OPERA_OUT -m connmark --mark $RU_CTMARK/$RU_CTMARK -j RETURN"
+            fi
             echo "-A $CHAIN_OPERA_OUT -p tcp -j MARK --set-xmark $OPERA_MARK/$OPERA_MARK"
         fi
         echo "COMMIT"
@@ -391,6 +402,15 @@ opera_rules_on() {
         for u in $uids; do echo "-A $CHAIN_OPERA_QO -p udp --dport 443 -m owner --uid-owner $u -j REJECT"; done
         [ "$OPERA_PHONE" = "1" ] && opera_dst4 | while read -r m; do echo "-A $CHAIN_OPERA_QO -p udp --dport 443 -d $m -j REJECT"; done
         if [ -n "$*" ] && [ "$OPERA_ALL_TETHER" = "1" ]; then
+            if [ $ru = 1 ]; then   # как в TPROXY выше: сначала группы, потом российское — мимо отказов
+                [ "$OPERA_TETHER" = "1" ] && opera_dst4 | while read -r m; do
+                    for i in "$@"; do
+                        echo "-A $CHAIN_OPERA_QF -i $i -p udp --dport 443 -d $m -j REJECT"
+                        echo "-A $CHAIN_OPERA_QF -i $i -d $m $fxr"
+                    done
+                done
+                echo "-A $CHAIN_OPERA_QF -m connmark --mark $RU_CTMARK/$RU_CTMARK -j RETURN"
+            fi
             for i in "$@"; do
                 echo "-A $CHAIN_OPERA_QF -i $i -d 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10 -j RETURN"
                 echo "-A $CHAIN_OPERA_QF -i $i -p udp --dport 443 -j REJECT"
@@ -404,6 +424,7 @@ opera_rules_on() {
         fi
         if [ "$OPERA_ALL_PHONE" = "1" ]; then
             for u in $OPERA_ALL_X; do echo "-A $CHAIN_OPERA_QO -m owner --uid-owner $u -j RETURN"; done
+            [ $ru = 1 ] && echo "-A $CHAIN_OPERA_QO -m connmark --mark $RU_CTMARK/$RU_CTMARK -j RETURN"
             echo "-A $CHAIN_OPERA_QO -o lo -j RETURN"
             echo "-A $CHAIN_OPERA_QO -p udp --dport 443 -j REJECT"
         fi
@@ -417,6 +438,7 @@ opera_rules_on() {
         return 1
     fi
     rm -f "$f" "$f.err"
+    [ $ru = 1 ] && ru_load
     # в конец: TPROXY завершает обход таблицы, системные цепочки — раньше
     $iptables -t mangle -C PREROUTING -j "$CHAIN_OPERA_IN" 2>/dev/null || $iptables -t mangle -A PREROUTING -j "$CHAIN_OPERA_IN" 2>/dev/null
     # первой, а не в конец: чужая цепочка с NFQUEUE (модуль nfqttl, 07.11, OnePlus 6T) раньше нашей
@@ -711,7 +733,7 @@ opera_reconcile() {
     # раздача — только в режиме «напрямую»: TPROXY забирает пакет до FORWARD, и
     # в blocked клиенты вышли бы мимо kill-switch
     [ "$VPN_TETHER_MODE" = "off" ] && { [ "$OPERA_TETHER" = "1" ] || [ "$OPERA_ALL_TETHER" = "1" ]; } && ifaces="$LAST_TETHER_IFACES"
-    sig="$OPERA_TELEGRAM$OPERA_GOOGLE$OPERA_PHONE|$ifaces|$OPERA_EXCL|$OPERA_APP_UIDS|$OPERA_DOM_IPS|$OPERA_ALL_PHONE$OPERA_ALL_TETHER|$OPERA_ALL_X"
+    sig="$OPERA_TELEGRAM$OPERA_GOOGLE$OPERA_PHONE|$ifaces|$OPERA_EXCL|$OPERA_APP_UIDS|$OPERA_DOM_IPS|$OPERA_ALL_PHONE$OPERA_ALL_TETHER$OPERA_ALL_RU|$OPERA_ALL_X"
     [ "$sig" = "$OPERA_RULES_SIG" ] && { [ "$OPERA_TICK" != 0 ] || opera_rules_ok; } && return 0
     # без opera_rules_off: цепочки перезаполняются на месте, ip rule и таблица стоят —
     # новый адрес одного сайта не рвёт соединения других
@@ -721,7 +743,7 @@ opera_reconcile() {
         n=$(opera_dst4 | grep -c .)
         OPERA_NETS=$(echo $OPERA_APP_UIDS | wc -w)
         { [ "$OPERA_PHONE" = "1" ] || [ -n "$ifaces" ]; } && OPERA_NETS=$((OPERA_NETS + n))
-        log "$OPERA_TAG: через $OPERA_NAME ${OPERA_ENDPOINT:-?}: сетей $n, приложений $(echo $OPERA_APP_UIDS | wc -w | tr -d ' '), общих CDN мимо: ${OPERA_DOM_SKIP:-0}, телефон: $OPERA_PHONE, раздача: ${ifaces:-нет}$([ "$OPERA_ALL_PHONE" = 1 ] && echo "; весь TCP телефона (мимо uid: ${OPERA_ALL_X:-нет})")$([ "$OPERA_ALL_TETHER" = 1 ] && [ -n "$ifaces" ] && echo "; весь TCP раздачи")"
+        log "$OPERA_TAG: через $OPERA_NAME ${OPERA_ENDPOINT:-?}: сетей $n, приложений $(echo $OPERA_APP_UIDS | wc -w | tr -d ' '), общих CDN мимо: ${OPERA_DOM_SKIP:-0}, телефон: $OPERA_PHONE, раздача: ${ifaces:-нет}$([ "$OPERA_ALL_PHONE" = 1 ] && echo "; весь TCP телефона (мимо uid: ${OPERA_ALL_X:-нет})")$([ "$OPERA_ALL_TETHER" = 1 ] && [ -n "$ifaces" ] && echo "; весь TCP раздачи")$(ru_opera && echo "; российские адреса — напрямую")"
         phone_status_refresh
     elif [ "$rc" = 2 ]; then
         opera_rules_off

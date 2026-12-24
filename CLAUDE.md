@@ -21,7 +21,7 @@ KernelSU/Magisk-модуль (id `vpn-to-hotspot-usb`, автор Kubarev, те�
   сети), `dns` (DNS клиентов, dnsproxy, DoH-проверки, Meta, DNS телефона), `zapret`
   (nfqws2, QUIC приложений), `youtube` (GGC, мёртвые и медленные видеосерверы),
   `stealth` (TTL), `rules` (правила, kill-switch, conntrack, offload, `apply_state`),
-  `loop` (`handle_change`, `reload_config`, `monitor_loop`), `warp` (туннель WARP,
+  `loop` (`handle_change`, `reload_config`, `monitor_loop`), `ru` («российские сайты напрямую»: цепочка `VPN_RU`, список собирает `tools/rulist.py`), `warp` (туннель WARP,
   группы маршрутизации, `ss -K`), `opera` (запасной выход Firefox VPN: vtfox, hev, TPROXY; имена `OPERA_*` — от вырезанного 24.12 прокси Opera). В некоторых есть и свои
   переменные состояния — порядок подключения не менять. Новая функция — в файл своей
   области; ранний код до lock (`--check`, `--get` …) не может звать функции из `lib/`.

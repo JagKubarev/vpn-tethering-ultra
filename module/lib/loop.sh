@@ -231,8 +231,8 @@ CONF_GRP_QUIC="QUIC_BLOCK_APPS QUIC_BLOCK_YT QUIC_YT_FAKE"
 CONF_GRP_STEALTH="TETHER_STEALTH TETHER_TTL_STRICT TETHER_TTL_FIX"
 CONF_GRP_WARP="WARP_ENABLE WARP_CONF WARP_I1 WARP_ENGINE"
 # имя и HTTP/2 MASQUE — в подписи WARP только при WARP_ENGINE=masque (reload_config): AmneziaWG они не касаются
-CONF_GRP_OPERA="OPERA_ENABLE OPERA_DOMAINS OPERA_TELEGRAM OPERA_GOOGLE OPERA_APPS OPERA_PHONE OPERA_TETHER OPERA_ALL_PHONE OPERA_ALL_TETHER WARP_ALL_EXCL"
-CONF_GRP_WARPR="WARP_GOOGLE WARP_TELEGRAM WARP_APPS WARP_DOMAINS WARP_PHONE WARP_TETHER WARP_ALL_PHONE WARP_ALL_TETHER WARP_ALL_EXCL"
+CONF_GRP_OPERA="OPERA_ENABLE OPERA_DOMAINS OPERA_TELEGRAM OPERA_GOOGLE OPERA_APPS OPERA_PHONE OPERA_TETHER OPERA_ALL_PHONE OPERA_ALL_TETHER OPERA_ALL_RU WARP_ALL_EXCL"
+CONF_GRP_WARPR="WARP_GOOGLE WARP_TELEGRAM WARP_APPS WARP_DOMAINS WARP_PHONE WARP_TETHER WARP_ALL_PHONE WARP_ALL_TETHER WARP_ALL_RU WARP_ALL_EXCL"
 CONF_GRP_ZAPRET="DNS_VIA_ZAPRET ZAPRET_ENABLE ZAPRET2_STRATEGY ZAPRET2_ARGS ZAPRET2_FAKE_SNI ZAPRET_MODE ZAPRET_PHONE ZAPRET_EXCL_APPS ZAPRET_QUIC_BLOCK ZAPRET_QUIC_FAKE ZAPRET_PER_NET YT_GGC_BLOCK YT_DEAD_FAILFAST YT_WSSIZE_RAMP"
 _conf_grp_sig() {   # $1 = имя переменной-результата, дальше ключи
     local _v="$1" _k _o=""; shift
@@ -263,6 +263,7 @@ reload_config() {
     conf_apply_overrides
     # срок малого окна (YT_RAMP_HOURS) мог смениться — список стоек пересчитать на ближайшем такте, а не через 5 мин
     YT_RAMP_TS=0
+    RU_BAD=0
     DNSPROXY_BIN="$DNSPROXY_BIN_FOUND"
     [ "$DNSPROXY_ENABLE" = "1" ] || DNSPROXY_BIN=""
     _conf_grp_sig s_dns1 $CONF_GRP_DNS
@@ -425,6 +426,7 @@ cleanup_on_exit() {
     block_down
     warp_down "выход"
     opera_down quiet
+    ru_off
     adg_apps_sync off
     # в конце: zapret_down -> phone_status_refresh -> update_status писал
     # описание заново («Раздача через VPN…» после выхода демона)
@@ -502,6 +504,7 @@ monitor_loop() {
         warp_reconcile
         warp_tg_silent  # AWG: молчащие соединения Telegram (Cloudflare принял за любой адрес)
         opera_reconcile
+        ru_reconcile    # «российские сайты напрямую»: цепочка сетей больше не нужна — снять
         adg_apps_sync   # приложения WARP/Firefox VPN и «мимо обхода» — мимо AdGuard
         wan_exit_retry  # выход и Google для WebUI: первая проверка после смены сети не удалась — ещё раз
         # волна в WebUI — что у Google отвечает (HTTPS, QUIC, HTTP, UDP): смотрим раз в ~30 с, проверка — не чаще раза в 10 мин

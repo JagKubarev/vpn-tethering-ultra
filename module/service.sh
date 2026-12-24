@@ -737,6 +737,8 @@
 #   (DNS_GEO_AUTO), список модуля только дополняется.
 #   vt_soft_crck_v6_mix: подделка с плохим ack заменена на плохой seq — из-за ack на YOTA глохли соединения к Fastly и Akamai (GitHub и др.).
 #   QUIC к Meta — 16 подделок вместо 8 (ZAPRET2_META_NETS): на YOTA он открывается с 11-й.
+#   «Российские сайты напрямую» при «весь трафик» (WARP_ALL_RU, OPERA_ALL_RU, выкл.): адреса, выданные России, — мимо
+#   туннеля; список warp/ru-ipv4.rules, разметка lib/ru.sh.
 #   Прежний движок обхода nfqws (zapret1) вырезан: бинарники, подбор, раздел WebUI, ключи ZAPRET_ENGINE, ZAPRET_STRATEGY и
 #   ZAPRET_ARGS (в старом конфиге не читаются). nfqws2 не запустился — обхода нет, новая попытка через ~минуту.
 # ============================================================================
@@ -1211,6 +1213,8 @@ WARP_SPEED_HIST=0       # история скорости: раз в час 1 М
 # и того же: телефону главнее WARP (его ip rule раньше), Firefox VPN — запасной, пока WARP не поднят
 WARP_ALL_PHONE=0        # 1 — весь трафик приложений телефона через WARP
 WARP_ALL_TETHER=0       # 1 — весь трафик раздачи через WARP
+WARP_ALL_RU=0           # 1 — при «весь трафик» через WARP российские адреса (warp/ru-ipv4.rules) идут напрямую: 24.12
+                        # на 13T Яндекс с ноутбука через свой сервер в Сингапуре — 0,6–1,5 Мбит/с, напрямую — 12–20
 # TCP напрямую мёртв (DoH, Яндекс и зарубежные адреса молчат), а WARP жив — весь трафик телефона и раздачи и DoH
 # через WARP, обход и Firefox VPN на паузе, пока напрямую снова не ответят (03.12 Wi-Fi DOM.ru: TCP отбит, UDP жив)
 WARP_TCPDEAD=1          # 1 — включать такой режим сам (только при WARP_ENABLE=1)
@@ -1222,6 +1226,7 @@ WARP_WL=0
 WARP_ALL_EXCL=""        # приложения мимо «весь трафик» (и WARP, и Firefox VPN): пакеты, pkg@N; группы для них — как обычно
 OPERA_ALL_PHONE=0       # 1 — весь TCP приложений телефона через Firefox VPN; QUIC отбивается (уйдут на TCP), прочий UDP — напрямую
 OPERA_ALL_TETHER=0      # 1 — весь TCP раздачи через Firefox VPN; так же
+OPERA_ALL_RU=0          # 1 — то же для Firefox VPN: российские адреса — напрямую
 WARP_STRICT=0           # выход не работает: 0 — запасной путь (свой сервер -> WARP -> напрямую), 1 — не напрямую
                         # (WARP упал — то, что идёт в WARP, блокируется), 2 — только свой сервер (WARP_CHAIN упал — тоже блок)
 WARP_STICK=0            # 1 — не менять сервер: только основной (WARP_CONF), замолчал — он же заново
@@ -1311,7 +1316,7 @@ _conf_set() {   # _conf_set KEY VALUE  (KEY уже из белого списк�
     case "$key" in
         VT_PAUSE|DNSPROXY_ENABLE|DNS_GEO_STRICT|DNS_GEO_AUTO|DNS_PHONE|KILL_SWITCH|KILL_SWITCH_STRICT|NET_PROFILE_ADAPTIVE|STATUS_IN_DESCRIPTION|\
         DNS_VIA_ZAPRET|ZAPRET_ENABLE|ZAPRET_PHONE|ZAPRET_QUIC_BLOCK|ZAPRET_QUIC_FAKE|QUIC_BLOCK_YT|QUIC_YT_FAKE|ZAPRET_PER_NET|DNS_META_EU|DNS_RU|YT_GGC_BLOCK|\
-        OPERA_ENABLE|OPERA_TELEGRAM|OPERA_GOOGLE|OPERA_PHONE|OPERA_TETHER|YT_DEAD_FAILFAST|YT_WSSIZE_RAMP|YT_RACE|YT_QRACE|ZAPRET_WATCHDOG|ZAPRET_AUTOPICK|TETHER_STEALTH|TETHER_TTL_STRICT|TETHER_TTL_FIX|ZAPRET_ALT|WARP_ENABLE|WARP_GOOGLE|WARP_TELEGRAM|WARP_PHONE|WARP_TETHER|WARP_SPEED_HIST|WARP_STICK|WARP_CHAIN_SKIP_TG|WARP_MASQUE_H2|WARP_ALL_PHONE|WARP_ALL_TETHER|WARP_TCPDEAD|OPERA_ALL_PHONE|OPERA_ALL_TETHER)
+        OPERA_ENABLE|OPERA_TELEGRAM|OPERA_GOOGLE|OPERA_PHONE|OPERA_TETHER|YT_DEAD_FAILFAST|YT_WSSIZE_RAMP|YT_RACE|YT_QRACE|ZAPRET_WATCHDOG|ZAPRET_AUTOPICK|TETHER_STEALTH|TETHER_TTL_STRICT|TETHER_TTL_FIX|ZAPRET_ALT|WARP_ENABLE|WARP_GOOGLE|WARP_TELEGRAM|WARP_PHONE|WARP_TETHER|WARP_SPEED_HIST|WARP_STICK|WARP_CHAIN_SKIP_TG|WARP_MASQUE_H2|WARP_ALL_PHONE|WARP_ALL_TETHER|WARP_ALL_RU|WARP_TCPDEAD|OPERA_ALL_PHONE|OPERA_ALL_TETHER|OPERA_ALL_RU)
             case "$val" in 0|1) ;; *) ok=0 ;; esac ;;
         ZAPRET_WATCHDOG_MIN)
             case "$val" in ''|*[!0-9]*) ok=0 ;; *) [ "$val" -ge 5 ] && [ "$val" -le 240 ] || ok=0 ;; esac ;;
@@ -1410,7 +1415,7 @@ load_user_conf() {
 }
 
 # Ключи, которые можно задать в vpn_tether.conf (и из WebUI)
-CONF_KEYS="VT_PAUSE DNSPROXY_ENABLE DNS_DIRECT DNS_VPN DNS_PHONE DNS_UPSTREAMS DNS_FALLBACKS DNS_GEO_UPSTREAMS DNS_GEO_DOMAINS DNS_GEO_STRICT DNS_GEO_MODE DNS_GEO_AUTO DNS_VPN_UPSTREAMS DNS_BOOTSTRAP DNS_HEALTH_INTERVAL DNS_HEALTH_RECOVER KILL_SWITCH KILL_SWITCH_STRICT NET_PROFILE_ADAPTIVE STATUS_IN_DESCRIPTION QUIC_BLOCK_APPS QUIC_BLOCK_YT QUIC_YT_FAKE ZAPRET_ENABLE ZAPRET2_STRATEGY ZAPRET2_ARGS ZAPRET2_FAKE_SNI ZAPRET_MODE ZAPRET_PHONE ZAPRET_QUIC_BLOCK ZAPRET_QUIC_FAKE ZAPRET_EXCL_APPS ZAPRET_PER_NET DNS_META_EU DNS_META_ECS DNS_META_UPSTREAMS DNS_RU DNS_VIA_ZAPRET YT_GGC_BLOCK YT_DEAD_FAILFAST YT_WSSIZE_RAMP YT_RAMP_HOURS YT_RACE YT_QRACE YT_RETRY_MAX ZAPRET_WATCHDOG ZAPRET_AUTOPICK ZAPRET_WATCHDOG_MIN TETHER_STEALTH TETHER_TTL_STRICT TETHER_TTL_FIX ZAPRET_ALT ZAPRET_ALT_MIN ZAPRET_AUTO_FAIL WARP_ENABLE WARP_CONF WARP_I1 WARP_ENGINE WARP_MASQUE_SNI WARP_MASQUE_PORT WARP_MASQUE_H2 WARP_CHAIN WARP_CHAIN_SKIP WARP_CHAIN_SKIP_TG WARP_STRICT WARP_STICK WARP_GOOGLE WARP_TELEGRAM WARP_APPS WARP_DOMAINS WARP_PHONE WARP_TETHER WARP_SPEED_HIST WARP_ALL_PHONE WARP_ALL_TETHER WARP_TCPDEAD WARP_WL WARP_ALL_EXCL OPERA_ALL_PHONE OPERA_ALL_TETHER OPERA_ENABLE OPERA_FX_COUNTRY OPERA_DOMAINS OPERA_TELEGRAM OPERA_GOOGLE OPERA_APPS OPERA_PHONE OPERA_TETHER"
+CONF_KEYS="VT_PAUSE DNSPROXY_ENABLE DNS_DIRECT DNS_VPN DNS_PHONE DNS_UPSTREAMS DNS_FALLBACKS DNS_GEO_UPSTREAMS DNS_GEO_DOMAINS DNS_GEO_STRICT DNS_GEO_MODE DNS_GEO_AUTO DNS_VPN_UPSTREAMS DNS_BOOTSTRAP DNS_HEALTH_INTERVAL DNS_HEALTH_RECOVER KILL_SWITCH KILL_SWITCH_STRICT NET_PROFILE_ADAPTIVE STATUS_IN_DESCRIPTION QUIC_BLOCK_APPS QUIC_BLOCK_YT QUIC_YT_FAKE ZAPRET_ENABLE ZAPRET2_STRATEGY ZAPRET2_ARGS ZAPRET2_FAKE_SNI ZAPRET_MODE ZAPRET_PHONE ZAPRET_QUIC_BLOCK ZAPRET_QUIC_FAKE ZAPRET_EXCL_APPS ZAPRET_PER_NET DNS_META_EU DNS_META_ECS DNS_META_UPSTREAMS DNS_RU DNS_VIA_ZAPRET YT_GGC_BLOCK YT_DEAD_FAILFAST YT_WSSIZE_RAMP YT_RAMP_HOURS YT_RACE YT_QRACE YT_RETRY_MAX ZAPRET_WATCHDOG ZAPRET_AUTOPICK ZAPRET_WATCHDOG_MIN TETHER_STEALTH TETHER_TTL_STRICT TETHER_TTL_FIX ZAPRET_ALT ZAPRET_ALT_MIN ZAPRET_AUTO_FAIL WARP_ENABLE WARP_CONF WARP_I1 WARP_ENGINE WARP_MASQUE_SNI WARP_MASQUE_PORT WARP_MASQUE_H2 WARP_CHAIN WARP_CHAIN_SKIP WARP_CHAIN_SKIP_TG WARP_STRICT WARP_STICK WARP_GOOGLE WARP_TELEGRAM WARP_APPS WARP_DOMAINS WARP_PHONE WARP_TETHER WARP_SPEED_HIST WARP_ALL_PHONE WARP_ALL_TETHER WARP_ALL_RU WARP_TCPDEAD WARP_WL WARP_ALL_EXCL OPERA_ALL_PHONE OPERA_ALL_TETHER OPERA_ALL_RU OPERA_ENABLE OPERA_FX_COUNTRY OPERA_DOMAINS OPERA_TELEGRAM OPERA_GOOGLE OPERA_APPS OPERA_PHONE OPERA_TETHER"
 # Убранные ключи: в старом конфиге — молча мимо, без «неизвестный ключ» (15.11)
 CONF_RETIRED="YT_DEAD_WARP YT_SLOW_RETRY OPERA_ENGINE OPERA_COUNTRY OPERA_API_PROXY ZAPRET_ENGINE ZAPRET_STRATEGY ZAPRET_ARGS"
 # Значения по умолчанию — снимок до чтения файла: при перечитывании (WebUI)
@@ -2002,6 +2007,8 @@ LOG_REPEAT_THRESHOLD=5
 . "$MODULE_DIR/lib/stealth.sh"
 # shellcheck source=lib/rules.sh
 . "$MODULE_DIR/lib/rules.sh"
+# shellcheck source=lib/ru.sh
+. "$MODULE_DIR/lib/ru.sh"
 # shellcheck source=lib/warp.sh
 . "$MODULE_DIR/lib/warp.sh"
 # shellcheck source=lib/loop.sh
@@ -2073,9 +2080,12 @@ TUN_NAME=$(detect_tun_name)
 log "TUN: $TUN_NAME"
 
 dnsproxy_kill_strays
-warp_routes_off force      # туннель и его маршруты от убитого демона
+# туннель и его маршруты от прошлого демона. Блок нужен — сначала запрет, а старую разметку не снимаем: её на месте
+# заменит warp_start_block. Раньше между снятием и новой разметкой зарубежное шло напрямую — 25.12 на MT6580 7–10 с
+if warp_start_need; then warp_block_set "$WARP_STRICT"; warp_tg6_off "старт демона" force; else warp_routes_off force; fi
 warp_down
 warp_start_block           # блок и разметка WARP — сразу, не через ~15 с первого круга (утечка 26.11)
+[ "$WARP_RT_ON" = 1 ] || warp_routes_off force   # VPN поднялся как раз сейчас — старая разметка осталась бы без хозяина
 # DNS телефона, оставленный старым демоном на перезапуск, — держим: сторож снимет сам, если не нужен (VPN поднят)
 # или dnsproxy не поднялся (phone_dns_reconcile при PHONE_DNS_ON=1); иначе — хвост убитого демона, снять
 if restart_flag_fresh && $iptables -t nat -C OUTPUT -j "$CHAIN_PHONE_DNS" 2>/dev/null; then
@@ -2104,6 +2114,7 @@ quic_block_down            # хвосты от убитого демона
 zapret_rules_off
 zapret_kill_all
 opera_down quiet           # vtfox, hev и правила от убитого демона
+ru_warp || ru_opera || ru_off force   # сети России от убитого демона; нужны — уже перезагружены или загрузит opera_rules_on
 quic_block_apply
 sleep 2
 

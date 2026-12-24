@@ -1396,6 +1396,7 @@ WARP_DOM_SKIP=0
 WARP_APP_UIDS=""
 WARP_APP_TS=0
 WARP_ALL_X=""                     # «весь трафик»: uid мимо (warp_all_excl_uids), пересчёт вместе с WARP_APP_UIDS
+WARP_RT_RU=0                      # российское — напрямую (ru_warp) при последней сборке
 WARP_RT_ALL=""                    # «весь трафик» (телефон, раздача) при последней сборке — смена закрывает соединения
 
 # Домен -> IPv4 через наш dnsproxy (те же ответы, что у клиентов); его нет —
@@ -1577,13 +1578,16 @@ warp_kill_app_sockets() {
 # Сокеты по одному: ss -K по uid не фильтрует, но показывает его (-e). Фильтр ss (пусто — все), только эти uid
 # (пусто — любые), кроме этих uid. Печатает, сколько закрыто
 warp_kill_each() {   # "фильтр" "только uid" "кроме uid" [uid от — только приложения, без сокетов к самому телефону]
-    local l lp p a n=0
+    local l lp p a n=0 ru=""
     command -v ss >/dev/null 2>&1 || { echo 0; return 0; }
+    # «весь трафик», а российское — напрямую: у этих соединений путь не менялся
+    [ "${4:-0}" -gt 0 ] && ru_warp && ru=$(ru_direct_dsts)
     # два состояния — с колонкой State: $4 свой адрес, $5 чужой; фильтр — словами (ss их склеит)
     # shellcheck disable=SC2086
-    for l in $(ss -tne state established state syn-sent $1 2>/dev/null | awk -v o=" $2 " -v x=" $3 " -v m="${4:-0}" 'NR > 1 {
+    for l in $(ss -tne state established state syn-sent $1 2>/dev/null | awk -v o=" $2 " -v x=" $3 " -v m="${4:-0}" -v r=" $ru " 'NR > 1 {
             u = "-"; for (i = 6; i <= NF; i++) if ($i ~ /^uid:/) { u = substr($i, 5); break }
             if (m > 0 && (u == "-" || u + 0 < m || $5 ~ /^(127\.|\[::1\]|\[::ffff:127\.)/)) next
+            if (r != "  ") { d = $5; sub(/:[0-9]+$/, "", d); gsub(/[][]|::ffff:/, "", d); if (index(r, " " d " ")) next }
             if ((o == "  " || index(o, " " u " ")) && !index(x, " " u " ")) print $4 "|" $5 }'); do
         lp=${l%%"|"*}; p=${l#*"|"}
         a=${p%:*}; a=${a#[}; a=${a%]}
@@ -1653,16 +1657,18 @@ warp_tg_silent() {
 # намеренно (раздача при WARP_TETHER=0, root и система), не трогаем. «ct» — только conntrack (второй вызов на
 # старте: сокеты телефона к тому времени уже переподключились с меткой, рвать их снова незачем)
 warp_drop_unmarked() {   # причина [ct] [ифейсы раздачи — по умолчанию LAST_TETHER_IFACES]
-    local i s m c n=0 ifs="${3-$LAST_TETHER_IFACES}" nets
+    local i s m c n=0 ifs="${3-$LAST_TETHER_IFACES}" nets mk="0/$WARP_MARK"
     if [ -n "$CONNTRACK_BIN" ] && { [ "$WARP_TETHER" = 1 ] || [ "$WARP_ALL_TETHER" = 1 ]; }; then
         # весь трафик раздачи — все записи без метки, не только к сетям групп («-» — без -d)
         nets=$(warp_dst4); [ "$WARP_ALL_TETHER" = 1 ] && nets="-"
+        # российское напрямую — намеренно, его не сбрасываем
+        [ "$nets" = "-" ] && ru_warp && mk="0/$RU_MASK"
         for i in $ifs; do
             s=$($ip -4 addr show dev "$i" 2>/dev/null | awk '/inet / { print $2; exit }')
             [ -n "$s" ] || continue
             for m in $nets; do
                 # shellcheck disable=SC2046
-                c=$($CONNTRACK_BIN -D -s "$s" $([ "$m" != "-" ] && echo "-d $m") --mark 0/$WARP_MARK 2>&1 | sed -n 's/.* \([0-9][0-9]*\) flow entries.*/\1/p')
+                c=$($CONNTRACK_BIN -D -s "$s" $([ "$m" != "-" ] && echo "-d $m") --mark "$mk" 2>&1 | sed -n 's/.* \([0-9][0-9]*\) flow entries.*/\1/p')
                 n=$((n + ${c:-0}))
             done
         done
@@ -1696,11 +1702,14 @@ warp_drop_tether_ct() {   # сети
 # туннеля размеченное и так идёт напрямую. Вызов 1 — до настройки сети: телефон и раздача (её ифейсы — discovery:
 # при перезапуске старая разметка снесена, и до вызова 2 клиенты шли бы мимо — 26.11 ~19 пакетов), без адресов
 # доменов (DNS ещё нет); вызов 2 (аргумент 1) — после apply_state: домены и ифейсы, как их увидел apply_state
+warp_start_need() {
+    [ "$WARP_ENABLE" = 1 ] && [ "$WARP_STRICT" -ge 1 ] 2>/dev/null || return 1
+    [ -n "$AWG_BIN" ] && [ -n "$AWG_GO_BIN" ] || return 1
+    ! vpn_up_now
+}
 warp_start_block() {   # [1 — второй вызов]
     local tif
-    [ "$WARP_ENABLE" = 1 ] && [ "$WARP_STRICT" -ge 1 ] 2>/dev/null || return 0
-    [ -n "$AWG_BIN" ] && [ -n "$AWG_GO_BIN" ] || return 0
-    vpn_up_now && return 0
+    warp_start_need || return 0
     if [ "$1" = 1 ]; then
         [ "$WARP_RT_ON" = 1 ] || return 0
         warp_routes_reconcile
@@ -1713,7 +1722,7 @@ warp_start_block() {   # [1 — второй вызов]
         warp_routes_apply "$tif" || return 0
         # подпись пустая — первый же reconcile пересоберёт с раздачей и доменами; группы — как сейчас
         WARP_RT_SIG=""; WARP_RT_DST=$(warp_dst4); WARP_RT_GRP="$WARP_GOOGLE$WARP_TELEGRAM$WARP_PHONE|$WARP_DOMAINS"
-        WARP_RT_ALL="$WARP_ALL_PHONE$WARP_ALL_TETHER"
+        WARP_RT_ALL="$WARP_ALL_PHONE$WARP_ALL_TETHER"; WARP_RT_RU=0; ru_warp && WARP_RT_RU=1
     fi
     warp_drop_unmarked "старт демона" "" "$tif"
 }
@@ -1751,7 +1760,8 @@ warp_routes_off() {   # [force] — снять, даже если по флаг�
 }
 
 warp_routes_apply() {   # ифейсы раздачи
-    local tif="$1" uids="$WARP_APP_UIDS" f="$WARP_DIR/.rules" c i u m n4 n6 what=""
+    local tif="$1" uids="$WARP_APP_UIDS" f="$WARP_DIR/.rules" c i u m n4 n6 what="" ru=0
+    ru_warp && { ru=1; ru_chain; }
     # mangle v4: адреса групп одним iptables-restore (~150 правил за раз)
     {
         echo "*mangle"
@@ -1780,6 +1790,10 @@ warp_routes_apply() {   # ифейсы раздачи
         # весь трафик телефона: после групп (у «мимо» группы остаются) — всё остальное приложений
         if [ "$WARP_ALL_PHONE" = 1 ]; then
             for u in $WARP_ALL_X; do echo "-A $CHAIN_WARP_OUT -m owner --uid-owner $u -j RETURN"; done
+            if [ $ru = 1 ]; then   # российские адреса — напрямую (lib/ru.sh); приложения и группы выше главнее
+                echo "-A $CHAIN_WARP_OUT -m connmark ! --mark $WARP_MARK/$WARP_MARK -j $CHAIN_RU"
+                echo "-A $CHAIN_WARP_OUT -m connmark --mark $RU_CTMARK/$RU_CTMARK -j RETURN"
+            fi
             echo "-A $CHAIN_WARP_OUT -j $CHAIN_WARP_SET"
         fi
         for i in $tif; do
@@ -1787,6 +1801,11 @@ warp_routes_apply() {   # ифейсы раздачи
             if [ "$WARP_ALL_TETHER" = 1 ]; then
                 # весь трафик раздачи: кроме локальных сетей (DNS и WebUI телефона, локалка клиента)
                 echo "-A $CHAIN_WARP_PRE -i $i -d 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10 -j RETURN"
+                if [ $ru = 1 ]; then   # группы — в WARP, даже если адрес российский; остальное российское — напрямую
+                    [ "$WARP_TETHER" = 1 ] && echo "-A $CHAIN_WARP_PRE -i $i -m conntrack --ctstate NEW -j $CHAIN_WARP_DST"
+                    echo "-A $CHAIN_WARP_PRE -i $i -m conntrack --ctstate NEW -m connmark ! --mark $WARP_MARK/$WARP_MARK -j $CHAIN_RU"
+                    echo "-A $CHAIN_WARP_PRE -i $i -m connmark --mark $RU_CTMARK/$RU_CTMARK -j RETURN"
+                fi
                 echo "-A $CHAIN_WARP_PRE -i $i -m conntrack --ctstate NEW -j $CHAIN_WARP_SET"
             else
                 echo "-A $CHAIN_WARP_PRE -i $i -m conntrack --ctstate NEW -j $CHAIN_WARP_DST"
@@ -1869,9 +1888,12 @@ warp_routes_apply() {   # ифейсы раздачи
     [ -n "$m$WARP_APPS" ] && what="$what uid ${uids:-не установлены},"
     [ "$WARP_ALL_PHONE" = 1 ] && what="$what весь трафик приложений телефона (мимо uid: ${WARP_ALL_X:-нет}),"
     [ "$WARP_ALL_TETHER" = 1 ] && [ -n "$tif" ] && what="$what весь трафик раздачи,"
+    [ $ru = 1 ] && what="$what кроме российских адресов,"
     [ "$WARP_TD" = 1 ] && what="$what DoH (TCP напрямую мёртв),"
     WARP_RT_ON=1
     log "WARP: в туннель —${what:- ничего,} $n4 сетей v4, v6 отбито: $n6; для:$([ "$WARP_PHONE" = 1 ] && echo ' телефона')${tif:+ раздачи [$tif]}"
+    [ $ru = 1 ] && ru_load
+    return 0
 }
 
 # «Весь трафик» сменился: телефон — сокеты всех приложений (кроме мимо), раздача — все её записи conntrack
@@ -1962,15 +1984,16 @@ adg_apps_sync() {   # [off]
 
 # Из цикла, пока туннель поднят: пересобрать, если что-то поменялось
 warp_routes_reconcile() {
-    local now sig tif
+    local now sig tif ru=0
     now=$(date +%s)
+    ru_warp && ru=1
     [ $((now - WARP_DOM_TS)) -ge $WARP_DOM_SECS ] && warp_domains_refresh
     if [ $((now - WARP_APP_TS)) -ge 30 ]; then WARP_APP_UIDS=$(warp_app_uids); WARP_ALL_X=$(warp_all_x); WARP_APP_TS=$now; fi
     tif="$LAST_TETHER_IFACES"
     # WARP_TETHER=0 — раздаче без WARP: нет ифейсов — нет правил клиентов
     # (PREROUTING, FORWARD, v6); телефон — по WARP_PHONE, как раньше. Весь трафик раздачи — ифейсы нужны
     [ "$WARP_TETHER" = "1" ] || [ "$WARP_ALL_TETHER" = "1" ] || tif=""
-    sig="$WARP_GOOGLE$WARP_TELEGRAM$WARP_PHONE|$tif|$WARP_APP_UIDS|$WARP_DOM_IPS|$WARP_ALL_PHONE$WARP_ALL_TETHER$WARP_TD|$WARP_ALL_X"
+    sig="$WARP_GOOGLE$WARP_TELEGRAM$WARP_PHONE|$tif|$WARP_APP_UIDS|$WARP_DOM_IPS|$WARP_ALL_PHONE$WARP_ALL_TETHER$WARP_TD$ru|$WARP_ALL_X"
     # netd мог перетряхнуть цепочки — проверяем, что хук на месте
     [ "$WARP_RT_ON" = "1" ] && [ "$sig" = "$WARP_RT_SIG" ] && \
         $iptables -t mangle -C OUTPUT -j "$CHAIN_WARP_OUT" 2>/dev/null && \
@@ -1992,7 +2015,10 @@ warp_routes_reconcile() {
     fi
     # «весь трафик» включили или выключили при поднятых маршрутах — открытое раньше шло другим путём
     [ "$was" = "1" ] && [ -n "$WARP_RT_ALL" ] && [ "$WARP_RT_ALL" != "$WARP_ALL_PHONE$WARP_ALL_TETHER" ] && warp_all_moved
-    WARP_RT_GRP="$grp"; WARP_RT_ALL="$WARP_ALL_PHONE$WARP_ALL_TETHER"
+    # российское снова в туннель (переключатель или режим WARP_TD) — открытое напрямую закрыть
+    [ "$was" = "1" ] && [ "$WARP_RT_RU" = 1 ] && [ $ru = 0 ] && { [ "$WARP_ALL_PHONE" = 1 ] || [ "$WARP_ALL_TETHER" = 1 ]; } && \
+        log "WARP: российские адреса снова в туннеле — сброшено прямых соединений: $(ru_drop_direct)"
+    WARP_RT_GRP="$grp"; WARP_RT_ALL="$WARP_ALL_PHONE$WARP_ALL_TETHER"; WARP_RT_RU=$ru
     return 0
 }
 
@@ -2442,15 +2468,17 @@ WARP_BLK_LVL=""            # стоит: 0 — нет, 1 — не напряму
                            # первый вызов снимает запреты, оставшиеся от убитого демона (ревью 25.11)
 WARP_LAST_UP=""            # конфиг, что поднимался последним (warp_stick_name)
 
+warp_block_rule() {   # pref
+    $ip rule 2>/dev/null | grep -q "^$1:.*prohibit" || $ip rule add fwmark $WARP_MARK/$WARP_MARK prohibit pref "$1" 2>/dev/null
+}
 warp_block_set() {   # 0 | 1 | 2
     local l="${1:-0}"
     # без своего сервера после WARP «только свой» = «не напрямую»: основной WARP и есть свой (напрямую) или Cloudflare
     [ "$l" = 2 ] && [ -z "$WARP_CHAIN" ] && l=1
     [ "$l" = "$WARP_BLK_LVL" ] && return 0
-    $ip rule del fwmark $WARP_MARK/$WARP_MARK prohibit pref $WARP_BLK_PREF_CH 2>/dev/null
-    $ip rule del fwmark $WARP_MARK/$WARP_MARK prohibit pref $WARP_BLK_PREF 2>/dev/null
-    [ "$l" -ge 1 ] && $ip rule add fwmark $WARP_MARK/$WARP_MARK prohibit pref $WARP_BLK_PREF 2>/dev/null
-    [ "$l" = 2 ] && $ip rule add fwmark $WARP_MARK/$WARP_MARK prohibit pref $WARP_BLK_PREF_CH 2>/dev/null
+    # нужный запрет, что уже стоит (от прошлого демона), не снимаем: между снять и поставить была бы щель
+    if [ "$l" -ge 1 ]; then warp_block_rule $WARP_BLK_PREF; else $ip rule del fwmark $WARP_MARK/$WARP_MARK prohibit pref $WARP_BLK_PREF 2>/dev/null; fi
+    if [ "$l" = 2 ]; then warp_block_rule $WARP_BLK_PREF_CH; else $ip rule del fwmark $WARP_MARK/$WARP_MARK prohibit pref $WARP_BLK_PREF_CH 2>/dev/null; fi
     case "$l" in
         0) case "$WARP_BLK_LVL" in 1|2) log "WARP: блок снят — без выхода то, что идёт в WARP, идёт напрямую" ;; esac ;;
         1) log "WARP: блок — WARP не работает, и то, что идёт в WARP, не пускаю напрямую (WARP_STRICT=1)" ;;
