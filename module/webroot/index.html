@@ -1073,6 +1073,20 @@ details.sect > summary:active { background: var(--input); }
       <div class="s">Молчат все гео-DoH — сервисы гео-списка ждут без адреса. Выключено — получат настоящие: из России не откроются, а приложения запомнят их ещё на несколько минут.</div></div>
     <label class="sw"><input type="checkbox" data-key="DNS_GEO_STRICT"><span></span></label>
   </div>
+  <div class="row" data-dep="DNSPROXY_ENABLE" data-gm="off" data-gm2="all">
+    <div class="txt"><div class="t">Новые сервисы с сайта</div>
+      <div class="s">Раз в сутки список сервисов сверяется с сайтом zapret.moe: новые добавляются, из списка модуля ничего не убирается. Прокси для новых есть не у каждого гео-DoH. Российские сайты, YouTube, вход в Google и банки не добавляются никогда. Сайт чужой — не доверяете ему, выключите.</div></div>
+    <label class="sw"><input type="checkbox" data-key="DNS_GEO_AUTO" aria-label="Новые сервисы с сайта"><span></span></label>
+  </div>
+  <div class="row wrap" data-dep="DNS_GEO_AUTO" data-gm="off" data-gm2="all">
+    <div class="txt"><div class="t">Добавлено с сайта</div><div class="s" id="geoListRes">—</div></div>
+    <button class="btn small" id="geoListBtn">Обновить</button>
+  </div>
+  <div class="row col" data-dep="DNSPROXY_ENABLE" data-gm="off" data-gm2="all">
+    <div class="txt"><div class="t">Кто какие сервисы открывает</div>
+      <div class="s">Прокси у каждого гео-DoH свои. Раз в сутки модуль проверяет, у кого для какого сервиса он есть, и отдаёт сервис этому серверу целиком. Замолчал сервер — его сервисы уходят на другие.</div>
+      <div class="s" id="geoMapRes">—</div></div>
+  </div>
   <div class="row col" data-dep="DNSPROXY_ENABLE" data-gm="off" data-gm2="all">
     <div class="txt"><div class="t">Свои имена для гео-DoH</div>
       <div class="s">Домены через пробел, с поддоменами — к гео-списку модуля (около 80 сервисов: ИИ, Spotify, Notion, DeepL, JetBrains …).</div></div>
@@ -1875,6 +1889,7 @@ function renderStatus(s) {
   // гео-DoH (ИИ и др.): пусто — гео-строка не подключена (основной сам гео-DoH, VPN с dnat/cache/doh)
   if (s.dnsproxy_enable === '1' && s.dns_geo && s.dns_degraded !== '1') {
     if (s.dns_geo === 'off') h += kvRow('Гео-DoH', CUR.DNS_GEO_STRICT === '0' ? 'молчат все — ИИ и др. пока через основной' : 'молчат все — сервисам гео-списка адресов не даю', 'amber');
+    else if (s.dns_geo_map) { const m = s.dns_geo_map.split('|'); h += kvRow('Гео-DoH', 'прокси есть для ' + esc(m[1]) + ' сервисов из ' + esc(m[2]) + ', серверов: ' + esc(m[0]), 'green'); }
     else h += kvRow('Гео-DoH', esc(s.dns_geo) + ' — ИИ и сервисы гео-списка', 'green');
   }
   if (s.stealth === 'on') {
@@ -2039,7 +2054,7 @@ async function loadStatus() {
 
 // ---------------------------------------------------------------- настройки
 let DEF = {}, USR = {}, CUR = {};   // умолчания, из файла, текущие в форме
-const KEYS = ['VT_PAUSE','DNSPROXY_ENABLE','DNS_DIRECT','DNS_VPN','DNS_PHONE','DNS_UPSTREAMS','DNS_FALLBACKS','DNS_GEO_UPSTREAMS','DNS_GEO_DOMAINS','DNS_GEO_STRICT','DNS_GEO_MODE','DNS_RU','DNS_VPN_UPSTREAMS',
+const KEYS = ['VT_PAUSE','DNSPROXY_ENABLE','DNS_DIRECT','DNS_VPN','DNS_PHONE','DNS_UPSTREAMS','DNS_FALLBACKS','DNS_GEO_UPSTREAMS','DNS_GEO_DOMAINS','DNS_GEO_STRICT','DNS_GEO_MODE','DNS_GEO_AUTO','DNS_RU','DNS_VPN_UPSTREAMS',
   'DNS_BOOTSTRAP','DNS_HEALTH_INTERVAL','DNS_HEALTH_RECOVER','KILL_SWITCH','KILL_SWITCH_STRICT','NET_PROFILE_ADAPTIVE',
   'STATUS_IN_DESCRIPTION','QUIC_BLOCK_APPS','QUIC_BLOCK_YT','QUIC_YT_FAKE','ZAPRET_ENABLE','ZAPRET_ENGINE','ZAPRET2_STRATEGY','ZAPRET2_ARGS','ZAPRET2_FAKE_SNI','ZAPRET_MODE','ZAPRET_PHONE','ZAPRET_STRATEGY','ZAPRET_ARGS','ZAPRET_QUIC_BLOCK','ZAPRET_QUIC_FAKE','ZAPRET_EXCL_APPS',
   'ZAPRET_PER_NET','DNS_META_EU','DNS_META_ECS','DNS_META_UPSTREAMS','DNS_VIA_ZAPRET','YT_GGC_BLOCK','YT_DEAD_FAILFAST','YT_WSSIZE_RAMP','YT_RAMP_HOURS','YT_RACE','YT_QRACE','YT_RETRY_MAX','ZAPRET_WATCHDOG','ZAPRET_AUTOPICK','ZAPRET_WATCHDOG_MIN',
@@ -3163,6 +3178,29 @@ $('#dohBtn').addEventListener('click', async () => {
   if (r === 'off') el.innerHTML = '<span class="dot"></span> dnsproxy сейчас не нужен (VPN или DoH выключен)';
   else if (/^ok /.test(r)) el.innerHTML = '<span class="dot green"></span> Отвечает, ' + esc(r.slice(3)) + ' мс';
   else el.innerHTML = '<span class="dot red"></span> ' + esc(r.replace(/^fail /, ''));
+});
+// добавка к гео-списку с сайта (dns/geolist.sh): что взято и «Обновить»
+async function loadGeoList() {
+  const o = (await ctl('geolist')).out || '', l = /^L (.+)$/m.exec(o), a = /^A (.+)$/m.exec(o), n = /^N (.*)$/m.exec(o);
+  const mp = /^M ([^|]*)\|(\d+)\|(\d+)/m.exec(o), by = {};
+  (o.match(/^G .+$/gm) || []).forEach((x) => { const p = x.slice(2).split('|'); (by[p[0]] = by[p[0]] || []).push(p[1]); });
+  $('#geoMapRes').innerHTML = !mp ? 'Раскладки пока нет: все имена спрашиваются у одного сервера. Собирается минут через 5 после запуска.'
+    : 'Собрано ' + esc(mp[1]) + '.' + Object.keys(by).sort((x, y) => (x === '-') - (y === '-') || by[y].length - by[x].length).map((u) =>
+      '<br><b>' + (u === '-' ? 'Прокси ни у кого' : esc(dnsHost(u))) + '</b> (' + by[u].length + '): ' + esc(by[u].slice(0, 8).join(', ')) + (by[u].length > 8 ? ' и ещё ' + (by[u].length - 8) : '')).join('');
+  if (!l) { $('#geoListRes').textContent = 'Ещё не скачивали: первый раз — минут через 10 после запуска.'; return; }
+  const f = l[1].split('|'), names = n ? n[1].trim().split(/\s+/).filter(Boolean) : [];
+  $('#geoListRes').textContent = (names.length ? names.slice(0, 12).join(', ') + (names.length > 12 ? ' и ещё ' + (names.length - 12) : '') : 'новых сервисов нет') +
+    '. Проверено ' + f[0] + (a ? '. Их DoH сейчас: ' + dnsHost(a[1]) + ' — запасным после перезапуска модуля' : '') + '.';
+}
+$('details[data-fold=geo]').addEventListener('toggle', (e) => { if (e.target.open) loadGeoList(); });
+$('#geoListBtn').addEventListener('click', async () => {
+  const b = $('#geoListBtn'); b.disabled = true; b.textContent = 'Скачиваю…';
+  try {
+    const o = (await ctlBg('geolist-update')).out || '', m = /^OK (\d+)\|(\d+)\|/m.exec(o);
+    if (!m) { $('#geoListRes').textContent = 'Не вышло: ' + ((/ERR (.*)/.exec(o) || [])[1] || 'нет ответа') + '. Работает прежний список.'; return; }
+    await loadGeoList();
+    toast(+m[2] ? 'Новых имён: ' + m[2] + '. Попадут в DNS в течение минуты' : 'Новых сервисов нет');
+  } finally { b.disabled = false; b.textContent = 'Обновить'; }
 });
 $('#dnsFlushBtn').addEventListener('click', async () => {
   const el = $('#dnsFlushRes'), btn = $('#dnsFlushBtn');
@@ -4815,7 +4853,7 @@ function mockExec(cmd) {
     '\ntarget=' + M.target + '\nifaces=wlan2 rndis0\nvpn_up=1\ndns_state=' + (M.target === 'vpn' ? 'DNAT 8.8.8.8' : 'dnsproxy doh') +
     '\nzapret=on\nzapret_auto=2\nzapret_per_net=1\nzapret_strategy=custom\nzapret_eff_args=--dpi-desync=fake,multidisorder --dpi-desync-fooling=md5sig --dpi-desync-split-pos=1,midsld --dpi-desync-fake-tls=@G\nzapret_src=net\nnet_key=' + (M.target === 'vpn' ? 'wifi:Дом_5G' : 'mobile:25011') + '\nnet_label=' + (M.target === 'vpn' ? 'Дом_5G' : 'YOTA') + '\nmeta_eu=1\nmeta_eu_on=1\nmeta_ecs=185.15.56.0\ndns_degraded=0\ndns_alt=0\nggc=on\nyt_dead=2\nyt_dead_hits=37\nyt_slow=on\nyt_slow_kills=43\nyt_slow_fast=5\nstealth=on\nstealth_strict=0\nttl_foreign=3055\nstealth_rivals=Tether Unblock\nstealth_rival_rules=3\nzwd=1\nzwd_last=13:45|починил: прежняя стратегия\nwan=rmnet_data1\nexit=' + (Math.floor(Date.now() / 1000) - 120) + '|rmnet_data1|188.162.73.24|RU|' + (M.wave ? '000|204' : '204|204') + (M.wave ? '\ngprobe=' + (Math.floor(Date.now() / 1000) - 90) + ' 000 204 204 302 200\nqwave=1\nqwave_adg=1' : '') + '\nphone_dns=0\ndns_phone_enabled=1\ndnsproxy_enable=1\ndns_upstream=dns.google\ndns_geo=dns.zapret.moe\nkill_switch=1\nmtu=1420\nmss=1380\nquic_uids=10538\nwarp=up\nwarp_conf=warp-2\nwarp_note=\nconf_note= DNSPROXY_ENABLE\nupdated=20:15:04\n' };
   if (/^z2-reserve [01]$/.test(a)) { M.res = a.slice(-1) === '1'; return { errno: 0, out: 'OK' }; }
-  if (a === 'conf') return { errno: 0, out: (M.res ? 'R enabled\n' : '') + 'R name exp\nR name rostelecom\nR name simple_fake\nD DNSPROXY_ENABLE=1\nD ZAPRET_ENGINE=nfqws2\nD ZAPRET2_STRATEGY=vt_soft_crck\nD ZAPRET2_ARGS=\nD ZAPRET2_FAKE_SNI=\nD DNS_DIRECT=doh\nD DNS_VPN=dnat\nD DNS_PHONE=1\nD DNS_RU=1\nD OPERA_FX_COUNTRY=REC\nD DNS_UPSTREAMS=https://dns.google/dns-query\nD DNS_FALLBACKS=https://cloudflare-dns.com/dns-query https://dns.quad9.net/dns-query https://dns.adguard-dns.com/dns-query https://doh.libredns.gr/dns-query https://1.1.1.1/dns-query https://8.8.8.8/dns-query https://9.9.9.9/dns-query\nD DNS_GEO_UPSTREAMS=https://dns.semqka.xyz/dns-query https://doh.fuckingspeedtest.com/dns-query https://dns.commonnet.work/dns-query https://not-a-dns.quic.best/dns-query https://w.quic.best/dns-query https://sync.bezmezhau.com/dns-query https://dns.geodema.love/dns-query https://dns.dagami.ru/dns-query https://dns.zapret.moe/dns-query https://dns.keyoneday.ru/dns-query https://d.webshiftvpn.ru/dns-query https://cf.dns-ai.ru/dns-query\nD DNS_GEO_DOMAINS=\nD DNS_GEO_STRICT=1\nD DNS_GEO_MODE=split\nD DNS_VPN_UPSTREAMS=https://dns.google/dns-query https://cloudflare-dns.com/dns-query\nD DNS_BOOTSTRAP=77.88.8.8:53 1.1.1.1:53 8.8.8.8:53\nD DNS_HEALTH_INTERVAL=5\nD DNS_HEALTH_RECOVER=30\nD KILL_SWITCH=1\nD KILL_SWITCH_STRICT=0\nD NET_PROFILE_ADAPTIVE=0\nD STATUS_IN_DESCRIPTION=1\nD QUIC_BLOCK_APPS=\nD QUIC_BLOCK_YT=1\nD QUIC_YT_FAKE=1\nD ZAPRET_ENABLE=1\nD ZAPRET_MODE=all\nD ZAPRET_PHONE=1\nD ZAPRET_STRATEGY=fakeddisorder\nD ZAPRET_ARGS=\nD ZAPRET_QUIC_BLOCK=1\nD ZAPRET_QUIC_FAKE=1\nD ZAPRET_PER_NET=1\nD DNS_META_EU=1\nD DNS_META_ECS=185.15.56.0\nD DNS_META_UPSTREAMS=https://dns.google/dns-query\nD DNS_VIA_ZAPRET=1\nD YT_GGC_BLOCK=0\nD YT_DEAD_FAILFAST=1\nD YT_WSSIZE_RAMP=1\nD YT_RAMP_HOURS=48\nD YT_RACE=0\nD YT_QRACE=0\nD YT_RETRY_MAX=3\nD ZAPRET_WATCHDOG=1\nD ZAPRET_AUTOPICK=0\nD ZAPRET_WATCHDOG_MIN=15\nD TETHER_STEALTH=1\nD TETHER_TTL_STRICT=0\nD TETHER_TTL_FIX=1\nD ZAPRET_ALT=1\nD ZAPRET_ALT_MIN=360\nD ZAPRET_AUTO_FAIL=3\nD WARP_ENABLE=0\nD WARP_CONF=\nD WARP_GOOGLE=0\nD WARP_TELEGRAM=1\nD WARP_APPS=\nD WARP_DOMAINS=\nD WARP_PHONE=1\nD WARP_TETHER=1\nD WARP_ENGINE=awg\nD WARP_MASQUE_SNI=apteka.ru\nD WARP_MASQUE_PORT=4443\nD WARP_MASQUE_H2=0\nD WARP_ALL_PHONE=0\nD WARP_ALL_TETHER=0\nD WARP_TCPDEAD=1\nD WARP_WL=0\nD WARP_ALL_EXCL=\nD OPERA_ALL_PHONE=0\nD OPERA_ALL_TETHER=0\n' +
+  if (a === 'conf') return { errno: 0, out: (M.res ? 'R enabled\n' : '') + 'R name exp\nR name rostelecom\nR name simple_fake\nD DNSPROXY_ENABLE=1\nD ZAPRET_ENGINE=nfqws2\nD ZAPRET2_STRATEGY=vt_soft_crck\nD ZAPRET2_ARGS=\nD ZAPRET2_FAKE_SNI=\nD DNS_DIRECT=doh\nD DNS_VPN=dnat\nD DNS_PHONE=1\nD DNS_RU=1\nD OPERA_FX_COUNTRY=REC\nD DNS_UPSTREAMS=https://dns.google/dns-query\nD DNS_FALLBACKS=https://cloudflare-dns.com/dns-query https://dns.quad9.net/dns-query https://dns.adguard-dns.com/dns-query https://doh.libredns.gr/dns-query https://1.1.1.1/dns-query https://8.8.8.8/dns-query https://9.9.9.9/dns-query\nD DNS_GEO_UPSTREAMS=https://dns.semqka.xyz/dns-query https://doh.fuckingspeedtest.com/dns-query https://dns.commonnet.work/dns-query https://not-a-dns.quic.best/dns-query https://w.quic.best/dns-query https://sync.bezmezhau.com/dns-query https://dns.geodema.love/dns-query https://dns.dagami.ru/dns-query https://dns.zapret.moe/dns-query https://dns.keyoneday.ru/dns-query https://d.webshiftvpn.ru/dns-query https://cf.dns-ai.ru/dns-query\nD DNS_GEO_DOMAINS=\nD DNS_GEO_STRICT=1\nD DNS_GEO_MODE=split\nD DNS_GEO_AUTO=1\nD DNS_VPN_UPSTREAMS=https://dns.google/dns-query https://cloudflare-dns.com/dns-query\nD DNS_BOOTSTRAP=77.88.8.8:53 1.1.1.1:53 8.8.8.8:53\nD DNS_HEALTH_INTERVAL=5\nD DNS_HEALTH_RECOVER=30\nD KILL_SWITCH=1\nD KILL_SWITCH_STRICT=0\nD NET_PROFILE_ADAPTIVE=0\nD STATUS_IN_DESCRIPTION=1\nD QUIC_BLOCK_APPS=\nD QUIC_BLOCK_YT=1\nD QUIC_YT_FAKE=1\nD ZAPRET_ENABLE=1\nD ZAPRET_MODE=all\nD ZAPRET_PHONE=1\nD ZAPRET_STRATEGY=fakeddisorder\nD ZAPRET_ARGS=\nD ZAPRET_QUIC_BLOCK=1\nD ZAPRET_QUIC_FAKE=1\nD ZAPRET_PER_NET=1\nD DNS_META_EU=1\nD DNS_META_ECS=185.15.56.0\nD DNS_META_UPSTREAMS=https://dns.google/dns-query\nD DNS_VIA_ZAPRET=1\nD YT_GGC_BLOCK=0\nD YT_DEAD_FAILFAST=1\nD YT_WSSIZE_RAMP=1\nD YT_RAMP_HOURS=48\nD YT_RACE=0\nD YT_QRACE=0\nD YT_RETRY_MAX=3\nD ZAPRET_WATCHDOG=1\nD ZAPRET_AUTOPICK=0\nD ZAPRET_WATCHDOG_MIN=15\nD TETHER_STEALTH=1\nD TETHER_TTL_STRICT=0\nD TETHER_TTL_FIX=1\nD ZAPRET_ALT=1\nD ZAPRET_ALT_MIN=360\nD ZAPRET_AUTO_FAIL=3\nD WARP_ENABLE=0\nD WARP_CONF=\nD WARP_GOOGLE=0\nD WARP_TELEGRAM=1\nD WARP_APPS=\nD WARP_DOMAINS=\nD WARP_PHONE=1\nD WARP_TETHER=1\nD WARP_ENGINE=awg\nD WARP_MASQUE_SNI=apteka.ru\nD WARP_MASQUE_PORT=4443\nD WARP_MASQUE_H2=0\nD WARP_ALL_PHONE=0\nD WARP_ALL_TETHER=0\nD WARP_TCPDEAD=1\nD WARP_WL=0\nD WARP_ALL_EXCL=\nD OPERA_ALL_PHONE=0\nD OPERA_ALL_TETHER=0\n' +
     Object.keys(M.usr).map((k) => 'U ' + k + '=' + M.usr[k] + '\n').join('') };
   if (a === 'znet') return { errno: 0, out: 'C wifi:Дом_5G|Дом_5G\n' + (M.znets || (M.znets =
     'wifi:Дом_5G|custom|--dpi-desync=fake,multidisorder --dpi-desync-fooling=md5sig --dpi-desync-split-pos=1,midsld --dpi-desync-fake-tls=@G|Дом_5G|подбор: открыла 8 из 8|2026-10-20 13:05\n' +
@@ -4884,6 +4922,8 @@ function mockExec(cmd) {
     M.geoAll = us.map((u) => 'S ' + u + '\n' + mockExec(CTL + ' geocheck ' + q(u)).out + '\nE ' + u).join('\n');
     M.geoAllN = 0; return { errno: 0, out: M.geoAll };
   }
+  if (a === 'geolist') return { errno: 0, out: 'M 2026-12-24 20:12|72|78\nG https://doh.fuckingspeedtest.com/dns-query|chatgpt.com\nG https://doh.fuckingspeedtest.com/dns-query|claude.ai\nG https://dns.magicdns.ru/dns-query|gemini.google.com\nG -|twitch.tv\nL 2026-12-24 20:10|92|3|dns.zapret.moe\nA https://doh.osjcpjzipyb.click/dns-query\nN crunchyroll.com pump.fun truthsocial.com\n' };
+  if (a === 'geolist-update') return { errno: 0, out: 'OK 3|0|92\n' };
   if (a === 'geocheck-all-st') {
     const p = (M.geoAll || '').split(/(?<=\nE [^\n]*)\n/), k = ++M.geoAllN;
     return { errno: 0, out: (k >= p.length ? 'A done' : 'A run') + '\n' + p.slice(0, k).join('\n') };

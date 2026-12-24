@@ -732,6 +732,9 @@
 #   hev-socks5-tproxy 2.15.0 (было 2.13.1): новое соединение через Firefox VPN на 0,2 с быстрее.
 #   dnsproxy 0.87.1 (было 0.86.0): закрывает зависшие рукопожатия с молчащим DoH; скорость прежняя.
 #   DNS Google: оба адреса (8.8.8.8 и 8.8.4.4) спрашиваются сразу — молчание одного больше не тормозит DNS.
+#   Гео-DoH: сервисы разложены по серверам (dns/geolist.sh map, раз в сутки): каждый — у того, у кого для него есть прокси; замолчал
+#   сервер — его сервисы на другие; Gemini — где нет капчи. Новые сервисы и адрес DoH — раз в сутки с сайта zapret.moe
+#   (DNS_GEO_AUTO), список модуля только дополняется.
 #   vt_soft_crck_v6_mix: подделка с плохим ack заменена на плохой seq — из-за ack на YOTA глохли соединения к Fastly и Akamai (GitHub и др.).
 #   QUIC к Meta — 16 подделок вместо 8 (ZAPRET2_META_NETS): на YOTA он открывается с 11-й.
 # ============================================================================
@@ -883,6 +886,10 @@ DNS_GEO_STRICT=1
 # список, гео-DoH не спрашиваем; all — гео-DoH для всех имён (первый из DNS_GEO_UPSTREAMS — основной, остальные —
 # запасные; адреса Google у них свои прокси). Списки в конфиге не трогаем — conf_apply_overrides
 DNS_GEO_MODE=split
+# Раз в сутки брать с сайта zapret.moe новые сервисы для гео-списка и адрес DoH, который он сейчас советует (24.12,
+# dns/geolist.sh: список модуля только дополняется, российские зоны, YouTube, входы Google и банки не берём никогда).
+# Имя из списка уходит к чужому прокси, а сайт чужой — кому это не подходит, 0: только список модуля
+DNS_GEO_AUTO=1
 # Апстримы для DNS_VPN=doh (идут через туннель)
 DNS_VPN_UPSTREAMS="https://dns.google/dns-query https://cloudflare-dns.com/dns-query"
 # Чем резолвить имена самих апстримов (dns.wlrus.cfd и т.д.). Подмена тут не
@@ -1326,7 +1333,7 @@ _ip4_valid() {
 _conf_set() {   # _conf_set KEY VALUE  (KEY уже из белого списка)
     local key="$1" val="$2" ok=1
     case "$key" in
-        VT_PAUSE|DNSPROXY_ENABLE|DNS_GEO_STRICT|DNS_PHONE|KILL_SWITCH|KILL_SWITCH_STRICT|NET_PROFILE_ADAPTIVE|STATUS_IN_DESCRIPTION|\
+        VT_PAUSE|DNSPROXY_ENABLE|DNS_GEO_STRICT|DNS_GEO_AUTO|DNS_PHONE|KILL_SWITCH|KILL_SWITCH_STRICT|NET_PROFILE_ADAPTIVE|STATUS_IN_DESCRIPTION|\
         DNS_VIA_ZAPRET|ZAPRET_ENABLE|ZAPRET_PHONE|ZAPRET_QUIC_BLOCK|ZAPRET_QUIC_FAKE|QUIC_BLOCK_YT|QUIC_YT_FAKE|ZAPRET_PER_NET|DNS_META_EU|DNS_RU|YT_GGC_BLOCK|\
         OPERA_ENABLE|OPERA_TELEGRAM|OPERA_GOOGLE|OPERA_PHONE|OPERA_TETHER|YT_DEAD_FAILFAST|YT_WSSIZE_RAMP|YT_RACE|YT_QRACE|ZAPRET_WATCHDOG|ZAPRET_AUTOPICK|TETHER_STEALTH|TETHER_TTL_STRICT|TETHER_TTL_FIX|ZAPRET_ALT|WARP_ENABLE|WARP_GOOGLE|WARP_TELEGRAM|WARP_PHONE|WARP_TETHER|WARP_SPEED_HIST|WARP_STICK|WARP_CHAIN_SKIP_TG|WARP_MASQUE_H2|WARP_ALL_PHONE|WARP_ALL_TETHER|WARP_TCPDEAD|OPERA_ALL_PHONE|OPERA_ALL_TETHER)
             case "$val" in 0|1) ;; *) ok=0 ;; esac ;;
@@ -1430,7 +1437,7 @@ load_user_conf() {
 }
 
 # Ключи, которые можно задать в vpn_tether.conf (и из WebUI)
-CONF_KEYS="VT_PAUSE DNSPROXY_ENABLE DNS_DIRECT DNS_VPN DNS_PHONE DNS_UPSTREAMS DNS_FALLBACKS DNS_GEO_UPSTREAMS DNS_GEO_DOMAINS DNS_GEO_STRICT DNS_GEO_MODE DNS_VPN_UPSTREAMS DNS_BOOTSTRAP DNS_HEALTH_INTERVAL DNS_HEALTH_RECOVER KILL_SWITCH KILL_SWITCH_STRICT NET_PROFILE_ADAPTIVE STATUS_IN_DESCRIPTION QUIC_BLOCK_APPS QUIC_BLOCK_YT QUIC_YT_FAKE ZAPRET_ENABLE ZAPRET_ENGINE ZAPRET2_STRATEGY ZAPRET2_ARGS ZAPRET2_FAKE_SNI ZAPRET_MODE ZAPRET_PHONE ZAPRET_STRATEGY ZAPRET_ARGS ZAPRET_QUIC_BLOCK ZAPRET_QUIC_FAKE ZAPRET_EXCL_APPS ZAPRET_PER_NET DNS_META_EU DNS_META_ECS DNS_META_UPSTREAMS DNS_RU DNS_VIA_ZAPRET YT_GGC_BLOCK YT_DEAD_FAILFAST YT_WSSIZE_RAMP YT_RAMP_HOURS YT_RACE YT_QRACE YT_RETRY_MAX ZAPRET_WATCHDOG ZAPRET_AUTOPICK ZAPRET_WATCHDOG_MIN TETHER_STEALTH TETHER_TTL_STRICT TETHER_TTL_FIX ZAPRET_ALT ZAPRET_ALT_MIN ZAPRET_AUTO_FAIL WARP_ENABLE WARP_CONF WARP_I1 WARP_ENGINE WARP_MASQUE_SNI WARP_MASQUE_PORT WARP_MASQUE_H2 WARP_CHAIN WARP_CHAIN_SKIP WARP_CHAIN_SKIP_TG WARP_STRICT WARP_STICK WARP_GOOGLE WARP_TELEGRAM WARP_APPS WARP_DOMAINS WARP_PHONE WARP_TETHER WARP_SPEED_HIST WARP_ALL_PHONE WARP_ALL_TETHER WARP_TCPDEAD WARP_WL WARP_ALL_EXCL OPERA_ALL_PHONE OPERA_ALL_TETHER OPERA_ENABLE OPERA_FX_COUNTRY OPERA_DOMAINS OPERA_TELEGRAM OPERA_GOOGLE OPERA_APPS OPERA_PHONE OPERA_TETHER"
+CONF_KEYS="VT_PAUSE DNSPROXY_ENABLE DNS_DIRECT DNS_VPN DNS_PHONE DNS_UPSTREAMS DNS_FALLBACKS DNS_GEO_UPSTREAMS DNS_GEO_DOMAINS DNS_GEO_STRICT DNS_GEO_MODE DNS_GEO_AUTO DNS_VPN_UPSTREAMS DNS_BOOTSTRAP DNS_HEALTH_INTERVAL DNS_HEALTH_RECOVER KILL_SWITCH KILL_SWITCH_STRICT NET_PROFILE_ADAPTIVE STATUS_IN_DESCRIPTION QUIC_BLOCK_APPS QUIC_BLOCK_YT QUIC_YT_FAKE ZAPRET_ENABLE ZAPRET_ENGINE ZAPRET2_STRATEGY ZAPRET2_ARGS ZAPRET2_FAKE_SNI ZAPRET_MODE ZAPRET_PHONE ZAPRET_STRATEGY ZAPRET_ARGS ZAPRET_QUIC_BLOCK ZAPRET_QUIC_FAKE ZAPRET_EXCL_APPS ZAPRET_PER_NET DNS_META_EU DNS_META_ECS DNS_META_UPSTREAMS DNS_RU DNS_VIA_ZAPRET YT_GGC_BLOCK YT_DEAD_FAILFAST YT_WSSIZE_RAMP YT_RAMP_HOURS YT_RACE YT_QRACE YT_RETRY_MAX ZAPRET_WATCHDOG ZAPRET_AUTOPICK ZAPRET_WATCHDOG_MIN TETHER_STEALTH TETHER_TTL_STRICT TETHER_TTL_FIX ZAPRET_ALT ZAPRET_ALT_MIN ZAPRET_AUTO_FAIL WARP_ENABLE WARP_CONF WARP_I1 WARP_ENGINE WARP_MASQUE_SNI WARP_MASQUE_PORT WARP_MASQUE_H2 WARP_CHAIN WARP_CHAIN_SKIP WARP_CHAIN_SKIP_TG WARP_STRICT WARP_STICK WARP_GOOGLE WARP_TELEGRAM WARP_APPS WARP_DOMAINS WARP_PHONE WARP_TETHER WARP_SPEED_HIST WARP_ALL_PHONE WARP_ALL_TETHER WARP_TCPDEAD WARP_WL WARP_ALL_EXCL OPERA_ALL_PHONE OPERA_ALL_TETHER OPERA_ENABLE OPERA_FX_COUNTRY OPERA_DOMAINS OPERA_TELEGRAM OPERA_GOOGLE OPERA_APPS OPERA_PHONE OPERA_TETHER"
 # Убранные ключи: в старом конфиге — молча мимо, без «неизвестный ключ» (15.11)
 CONF_RETIRED="YT_DEAD_WARP YT_SLOW_RETRY OPERA_ENGINE OPERA_COUNTRY OPERA_API_PROXY"
 # Значения по умолчанию — снимок до чтения файла: при перечитывании (WebUI)
@@ -1470,6 +1477,8 @@ esac
 load_user_conf
 
 # Главный выключатель dnsproxy: всё, что на нём держится, — в старое поведение
+DNS_GEO_AUTO_FILE="/data/adb/vpn_tether_geo_auto.txt"   # добавка к гео-списку с сайта (dns/geolist.sh)
+DNS_GEO_MAP_FILE="/data/adb/vpn_tether_geo_map.txt"     # раскладка сервисов по гео-DoH (dns/geolist.sh map)
 conf_apply_overrides() {
     # пауза — первой: от DNSPROXY_ENABLE ниже зависят DNS_DIRECT/DNS_VPN/DNS_PHONE
     if [ "$VT_PAUSE" = 1 ]; then
@@ -1489,6 +1498,14 @@ conf_apply_overrides() {
                  DNS_UPSTREAMS="$1"; shift; DNS_FALLBACKS="$*"; DNS_GEO_UPSTREAMS=""
              fi ;;
     esac
+    # Адрес DoH, который советует сайт списка (dns/geolist.sh), — последним: у запаса своё место, а порядок — юзера.
+    # Читаем один раз за запуск: смена списка DNS пересобирает раздачу, и «Применить» с любой другой настройкой рвало бы
+    # соединения клиентов (ревью 24.12)
+    if [ "$DNS_GEO_AUTO" = 1 ] && [ -n "$DNS_GEO_UPSTREAMS" ]; then
+        [ -n "${DNS_GEO_AUTO_DOH+x}" ] || \
+            DNS_GEO_AUTO_DOH=$(sed -n '1,3s#^\# doh \(https://[a-z0-9.-]*/dns-query\)$#\1#p' "$DNS_GEO_AUTO_FILE" 2>/dev/null)
+        case " $DNS_GEO_UPSTREAMS " in *" $DNS_GEO_AUTO_DOH "*) ;; *) DNS_GEO_UPSTREAMS="$DNS_GEO_UPSTREAMS${DNS_GEO_AUTO_DOH:+ $DNS_GEO_AUTO_DOH}" ;; esac
+    fi
     # «весь трафик через WARP» как в настройке — к нему возвращается выход из режима «TCP напрямую мёртв» и «белые списки»
     # (lib/warp.sh, warp_td_*); пока режим включён, перечитанные настройки его не снимают
     WARP_ALL_P0="$WARP_ALL_PHONE"; WARP_ALL_T0="$WARP_ALL_TETHER"
@@ -2026,6 +2043,14 @@ DNS_GEO_CHECK=60       # с: как часто проверять гео-DoH
 DNS_GEO_FAILS=0        # проверок подряд без ответа (первые 10 мин после переключения меняем после 3)
 DNS_GEO_FAIL_TS=0      # время последней из них: старше 10 мин — счёт заново
 DNS_GEO_AI_LAST=0      # когда проверяли, открывает ли гео-DoH ИИ (dns_geo_ai_ok, раз в 5 мин)
+DNS_GEO_GEM_LAST=0     # когда проверяли капчу Gemini (dns_geo_map_check, раз в 30 мин)
+DNS_GEO_AUTO_NEXT=0    # раньше не обновлять гео-список и раскладку (dns_geo_auto_check)
+DNS_GEO_REMAP=0        # когда собрать раскладку заново раньше суток: сервисы сервера переводили на другие
+DNS_GEO_MNEXT=0        # раскладка (dns_geo_map_check): следующая проверка, номер сервера, кто и сколько раз не ответил
+DNS_GEO_MIDX=0
+DNS_GEO_MFAIL_U=""
+DNS_GEO_MFAILS=0
+DNS_GEO_MSEEN=""
 DNS_GEO_BAD=""         # «адрес|время» — не открывали ИИ, час не берём
 DNS_EXEMPT_TICK=0      # исключение AdGuard проверяем раз в ~10с
 DHCP_IFACES_FILE="/data/local/tmp/vpn_tether_dhcp_ifaces"  # «время|ифейсы»: ss -lun раз в ~6 с (dhcp_server_ifaces)

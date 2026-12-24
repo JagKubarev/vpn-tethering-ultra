@@ -1,11 +1,30 @@
 # Гео-список имён для DNS модуля (module/dns/geo.txt) из списка сервисов dns.zapret.moe.
 #   python -I -X utf8 tools/geo/build_geo.py services.json svc.json > module/dns/geo.txt
 # services.json — сервисы и их имена (hosts: [имя, корень]); svc.json — как сервис открывается через их прокси.
+#   python -I -X utf8 tools/geo/build_geo.py --svc services.json module/dns/geo.txt > module/dns/geo-svc.txt
+# --svc — те же имена по сервисам (для раскладки по гео-DoH, dns/geolist.sh map).
 # Берём корневые домены (dnsproxy [/домен/] — с поддоменами) и имена без корня; сервисы, которые прокси сейчас
 # не пропускает (refused, not_relayed, challenge, transport_fail), — нет: гео-DoH для них только навредит.
 import json, sys, datetime
 
 SKIP_HOSTS = {'o.pki.goog'}   # проверка сертификатов Google — не через чужой прокси
+
+if sys.argv[1] == '--svc':
+    geo = {l.strip() for l in open(sys.argv[3], encoding='utf-8') if l.strip() and l[0] != '#'}
+    used, out = set(), sys.stdout
+    out.write('# Сервисы гео-списка (geo.txt): имя для проверки, дальше все имена сервиса. По нему dns/geolist.sh map раскладывает\n')
+    out.write('# сервисы по гео-DoH — целиком, чтобы сайт и вход не шли через разные прокси. Собран tools/geo/build_geo.py --svc.\n')
+    for s in json.load(open(sys.argv[2], encoding='utf-8')):
+        ns = []
+        for host, root in s.get('hosts', []):
+            p = (root or host).lower().split('.')
+            c = next(('.'.join(p[i:]) for i in range(len(p) - 1) if '.'.join(p[i:]) in geo), None)
+            if c and c not in used:
+                used.add(c); ns.append(c)
+        if ns:
+            out.write(s['domain'] + ' ' + ' '.join(ns) + '\n')
+    sys.stderr.write('без сервиса: %s\n' % sorted(geo - used))
+    sys.exit()
 
 services = json.load(open(sys.argv[1], encoding='utf-8'))
 state = json.load(open(sys.argv[2], encoding='utf-8'))

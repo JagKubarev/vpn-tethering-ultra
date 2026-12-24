@@ -32,6 +32,7 @@
 #   webctl.sh zhist                   прежние стратегии текущей сети (для сторожа)
 #   webctl.sh metatest                какие адреса Meta отдаёт DNS "как из Европы"
 #   webctl.sh geocheck                8 сервисов гео-списка: есть ли прокси гео-DoH и отвечает ли он
+#   webctl.sh geolist|geolist-update  добавка к гео-списку с сайта zapret.moe: что взято / скачать сейчас
 #   webctl.sh zalt [z2|n1]            сайты со своей стратегией в текущей сети (записи движка): сайт|аргументы|дата
 #   webctl.sh zalt-clear              забыть их (и «не открылись ничем»)
 #   webctl.sh zscan-start sites ['сайты']  подобрать своё сайтам (без списка — из списков zapret)
@@ -1271,6 +1272,23 @@ case "$1" in
         cat "$F" 2>/dev/null
         ;;
 
+    # --- добавка к гео-списку с сайта (dns/geolist.sh, DNS_GEO_AUTO) ----------
+    geolist-update)
+        # и раскладка по серверам — если гео-DoH сейчас работает (dns_geo_ups в статусе)
+        u=$(sed -n 's/^dns_geo_ups=//p' "$STATUS_FILE" 2>/dev/null)
+        if [ -n "$u" ]; then /system/bin/sh "$MODDIR/dns/geolist.sh" daily "$u" 1
+        else /system/bin/sh "$MODDIR/dns/geolist.sh" update; fi ;;
+    geolist)   # M когда|с прокси|всего / G адрес|сервисы (адрес «-» — прокси ни у кого) / L когда|сервисов|имён|откуда / A адрес DoH / N имена
+        F=/data/adb/vpn_tether_geo_map.txt
+        if [ -s "$F" ] && [ "$(sed -n '2s/^# ups //p' "$F")" = "$(sed -n 's/^dns_geo_ups=//p' "$STATUS_FILE" 2>/dev/null)" ]; then
+            sed -n '1s/^# /M /p' "$F"; sed -n '/^#/!s/^\([^|]*\)|\([^|]*\)|.*/G \1|\2/p' "$F"
+        fi
+        F=/data/adb/vpn_tether_geo_auto.txt
+        [ -s "$F" ] || { echo "L"; exit 0; }
+        sed -n '1s/^# /L /p; 2s/^# doh /A /p' "$F"
+        echo "N $(grep -v '^#' "$F" | tr '\n' ' ')"
+        ;;
+
     geocheck)
         GU="$2"
         if [ -n "$GU" ]; then
@@ -1355,6 +1373,11 @@ case "$1" in
             real=$(ra "$1")
             for a in $geo; do case " $real " in *" $a "*) echo "$ip real"; return ;; esac; done
             ingoogle "$ip" && { echo "$ip google"; return; }
+            # Gemini: капча — 302 на google.com/sorry; «любой ответ — работает» её не видел (24.12)
+            if [ "$2" = gemini ]; then
+                r=$(asg "$CURL -sk -m 8 --resolve $1:443:$ip -o /dev/null -A 'Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile' -w '%{redirect_url}' https://$1/app")
+                case "$r" in *google.com/sorry*) echo "$ip captcha"; return ;; esac
+            fi
             r=$(asg "$CURL -sk -m 8 --resolve $1:443:$ip -o $T.$2.body -w '%{http_code} %{time_total}' https://$1/cdn-cgi/trace")
             code=${r%% *}; t=${r#* }
             loc=$(sed -n 's/^loc=//p' "$T.$2.body" 2>/dev/null | head -1)
@@ -1394,6 +1417,7 @@ case "$1" in
                 closed) echo "R $id|bad|$nm|гео-DoH закрыл имя ($ip)" ;;
                 real)   echo "R $id|bad|$nm|прокси нет: настоящий адрес $ip, из России закрыт" ;;
                 google) echo "R $id|bad|$nm|прокси нет: адрес Google $ip, из России закрыт" ;;
+                captcha) echo "R $id|warn|$nm|прокси $ip, но Google просит капчу: с него слишком много запросов. Лучше другой гео-DoH" ;;
                 probe)
                     if [ "$loc" = RU ]; then echo "R $id|bad|$nm|прокси нет: сервис видит Россию (адрес $ip)"
                     elif [ -z "$loc" ] && case " $ref " in *" $ip "*) false ;; *) true ;; esac; then

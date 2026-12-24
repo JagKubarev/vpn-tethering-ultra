@@ -151,6 +151,11 @@ update_status() {
         # основной — тот же гео-DoH): файл стоит, только пока он в аргументах dnsproxy (ревью 17.11)
         echo "dns_geo=$(case "$DNSPROXY_SIG" in "direct-doh|"*|"vpn-geo|"*)
             if [ "$DNS_GEO_OFF" = 1 ]; then echo off; elif [ -s "$DNS_GEO_FILE" ]; then dns_hosts_of $DNS_GEO_ACT; fi ;; esac)"
+        # раскладка: серверов|сервисов с прокси|всего; список серверов — кнопке «Обновить» (webctl geolist-update)
+        case "$DNSPROXY_SIG" in "direct-doh|"*|"vpn-geo|"*) if [ -s "$DNS_GEO_FILE" ] && [ "$DNS_GEO_OFF" != 1 ]; then
+            echo "dns_geo_ups=$(echo $DNS_GEO_UPSTREAMS)"
+            dns_geo_map_valid && echo "dns_geo_map=$(grep -v '^[#-]' "$DNS_GEO_MAP_FILE" | cut -d'|' -f1 | sort -u | grep -c .)$(sed -n '1s/^[^|]*//p' "$DNS_GEO_MAP_FILE")"
+        fi ;; esac
         echo "kill_switch=$KILL_SWITCH"
         echo "mtu=$tun0_mtu"
         echo "mss=$CURRENT_MSS"

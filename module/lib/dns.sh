@@ -509,9 +509,9 @@ dnsproxy_start() {
                 fi
                 u=$(dns_geo_names)
                 if [ -n "$DNS_GEO_ACT" ] && [ -n "$u" ] && [ "$ups" != "$DNS_GEO_ACT" ]; then
-                    printf '[/%s/]%s\n' "$u" "$DNS_GEO_ACT" > "$DNS_GEO_FILE"
+                    dns_geo_lines "$DNS_GEO_ACT" > "$DNS_GEO_FILE"
                     args="$args -u $DNS_GEO_FILE"
-                    meta="$meta + гео ($(echo "$u" | tr '/' '\n' | grep -c .) имён) через $(dns_hosts_of $DNS_GEO_ACT)"
+                    meta="$meta + гео ($(echo "$u" | tr '/' '\n' | grep -c .) имён) через $(dns_hosts_of $(sed 's/^.*\]//' "$DNS_GEO_FILE"))"
                 fi
             elif [ "$DNS_GEO_STRICT" = 1 ] && [ -n "$DNS_GEO_UPSTREAMS" ]; then
                 # молчат все гео-DoH, строгий режим: гео-имена — на закрытый локальный порт (UDP 9: ICMP «порт закрыт»
@@ -1307,7 +1307,9 @@ dns_geo_alive() {
 # «[/имена/]адрес», как у Meta). Раньше гео-DoH отвечал на всё и подменял не только ИИ.
 # ============================================================================
 dns_geo_names() {   # -> имена через «/»
-    { [ -f "$DNS_GEO_LIST" ] && grep -v '^#' "$DNS_GEO_LIST"; for u in $DNS_GEO_DOMAINS; do echo "$u"; done; } | \
+    { [ -f "$DNS_GEO_LIST" ] && grep -v '^#' "$DNS_GEO_LIST"
+      [ "$DNS_GEO_AUTO" = 1 ] && [ -s "$DNS_GEO_AUTO_FILE" ] && grep -v '^#' "$DNS_GEO_AUTO_FILE"
+      for u in $DNS_GEO_DOMAINS; do echo "$u"; done; } | \
         awk 'NF && !s[$1]++ { printf "%s%s", (n++ ? "/" : ""), $1 }'
 }
 # Первый живой гео-DoH по порядку (dns_geo_alive: записи в ответе на имя из гео-списка), как dns_try_alt: curl-ом
@@ -1342,13 +1344,13 @@ dns_first_alive() {
     echo "$ok"
 }
 # Адреса chatgpt.com (IPv4, через пробел) у DoH — запрос RFC 8484 от группы dnsproxy; записи A — «0 1 0 1» (тип, класс),
-# TTL, «0 4», адрес. dns_doh_chatgpt <адрес DoH>
+# TTL, «0 4», адрес. dns_doh_chatgpt <адрес DoH> [готовый запрос другого имени]
 dns_doh_chatgpt() {
     local u="$1" ca run="sh -c"
     case "$u" in *\?*) u="$u&" ;; *) u="$u?" ;; esac
     ca=/apex/com.android.conscrypt/cacerts; [ -d "$ca" ] || ca=/system/etc/security/cacerts
     [ "$DNSPROXY_SU_G" = "1" ] && run="$SUG_CMD $DNSPROXY_GID -c"
-    $run "$CURL_BIN -s -m 5 --no-alpn --capath $ca -H 'accept: application/dns-message' '${u}dns=AAABAAABAAAAAAAAB2NoYXRncHQDY29tAAABAAE'" 2>/dev/null | \
+    $run "$CURL_BIN -s -m 5 --no-alpn --capath $ca -H 'accept: application/dns-message' '${u}dns=${2:-AAABAAABAAAAAAAAB2NoYXRncHQDY29tAAABAAE}'" 2>/dev/null | \
         od -An -tu1 | tr -s ' \n' '  ' | \
         awk '{ for (k = 13; k + 13 <= NF; k++) if ($k == 0 && $(k+1) == 1 && $(k+2) == 0 && $(k+3) == 1 && $(k+8) == 0 && $(k+9) == 4) printf "%s%d.%d.%d.%d", (n++ ? " " : ""), $(k+10), $(k+11), $(k+12), $(k+13) }'
 }
@@ -1374,6 +1376,140 @@ dns_geo_ai_ok() {
     code=$($run "$CURL_BIN -sk -o /dev/null -m 10 --resolve chatgpt.com:443:$ip -w '%{http_code}' https://chatgpt.com/" 2>/dev/null)
     case "$code" in ''|000*) return 1 ;; esac
     return 0
+}
+# Gemini через этот гео-DoH — страница или капча? 24.12: через прокси zapret.moe, bezmezhau, pereval и dagami Google
+# отдавал 302 на google.com/sorry (капча: с адреса прокси слишком много запросов), через semqka и magicdns — страницу, а
+# модуль считал живыми все. dns_geo_gemini <адрес DoH> -> 0 страница через прокси, 1 капча, 2 не знаю или прокси нет
+dns_geo_gemini() {
+    local ip r run="sh -c"
+    case "$1" in https://*) ;; *) return 2 ;; esac
+    [ -n "$CURL_BIN" ] || return 2
+    [ "$DNSPROXY_SU_G" = "1" ] && run="$SUG_CMD $DNSPROXY_GID -c"
+    ip=$(dns_doh_chatgpt "$1" AAABAAABAAAAAAAABmdlbWluaQZnb29nbGUDY29tAAABAAE); ip=${ip%% *}
+    case "$ip" in ''|0.*|127.*) return 2 ;; esac
+    # настоящий адрес Google — прокси для Gemini у него нет
+    awk -F/ -v ip="$ip" 'function n(a, p) { split(a, p, "."); return ((p[1] * 256 + p[2]) * 256 + p[3]) * 256 + p[4] }
+        BEGIN { x = n(ip) } /^[0-9]/ { s = 2 ^ (32 - $2); if (int(x / s) == int(n($1) / s)) { f = 1; exit } } END { exit f ? 0 : 1 }' \
+        "$MODULE_DIR/zapret/google-ipv4.txt" 2>/dev/null && return 2
+    r=$($run "$CURL_BIN -sk -o /dev/null -m 8 --resolve gemini.google.com:443:$ip -A 'Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile' -w '%{http_code} %{redirect_url}' https://gemini.google.com/app" 2>/dev/null)
+    case "$r" in ''|000*) return 2 ;; *google.com/sorry*) return 1 ;; esac
+    return 0
+}
+# Раскладка «сервис → гео-DoH, у которого для него есть прокси» (24.12, dns/geolist.sh map): годна, пока собрана для этого
+# же списка серверов. Имена без раскладки (свои, прокси ни у кого, раскладки ещё нет) — у DNS_GEO_ACT, как раньше все
+dns_geo_map_valid() {
+    [ -s "$DNS_GEO_MAP_FILE" ] && [ "$(sed -n '2s/^# ups //p' "$DNS_GEO_MAP_FILE" 2>/dev/null)" = "$(echo $DNS_GEO_UPSTREAMS)" ]
+}
+dns_geo_lines() {   # <адрес для остальных> -> строки «[/имена/]адрес» для dnsproxy
+    { dns_geo_map_valid && grep -v '^[#-]' "$DNS_GEO_MAP_FILE" | sed 's/^/M|/'; dns_geo_names | tr '/' '\n'; } | \
+        awk -F'|' -v act="$1" '$1 == "M" { n = split($5, a, " "); for (i = 1; i <= n; i++) o[a[i]] = $2; next }
+            $1 != "" { u = ($1 in o) ? o[$1] : act; if (!(u in l)) k[++c] = u; l[u] = l[u] "/" $1 }
+            END { for (i = 1; i <= c; i++) printf "[%s/]%s\n", l[k[i]], k[i] }'
+}
+# Сервер из раскладки даёт свои сервисы? Каждый раз другой сервис: адрес у этого DoH и любой ответ сайта через него.
+# dns_geo_srv_ok <адрес DoH>
+dns_geo_srv_ok() {
+    local l ip r run="sh -c"
+    [ "$DNSPROXY_SU_G" = "1" ] && run="$SUG_CMD $DNSPROXY_GID -c"
+    l=$(awk -F'|' -v u="$1" -v k="$(($(date +%s) / 60))" '$1 == u { a[n++] = $2 " " $3 } END { if (n) print a[k % n] }' "$DNS_GEO_MAP_FILE" 2>/dev/null)
+    [ -n "$l" ] || return 0
+    ip=$(dns_doh_chatgpt "$1" "${l#* }"); ip=${ip%% *}; l=${l%% *}
+    [ -n "$ip" ] || return 1
+    r=$($run "$CURL_BIN -sk -o /dev/null -m 8 --resolve $l:443:$ip -w '%{http_code}' https://$l/cdn-cgi/trace" 2>/dev/null)
+    case "$r" in ''|000*) return 1 ;; esac
+    return 0
+}
+# В фоне: сервисы замолчавшего сервера (или один сервис) — на другие. Новый файл подхватит dns_geo_auto_check.
+# Через 3 ч (переезжал один Gemini — через сутки) — раскладка целиком: сервер мог ожить. Уже назначенный срок не
+# отодвигаем: капча у всех серверов звала бы сюда раз в 30 мин, и суточный сбор не наступил бы никогда (ревью 24.12)
+dns_geo_redo() {   # адрес [сервис]
+    local t w=10800
+    t=$(date +%s); DNS_GEO_MNEXT=$((t + 300)); [ -n "$2" ] && w=86400
+    { [ "$DNS_GEO_REMAP" = 0 ] || [ "$DNS_GEO_REMAP" -gt $((t + w)) ]; } && DNS_GEO_REMAP=$((t + w))
+    [ "$DNS_GEO_AUTO_NEXT" -gt "$DNS_GEO_REMAP" ] && DNS_GEO_AUTO_NEXT=$DNS_GEO_REMAP
+    ( r=$(VT_GEO_SITE="$DNS_GEO_AUTO" /system/bin/sh "$MODULE_DIR/dns/geolist.sh" redo "$(echo $DNS_GEO_UPSTREAMS)" "$1" "$2" 2>/dev/null | tail -n 1)
+      case "$r" in
+          OK*) log "DNS: раскладка гео-DoH без $(dns_hosts_of $1)${2:+ для $2}: прокси есть для ${r#OK } сервисов" ;;
+          *)   log "DNS: раскладка гео-DoH не изменилась (${r#ERR })" ;;
+      esac ) >/dev/null 2>&1 &
+}
+# Из цикла: серверы раскладки по одному в минуту, только при запросах DNS (как dns_geo_check). Не дал сервис 3 проверки
+# подряд — его сервисы на другие, остальные не трогаем. Раз в 30 мин и сразу после смены DNS_GEO_ACT — ChatGPT (сервер жив,
+# но даёт настоящий адрес или прокси молчит: любой ответ сайта этого не видит — уходят все его сервисы) и капча Gemini
+# (уходит только Gemini); то и другое — два раза подряд
+dns_geo_map_check() {
+    local now act u
+    [ "$DNS_GEO_OFF" != 1 ] && [ -s "$DNS_GEO_FILE" ] && [ "$DNS_DEGRADED" = 0 ] && [ "$DNS_NONET" != 1 ] && [ -n "$CURL_BIN" ] || return 0
+    now=$(date +%s)
+    [ "$now" -ge "$DNS_GEO_MNEXT" ] && [ $((now - DNS_ROUTE_CHANGED_TS)) -ge 60 ] && [ $((now - ${DNS_NONET_TS:-0})) -ge 60 ] || return 0
+    case "$DNSPROXY_SIG" in "direct-doh|"*|"vpn-geo|"*) ;; *) return 0 ;; esac
+    dnsproxy_alive && dns_geo_map_valid || return 0
+    act=$(dns_activity)
+    [ "$act" = "$DNS_GEO_MSEEN" ] && [ -z "$DNS_GEO_MFAIL_U" ] && return 0
+    DNS_GEO_MSEEN="$act"; DNS_GEO_MNEXT=$((now + 60))
+    if [ -z "$DNS_GEO_MFAIL_U" ] && [ $((now - DNS_GEO_GEM_LAST)) -ge 1800 ]; then
+        DNS_GEO_GEM_LAST=$now
+        u=$(sed -n 's/|chatgpt\.com|.*//p' "$DNS_GEO_MAP_FILE")
+        dns_geo_ai_ok "$u"
+        if [ $? = 1 ] && ! dns_operator_dead; then
+            dns_geo_ai_ok "$u"
+            if [ $? = 1 ]; then
+                log "WARNING: DNS: через гео-DoH $(dns_hosts_of $u) не открывается ChatGPT — перевожу его сервисы на другие"
+                dns_geo_redo "$u"
+                return 0
+            fi
+        fi
+        u=$(sed -n 's/|gemini\.google\.com|.*//p' "$DNS_GEO_MAP_FILE")
+        dns_geo_gemini "$u"; [ $? = 1 ] || return 0
+        dns_geo_gemini "$u"; [ $? = 1 ] || return 0
+        log "DNS: через гео-DoH $(dns_hosts_of $u) Gemini просит капчу — ищу для него другой"
+        dns_geo_redo "$u" gemini.google.com
+        return 0
+    fi
+    u="$DNS_GEO_MFAIL_U"
+    if [ -z "$u" ]; then
+        set -- $(grep -v '^[#-]' "$DNS_GEO_MAP_FILE" | cut -d'|' -f1 | sort -u)
+        [ $# -gt 0 ] || return 0
+        DNS_GEO_MIDX=$((DNS_GEO_MIDX % $# + 1)); eval "u=\${$DNS_GEO_MIDX}"
+    fi
+    if dns_geo_srv_ok "$u"; then DNS_GEO_MFAIL_U=""; DNS_GEO_MFAILS=0; return 0; fi
+    dns_operator_dead && return 0   # молчит связь, а не сервер
+    DNS_GEO_MFAIL_U="$u"; DNS_GEO_MFAILS=$((DNS_GEO_MFAILS + 1))
+    [ "$DNS_GEO_MFAILS" -ge 3 ] || return 0
+    DNS_GEO_MFAIL_U=""; DNS_GEO_MFAILS=0
+    log "WARNING: DNS: гео-DoH $(dns_hosts_of $u) не открывает свои сервисы — перевожу их на другие"
+    dns_geo_redo "$u"
+}
+# Добавка к гео-списку с сайта (dns/geolist.sh): раз в сутки, в фоне; не вышло — через 6 ч. Записал её демон или кнопка
+# WebUI — имена и раскладку подхватываем здесь: в строках dnsproxy другое — перезапуск. Зовётся раз в ~30 с
+dns_geo_auto_check() {
+    local now u a=0 m=0 w=600
+    [ "$DNS_GEO_OFF" != 1 ] && [ -s "$DNS_GEO_FILE" ] && [ "$DNS_DEGRADED" = 0 ] && [ "$DNS_NONET" != 1 ] || return 0
+    case "$DNSPROXY_SIG" in "direct-doh|"*|"vpn-geo|"*) ;; *) return 0 ;; esac
+    if [ "$(dns_geo_lines "$DNS_GEO_ACT")" != "$(cat "$DNS_GEO_FILE" 2>/dev/null)" ]; then
+        log "DNS: гео-имена: новый список или раскладка по серверам"
+        dnsproxy_restart "гео-список" quiet; phone_status_refresh; return 0
+    fi
+    now=$(date +%s)
+    [ "$DNS_GEO_AUTO" = 1 ] && [ -z "$(find "$DNS_GEO_AUTO_FILE" -mmin -1440 2>/dev/null)" ] && a=1
+    # раскладки для этого списка серверов ещё нет — не ждать 10 мин; не собралась — через час
+    if ! dns_geo_map_valid; then m=1; w=120
+    elif [ -z "$(find "$DNS_GEO_MAP_FILE" -mmin -1440 2>/dev/null)" ] || { [ "$DNS_GEO_REMAP" -gt 0 ] && [ "$now" -ge "$DNS_GEO_REMAP" ]; }; then m=1; fi
+    [ "$a$m" != 00 ] && [ "$now" -ge "$DNS_GEO_AUTO_NEXT" ] && [ $((now - DNS_ROUTE_CHANGED_TS)) -ge "$w" ] || return 0
+    DNS_GEO_AUTO_NEXT=$((now + (w == 120 ? 3600 : 21600))); DNS_GEO_REMAP=0
+    ( u=$(VT_GEO_SITE="$DNS_GEO_AUTO" /system/bin/sh "$MODULE_DIR/dns/geolist.sh" daily "$(echo $DNS_GEO_UPSTREAMS)" "$a" 2>/dev/null)
+      if [ "$a" = 1 ]; then
+          m=$(echo "$u" | head -n 1)
+          case "$m" in
+              OK*) m=${m#OK }; log "DNS: гео-список с сайта zapret.moe проверен: к списку модуля добавлено имён ${m%%"|"*}" ;;
+              *)   log "DNS: гео-список с сайта не взят (${m#ERR }) — остаётся прежний, повтор через 6 ч" ;;
+          esac
+      fi
+      m=$(echo "$u" | tail -n 1)
+      case "$m" in
+          OK*) m=${m#OK }; log "DNS: раскладка по гео-DoH: прокси есть для ${m%%"|"*} сервисов из ${m#*"|"}" ;;
+          *)   log "DNS: раскладка по гео-DoH не собрана (${m#ERR }) — остаётся прежняя" ;;
+      esac ) >/dev/null 2>&1 &
 }
 # Из цикла: гео-DoH отвечает? Раз в DNS_GEO_CHECK, только при запросах DNS (батарея, как dns_health) и
 # пока гео-строка нужна (без VPN или DNS_VPN=geo). Жив — любой ответ HTTP, как при выборе запасного: geohide по
@@ -1458,8 +1594,12 @@ dns_geo_check() {
             return 0
         fi
     fi
-    # новому — проверка ИИ на ближайшей проверке
-    DNS_GEO_OFF=0; DNS_GEO_ACT="$ok"; DNS_GEO_SINCE=$now; DNS_GEO_FAILS=0; DNS_GEO_AI_LAST=0; dns_geo_save
+    dns_geo_switch "$ok" "$now"
+}
+dns_geo_switch() {   # адрес время
+    # новому — проверка ИИ на ближайшей проверке; прежнего с его сервисами по раскладке проверить сразу (dns_geo_map_check)
+    [ -n "$DNS_GEO_ACT" ] && { DNS_GEO_MFAIL_U="$DNS_GEO_ACT"; DNS_GEO_MFAILS=2; DNS_GEO_MNEXT=0; DNS_GEO_GEM_LAST=0; }
+    DNS_GEO_OFF=0; DNS_GEO_ACT="$1"; DNS_GEO_SINCE=$2; DNS_GEO_FAILS=0; DNS_GEO_AI_LAST=0; dns_geo_save
     dnsproxy_restart "гео-DoH" quiet
     phone_status_refresh
 }

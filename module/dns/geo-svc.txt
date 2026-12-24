@@ -1,0 +1,80 @@
+# Сервисы гео-списка (geo.txt): имя для проверки, дальше все имена сервиса. По нему dns/geolist.sh map раскладывает
+# сервисы по гео-DoH — целиком, чтобы сайт и вход не шли через разные прокси. Собран tools/geo/build_geo.py --svc.
+chatgpt.com chatgpt.com openai.com oaiusercontent.com gpt3-openai.com sora.com cdn.auth0.com oaistatic.com d.docs.live.net mobile.events.data.microsoft.com
+gemini.google.com ai.google.dev aisandbox-pa.googleapis.com aistudio.google.com aitestkitchen.withgoogle.com alkalicore-pa.clients6.google.com alkalimakersuite-pa.clients6.google.com apis.google.com appcatalyst.pa.googleapis.com assistant-s3-pa.googleapis.com bard.google.com daily-cloudcode-pa.googleapis.com deepmind.com deepmind.google developerprofiles-pa.googleapis.com geller-pa.googleapis.com gemini.google gemini.google.com generativeai.google generativelanguage.googleapis.com jules.google jules.google.com labs.google labs.google.com lookerstudio.google.com makersuite.google.com notebooklm-pa.googleapis.com notebooklm.google notebooklm.google.com opal.google opal.google.com opal.withgoogle.com people-pa.clients6.google.com proactivebackend-pa.googleapis.com robinfrontend-pa.googleapis.com signaler-pa.clients6.google.com stitch.withgoogle.com suggestqueries.google.com waa-pa.clients6.google.com webchannel-alkalimakersuite-pa.clients6.google.com aicode.googleapis.com antigravity.google datastudio.google.com flow.google flowmusic.app geminiweb-pa.clients.google.com geminiweb-pa.clients6.google.com notebook-pa.googleapis.com notebook.google notebook.google.com
+claude.ai anthropic.com claude.ai claude.com claudeusercontent.com
+openrouter.ai openrouter.ai
+copilot.microsoft.com copilot.microsoft.com designer.microsoft.com designerapp.officeapps.live.com ecs.office.com edgeservices.bing.com rewards.bing.com sydney.bing.com xboxdesignlab.xbox.com gssv-play-prod.xboxlive.com auth.xboxlive.com
+grok.com x.ai grok.com
+manus.im manus.im files.manuscdn.com
+trae.ai api-sg-central.trae.ai api.trae.ai api16-normal-alisg.mchost.guru trae-api-sg.mchost.guru
+windsurf.com codeium.com windsurf.com
+cerebras.ai cerebras.ai
+cursor.com api2.cursor.sh api5.cursor.sh api3.cursor.sh api4.cursor.sh authenticate.cursor.sh authenticator.cursor.sh cursor-cdn.com cursor.com download.todesktop.com marketplace.cursorapi.com repo42.cursor.sh us-only.gcpp.cursor.sh
+groq.com api.groq.com console.groq.com
+camelai.com camelai.com
+cici.com cici.com dola.com
+hume.ai hume.ai
+monica.im monica.im
+opencode.ai opencode.ai
+spotify.com scdn.co spotify.com audio-fa-tls13.spotifycdn.com concerts.spotifycdn.com heads-fa-tls13.spotifycdn.com image-cdn-fa.spotifycdn.com mrkt.spotifycdn.com pickasso.spotifycdn.com podz-content.spotifycdn.com seed-mix-image.spotifycdn.com thisis-images.spotifycdn.com wap.spotifycdn.com web-sdk-assets.spotifycdn.com
+twitch.tv gql.twitch.tv usher.ttvnw.net
+notion.com notion.com notion.so
+deepl.com deepl.com
+elevenlabs.io elevenlabs.io elevenreader.io elevenmusic.io
+jetbrains.com jetbrains.com api.jetbrains.ai jetbrains.space myjetbrains.com
+squareup.com api-global.squareup.com api.squareup.com
+amd.com amd.com
+autodesk.com autodesk.com autodesk.net qualtrics.com
+badoo.com badoo.app badoo.com badoocdn.com
+broadcom.com access.broadcom.com knowledge.broadcom.com profile.broadcom.com support.broadcom.com
+chess.com chess.com
+deezer.com deezer.com
+dyson.se dyson.com dyson.de dyson.se
+elgato.com elgato.com
+fitbit.com api.fitbit.com fitbit-pa.googleapis.com fitbit.google.com fitbitvestibuleshim-pa.googleapis.com
+framer.com framer.com
+guilded.gg guilded.gg
+imgur.com api.imgur.com
+linear.app linear.app
+make.com make.com
+naukri.com naukri.com arabicstatic.naukimg.com bms.naukimg.com css.naukimg.com img.naukimg.com js.naukimg.com np.naukimg.com p.naukimg.com static.naukimg.com suggest.naukimg.com
+nvidia.com developer.nvidia.com build.nvidia.com ngc.nvidia.com
+oracle.com oracle.com
+posthog.com eu.posthog.com
+qwant.com qwant.com
+reve.art reve.com reve.art
+strava.com strava.com
+tailscale.com controlplane.tailscale.com
+teamviewer.com dl.teamviewer.com download.teamviewer.com
+tria.ge tria.ge
+wunderground.com wund.com wunderground.com wxug.com
+weather.com weather.com
+archive.org web.archive.org
+workos.com api.workos.com
+xerox.com xerox.com
+basecamp.com 37signals.com basecamp.com
+aave.com aave.com
+affinity.studio affinity.studio
+arduino.cc arduino.cc
+arkoselabs.com arkoselabs.com
+arrow.com arrow.com
+avast.ru avast.com avast.ru
+bestbuy.com bestbuy.com
+brave.com brave.com
+chaos.com chaos.com enscape3d.com
+mongodb.com mongodb.com
+zerossl.com app.zerossl.com
+capcut.com capcut.com
+clickup.com clickup.com
+coreweave.com coreweave.com
+corsair.com corsair.com
+cummins.com cummins.com
+formula1.com formula1.com
+game8.co game8.co game8.co.jp game8.jp
+ikea.com ikea.com
+modivo.pl img.modivo.cloud modivo.pl
+lego.com lego.com
+microchip.com microchip.com
+scribd.com scribd.com scribdassets.com
+wix.com users.wix.com

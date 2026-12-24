@@ -225,7 +225,7 @@ handle_change() {
 # сброс соединений клиентов). zapret, QUIC приложений и прочее — точечно:
 # 20.10 каждое "Применить" (переключение zapret) рвало все соединения
 # ноутбука и перезапускало dnsproxy с пустым кэшем.
-CONF_GRP_DNS="DNSPROXY_ENABLE DNS_DIRECT DNS_VPN DNS_PHONE DNS_UPSTREAMS DNS_FALLBACKS DNS_GEO_UPSTREAMS DNS_GEO_DOMAINS DNS_GEO_STRICT DNS_GEO_MODE DNS_VPN_UPSTREAMS DNS_BOOTSTRAP DNS_META_EU DNS_META_ECS DNS_META_UPSTREAMS DNS_RU"
+CONF_GRP_DNS="DNSPROXY_ENABLE DNS_DIRECT DNS_VPN DNS_PHONE DNS_UPSTREAMS DNS_FALLBACKS DNS_GEO_UPSTREAMS DNS_GEO_DOMAINS DNS_GEO_STRICT DNS_GEO_MODE DNS_GEO_AUTO DNS_VPN_UPSTREAMS DNS_BOOTSTRAP DNS_META_EU DNS_META_ECS DNS_META_UPSTREAMS DNS_RU"
 CONF_GRP_KS="KILL_SWITCH KILL_SWITCH_STRICT"
 CONF_GRP_QUIC="QUIC_BLOCK_APPS QUIC_BLOCK_YT QUIC_YT_FAKE"
 CONF_GRP_STEALTH="TETHER_STEALTH TETHER_TTL_STRICT TETHER_TTL_FIX"
@@ -315,6 +315,7 @@ reload_config() {
         DNS_GEO_ACT=""
         DNS_GEO_OFF=0
         DNS_GEO_BAD=""
+        DNS_GEO_MFAIL_U=""; DNS_GEO_MFAILS=0; DNS_GEO_AUTO_NEXT=0
         DNS_GEO_AI_LAST=0
         DNS_FAST_RECHECK=0
         DNS_FAIL_SIG=""
@@ -472,6 +473,8 @@ monitor_loop() {
         fi
         dns_health
         dns_geo_check
+        dns_geo_map_check
+        [ $((_loop_count % 15)) -eq 9 ] && dns_geo_auto_check
         [ $((_loop_count % 15)) -eq 0 ] && quic_block_apply
         [ $((_loop_count % 15)) -eq 7 ] && meta_eu_watchdog
         [ $((_loop_count % 15)) -eq 3 ] && stealth_reconcile
