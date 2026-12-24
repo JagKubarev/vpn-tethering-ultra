@@ -962,7 +962,7 @@ zapret2_args() {
         # Загрузкам Play (rr…---sn-….gvt1.com) с тех же стоек — своя подделка, профилем раньше: на SYN имени нет, берётся общий ниже,
         # по ClientHello nfqws2 переходит сюда, состояние окна (lua_state) остаётся. 24.12 YOTA: ТСПУ держит gvt1.com на ~300 КБ/с, а
         # googlevideo и посторонние имена на той же стойке — нет; сдвиг seq имя от него не прячет, метка времени прячет: 8 стоек из 8,
-        # 0,8 МБ/с против 0,23 (measurements/2026-12-24-play-load). Две подделки испорчены по-разному (метка, ack), как у v6_mix: каждая
+        # 0,8 МБ/с против 0,23 (measurements/2026-12-24-play-load). Две подделки испорчены по-разному (метка, ack), как у v6_mix до 24.12: каждая
         # снимает потолок и одна, так что отбраковку одного признака переживёт; ack годится и клиентам без меток времени (Windows)
         _z2p "--filter-tcp=443 --ipset=$YT_RAMP_RUN --hostlist-domains=gvt1.com --out-range=a --payload=all --lua-desync=vt_wssize_ramp:wsize=1:scale=1 --payload=tls_client_hello --lua-desync=fake:blob=vt_v6_stun:tcp_ts=-10000 --lua-desync=fake:blob=vt_v6_stun:tcp_ack=-66000 --lua-desync=multisplit:pos=midsld"
         _z2p "--filter-tcp=443 --ipset=$YT_RAMP_RUN --out-range=a --payload=all --lua-desync=vt_wssize_ramp:wsize=1:scale=1 $(zapret2_ramp_techs "$custom" "$tcpt")"

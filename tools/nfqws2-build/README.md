@@ -10,4 +10,4 @@
 3. `NDK=… ADB=… bash lj.sh $W arm64`, затем `NDK=… bash nf.sh $W arm64` (или `arm`) — `nfqws2-fix-…` и для сравнения `nfqws2-orig-…` без правки.
    Телефонов несколько — выбрать `ANDROID_SERIAL`.
 
-`upstream.md` — текст для автора nfqws2 (не отправлен).
+`upstream.md` — текст для автора nfqws2, отправлен 24.12.2026: https://github.com/bol-van/zapret2/issues/400
