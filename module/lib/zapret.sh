@@ -951,6 +951,11 @@ zapret2_args() {
     # В файле всегда есть 0.0.0.0/32: пустой список у nfqws2 — «любой адрес»
     if [ "$YT_WSSIZE_RAMP" = "1" ] && [ "$YT_DEAD_FAILFAST" = "1" ]; then
         grep -q '^0\.0\.0\.0/32$' "$YT_RAMP_RUN" 2>/dev/null || echo 0.0.0.0/32 >> "$YT_RAMP_RUN"
+        # Загрузкам Play (rr…---sn-….gvt1.com) с тех же стоек — своя подделка, профилем раньше: на SYN имени нет, берётся общий ниже,
+        # по ClientHello nfqws2 переходит сюда, состояние окна (lua_state) остаётся. 24.12 YOTA: ТСПУ держит gvt1.com на ~300 КБ/с, а
+        # googlevideo и посторонние имена на той же стойке — нет; сдвиг seq имя от него не прячет, метка времени прячет: 8 стоек из 8,
+        # 0,8 МБ/с против 0,23 (measurements/2026-12-24-play-load)
+        _z2p "--filter-tcp=443 --ipset=$YT_RAMP_RUN --hostlist-domains=gvt1.com --out-range=a --payload=all --lua-desync=vt_wssize_ramp:wsize=1:scale=1 --payload=tls_client_hello --lua-desync=fake:blob=vt_v6_stun:repeats=2:tcp_ts=-10000 --lua-desync=multisplit:pos=midsld"
         _z2p "--filter-tcp=443 --ipset=$YT_RAMP_RUN --out-range=a --payload=all --lua-desync=vt_wssize_ramp:wsize=1:scale=1 $(zapret2_ramp_techs "$custom" "$tcpt")"
     fi
     # DoH через обход (DNS_VIA_ZAPRET): свои профили первыми; «как есть» (ZAPRET_DOH_ASIS) — пустой профиль.
