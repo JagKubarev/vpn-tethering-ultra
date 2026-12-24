@@ -7,6 +7,15 @@ S=$1; SK=$2; LN=$3; shift 3; GR=3971-3985; NP=""; cp $M/bin/curl $C; chmod 755 $
 QR="-o $W -p tcp --dport 443 -m mark ! --mark 0x40000000/0x40000000"   # все пакеты, как у модуля: с первыми 40 окно остаётся крошечным, скорость 30–70 КБ/с
 trick() { case ${1#w_} in   # w_ПРИЁМ — то же без малого окна
  mod|modgv) echo x ;;   # весь набор профилей модуля + новый профиль gvt1 (modgv — с именем googlevideo)
+# половинки и миксы (вечер 24.12): s — STUN, m — max.ru; t — метка времени, a — ack, 5 — md5sig, l — TTL 9; цифра — копий
+ st1) echo "--lua-desync=fake:blob=vt_v6_stun:tcp_ts=-10000:fool=fool_nots --lua-desync=multisplit:pos=midsld" ;;
+ sa2) echo "--lua-desync=fake:blob=vt_v6_stun:repeats=2:tcp_ack=-66000 --lua-desync=multisplit:pos=midsld" ;;
+ s52) echo "--lua-desync=fake:blob=vt_v6_stun:repeats=2:tcp_md5 --lua-desync=multisplit:pos=midsld" ;;
+ sl2) echo "--lua-desync=fake:blob=vt_v6_stun:repeats=2:ip_ttl=9 --lua-desync=multisplit:pos=midsld" ;;
+ ma2) echo "--lua-desync=fake:blob=vt_v6_max:repeats=2:tcp_ack=-66000 --lua-desync=multisplit:pos=midsld" ;;
+ sta) echo "--lua-desync=fake:blob=vt_v6_stun:tcp_ts=-10000:fool=fool_nots --lua-desync=fake:blob=vt_v6_stun:tcp_ack=-66000 --lua-desync=multisplit:pos=midsld" ;;
+ st5) echo "--lua-desync=fake:blob=vt_v6_stun:tcp_ts=-10000:fool=fool_nots --lua-desync=fake:blob=vt_v6_stun:tcp_md5 --lua-desync=multisplit:pos=midsld" ;;
+ mix) echo "--lua-desync=fake:blob=vt_v6_stun:tcp_ts=-10000:fool=fool_nots --lua-desync=fake:blob=vt_v6_stun:tcp_ack=-66000 --lua-desync=fake:blob=vt_v6_max:tcp_ts=-10000:fool=fool_nots --lua-desync=fake:blob=vt_v6_max:tcp_ack=-66000 --lua-desync=multisplit:pos=midsld" ;;
  zts) echo "--lua-desync=fake:blob=0x00000000:repeats=2:tcp_ts=-10000:fool=fool_nots --lua-desync=multisplit:pos=midsld" ;;
  stun) echo "--lua-desync=fake:blob=vt_v6_stun:repeats=2:tcp_ts=-10000:fool=fool_nots --lua-desync=multisplit:pos=midsld" ;;
  max) echo "--lua-desync=fake:blob=vt_v6_max:repeats=2:tcp_ts=-10000:fool=fool_nots --lua-desync=multisplit:pos=midsld" ;;

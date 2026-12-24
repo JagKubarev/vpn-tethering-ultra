@@ -6,7 +6,7 @@ clean() { trap '' INT TERM HUP; for o in "--uid-owner $PU" "--gid-owner $RG"; do
 trap 'clean 2>/dev/null' EXIT; trap 'exit 1' INT TERM HUP
 for p in $(pidof nfqws2-arm64); do tr '\0' '\n' < /proc/$p/cmdline | grep -qx -e '--qnum=200' && A=$(tr '\0' ' ' < /proc/$p/cmdline); done
 R="--filter-tcp=443 --ipset=/data/local/tmp/vpn_tether_ytramp.list --out-range"; case "$A" in *"$R"*) ;; *) echo "нет профиля стоек"; exit 1 ;; esac
-N="--filter-tcp=443 --ipset=/data/local/tmp/vpn_tether_ytramp.list --hostlist-domains=gvt1.com --out-range=a --payload=all --lua-desync=vt_wssize_ramp:wsize=1:scale=1 --payload=tls_client_hello --lua-desync=fake:blob=vt_v6_stun:repeats=2:tcp_ts=-10000:fool=fool_nots --lua-desync=multisplit:pos=midsld --new"
+N="--filter-tcp=443 --ipset=/data/local/tmp/vpn_tether_ytramp.list --hostlist-domains=gvt1.com --out-range=a --payload=all --lua-desync=vt_wssize_ramp:wsize=1:scale=1 --payload=tls_client_hello --lua-desync=fake:blob=vt_v6_stun:tcp_ts=-10000:fool=fool_nots --lua-desync=fake:blob=vt_v6_stun:tcp_ack=-66000 --lua-desync=multisplit:pos=midsld --new"
 A=$(echo "$A" | sed "s/--qnum=200/--qnum=$Q/; s#$R#$N $R#"); set -f; $A > $D/nq.live 2>&1 & NP=$!; set +f; sleep 1.2; kill -0 $NP || { tail -n 3 $D/nq.live; exit 1; }
 $I -N VPN_T_PL; $I -A VPN_T_PL -m mark --mark 0x40000000/0x40000000 -j RETURN; $I -A VPN_T_PL -m connmark --mark 0x1000000/0x1000000 -j MARK --set-xmark 0x1000000/0x1000000
 $I -A VPN_T_PL -j NFQUEUE --queue-num $Q --queue-bypass
