@@ -54,3 +54,20 @@ ClientHello вместе с хвостом — так же, как сейчас 
 ```
 
 QUIC не затронут: там перед `ReasmFeed` стоит `ReasmHasSpace`. Комментарий к `size` в `conntrack.h` («exactly size bytes») тогда стоит уточнить.
+
+---
+
+**Ответ на 4f73c047b (отправлен 24.12: https://github.com/bol-van/zapret2/issues/400#issuecomment-8023970091):**
+
+Спасибо за быстрое исправление. Проверил v1.0.9 + 4f73c047b на Android arm64: с 0-RTT сборка больше не срывается, хвост сохраняется.
+
+Но появился побочный эффект. `reasm_client_start` сравнивает `winsize_calc` с `sz`, а `sz` теперь всегда `TCP_MAX_REASM`, а не `TLSRecordLen()`. Если окно в
+SYN,ACK меньше 16384, reasm не начинается вообще, даже без 0-RTT. Пример — habr.com, окно 5792, ClientHello 1568 байт:
+
+`reasm cancelled because server window size 5792 is smaller than expected reasm size 16384`
+
+20 из 20 соединений; на v1.0.9 на тех же запросах 0. Таких серверов мало: 1 из 140 проверенных.
+
+Заодно для TLS перестала работать проверка `sz <= szMax` (unexpected large payload): обе величины теперь равны.
+
+Может быть, сравнивать окно и максимум с `TLSRecordLen(dis->data_payload)`, а `TCP_MAX_REASM` использовать только как размер буфера?
