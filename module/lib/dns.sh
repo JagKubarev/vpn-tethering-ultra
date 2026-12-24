@@ -536,15 +536,17 @@ dnsproxy_start() {
         meta="$meta + веб-Telegram на 149.154.167.220"
     fi
 
-    # Картинки Instagram на YOTA: сервер, который ТСПУ временами глушит, — на соседний (dns/yota-hosts.txt). Только YOTA:
-    # у других операторов адрес замены не проверен. Сеть спрашиваем здесь: NET_KEY при запуске и смене WAN ещё прежний;
+    # WhatsApp и картинки Instagram на YOTA: адреса, закрытые ТСПУ, — на живые (dns/yota-alt.txt, yalt_tick). Только YOTA:
+    # у других операторов эти адреса не проверены. Сеть спрашиваем здесь: NET_KEY при запуске и смене WAN ещё прежний;
     # netid.sh не быстрый — только если YOTA есть среди SIM (getprop)
-    local yh="$MODULE_DIR/dns/yota-hosts.txt"
-    if [ "$tag" = "direct-doh" ] && [ "$DNS_META_EU" = "1" ] && [ -f "$yh" ] && [ -n "$LAST_WAN_IFACE" ] && \
+    DNS_YALT_ON=0
+    if [ "$tag" = "direct-doh" ] && [ "$DNS_META_EU" = "1" ] && [ -f "$DNS_YALT_LIST" ] && [ -n "$LAST_WAN_IFACE" ] && \
         getprop | grep -q '^\[gsm\.\(sim\.\)*operator\.numeric\]:.*25011'; then
         case "$(sh "$ZAPRET_NETID" "$LAST_WAN_IFACE" 2>/dev/null | head -1)" in "mobile:25011|"*)
-            args="$args --hosts-file-enabled --hosts-files=$yh"
-            meta="$meta + картинки Instagram на 31.13.72.53" ;;
+            DNS_YALT_ON=1
+            yalt_hosts > "$DNS_YALT_RUN.tmp" && mv "$DNS_YALT_RUN.tmp" "$DNS_YALT_RUN"
+            args="$args --hosts-file-enabled --hosts-files=$DNS_YALT_RUN"
+            meta="$meta + адреса Meta: $(awk '{ printf "%s%s", (NR > 1 ? ", " : ""), $1 }' "$DNS_YALT_RUN")" ;;
         esac
     fi
 
@@ -1506,6 +1508,58 @@ dns_ru_alive() {
     done
     return 1
 }
+# Замена закрытых адресов на YOTA (dns/yota-alt.txt). Одного прибитого адреса мало: закроют и его. Двух в ответе DNS — тоже:
+# AdGuard принимает соединение на телефоне сам, приложение отказа не видит и к соседнему не идёт (WhatsApp, 24.12)
+DNS_YALT_LIST="$MODULE_DIR/dns/yota-alt.txt"
+DNS_YALT_RUN="/data/local/tmp/vpn_tether_yalt_hosts"   # «адрес имя» — то, что отдаёт dnsproxy
+DNS_YALT_ON=0           # 1 — подмена в аргументах dnsproxy (dnsproxy_start)
+DNS_YALT_TS=0           # время последней проверки
+yalt_hosts() {   # hosts: прежний выбор, если адрес ещё в списке, иначе первый из строки
+    awk -v run="$DNS_YALT_RUN" 'BEGIN { while ((getline l < run) > 0) { split(l, a, " "); cur[a[2]] = a[1] } }
+        $1 == "tcp" || $1 == "tls" { p = $3; for (i = 3; i <= NF; i++) if ($i == cur[$2]) p = $i; print p, $2 }' "$DNS_YALT_LIST"
+}
+yalt_ok() {   # tcp|tls имя адрес — жив ли; группа проверок: мимо AdGuard, tls — через обход (правило в zapret_rules_on)
+    local c o
+    if [ "$1" = tls ]; then c="-k --resolve $2:443:$3 -w '%{http_code}' https://$2/"
+    else c="-w '%{time_connect}' http://$3:443/"; fi
+    c="$CURL_BIN -s -o /dev/null -m 4 --interface $LAST_WAN_IFACE $c"
+    if [ "$DNSPROXY_SU_G" = 1 ]; then o=$($SUG_CMD "$CHECK_GID" -c "$c" </dev/null 2>/dev/null); else o=$(eval "$c" </dev/null 2>/dev/null); fi
+    case "$o" in *[1-9]*) return 0 ;; esac
+    return 1
+}
+yalt_probe() {   # в фоне: новый hosts — в .new. Молчат все адреса имени — прежний (нет сети или волна)
+    local a n k x p
+    while read -r a n; do
+        [ -n "$n" ] || continue
+        set -- $(awk -v n="$n" '$2 == n && ($1 == "tcp" || $1 == "tls")' "$DNS_YALT_LIST")
+        k=$1; p=$a
+        if [ -n "$k" ] && ! yalt_ok "$k" "$n" "$a" && ! yalt_ok "$k" "$n" "$a"; then
+            shift 2
+            for x in "$@"; do [ "$x" != "$a" ] && yalt_ok "$k" "$n" "$x" && { p=$x; break; }; done
+            # сосед ответил — ещё раз прежний: связь могла вернуться посреди проверки (метро), тогда менять незачем
+            [ "$p" != "$a" ] && yalt_ok "$k" "$n" "$a" && p=$a
+        fi
+        echo "$p $n"
+    done < "$DNS_YALT_RUN" > "$DNS_YALT_RUN.probe"
+    mv "$DNS_YALT_RUN.probe" "$DNS_YALT_RUN.new"
+}
+yalt_tick() {   # now
+    [ "$DNS_YALT_ON" = 1 ] && [ "$DNS_DEGRADED" = 0 ] && [ "$DNS_NONET" != 1 ] || return 0
+    case "$DNSPROXY_SIG" in "direct-doh|"*) ;; *) return 0 ;; esac
+    if [ -f "$DNS_YALT_RUN.new" ]; then
+        if [ -s "$DNS_YALT_RUN.new" ] && ! cmp -s "$DNS_YALT_RUN.new" "$DNS_YALT_RUN"; then
+            log "DNS: адрес не отвечает — беру соседний: $(awk 'NR == FNR { o[$2] = $1; next } o[$2] != $1 { print $2, o[$2], "->", $1 }' "$DNS_YALT_RUN" "$DNS_YALT_RUN.new" | tr '\n' ';')"
+            mv "$DNS_YALT_RUN.new" "$DNS_YALT_RUN"
+            dnsproxy_restart "замена адресов" quiet
+        fi
+        rm -f "$DNS_YALT_RUN.new"
+    fi
+    [ $(($1 - DNS_YALT_TS)) -ge 300 ] || return 0
+    # обход ещё не поднялся (старт демона) или на паузе: tls молчал бы на всех адресах, и замена ждала бы 5 мин (24.12)
+    [ "$ZAPRET_ENABLE" != 1 ] || [ "$ZAPRET_STATE" = on ] || return 0
+    DNS_YALT_TS=$1
+    yalt_probe </dev/null >/dev/null 2>&1 &
+}
 dns_ru_check() {   # now
     [ "$DNS_RU" = 1 ] && [ "$DNS_DEGRADED" = 0 ] && [ "$DNS_NONET" != 1 ] || return 0
     case "$DNSPROXY_SIG" in "direct-doh|"*) ;; *) return 0 ;; esac
@@ -1550,6 +1604,7 @@ dns_health() {
     fi
     DNS_LOG_SEEN="$sz"
     dns_ru_check "$now"
+    yalt_tick "$now"
 
     period="$DNS_HEALTH_INTERVAL"
     [ "$DNS_DEGRADED" = "1" ] && [ "$DNS_FAST_RECHECK" != "1" ] && period="$DNS_HEALTH_RECOVER"

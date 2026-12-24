@@ -1377,6 +1377,13 @@ zapret_rules_on() {
         # own=0: любое такое правило забрало бы весь трафик до NFQUEUE
         zapret_cap own && $t -t mangle -A "$CHAIN_ZAPRET" -m owner --gid-owner "$ZAPRET_GID" -j RETURN 2>/dev/null
         # проверки демона (белые списки, есть ли сеть) — мимо обхода при любых настройках, до правила DoH ниже
+        # кроме адресов Meta из dns/yota-alt.txt: их проверка (yalt_ok, tls) — через обход, как у приложений
+        if [ "$t" = "$iptables" ] && [ "$ZAPRET_ENGINE_RUN" = nfqws2 ] && zapret_cap own && [ -f "$DNS_YALT_LIST" ]; then
+            u=$(awk '$1 == "tls" { for (i = 3; i <= NF; i++) printf "%s%s", (n++ ? "," : ""), $i }' "$DNS_YALT_LIST")
+            # shellcheck disable=SC2086
+            [ -n "$u" ] && $t -t mangle -A "$CHAIN_ZAPRET" -p tcp -d "$u" --dport 443 -m owner --gid-owner "$CHECK_GID" \
+                $ZAPRET_CB_OUT -j NFQUEUE --queue-num "$ZAPRET_QNUM" --queue-bypass 2>/dev/null
+        fi
         zapret_cap own && $t -t mangle -A "$CHAIN_ZAPRET" -m owner --gid-owner "$CHECK_GID" -j RETURN 2>/dev/null
         # DoH через обход: dnsproxy — в очередь с любым портом TCP (443, :444 GeoHide, 853 DoT) и при
         # обходе только для раздачи. В nfqws его соединения ловят только профили DoH (имена,
