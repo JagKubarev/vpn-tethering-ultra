@@ -2684,6 +2684,39 @@ warp_hist_tick() {   # now
     ) </dev/null >/dev/null 2>&1 &
 }
 
+# Потолок отдачи через WARP (WARP_UP_MBIT, 25.12): большая отправка с ноутбука забивала очередь в туннеле — на 13T отклик
+# сайтов 0,9–4,1 с вместо 0,9, GitHub не догружался. htb чуть ниже канала держит очередь у нас, а fq_codel выпускает
+# соединения по кругу: 0,9 с и под полной отдачей. Ставится на туннель, где соединения ещё видны порознь: свой сервер
+# (warp1), если поднят, иначе warp0. Что идёт мимо своего сервера — тогда без потолка. Туннель сняли — tc ушёл с ним
+WARP_SHAPE_SIG=""
+WARP_SHAPE_BAD=0
+warp_shape_sync() {   # каждый круг; без изменений — ни одного процесса
+    local i="" n="" want=""
+    if [ "$WARP_STATE" = up ]; then
+        i=$WARP_IF; [ "$WARP_CH_STATE" = up ] && i=$WARP_CH_IF
+        read -r n 2>/dev/null < /sys/class/net/$i/ifindex
+        [ -n "$n" ] && [ "$WARP_UP_MBIT" != 0 ] && [ "$WARP_SHAPE_BAD" = 0 ] && want="$i $n $WARP_UP_MBIT"
+    fi
+    [ "$want" = "$WARP_SHAPE_SIG" ] && return 0
+    [ -n "$WARP_SHAPE_SIG" ] && "$TC_BIN" qdisc del dev ${WARP_SHAPE_SIG%% *} root >/dev/null 2>&1
+    WARP_SHAPE_SIG="$want"
+    [ -n "$want" ] || return 0
+    "$TC_BIN" qdisc del dev $i root >/dev/null 2>&1
+    if "$TC_BIN" qdisc add dev $i root handle 1: htb default 1 >/dev/null 2>&1 && \
+        "$TC_BIN" class add dev $i parent 1: classid 1:1 htb rate ${WARP_UP_MBIT}mbit ceil ${WARP_UP_MBIT}mbit burst 8k >/dev/null 2>&1 && \
+        "$TC_BIN" qdisc add dev $i parent 1:1 fq_codel limit 1000 target 20ms interval 300ms noecn >/dev/null 2>&1; then
+        log "WARP: отдача не выше $WARP_UP_MBIT Мбит/с ($i), соединения делят её поровну"
+    else
+        "$TC_BIN" qdisc del dev $i root >/dev/null 2>&1
+        WARP_SHAPE_SIG=""
+        # туннель пропал, пока ставили, — не вина ядра: повтор на следующем круге
+        want=""; read -r want 2>/dev/null < /sys/class/net/$i/ifindex
+        [ "$want" = "$n" ] || return 0
+        WARP_SHAPE_BAD=1
+        log "WARP: потолок отдачи не поставить — ядро не умеет htb или fq_codel; без него"
+    fi
+}
+
 warp_chain_up() {
     local f="$WARP_DIR/$WARP_CHAIN.conf" ep host port a mtu i=0 rc hs=0 pk
     [ -f "$f" ] || { warp_chain_fail "нет конфига"; return 1; }

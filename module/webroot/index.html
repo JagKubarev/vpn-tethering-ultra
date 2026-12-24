@@ -1322,6 +1322,22 @@ details.sect > summary:active { background: var(--input); }
       <option value="8095">8095</option>
     </select>
   </div>
+  <div class="row col" data-dep="WARP_ENABLE" id="warpUpRow">
+    <div class="txt"><div class="t">Не давать большой отправке забить канал</div>
+      <div class="s">Пока с ноутбука или телефона уходит большой файл, сайты через WARP почти не открываются. С потолком отдача делится между всеми поровну, и остальное работает как обычно, а сам файл уходит медленнее. Ставьте чуть ниже своей скорости отдачи: выше неё не поможет. Нужна поддержка в ядре, на старых телефонах её может не быть.</div></div>
+    <select data-key="WARP_UP_MBIT" aria-label="Потолок отдачи через WARP">
+      <option value="0">Выключено</option>
+      <option value="1">1 Мбит/с</option>
+      <option value="2">2 Мбит/с</option>
+      <option value="3">3 Мбит/с</option>
+      <option value="4">4 Мбит/с</option>
+      <option value="5">5 Мбит/с</option>
+      <option value="7">7 Мбит/с</option>
+      <option value="10">10 Мбит/с</option>
+      <option value="15">15 Мбит/с</option>
+      <option value="20">20 Мбит/с</option>
+    </select>
+  </div>
   <div class="row col" data-dep="WARP_ENABLE" id="warpI1Row">
     <div class="txt"><div class="t">Профиль подключения AmneziaWG</div>
       <div class="s">Первые пакеты перед рукопожатием с Cloudflare. Можно выбрать QUIC с именем сайта, DNS-запрос или пару пакетов SIP. Рукопожатие есть, а трафика нет — модуль сам пробует ya.ru, www.google.com, ozon.ru.</div></div>
@@ -2000,7 +2016,7 @@ const KEYS = ['VT_PAUSE','DNSPROXY_ENABLE','DNS_DIRECT','DNS_VPN','DNS_PHONE','D
   'STATUS_IN_DESCRIPTION','QUIC_BLOCK_APPS','QUIC_BLOCK_YT','QUIC_YT_FAKE','ZAPRET_ENABLE','ZAPRET2_STRATEGY','ZAPRET2_ARGS','ZAPRET2_FAKE_SNI','ZAPRET_MODE','ZAPRET_PHONE','ZAPRET_QUIC_BLOCK','ZAPRET_QUIC_FAKE','ZAPRET_EXCL_APPS',
   'ZAPRET_PER_NET','DNS_META_EU','DNS_META_ECS','DNS_META_UPSTREAMS','DNS_VIA_ZAPRET','YT_GGC_BLOCK','YT_DEAD_FAILFAST','YT_WSSIZE_RAMP','YT_RAMP_HOURS','YT_RACE','YT_QRACE','YT_RETRY_MAX','ZAPRET_WATCHDOG','ZAPRET_AUTOPICK','ZAPRET_WATCHDOG_MIN',
   'TETHER_STEALTH','TETHER_TTL_STRICT','TETHER_TTL_FIX','ZAPRET_ALT','ZAPRET_ALT_MIN','ZAPRET_AUTO_FAIL',
-  'WARP_ENABLE','WARP_SPEED_HIST','WARP_CONF','WARP_I1','WARP_ENGINE','WARP_MASQUE_SNI','WARP_MASQUE_PORT','WARP_MASQUE_H2','WARP_CHAIN','WARP_CHAIN_SKIP','WARP_CHAIN_SKIP_TG','WARP_STRICT','WARP_STICK','WARP_GOOGLE','WARP_TELEGRAM','WARP_APPS','WARP_DOMAINS','WARP_PHONE','WARP_TETHER','WARP_ALL_PHONE','WARP_ALL_TETHER','WARP_ALL_RU','WARP_TCPDEAD','WARP_WL','WARP_ALL_EXCL','OPERA_ALL_PHONE','OPERA_ALL_TETHER','OPERA_ALL_RU','OPERA_ENABLE','OPERA_FX_COUNTRY','OPERA_DOMAINS','OPERA_TELEGRAM','OPERA_GOOGLE','OPERA_APPS','OPERA_PHONE','OPERA_TETHER'];   // = CONF_KEYS в service.sh
+  'WARP_ENABLE','WARP_SPEED_HIST','WARP_CONF','WARP_I1','WARP_ENGINE','WARP_MASQUE_SNI','WARP_MASQUE_PORT','WARP_MASQUE_H2','WARP_CHAIN','WARP_CHAIN_SKIP','WARP_CHAIN_SKIP_TG','WARP_STRICT','WARP_STICK','WARP_GOOGLE','WARP_TELEGRAM','WARP_APPS','WARP_DOMAINS','WARP_PHONE','WARP_TETHER','WARP_ALL_PHONE','WARP_ALL_TETHER','WARP_ALL_RU','WARP_UP_MBIT','WARP_TCPDEAD','WARP_WL','WARP_ALL_EXCL','OPERA_ALL_PHONE','OPERA_ALL_TETHER','OPERA_ALL_RU','OPERA_ENABLE','OPERA_FX_COUNTRY','OPERA_DOMAINS','OPERA_TELEGRAM','OPERA_GOOGLE','OPERA_APPS','OPERA_PHONE','OPERA_TETHER'];   // = CONF_KEYS в service.sh
 // интервал в минутах человеческим языком: 15 -> «15 минут», 180 -> «3 часа»
 function fmtMin(v, def) {
   const m = +v || def;
@@ -2089,6 +2105,7 @@ function renderForm() {
       // I1: своё имя (собранное здесь или свой файл) — отдельным пунктом, иначе выбор показал бы «Как в конфиге»
       if (k === 'WARP_I1' && v && !Array.from(el.options).some((o) => o.value === v)) el.add(new Option(i1Label(v) + ' (своё)', v));
       // порт MASQUE из конфига не из списка — отдельным пунктом, иначе выбор был бы пустым (ревью 28.11)
+      if (k === 'WARP_UP_MBIT' && v && !Array.from(el.options).some((o) => o.value === v)) el.add(new Option(v + ' Мбит/с', v));
       if (k === 'WARP_MASQUE_PORT' && v && !Array.from(el.options).some((o) => o.value === v)) el.add(new Option(v + ' (свой)', v));
       el.value = v;
     }
@@ -2957,7 +2974,7 @@ const KEY_TITLE = { WARP_TELEGRAM: 'Telegram через WARP', OPERA_TELEGRAM: '
   OPERA_GOOGLE: 'Google через Firefox VPN', WARP_DOMAINS: 'Сайты через WARP', OPERA_DOMAINS: 'Сайты через Firefox VPN',
   WARP_APPS: 'Приложения через WARP', OPERA_APPS: 'Приложения через Firefox VPN', OPERA_FX_COUNTRY: 'Страна Firefox VPN', WARP_CHAIN_SKIP: 'Через WARP без своего сервера', WARP_CHAIN_SKIP_TG: 'Telegram мимо своего сервера',
   WARP_ENGINE: 'Как подключаться', WARP_MASQUE_SNI: 'Имя для MASQUE', WARP_MASQUE_PORT: 'Порт MASQUE', WARP_MASQUE_H2: 'MASQUE по TCP (HTTP/2)',
-  WARP_ALL_PHONE: 'Весь трафик телефона через WARP', WARP_ALL_TETHER: 'Весь трафик раздачи через WARP', WARP_ALL_RU: 'Российские сайты напрямую (весь трафик через WARP)', WARP_TCPDEAD: 'Всё через WARP, если TCP напрямую не работает', WARP_WL: 'Белые списки оператора', WARP_ALL_EXCL: 'Мимо туннеля',
+  WARP_UP_MBIT: 'Потолок отдачи через WARP', WARP_ALL_PHONE: 'Весь трафик телефона через WARP', WARP_ALL_TETHER: 'Весь трафик раздачи через WARP', WARP_ALL_RU: 'Российские сайты напрямую (весь трафик через WARP)', WARP_TCPDEAD: 'Всё через WARP, если TCP напрямую не работает', WARP_WL: 'Белые списки оператора', WARP_ALL_EXCL: 'Мимо туннеля',
   OPERA_ALL_PHONE: 'Весь трафик телефона через Firefox VPN', OPERA_ALL_TETHER: 'Весь трафик раздачи через Firefox VPN', OPERA_ALL_RU: 'Российские сайты напрямую (весь трафик через Firefox VPN)' };
 // стратегия nfqws2 из статуса: «имя» или «имя+» (свои приёмы TCP)
 function z2Name(v) {
