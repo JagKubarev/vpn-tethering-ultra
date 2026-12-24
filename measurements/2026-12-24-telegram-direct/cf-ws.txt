@@ -1,0 +1,36 @@
+домен1 kws1 dc 1 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+домен1 kws2 dc 2 resPQ OK tls 0.31 всего 0.75
+домен1 kws203 dc 203 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+домен1 kws3 dc 3 resPQ OK tls 0.30 всего 1.06
+домен1 kws4 dc 4 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+домен1 kws5 dc 5 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+домен2 kws1 dc 1 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+домен2 kws2 dc 2 resPQ OK tls 0.29 всего 0.71
+домен2 kws203 dc 203 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+домен2 kws3 dc 3 resPQ OK tls 0.32 всего 1.12
+домен2 kws4 dc 4 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+домен2 kws5 dc 5 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+домен3 kws1 dc 1 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+домен3 kws2 dc 2 resPQ OK tls 0.30 всего 0.74
+домен3 kws203 dc 203 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+домен3 kws3 dc 3 resPQ OK tls 0.35 всего 1.11
+домен3 kws4 dc 4 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+домен3 kws5 dc 5 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+домен4 kws1 dc 1 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+домен4 kws2 dc 2 resPQ OK tls 0.33 всего 0.78
+домен4 kws203 dc 203 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+домен4 kws3 dc 3 resPQ OK tls 0.28 всего 1.04
+домен4 kws4 dc 4 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+домен4 kws5 dc 5 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+домен5 kws1 dc 1 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+домен5 kws2 dc 2 resPQ OK tls 0.30 всего 0.81
+домен5 kws203 dc 203 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+домен5 kws3 dc 3 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+домен5 kws4 dc 4 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+домен5 kws5 dc 5 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+домен6 kws1 dc 1 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+домен6 kws2 dc 2 resPQ OK tls 0.28 всего 0.71
+домен6 kws203 dc 203 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+домен6 kws3 dc 3 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+домен6 kws4 dc 4 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+домен6 kws5 dc 5 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out

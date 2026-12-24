@@ -1,0 +1,114 @@
+  0.0 4411 dc4 д3 OK kws4 dc 4 resPQ OK tls 0.31 всего 0.73
+  0.5 4410 dc2 д3 -- c 2 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+  1.0 4410 dc3 д5 -- c 3 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+  1.5 4411 dc1 д2 OK kws1 dc 1 resPQ OK tls 0.27 всего 1.06
+  2.0 4411 dc203 д6 OK kws203 dc 203 resPQ OK tls 0.30 всего 0.75
+  2.5 4411 dc0 д5 OK www dc 0 HTTP/1.1 301 Moved Permanently
+  3.0 4410 dc203 д1 -- 203 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+  3.5 4411 dc2 д1 OK kws2 dc 2 resPQ OK tls 0.27 всего 0.74
+  4.0 4410 dc0 д3 -- c 0 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+  4.5 4411 dc5 д5 OK kws5 dc 5 resPQ OK tls 0.29 всего 1.22
+  6.1 4410 dc5 д6 -- c 5 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+  8.8 4410 dc1 д5 -- c 1 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+  9.3 4411 dc3 д2 OK kws3 dc 3 resPQ OK tls 0.28 всего 1.03
+ 10.5 4410 dc4 д6 -- c 4 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 11.2 4410 dc3 д2 -- c 3 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 12.3 4411 dc203 д4 OK kws203 dc 203 resPQ OK tls 0.25 всего 0.79
+ 13.4 4410 dc1 д1 -- c 1 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 14.4 4411 dc4 д1 OK kws4 dc 4 resPQ OK tls 0.42 всего 0.87
+ 16.6 4411 dc1 д1 OK kws1 dc 1 resPQ OK tls 0.32 всего 1.10
+ 17.1 4411 dc3 д2 OK kws3 dc 3 resPQ OK tls 0.33 всего 1.08
+ 18.3 4410 dc4 д1 -- c 4 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 18.7 4410 dc0 д6 -- c 0 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 18.8 4411 dc5 д3 OK kws5 dc 5 resPQ OK tls 0.30 всего 1.15
+ 19.6 4410 dc5 д2 -- c 5 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 20.5 4411 dc2 д3 OK kws2 dc 2 resPQ OK tls 0.28 всего 0.68
+ 21.5 4411 dc0 д3 OK www dc 0 HTTP/1.1 301 Moved Permanently
+ 22.5 4410 dc203 д2 -- 203 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 22.5 4410 dc2 д3 -- c 2 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 26.9 4411 dc203 д3 OK kws203 dc 203 resPQ OK tls 0.42 всего 0.97
+ 27.4 4410 dc1 д2 -- c 1 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 28.3 4410 dc3 д1 -- c 3 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 28.5 4411 dc5 д6 OK kws5 dc 5 resPQ OK tls 0.33 всего 1.07
+ 30.6 4410 dc2 д2 -- c 2 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 31.0 4410 dc0 д6 -- c 0 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 31.1 4411 dc1 д1 OK kws1 dc 1 resPQ OK tls 0.38 всего 1.12
+ 32.5 4410 dc4 д6 -- c 4 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 36.7 4411 dc2 д6 OK kws2 dc 2 resPQ OK tls 0.26 всего 0.68
+ 37.6 4411 dc3 д5 OK kws3 dc 3 resPQ OK tls 0.31 всего 1.02
+ 37.6 4410 dc203 д3 -- 203 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 38.9 4411 dc0 д1 OK www dc 0 HTTP/1.1 301 Moved Permanently
+ 39.0 4411 dc4 д4 OK kws4 dc 4 resPQ OK tls 0.29 всего 0.72
+ 39.5 4410 dc5 д4 -- c 5 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 39.7 4410 dc2 д1 -- c 2 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 39.9 4410 dc3 д2 -- c 3 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 40.8 4411 dc1 д3 OK kws1 dc 1 resPQ OK tls 0.26 всего 0.89
+ 42.0 4410 dc1 д6 -- c 1 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 46.0 4410 dc4 д5 -- c 4 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 47.9 4410 dc0 д4 -- c 0 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 48.0 4411 dc2 д5 OK kws2 dc 2 resPQ OK tls 0.28 всего 0.70
+ 48.3 4411 dc0 д2 OK www dc 0 HTTP/1.1 301 Moved Permanently
+ 48.9 4411 dc3 д2 OK kws3 dc 3 resPQ OK tls 0.38 всего 1.34
+ 49.0 4411 dc5 д4 OK kws5 dc 5 resPQ OK tls 0.26 всего 1.47
+ 50.4 4410 dc5 д2 -- c 5 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 50.5 4410 dc203 д3 -- 203 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 50.8 4411 dc4 д2 OK kws4 dc 4 resPQ OK tls 0.25 всего 0.65
+ 51.7 4411 dc203 д6 OK kws203 dc 203 resPQ OK tls 0.27 всего 0.72
+ 52.6 4411 dc1 д3 OK kws1 dc 1 resPQ OK tls 0.26 всего 0.96
+ 53.8 4410 dc203 д4 -- 203 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 54.2 4411 dc4 д3 OK kws4 dc 4 resPQ OK tls 0.30 всего 0.68
+ 55.1 4410 dc1 д3 -- c 1 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 56.1 4411 dc2 д5 OK kws2 dc 2 resPQ OK tls 0.27 всего 0.68
+ 57.1 4411 dc0 д3 OK www dc 0 HTTP/1.1 301 Moved Permanently
+ 57.9 4411 dc203 д6 OK kws203 dc 203 resPQ OK tls 0.31 всего 0.77
+ 58.7 4410 dc4 д1 -- c 4 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 58.9 4410 dc5 д4 -- c 5 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 59.0 4411 dc5 д4 OK kws5 dc 5 resPQ OK tls 0.30 всего 1.03
+ 60.4 4410 dc2 д1 -- c 2 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 62.2 4411 dc3 д1 OK kws3 dc 3 resPQ OK tls 0.26 всего 1.07
+ 63.6 4410 dc3 д2 -- c 3 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 63.6 4410 dc0 д6 -- c 0 ошибка TimeoutError _ssl.c:1015: The handshake operation timed out
+ 67.2 4410 dc203 д3 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 67.4 4411 dc2 д3 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 67.4 4410 dc2 д2 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 67.7 4410 dc0 д1 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 67.8 4411 dc0 д1 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 68.1 4411 dc203 д6 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 68.2 4411 dc3 д6 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 68.5 4410 dc4 д3 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 68.6 4411 dc5 д1 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 68.7 4410 dc3 д3 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 69.0 4410 dc1 д3 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 69.3 4411 dc4 д6 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 69.4 4410 dc5 д3 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 70.0 4411 dc1 д5 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 70.2 4411 dc3 д6 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 70.4 4410 dc3 д1 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 70.7 4410 dc203 д4 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 70.9 4411 dc4 д2 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 71.1 4411 dc1 д2 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 71.4 4411 dc0 д5 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 71.6 4411 dc5 д2 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 71.7 4410 dc5 д6 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 71.9 4410 dc4 д1 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 71.9 4410 dc2 д5 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 72.2 4411 dc2 д1 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 72.4 4410 dc0 д5 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 72.6 4411 dc203 д6 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 72.7 4410 dc1 д6 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 72.7 4410 dc3 д6 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 73.2 4410 dc4 д4 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 73.4 4410 dc0 д4 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 73.5 4410 dc5 д3 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 73.7 4411 dc2 д2 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 73.7 4410 dc203 д4 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 74.0 4410 dc2 д5 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 74.2 4411 dc1 д2 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 74.4 4411 dc203 д3 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 74.5 4411 dc3 д4 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 74.6 4411 dc0 д1 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 74.9 4410 dc1 д1 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 75.1 4411 dc5 д2 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+ 75.3 4411 dc4 д6 -- EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)
+4410 dc0 0/8 dc1 0/8 dc2 0/8 dc3 0/8 dc4 0/8 dc5 0/8 dc203 0/8
+4411 dc0 5/8 dc1 5/8 dc2 5/8 dc3 5/8 dc4 5/8 dc5 5/8 dc203 5/8
