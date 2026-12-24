@@ -901,6 +901,7 @@ zapret_mq_uports() {
 }
 ZAPRET_FX_PORTS="443,2499"   # Firefox VPN: API и серверы
 ZAPRET_FX_NAMES="fastly-masque.net,vpn.mozilla.org,accounts.firefox.com,firefox.settings.services.mozilla.com"
+ZAPRET_FX_NET="23.235.42.0/24"   # серверы Firefox VPN, все в одной /24 Fastly
 ZAPRET_MQ_NET="162.159.198.0/23"   # адреса QUIC MASQUE: 198.1, .2, 199.1, .2 (WARP_MQ_ALT_Q)
 # подделки перед QUIC MASQUE по очереди отката (warp_mq_fake_next): блоб:файл:имя («|» в ${x%%|*} mksh понимает как «или»); выбранный — в ZAPRET_MQ_FAKE_FILE
 ZAPRET_MQ_FAKES="vt_mq_q0:quic_initial_www_google_com.bin:www.google.com vt_mq_q1:quic_initial_ya_ru.bin:ya.ru vt_mq_q2:quic_initial_ozon_ru.bin:ozon.ru"
@@ -1003,6 +1004,8 @@ zapret2_args() {
     # вся Fastly молчит после ClientHello, без приёма 0 из 24, с ним 24 из 24; порт 2499 общие профили не берут. По именам,
     # а не списком сайтов: в режиме list незнакомое имя шло бы голым, пока его не заметит автосписок. Всегда, как MASQUE
     _z2p "--filter-tcp=$ZAPRET_FX_PORTS --filter-l7=tls --hostlist-domains=$ZAPRET_FX_NAMES $v6c"
+    # vtfox рвёт имя сервера между TLS-записями (24.12), по имени такое соединение не узнать — серверы ещё и по адресам
+    _z2p "--filter-tcp=2499 --filter-l7=tls --ipset-ip=$ZAPRET_FX_NET $v6c"
     # QUIC MASQUE (usque) — одна подделка Initial с www.google.com перед первым пакетом. 20.12 YOTA: на 8095, 4443, 443,
     # 8443, 500, 4500 рукопожатие QUIC проходит, а после запроса туннеля сервер замолкает — 0 из 13 на всех адресах и
     # именах, жив только 1701. Стенд (второй usque, отдельный аккаунт): с подделкой 8095 6/6 (×1, ×3, ×8), 4443 и 500
@@ -1191,7 +1194,7 @@ zapret_args() {
         [ -n "$dx" ] && dp="--filter-tcp=$dpp --hostlist-domains=$dx --new $dp"
     fi
     # Firefox VPN (vtfox) — как в zapret2_args; приём здесь — md5sig, что и для DoH
-    dp="--filter-tcp=$ZAPRET_FX_PORTS --hostlist-domains=$ZAPRET_FX_NAMES $(zapret_strategy_args "$ZAPRET_DIR" md5sig) --new $dp"
+    dp="--filter-tcp=$ZAPRET_FX_PORTS --hostlist-domains=$ZAPRET_FX_NAMES $(zapret_strategy_args "$ZAPRET_DIR" md5sig) --new --filter-tcp=2499 --ipset-ip=$ZAPRET_FX_NET $(zapret_strategy_args "$ZAPRET_DIR" md5sig) --new $dp"
     if [ -n "$ZAPRET_EFF_YT" ] && grep -q '[a-z0-9]' "$ZAPRET_LIST_YT" 2>/dev/null; then
         echo "$a $q$dp$alt--filter-tcp=443 $ex --hostlist=$ZAPRET_LIST_YT $(zapret_strategy_args "$ZAPRET_DIR" custom "$ZAPRET_EFF_YT") --new $rup$g"
     else

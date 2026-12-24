@@ -1,8 +1,11 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"crypto/tls"
+	"crypto/x509"
+	"errors"
 	"io"
 	"net"
 	"net/http"
@@ -177,5 +180,71 @@ func TestParseServersVersion(t *testing.T) {
 	}
 	if rec := pick(all, "REC"); len(rec) != 1 || rec[0].host != "p.m1.fastly-masque.net" {
 		t.Fatalf("рекомендуемая: %v", rec)
+	}
+}
+
+type wrote struct {
+	net.Conn
+	w [][]byte
+}
+
+func (c *wrote) Write(p []byte) (int, error) {
+	c.w = append(c.w, bytes.Clone(p))
+	return c.Conn.Write(p)
+}
+
+// Имя разорвано между записями, а сервер TLS видит его целым
+func TestSplitName(t *testing.T) {
+	const name = "p.m1.fastly-masque.net"
+	for _, split := range []bool{true, false} {
+		seen := make(chan string, 2)
+		srv := httptest.NewUnstartedServer(nil)
+		srv.EnableHTTP2 = true
+		// P-256 сервер попросит вторым ClientHello — его рвём тоже
+		srv.TLS = &tls.Config{CurvePreferences: []tls.CurveID{tls.CurveP256}, GetConfigForClient: func(h *tls.ClientHelloInfo) (*tls.Config, error) {
+			seen <- h.ServerName
+			return nil, nil
+		}}
+		srv.StartTLS()
+		raw, err := net.Dial("tcp", srv.Listener.Addr().String())
+		if err != nil {
+			t.Fatal(err)
+		}
+		w := &wrote{Conn: raw}
+		ctx := context.Background()
+		if split {
+			ctx = context.WithValue(ctx, splitKey{}, true)
+		}
+		var ua x509.UnknownAuthorityError
+		if _, err = handshake(ctx, w, name, "h2"); !errors.As(err, &ua) {
+			t.Fatalf("ждали отказ по сертификату: %v", err)
+		}
+		if got := <-seen; got != name {
+			t.Fatalf("сервер увидел имя %q", got)
+		}
+		if whole := bytes.Contains(bytes.Join(w.w, nil), []byte(name)); whole == split {
+			t.Fatalf("разрыв %v, имя подряд %v", split, whole)
+		}
+		srv.Close()
+	}
+}
+
+// Замолчало новое соединение с разорванным именем — дальше прежний вид; старое или уже прежнего вида — ничего не меняет
+func TestLostSplit(t *testing.T) {
+	defer splitOff.Store(0)
+	for _, c := range []struct {
+		plain bool
+		lived int64
+		want  bool
+	}{{false, 0, true}, {false, 29, true}, {false, 300, false}, {true, 0, false}} {
+		splitOff.Store(0)
+		s := testSess(t)
+		s.plain, s.born = c.plain, time.Now().Unix()
+		s.last.Store(s.born + c.lived)
+		tun := &tunnel{sess: s}
+		tun.lost(s)
+		if got := splitOff.Load() > time.Now().Unix(); got != c.want || tun.sess != nil {
+			t.Fatalf("%+v: прежний вид %v", c, got)
+		}
 	}
 }

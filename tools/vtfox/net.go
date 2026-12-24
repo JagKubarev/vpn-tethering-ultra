@@ -192,6 +192,9 @@ func dialTLS(ctx context.Context, addr, name string, protos ...string) (*tls.Con
 }
 
 func handshake(ctx context.Context, raw net.Conn, name string, protos ...string) (*tls.Conn, error) {
+	if ctx.Value(splitKey{}) != nil {
+		raw = &splitConn{raw, []byte(name)}
+	}
 	t := tls.Client(raw, &tls.Config{ServerName: name, NextProtos: protos, MinVersion: tls.VersionTLS12})
 	if err := t.HandshakeContext(ctx); err != nil {
 		raw.Close()
@@ -358,6 +361,8 @@ type h2sess struct {
 	node    node
 	ip      string
 	spare   bool
+	plain   bool // имя шло подряд: с разорванным не ответил
+	born    int64
 	streams atomic.Int64
 	last    atomic.Int64 // когда сервер последний раз ответил
 }
@@ -413,6 +418,18 @@ func (t *tunnel) drop(s *h2sess) {
 	t.full = slices.DeleteFunc(t.full, func(x *h2sess) bool { return x == s })
 	t.mu.Unlock()
 	s.close()
+}
+
+// splitOff — до этого времени первым идёт прежний вид имени (unix)
+var splitOff atomic.Int64
+
+// lost — сервер замолчал или оборвал соединение. С разорванным именем и в первые 30 с жизни — возможно, глушат именно
+// такое: рукопожатие при этом проходит, и connect сам этого не увидит. Полчаса начинаем с прежнего вида
+func (t *tunnel) lost(s *h2sess) {
+	if !s.plain && s.last.Load()-s.born < 30 {
+		splitOff.Store(time.Now().Unix() + 1800)
+	}
+	t.drop(s)
 }
 
 func (t *tunnel) get(ctx context.Context) (*h2sess, error) {
@@ -506,7 +523,57 @@ func spares(o target, k int) []target {
 	return out
 }
 
+type splitKey struct{}
+
+// splitConn рвёт ClientHello посреди имени на две TLS-записи: имя не идёт подряд ни в пакете, ни в собранном потоке TCP
+type splitConn struct {
+	net.Conn
+	name []byte
+}
+
+func (c *splitConn) Write(p []byte) (int, error) {
+	if len(p) < 5 || p[0] != 22 || len(p) != 5+int(p[3])<<8+int(p[4]) {
+		return c.Conn.Write(p)
+	}
+	i := bytes.Index(p, c.name)
+	if i < 5 {
+		return c.Conn.Write(p)
+	}
+	k := i + len(c.name)/2
+	for _, b := range [][]byte{p[5:k], p[k:]} {
+		if _, err := c.Conn.Write(append([]byte{22, p[1], p[2], byte(len(b) >> 8), byte(len(b))}, b...)); err != nil {
+			return 0, err
+		}
+	}
+	return len(p), nil
+}
+
+// connect — с разорванным именем; молчит 1,2 с или отказ — тот же адрес с именем подряд, его прячет только обход.
+// Совсем без имени нельзя: рукопожатие проходит, но на CONNECT сервер отвечает 400 (24.12: REC, DE, US)
 func connect(ctx context.Context, x target) (*h2sess, error) {
+	tries := []func(context.Context) (*h2sess, error){
+		func(c context.Context) (*h2sess, error) {
+			return connectOnce(context.WithValue(c, splitKey{}, true), x)
+		},
+		func(c context.Context) (*h2sess, error) {
+			s, err := connectOnce(c, x)
+			if err == nil {
+				s.plain = true
+			}
+			return s, err
+		},
+	}
+	if time.Now().Unix() < splitOff.Load() {
+		slices.Reverse(tries)
+	}
+	s, err := race(ctx, 1200*time.Millisecond, tries, func(s *h2sess) { s.close() })
+	if err == nil && s.plain {
+		logf("PLAIN %s: имя подряд, с разорванным не отвечает", x.ip)
+	}
+	return s, err
+}
+
+func connectOnce(ctx context.Context, x target) (*h2sess, error) {
 	n, ip := x.node, x.ip
 	conn, err := dialTLS(ctx, net.JoinHostPort(ip, strconv.Itoa(n.port)), n.host, "h2")
 	if err != nil {
@@ -521,8 +588,8 @@ func connect(ctx context.Context, x target) (*h2sess, error) {
 		conn.Close()
 		return nil, err
 	}
-	s := &h2sess{conn: conn, cc: cc, node: n, ip: ip, spare: x.spare}
-	s.last.Store(time.Now().Unix())
+	s := &h2sess{conn: conn, cc: cc, node: n, ip: ip, spare: x.spare, born: time.Now().Unix()}
+	s.last.Store(s.born)
 	return s, nil
 }
 
@@ -561,12 +628,12 @@ func (t *tunnel) open(ctx context.Context, dest string) (net.Conn, error) {
 			// молчит адрес или умерло само соединение (сменилась сеть)? Живой сервер на ping ответит
 			p, cancel := context.WithTimeout(context.Background(), 4*time.Second)
 			if s.cc.Ping(p) != nil {
-				t.drop(s)
+				t.lost(s)
 			}
 			cancel()
 			return nil, err
 		}
-		t.drop(s)
+		t.lost(s)
 	}
 	return nil, last
 }
@@ -663,7 +730,7 @@ func (t *tunnel) watch(ctx context.Context) {
 			c, cancel := context.WithTimeout(ctx, 8*time.Second)
 			if err := s.cc.Ping(c); err != nil && ctx.Err() == nil {
 				logf("WARN server silent, reconnect")
-				t.drop(s)
+				t.lost(s)
 			} else {
 				s.last.Store(time.Now().Unix())
 			}
