@@ -2412,11 +2412,14 @@ WARP_CH_MTU=1200           # MTU warp0 1280 минус заголовки WireGu
 WARP_CH_MSS=1160
 WARP_CH_RETRY=120          # не поднялась / замолчала — повтор через 2 мин, дальше пауза растёт вдвое (до 30 мин):
 WARP_CH_WAIT=120           # подъём синхронный, у мёртвого сервера ~10–15 с, и цикл демона их стоит (ревью 25.11)
-# Первая неудача после подъёма — повтор через 20 с, а не 2 мин: 22.12 после перезагрузки 13T первая попытка
+# Первая неудача после подъёма — повтор через 5 с (до 24.12 — 20), а не 2 мин: 22.12 после перезагрузки 13T первая попытка
 # («рукопожатие есть, трафика нет», через 25 с после WARP) не прошла, следующие — за 8–14 с, а при WARP_STRICT=2
-# всё, что идёт в WARP, эти 2 мин стоит под запретом. Дальше — как было: 2, 4, 8 … 30 мин
-WARP_CH_FIRST=20
-WARP_CH_QUICK=0            # 1 — быстрый повтор уже был (сброс там же, где WARP_CH_WAIT)
+# всё, что идёт в WARP, эти 2 мин стоит под запретом. Дальше — как было: 2, 4, 8 … 30 мин.
+# 24.12: рукопожатие потерялось, повтор через 20 с прошёл — запрет стоял 46 с, поэтому 5.
+# Вторая — через 20 с: повтор через 5 с может попасть в тот же обрыв связи, и дальше были бы сразу 2 мин (ревью 24.12)
+WARP_CH_FIRST=5
+WARP_CH_SECOND=20
+WARP_CH_QUICK=0            # сколько быстрых повторов уже назначено, 0–2 (сброс там же, где WARP_CH_WAIT)
 WARP_CH_STATE=off          # off | up | fail
 WARP_CH_PID=""
 WARP_CH_NAME=""            # конфиг поднятой цепочки
@@ -2557,15 +2560,16 @@ warp_chain_down() {   # [причина] — пусто: молча
 
 warp_chain_fail() {   # заметка — в журнал один раз, пока она та же
     local w=$WARP_CH_WAIT wt
-    [ "$WARP_CH_QUICK" = 1 ] || w=$WARP_CH_FIRST
+    case "$WARP_CH_QUICK" in 0) w=$WARP_CH_FIRST ;; 1) w=$WARP_CH_SECOND ;; esac
     if [ "$w" -lt 60 ]; then wt="$w с"; else wt="$((w / 60)) мин"; fi
     # при WARP_STRICT=2 без своего сервера WARP закрыт (правило WARP_BLK_PREF_CH), кроме «мимо своего сервера»
     [ "$WARP_CH_NOTE" = "$1" ] || log "WARP: свой сервер после WARP ($WARP_CHAIN) — $1; $([ "$WARP_STRICT" = 2 ] && echo 'что идёт в WARP, не пускаю (WARP_STRICT=2)' || echo 'что идёт в WARP, идёт через WARP'), повтор через $wt"
     WARP_CH_STATE=fail; WARP_CH_NOTE="$1"; WARP_CH_RETRY_TS=$(( $(date +%s) + w ))
-    if [ "$WARP_CH_QUICK" = 1 ]; then
+    if [ "$WARP_CH_QUICK" -ge 2 ]; then
         WARP_CH_WAIT=$((WARP_CH_WAIT * 2)); [ "$WARP_CH_WAIT" -gt 1800 ] && WARP_CH_WAIT=1800
+    else
+        WARP_CH_QUICK=$((WARP_CH_QUICK + 1))
     fi
-    WARP_CH_QUICK=1
     phone_status_refresh
 }
 
