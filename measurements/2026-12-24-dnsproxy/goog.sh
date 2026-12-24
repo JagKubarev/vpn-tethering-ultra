@@ -1,0 +1,6 @@
+# goog.sh КРУГОВ — свежие TLS к DNS Google: с обходом (группа 3999, профиль DoH), без него (3998), по адресу без имени; рядом одно соединение с паузами 12 и 30 с
+VG=$(ls /data/adb/modules/vpn-to-hotspot-usb/bin/vtgid-arm* | head -n 1); T=/data/local/tmp/vtpair; Q='dns-query?dns=AAABAAABAAAAAAAAAnlhAnJ1AAABAAE'; rm -f $T/g.*
+g() { $VG $1 -c "curl -s -o /dev/null -m 4 -w '%{http_code} %{time_appconnect}\n' $3 'https://$4/$Q'" >> $T/g.$2; }
+for r in 12:5 30:2; do for a in 8.8.8.8 8.8.4.4; do ( n=0; u=; while [ $n -le ${r#*:} ]; do n=$((n+1)); u="$u -o /dev/null https://dns.google/$Q"; done; $VG 3999 -c "curl -s -m 100 --rate $((60/${r%:*}))/m --resolve dns.google:443:$a -w '%{http_code}/%{num_connects}/%{time_total} ' $(echo $u | sed 's/?/\\?/g')" > $T/g.hold.${r%:*}.$a ) & done; done
+i=0; while [ $i -lt $1 ]; do i=$((i+1)); for a in 8.8.8.8 8.8.4.4; do g 3999 имя-с-обходом.$a "--resolve dns.google:443:$a" dns.google; g 3998 имя-без-обхода.$a "--resolve dns.google:443:$a" dns.google; g 3999 по-адресу.$a "" $a; done; sleep 1; done; wait
+cd $T; date +%T; for f in g.имя* g.по*; do echo "$f: 200 — $(grep -c ^200 $f)/$(wc -l < $f), TLS медиана $(grep ^200 $f | cut -d' ' -f2 | sort -n | sed -n "$(( ($(grep -c ^200 $f)+1)/2 ))p")"; done; for f in g.hold*; do echo "$f (код/новых соединений/с): $(cat $f)"; done; rm -f g.*

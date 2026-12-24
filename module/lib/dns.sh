@@ -240,11 +240,30 @@ meta_eu_stop() {
 # основного (dns_try_alt) — да, но после обычных: тогда молчат все обычные
 dns_not_geo() { local u; for u in "$@"; do case " $DNS_GEO_UPSTREAMS " in *" $u "*) ;; *) echo "$u" ;; esac; done; }
 
+# Серверы -> аргументы -u. Один dns.google — оба его адреса сразу, первый ответ (--upstream-mode=parallel). dnsproxy пробует
+# адреса имени по возрастанию, 8.8.4.4 всегда первым, и молчит он — запросы ждут до 9 с, хотя 8.8.8.8 жив. 24.12 YOTA,
+# 18:02–18:06: 8.8.4.4 — TLS 6 из 22 (с обходом, без него и без имени), 8.8.8.8 — 21 из 21. Два -u в обычном режиме не лечат
+# (часть запросов по 9 с), сразу — 25 из 25 за 0,5 с (measurements/2026-12-24-dnsproxy). Режим общий на весь dnsproxy: Яндекс
+# (.ru) тоже спрашивает все свои адреса сразу. Несколько серверов (свой список, VPN) — как раньше: ответы бы смешались
+DNS_G_URL="https://dns.google/dns-query"
+dns_ups_args() {
+    local u
+    [ "$*" = "$DNS_G_URL" ] && { echo "--upstream-mode=parallel -u https://8.8.8.8/dns-query -u https://8.8.4.4/dns-query"; return; }
+    for u in "$@"; do echo "-u $u"; done | tr '\n' ' '
+}
+
+# журнал dnsproxy со stdin -> G: не ответили оба адреса Google, Y: не ответил адрес Яндекса (параллельный режим)
+dns_par_dead() {
+    grep "ERROR response received addr=https://" | grep -v 'context canceled"$' | \
+        grep -oE 'addr=https://(8\.8\.8\.8|8\.8\.4\.4|77\.88\.8\.[18]):' | sort -u | tr '\n' ' ' | \
+        sed -E 's/.*8\.8\.4\.4:.*8\.8\.8\.8:/G&/; s/77\.88/Y&/'
+}
+
 meta_eu_start() {
     local args u i
     meta_eu_stop
     args="-l 127.0.0.1 -p $META_EU_PORT --edns --edns-addr=$DNS_META_ECS --timeout=3s --refuse-any"
-    for u in $DNS_META_UPSTREAMS; do args="$args -u $u"; done
+    args="$args $(dns_ups_args $DNS_META_UPSTREAMS)"
     for u in $(dns_not_geo $DNS_FALLBACKS); do args="$args -f $u"; done
     for u in $DNS_BOOTSTRAP $DNS_BOOTSTRAP_ENC; do args="$args -b $u"; done
     : > "$META_EU_LOG"
@@ -432,8 +451,9 @@ dnsproxy_start() {
     # cache-max-ttl: comss отдаёт TTL ~2,5 ч вместо 20-60 с у оригинала (CDN
     # Авито, Google и т.п.) — смена узла CDN доезжала бы до клиентов часами.
     args="-l 0.0.0.0 -p $DNSPROXY_PORT --cache --cache-optimistic --cache-max-ttl=600 --timeout=3s --refuse-any"
-    for u in $ups; do args="$args -u $u"; done
-    local fb
+    local fb g2=""
+    if [ "$tag" = "direct-doh" ]; then args="$args $(dns_ups_args $ups)"; else for u in $ups; do args="$args -u $u"; done; fi
+    case "$args" in *--upstream-mode=parallel*) g2=" (8.8.8.8 и 8.8.4.4 сразу)" ;; esac
     fb=$(dns_not_geo $DNS_FALLBACKS)
     if [ -n "$DNS_ALT_UPS" ] && [ "$ups" = "$DNS_ALT_UPS" ]; then
         # на запасном: остальные запасные и сам основной — его фолбэки
@@ -442,7 +462,11 @@ dnsproxy_start() {
     fi
     # фолбэком не повторяем то, что уже основное (comss есть и в DNS_FALLBACKS)
     local fbl=""
-    for u in $fb; do case " $ups " in *" $u "*) continue ;; esac; fbl="$fbl $u"; done
+    for u in $fb; do
+        case " $ups " in *" $u "*) continue ;; esac
+        [ -n "$g2" ] && [ "$u" = "https://8.8.8.8/dns-query" ] && continue
+        fbl="$fbl $u"
+    done
     for u in $DNS_BOOTSTRAP $DNS_BOOTSTRAP_ENC; do args="$args -b $u"; done
 
     : > "$DNSPROXY_LOG"
@@ -561,7 +585,7 @@ dnsproxy_start() {
         if [ -n "$u" ] && udp_listening "$DNSPROXY_PORT"; then
             DNSPROXY_SIG="$sig"
             DNSPROXY_STARTED_ROUTE="$route_now"
-            log "dnsproxy запущен (pid $u, gid $([ "$DNSPROXY_SU_G" = 1 ] && echo "${DNSPROXY_GID:-0}" || echo 0)$([ "$DNSPROXY_SU_G" = 1 ] && [ "$SUG_CMD" != "su -g" ] && echo ' через vtgid'), $tag): $ups$meta"
+            log "dnsproxy запущен (pid $u, gid $([ "$DNSPROXY_SU_G" = 1 ] && echo "${DNSPROXY_GID:-0}" || echo 0)$([ "$DNSPROXY_SU_G" = 1 ] && [ "$SUG_CMD" != "su -g" ] && echo ' через vtgid'), $tag): $ups$g2$meta"
             return 0
         fi
         i=$((i + 1))
@@ -1235,7 +1259,12 @@ dns_doh_alive() {
 }
 
 # Основной DoH отвечает? (первый из DNS_UPSTREAMS)
-dns_primary_alive() { set -- $DNS_UPSTREAMS; dns_doh_alive "$1"; }
+dns_primary_alive() {
+    set -- $DNS_UPSTREAMS
+    # dns.google — хватит любого из двух адресов (dns_ups_args)
+    if [ "$*" = "$DNS_G_URL" ]; then dns_doh_alive https://8.8.8.8/dns-query || dns_doh_alive https://8.8.4.4/dns-query; return; fi
+    dns_doh_alive "$1"
+}
 
 # Гео-DoH отвечает? Не example.com, а имя из гео-списка (по кругу, раз в минуту другое), и живой — только если в
 # ответе есть записи (ANCOUNT, байты 6–7 заголовка DNS > 0). 19.11 YOTA ~17:25–17:31 fuckingspeedtest отдавал
@@ -1579,7 +1608,7 @@ dns_ru_check() {   # now
     fi
 }
 dns_health() {
-    local now period sz
+    local now period sz par
     dns_geo_block_sync
     dns_meta_fix_sync
     case "$DNS_STATE" in dnsproxy*) ;; *) [ "$PHONE_DNS_ON" = "1" ] || { DNS_DEGRADED=0; return 0; } ;; esac
@@ -1601,6 +1630,12 @@ dns_health() {
             # ошибки и у Яндекса (строка .ru) — проверить его сейчас
             tail -c $((sz - DNS_LOG_SEEN)) "$DNSPROXY_LOG" 2>/dev/null | grep -q "exchange failed.*upstream=[a-z]*://77\.88\.8\.[18]" && DNS_RU_TS=0
         fi
+        # в параллельном режиме (dns_ups_args) «exchange failed» нет, есть ошибка от каждого адреса; «context canceled» —
+        # не ошибка (другой ответил раньше). Молчит один адрес Google — не повод, оба — то же, что «exchange failed»
+        # Яндекс — не чаще раза в минуту: молчит один его адрес — ошибка на каждом запросе .ru, хотя второй отвечает
+        par=$(tail -c $((sz - DNS_LOG_SEEN)) "$DNSPROXY_LOG" 2>/dev/null | dns_par_dead)
+        case "$par" in *G*) DNS_HEALTH_LAST=0; DNS_UPS_ERR_TS=$now ;; esac
+        case "$par" in *Y*) [ $((now - DNS_RU_TS)) -ge 60 ] && DNS_RU_TS=0 ;; esac
     fi
     DNS_LOG_SEEN="$sz"
     dns_ru_check "$now"
