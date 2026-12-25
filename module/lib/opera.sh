@@ -689,6 +689,9 @@ opera_reconcile() {
     # интерфейсу: 23.12 Wi-Fi -> Wi-Fi (тот же wlan0) — мёртвый прокси держался 66 с, сайты через него висели
     if [ "$LAST_WAN_IFACE" != "$OPERA_WAN" ] || [ "$OPERA_NETCHG" = 1 ]; then
         OPERA_WAN="$LAST_WAN_IFACE"; OPERA_NETCHG=0; OPERA_TICK=15
+        # выход узнать заново: адрес сервера общий для многих площадок, и у другого провайдера он выводит в другую страну
+        # (25.12: 23.235.42.11 — ЮАР на Сибсетях, Швеция на Дом.ру, а в WebUI оставалась ЮАР)
+        OPERA_COLO=""; OPERA_LOC=""; OPERA_WHERE_N=0
         # прежнее соединение с сервером осталось в старой сети: vtfox по HUP открывает новое, а не ждёт тайм-аута
         kill -HUP $(_opera_pids "$OPERA_FX_BIN" "-socks 127.0.0.1:$OPERA_PORT ") 2>/dev/null
         [ "$OPERA_BAD" -ge 1 ] || OPERA_BAD=1
