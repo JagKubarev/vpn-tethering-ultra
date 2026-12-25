@@ -38,6 +38,7 @@ z2r_rocket	IndeecFOX	IndeecFOX/zapret4rocket	2026-11-10
 vt_soft_crck	Kubarev	свой: universal_v12 + видеопрофиль hardcorp74 + synack	2026-11-16
 vt_soft_crck_v6	Kubarev	свой: vt_soft_crck с подделками alt12 (STUN, max.ru) и меткой −10000, без tcp_ts_up	2026-12-04
 vt_soft_crck_v6_mix	Kubarev	свой: vt_soft_crck_v6, половина подделок с меткой −10000, половина с плохим seq	2026-12-24
+vt_soft_crck_v6_tls	Kubarev	свой: vt_soft_crck_v6, первой TLS-подделка, STUN после неё	2026-12-25
 alt14	kinlay0	kinlay0/zapret2-discord-youtube-strats	2026-11-18
 alt14e	kinlay0	kinlay0/zapret2-discord-youtube-strats	2026-11-18
 alt15	kinlay0	kinlay0/zapret2-discord-youtube-strats	2026-11-18
