@@ -258,6 +258,22 @@ yt_google_probe() {   # повод
         # адрес HTTPS-запроса в нашем отказе мёртвым фронтам — ответил бы наш же RST: «не проверить», а не «нет»
         hs=$(g "$CURL_BIN" https://www.google.com/generate_204 "'%{http_code} %{remote_ip}'"); hip=${hs#* }; hs=${hs%% *}
         ok "$hs" || ! printf '%s\n' "$YT_FRONT_LIST" | awk -v a="$hip" '$2 == a { f = 1 } END { exit !f }' || hs=rst
+        # В волну с живым QUIC удачный HTTPS снимет отказы (yt_qwave_check), а www.google.com — другой пул, чем адреса API: он
+        # мог ожить один. Поэтому смотрим и сами адреса в отказе — три, мимо нашего RST. Молчат все — волна держится (hs=000)
+        if ok "$hs" && [ "$YT_QWAVE_UNTIL" -gt "$now" ]; then
+            fr=""; n=0
+            for a in $(printf '%s\n' "$YT_FRONT_LIST" | awk -v k="${NET_KEY:--}" '$1 == k { print $2 }'); do
+                [ $n -lt 3 ] && yt_front_own "$a" && fr="$fr $a" && n=$((n + 1))
+            done
+            if [ $n = 3 ]; then
+                r="-p tcp --dport 443 -m owner --uid-owner 0"
+                [ -n "$SUG_CMD" ] && [ -n "$DNSPROXY_GID" ] && r="-p tcp --dport 443 -m owner --gid-owner $DNSPROXY_GID"
+                for a in $fr; do $iptables -I OUTPUT 1 -d "$a" $r -j ACCEPT 2>/dev/null; done
+                fh=$(for a in $fr; do g "$CURL_BIN --resolve www.google.com:443:$a" https://www.google.com/generate_204 "'%{http_code} '" & done; wait)
+                for a in $fr; do $iptables -D OUTPUT -d "$a" $r -j ACCEPT 2>/dev/null; done
+                case " $fh" in *" "[1-5][0-9][0-9]*) ;; *) hs=000; log_bg "Google: www.google.com отвечает, а адреса в отказе ещё молчат ($(echo $fr)) — волна держится" ;; esac
+            fi
+        fi
         ht=$(g "$CURL_BIN" http://www.google.com/generate_204)
         q=-
         # QUIC группе dnsproxy — мимо AdGuard на время запроса: его REJECT UDP 443 всем, кого он фильтрует (21.12 13T: QUIC
@@ -310,7 +326,7 @@ yt_wave_gprobe() {   # now
 
 # Итог проверки (YT_GPROBE_FILE: «время https quic http ya») → режим «волна с живым QUIC» (YT_QWAVE_UNTIL, 20 мин от
 # проверки): HTTPS не прошёл (или наш отказ), а QUIC — да. В нём отказы молчащим фронтам по TCP ставятся и в волну, пауза
-# новых отказов (YT_FRONT_HOLD) снимается, QUIC к сетям Google — мимо AdGuard (yt_qwave_adg). HTTPS прошёл — режим снят
+# новых отказов (YT_FRONT_HOLD) снимается, QUIC к сетям Google — мимо AdGuard (yt_qwave_adg). HTTPS прошёл — режим и отказы сняты
 yt_qwave_check() {   # now
     local ts hs q _r
     [ -s "$YT_GPROBE_FILE" ] && read -r ts hs q _r < "$YT_GPROBE_FILE" 2>/dev/null
@@ -323,7 +339,13 @@ yt_qwave_check() {   # now
                 [ "$YT_QWAVE_UNTIL" -gt "$1" ] || \
                     log "YouTube: в волну QUIC к Google работает — отказ молчащим фронтам по TCP ставлю и в волну (приложения уйдут на QUIC)"
                 YT_QWAVE_UNTIL=$((ts + 1200)); YT_FRONT_HOLD=0 ;;
-            *) [ "$YT_QWAVE_UNTIL" -gt "$1" ] && log "YouTube: HTTPS к Google снова отвечает — режим «волна с живым QUIC» снят"
+            *) if [ "$YT_QWAVE_UNTIL" -gt "$1" ]; then
+                   log "YouTube: HTTPS к Google снова отвечает — режим «волна с живым QUIC» снят, отказы фронтам этой сети — тоже"
+                   # Отказы поставила волна. 25.12 YOTA: волна прошла, QUIC снова под AdGuard, а TCP к 9 ожившим фронтам наш RST
+                   # закрывал бы ещё до 15 мин — приложению под фильтром AdGuard закрыты оба пути. Молчит до сих пор — вернётся
+                   YT_FRONT_LIST=$(printf '%s\n' "$YT_FRONT_LIST" | awk -v k="${NET_KEY:--}" 'NF == 3 && $1 != k')
+                   YT_FRONT_DEAD=""; YT_FRONT_KEY=""; yt_front_sync "$1"
+               fi
                YT_QWAVE_UNTIL=0 ;;
         esac
         phone_status_refresh   # новый итог проверки и режим — в WebUI (gprobe=, qwave=)
