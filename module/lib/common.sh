@@ -123,6 +123,7 @@ update_status() {
         echo "vpn_up=$vpn_up"
         echo "dns_state=$DNS_STATE"
         echo "dns_degraded=$DNS_DEGRADED"
+        echo "dns_wifi=$DNS_WIFI_BAD"
         echo "dns_alt=$([ -n "$DNS_ALT_UPS" ] && echo 1 || echo 0)"
         echo "ggc=$([ -n "$GGC_STATE" ] && echo on || echo off)"
         echo "yt_dead=$([ "$YT_DEAD_STATE" = on ] && echo on || echo off)"

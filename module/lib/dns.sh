@@ -695,7 +695,10 @@ apply_dns_mode() {
             # открывает TLS (через обход), на смене настроек ещё и правила пересобираются — 12.12 23:52 dns.google
             # не уложился в 4 с через 8 с после старта, ушли на cloudflare-dns.com, через минуту вернулись (Kubarev:
             # «пугает откатом на запасной»). Мёртвый апстрим так стоит лишь +4 с
-            if dnsproxy_probe_cold || dnsproxy_probe_cold || dns_try_alt "проверка при настройке"; then
+            if dnsproxy_probe_cold || dnsproxy_probe_cold; then
+                DNS_DEGRADED=0
+                dns_wifi_ok
+            elif dns_wifi_hold "проверка при настройке" || dns_try_alt "проверка при настройке"; then
                 DNS_DEGRADED=0
             else
                 dns_degrade "проверка при настройке"
@@ -1116,6 +1119,46 @@ dns_operator_dead() {
 }
 
 dns_hosts_of() { echo $* | sed -E 's#[a-z0-9]+://([^/: ]+)[^ ]*#\1#g'; }
+
+# DoH молчит, а телефон на слабом Wi-Fi (25.12, 2,4 ГГц, сигнал −65…−69): пинг до роутера 1,5 с или потери 33–66 %,
+# DNS роутера при этом изредка отвечал — «сети нет» не срабатывало, и за минуту модуль перебрал Google, Cloudflare и Quad9
+# и ушёл к оператору. Другой сервер тут не поможет: 0 = теряется ещё до роутера, DNS не трогаем (как «сети нет»).
+# Роутер не ответил ни на один пинг — может, он вообще не отвечает: не знаем, 1. Дольше 3 мин не ждём (вдруг при
+# плохом Wi-Fi закрыт и сам DoH) — дальше как обычно, пока DoH хоть раз не ответит. Около 3 с, только когда DoH уже молчит
+dns_wifi_hold() {   # причина
+    local rt dev gw out loss rtt now
+    now=$(date +%s)
+    if [ "$DNS_STATE_MODE" != "vpn" ]; then
+        rt=$($ip route get 1.1.1.1 2>/dev/null | head -n 1)
+        case "$rt" in
+            *" via "*" dev wlan"*)
+                gw="${rt#* via }"; gw="${gw%% *}"; dev="${rt#* dev }"; dev="${dev%% *}"
+                [ "$DNS_WIFI_KEY" = "$dev|$gw" ] || { DNS_WIFI_KEY="$dev|$gw"; DNS_WIFI_TS=0; }
+                if [ "$DNS_WIFI_TS" = 0 ] || [ $((now - DNS_WIFI_TS)) -lt 180 ]; then
+                    out=$(ping -c 10 -i 0.2 -w 3 -I "$dev" "$gw" 2>/dev/null)
+                    loss=$(printf '%s\n' "$out" | sed -n 's/.*[ ,]\([0-9][0-9]*\)[.0-9]*% packet loss.*/\1/p')
+                    rtt=$(printf '%s\n' "$out" | sed -n '/min\/avg/s/.*= *[0-9.]*\/\([0-9]*\).*/\1/p')
+                    if [ -n "$loss" ] && [ "$loss" -lt 100 ] && { [ "$loss" -ge 30 ] || [ "${rtt:-0}" -ge 400 ]; }; then
+                        [ "$DNS_WIFI_TS" != 0 ] || DNS_WIFI_TS=$now
+                        DNS_NONET=1; DNS_NONET_TS=$now
+                        if [ "$DNS_WIFI_BAD" != 1 ]; then
+                            log "Слабый Wi-Fi: до роутера $gw теряется ${loss}% пакетов, пинг ${rtt:-?} мс — DoH молчит из-за этого ($1), DNS не трогаю"
+                            DNS_WIFI_BAD=1; phone_status_refresh
+                        fi
+                        return 0
+                    fi
+                fi ;;
+        esac
+    fi
+    [ "$DNS_WIFI_BAD" = 1 ] && { DNS_WIFI_BAD=0; phone_status_refresh; }
+    return 1
+}
+# DoH ответил — ожидание сначала
+dns_wifi_ok() {
+    DNS_WIFI_TS=0
+    [ "$DNS_WIFI_BAD" = 1 ] || return 0
+    DNS_WIFI_BAD=0; phone_status_refresh
+}
 
 dns_try_alt() {     # 0 = перешли на запасной DoH и он отвечает
     local why="$1" cur="$DNS_ALT_UPS" cands c t i j=0 n=0 st ok="" now t0 pids="" d="/data/local/tmp/vpn_tether_alt.$$"
@@ -1751,7 +1794,7 @@ dns_health() {
     local now period sz par
     dns_geo_block_sync
     dns_meta_fix_sync
-    case "$DNS_STATE" in dnsproxy*) ;; *) [ "$PHONE_DNS_ON" = "1" ] || { DNS_DEGRADED=0; return 0; } ;; esac
+    case "$DNS_STATE" in dnsproxy*) ;; *) [ "$PHONE_DNS_ON" = "1" ] || { DNS_DEGRADED=0; dns_wifi_ok; return 0; } ;; esac
     dnsproxy_alive || return 0
     dnsproxy_log_rotate
     # журнал считаем и тут: ошибки за обрыв иначе сочлись бы новыми и сняли паузу после возврата
@@ -1841,6 +1884,7 @@ dns_health() {
     if dnsproxy_probe_cold; then
         [ "$DNS_NONET" = 1 ] && log "DoH снова отвечает (сеть вернулась)"
         DNS_NONET=0
+        dns_wifi_ok
         dns_restore
     elif [ "$DNS_DEGRADED" = "0" ]; then
         # одна неудача — не повод (одна плохая секунда в автобусе), сразу вторая
@@ -1854,6 +1898,8 @@ dns_health() {
                 [ "$DNS_NONET" = 1 ] || log "DoH молчит ($why), но и DNS оператора молчит — сети нет, DNS не трогаю"
                 DNS_NONET=1
                 DNS_NONET_TS=$now
+            elif dns_wifi_hold "$why"; then
+                :
             elif [ "$DNS_NONET" = 1 ] || [ $((now - DNS_NONET_TS)) -lt 300 ] || [ $((now - DNS_ROUTE_CHANGED_TS)) -lt 15 ]; then
                 # сеть только что вернулась (оператор ожил), а DoH-соединение
                 # dnsproxy висит на старом пути (тест 29.10 13:06: через 2 с после
@@ -1876,6 +1922,7 @@ dns_health() {
         else
             [ "$DNS_NONET" = 1 ] && log "DoH снова отвечает (сеть вернулась)"
             DNS_NONET=0
+            dns_wifi_ok
         fi
     else
         # в откате основной не ожил — может, ожили запасные

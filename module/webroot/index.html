@@ -1853,7 +1853,8 @@ function renderStatus(s) {
   if (names && s.mode !== 'blocked') {
     const ds = s.dns_state || '';
     let t = '', d = 'green';
-    if (s.dns_degraded === '1') { t = 'DoH не отвечает, пока ' + (s.mode === 'vpn' ? 'DNS VPN' : 'DNS оператора') + '. Проверяю снова'; d = 'amber'; }
+    if (s.dns_wifi === '1') { t = 'слабый Wi-Fi: пакеты теряются ещё до роутера, подойдите ближе'; d = 'amber'; }
+    else if (s.dns_degraded === '1') { t = 'DoH не отвечает, пока ' + (s.mode === 'vpn' ? 'DNS VPN' : 'DNS оператора') + '. Проверяю снова'; d = 'amber'; }
     else if (ds === 'dnsproxy doh' && s.dns_alt === '1' && s.mode !== 'vpn') { t = up + ' (запасной), зашифрован. Основной не отвечает'; d = 'amber'; }
     else if (ds === 'dnsproxy doh') t = s.mode === 'vpn' ? 'DoH через VPN' : up + ', зашифрован';
     else if (ds === 'dnsproxy cache') t = 'DNS VPN + кэш';
@@ -1865,6 +1866,7 @@ function renderStatus(s) {
   // DNS телефона
   if (s.dnsproxy_enable === '1' && s.dns_phone_enabled === '1') {
     if (s.vpn_up === '1') h += kvRow('DNS телефона', 'через VPN', 'green');
+    else if (s.phone_dns === '1' && s.dns_wifi === '1') h += kvRow('DNS телефона', 'слабый Wi-Fi: пакеты теряются ещё до роутера, подойдите ближе', 'amber');
     else if (s.phone_dns === '1' && s.dns_degraded === '1') h += kvRow('DNS телефона', 'пока обычный: DoH не отвечает, проверяю снова', 'amber');
     else if (s.phone_dns === '1' && s.dns_alt === '1') h += kvRow('DNS телефона', up + ' (запасной), зашифрован', 'amber');
     else if (s.phone_dns === '1') h += kvRow('DNS телефона', up + ', зашифрован', 'green');
@@ -1992,6 +1994,7 @@ function renderHealth(s, w, confBad) {
   }
   if (s.dnsproxy_enable === '1') {
     if (s.dns_state === 'DNAT (dnsproxy упал)') add('DNS', 'red', 'dnsproxy не запустился, DNS обычный. Если не пройдёт — отправьте логи (вкладка «Сервис»).');
+    else if (s.dns_wifi === '1') add('Wi-Fi', 'amber', 'Слабая связь с роутером: пакеты теряются, поэтому DNS не успевает ответить. Подойдите ближе или смените сеть.');
     else if (s.dns_degraded === '1') add('DNS', 'amber', 'DoH не отвечает, пока работает ' + (s.mode === 'vpn' ? 'DNS VPN' : 'обычный DNS') + '. Модуль проверяет сам.');
     else if (s.dns_alt === '1') add('DNS', 'amber', 'Основной DoH не отвечает, работает запасной.');
     else add('DNS', 'green');
