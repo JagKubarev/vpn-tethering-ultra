@@ -739,7 +739,8 @@
 #   Поддельный SYN-ACK (synack) — только к сетям Google: другому сайту он мешал открыться.
 #   QUIC к Meta — 16 подделок вместо 8 (ZAPRET2_META_NETS): на YOTA он открывается с 11-й.
 #   WhatsApp: первый байт к порту 5222 сетей Meta — отдельным куском, иначе YOTA узнаёт вход с нуля и глушит (26.12: 35 из 36 против 0).
-#   Play: стойкам малого окна в профиле gvt1.com обе подделки с меткой времени — от подделки с плохим ack загрузка замирала.
+#   Play: у загрузок (gvt1.com), с малым окном и без, обе подделки с меткой времени — от подделки с плохим ack загрузка замирала.
+#   Play: малое окно ещё раз на запросе (vt_wssize_ramp req) и мимо гонки TCP — стойки полосами принимали запрос и молчали (26.12: 0 из 698 против 73 из 698).
 #   «Российские сайты напрямую» при «весь трафик» (WARP_ALL_RU, OPERA_ALL_RU, выкл.): адреса, выданные России, — мимо
 #   туннеля; список warp/ru-ipv4.rules, разметка lib/ru.sh.
 #   Потолок отдачи через WARP (WARP_UP_MBIT и WARP_UP_CHAIN_MBIT, выкл.): большая отправка не забивает канал остальным, warp_shape_sync.
@@ -1850,7 +1851,7 @@ YT_RACE_LOG="/data/local/tmp/vpn_tether_ytrace.log"    # строка на го�
 YT_RACE_CM="-p tcp --dport 443 --syn -m owner --gid-owner $YT_RACE_GID -j CONNMARK --set-xmark $(printf '0x%x/0x%x' $((YT_RACE_MARK | YT_CTMARK)) $((YT_RACE_MARK | YT_CTMARK)))"
 YT_RACE_CM_G="-p tcp --dport 443 -m owner --gid-owner $YT_RACE_GID -m connbytes --connbytes 1:6 --connbytes-dir original --connbytes-mode packets -m string --string .gvt1.com --algo bm -j CONNMARK --set-xmark $YT_PLAY_XMARK"
 YT_RACE_STATE=""                # "" — ещё не смотрели, off / on / fail
-YT_RACE_SIG=""; YT_RACE_IF=""; YT_RACE_TS=0; YT_RACE_TICK=0
+YT_RACE_SIG=""; YT_RACE_PLAY=""; YT_RACE_IF=""; YT_RACE_TS=0; YT_RACE_TICK=0
 YT_RACE_MISS_TS=0               # до какого времени журнал гонок уже учтён (yt_race_miss)
 # YT_QRACE
 CHAIN_YT_QRACE="VPN_YT_QRACE"   # nat OUTPUT: UDP 443 клиентов YouTube к стойкам малого окна — в vtqrace

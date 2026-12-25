@@ -39,7 +39,10 @@ end
 -- Нужны все исходящие пакеты соединения (--out-range=a --payload=all; правило VPN_YT_RAMP без
 -- connbytes); входящие не нужны. Стенд 15.11 (YOTA, 17 молчащих стоек × 2): 34 из 34 против 19–28 без
 -- него, TLS 0,84 с против 0,37 (ожидание persist-таймера сервера), скорость до ~5 Мбит/с при RTT 150 мс
--- arg: wsize=N (1), scale=N (1)
+-- req — окно wsize ещё раз: с первых данных клиента после ответа рукопожатия (Finished и запрос) до первых байт ответа на них. 26.12 YOTA:
+-- полосами по 5–12 мин стойка принимает запрос Play и молчит — 26 из 70 и 47 из 628 с одним окном, с повтором 0 из 698; цена ~0,4 с на
+-- соединение, следующим запросам не нужно (measurements/2026-12-26-play-silent)
+-- arg: wsize=N (1), scale=N (1), req
 function vt_wssize_ramp(ctx, desync)
 	local tcp = desync.dis.tcp
 	if not tcp or not desync.outgoing then return end
@@ -55,7 +58,7 @@ function vt_wssize_ramp(ctx, desync)
 		if not i then return end
 		local o = u8(tcp.options[i].data)
 		if scale >= o then return end
-		r.orig = o; r.ack0 = nil; r.small = nil; r.open = nil
+		r.orig = o; r.ack0 = nil; r.small = nil; r.open = nil; r.ack1 = nil; r.done = nil
 		tcp.options[i].data = bu8(scale)
 		return VERDICT_MODIFY
 	end
@@ -68,6 +71,16 @@ function vt_wssize_ramp(ctx, desync)
 			r.small = true
 			tcp.th_win = tonumber(desync.arg.wsize) or 1
 			return VERDICT_MODIFY
+		end
+	end
+	if desync.arg.req and not r.done then
+		if not r.ack1 and #desync.dis.payload > 0 then r.ack1 = tcp.th_ack end
+		if r.ack1 then
+			if tcp.th_ack == r.ack1 then
+				tcp.th_win = tonumber(desync.arg.wsize) or 1
+				return VERDICT_MODIFY
+			end
+			r.done = true
 		end
 	end
 	local w = math.floor(tcp.th_win * 2 ^ (r.orig - scale))

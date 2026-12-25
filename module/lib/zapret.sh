@@ -925,7 +925,8 @@ zapret2_args() {
         # googlevideo и посторонние имена на той же стойке — нет; сдвиг seq имя от него не прячет, метка времени прячет: 8 стоек из 8,
         # 0,8 МБ/с против 0,23 (measurements/2026-12-24-play-load). Обе подделки — с меткой: с подделкой ack (была второй) поток посреди
         # загрузки замирал — 3 из 11 кусков по 6–9 с и 3 из 3 у Play, без неё 0 из 12 (26.12, measurements/2026-12-26-play-freeze)
-        _z2p "--filter-tcp=443 --ipset=$YT_RAMP_RUN --hostlist-domains=gvt1.com --out-range=a --payload=all --lua-desync=vt_wssize_ramp:wsize=1:scale=1 --payload=tls_client_hello --lua-desync=fake:blob=vt_v6_stun:repeats=2:tcp_ts=-10000 --lua-desync=multisplit:pos=midsld"
+        # req — малое окно ещё раз, на запросе: без него стойка полосами принимает запрос и молчит (vt_wssize_ramp)
+        _z2p "--filter-tcp=443 --ipset=$YT_RAMP_RUN --hostlist-domains=gvt1.com --out-range=a --payload=all --lua-desync=vt_wssize_ramp:wsize=1:scale=1:req --payload=tls_client_hello --lua-desync=fake:blob=vt_v6_stun:repeats=2:tcp_ts=-10000 --lua-desync=multisplit:pos=midsld"
         _z2p "--filter-tcp=443 --ipset=$YT_RAMP_RUN --out-range=a --payload=all --lua-desync=vt_wssize_ramp:wsize=1:scale=1 $(zapret2_ramp_techs "$custom" "$tcpt")"
     fi
     # DoH через обход (DNS_VIA_ZAPRET): свои профили первыми; «как есть» (ZAPRET_DOH_ASIS) — пустой профиль.
@@ -983,6 +984,11 @@ zapret2_args() {
     _z2p "$(zapret2_gv_cache "$custom")"
     case "$custom" in *googlevideo*) ;; *)
         _z2p "--filter-tcp=443 --filter-l7=tls --hostlist-domains=googlevideo.com $Z2_GV_CORE" ;;
+    esac
+    # Загрузки Play (gvt1.com) без малого окна — та же подделка с меткой, что с ним (выше), раньше профиля стратегии: его нулевая с плохим
+    # ack морозила поток через 2–3 с — 7 из 10 на стойках Google, с меткой 1 из 11, скорость та же (26.12, 2026-12-26-play-freeze)
+    case "$custom" in *gvt1.com*)
+        _z2p "--filter-tcp=443 --filter-l7=tls --hostlist-domains=gvt1.com --payload=tls_client_hello --lua-desync=fake:blob=vt_v6_stun:repeats=2:tcp_ts=-10000 --lua-desync=multisplit:pos=midsld" ;;
     esac
     # сайты со своей стратегией (ZAPRET_ALT) — раньше общих профилей: их стратегия не открывает
     zapret2_alt_profiles "$ex" "$base"

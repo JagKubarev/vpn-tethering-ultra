@@ -821,7 +821,9 @@ yt_race_rules_on() {   # интерфейс
     $iptables -t nat -N "$CHAIN_YT_RACE" 2>/dev/null
     $iptables -t nat -A "$CHAIN_YT_RACE" -m mark ! --mark "0x0/$wo" -j RETURN 2>/dev/null || return 1
     $iptables -t nat -A "$CHAIN_YT_RACE" -m connmark ! --mark "0x0/$wo" -j RETURN 2>/dev/null || return 1
-    for u in $ZAPRET_EXCL_RUN; do
+    # Play и загрузчик системы — мимо гонки, с малым окном: у гонки его нет, и стойка полосами молчит на запрос — 56 из 613
+    # соединений против 0 из 628 с окном на рукопожатии и запросе (26.12, vt_wssize_ramp req)
+    for u in $ZAPRET_EXCL_RUN $YT_RACE_PLAY; do
         $iptables -t nat -A "$CHAIN_YT_RACE" -m owner --uid-owner "$u" -j RETURN 2>/dev/null || return 1
     done
     for n in $(grep -v '^0\.0\.0\.0/32$' "$YT_RAMP_RUN" 2>/dev/null); do
@@ -876,7 +878,9 @@ yt_race_sync() {
         return 0
     fi
     [ "$YT_RACE_STATE" = fail ] && [ $((now - YT_RACE_TS)) -lt 60 ] && return 0
-    sig="$LAST_WAN_IFACE|$LAST_WAN_IP|$ZAPRET_EXCL_RUN"
+    # uid Play — в подписи: до первой разблокировки телефона папка данных не видна, uid пустой
+    YT_RACE_PLAY="$(pkg_uid com.android.vending) $(pkg_uid com.android.providers.downloads)"
+    sig="$LAST_WAN_IFACE|$LAST_WAN_IP|$ZAPRET_EXCL_RUN|$YT_RACE_PLAY"
     YT_RACE_TICK=$((YT_RACE_TICK + 1))
     # раз в ~30 с — на месте ли хук (netd и AdGuard пересобирают nat)
     if [ "$YT_RACE_STATE" = on ] && [ "$sig" = "$YT_RACE_SIG" ]; then
