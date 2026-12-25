@@ -1,0 +1,789 @@
+# МТС (AS30922), третья сеть, 2,4 ГГц −67. Четыре приёма одновременно, 15:40
+СЕТЬ wlan0 25.12 15:40:09
+АДРЕСА с номера 3375
+R 0_контроль ya.ru ok
+T 0 H_роутер 7
+T 0 F_контроль ok
+T 0 B_hfs ok
+T 0 C_ts+нарезка ok
+T 0 D_v6 ok
+T 0 A_ts_без_нарезки ok
+T 0 G_google443 ok
+T 2 H_роутер 8
+T 2 F_контроль ok
+T 2 G_google443 ok
+T 2 C_ts+нарезка ok
+T 2 D_v6 ok
+T 2 A_ts_без_нарезки ok
+T 2 B_hfs ok
+T 4 H_роутер 8
+T 4 F_контроль ok
+T 4 A_ts_без_нарезки ok
+T 4 C_ts+нарезка ok
+T 4 B_hfs ok
+T 4 D_v6 ok
+T 4 G_google443 ok
+T 0 E_без_обхода молчит
+T 6 H_роутер 84
+T 6 F_контроль ok
+T 6 A_ts_без_нарезки ok
+T 6 C_ts+нарезка ok
+T 6 D_v6 ok
+T 6 G_google443 ok
+T 6 B_hfs ok
+T 2 E_без_обхода молчит
+T 8 H_роутер 14
+T 8 A_ts_без_нарезки rst
+T 8 F_контроль ok
+T 8 G_google443 ok
+T 8 B_hfs ok
+T 4 E_без_обхода молчит
+T 8 D_v6 ok
+T 8 C_ts+нарезка ok
+T 10 H_роутер 4
+T 10 F_контроль ok
+T 10 B_hfs ok
+T 10 A_ts_без_нарезки ok
+T 10 C_ts+нарезка ok
+T 10 D_v6 ok
+T 10 G_google443 ok
+T 6 E_без_обхода молчит
+T 12 H_роутер 42
+T 12 F_контроль ok
+T 12 C_ts+нарезка ok
+T 12 D_v6 ok
+T 12 A_ts_без_нарезки ok
+T 12 B_hfs ok
+T 12 G_google443 ok
+T 8 E_без_обхода молчит
+T 14 H_роутер 20
+T 14 F_контроль ok
+T 14 G_google443 ok
+T 10 E_без_обхода молчит
+T 14 D_v6 ok
+T 14 A_ts_без_нарезки ok
+T 14 B_hfs ok
+T 14 C_ts+нарезка ok
+T 16 H_роутер 4
+T 16 F_контроль ok
+T 16 C_ts+нарезка ok
+T 16 A_ts_без_нарезки ok
+T 16 D_v6 ok
+T 16 B_hfs ok
+T 16 G_google443 ok
+T 12 E_без_обхода молчит
+T 18 H_роутер 8
+T 18 F_контроль ok
+T 18 D_v6 ok
+T 18 A_ts_без_нарезки ok
+T 18 C_ts+нарезка ok
+T 18 B_hfs ok
+T 18 G_google443 ok
+T 14 E_без_обхода молчит
+T 20 H_роутер 11
+T 20 F_контроль ok
+T 20 G_google443 ok
+T 20 C_ts+нарезка ok
+T 20 D_v6 ok
+T 16 E_без_обхода молчит
+T 20 A_ts_без_нарезки ok
+T 20 B_hfs ok
+T 22 H_роутер 8
+T 22 F_контроль ok
+T 22 C_ts+нарезка ok
+T 22 B_hfs ok
+T 22 D_v6 ok
+T 22 G_google443 ok
+T 18 E_без_обхода молчит
+T 22 A_ts_без_нарезки ok
+T 24 H_роутер 137
+T 24 F_контроль ok
+T 24 G_google443 ok
+T 20 E_без_обхода молчит
+T 24 A_ts_без_нарезки ok
+T 24 C_ts+нарезка ok
+T 24 B_hfs ok
+T 24 D_v6 ok
+T 26 H_роутер 11
+T 26 F_контроль ok
+T 22 E_без_обхода молчит
+T 26 G_google443 ok
+T 26 A_ts_без_нарезки ok
+T 26 C_ts+нарезка ok
+T 26 B_hfs ok
+T 28 H_роутер 3
+T 26 D_v6 ok
+T 28 F_контроль ok
+T 28 B_hfs ok
+T 28 D_v6 ok
+T 28 A_ts_без_нарезки ok
+T 28 C_ts+нарезка ok
+T 28 G_google443 ok
+T 24 E_без_обхода молчит
+T 31 H_роутер 228
+T 26 E_без_обхода молчит
+T 33 H_роутер 136
+T 28 E_без_обхода молчит
+T 31 F_контроль ok
+T 33 F_контроль ok
+T 33 G_google443 ok
+T 31 G_google443 ok
+T 31 A_ts_без_нарезки ok
+T 31 D_v6 ok
+T 31 C_ts+нарезка ok
+T 31 B_hfs ok
+T 35 H_роутер 477
+T 33 B_hfs ok
+T 31 E_без_обхода молчит
+T 33 A_ts_без_нарезки ok
+T 35 F_контроль ok
+T 35 A_ts_без_нарезки ok
+T 35 B_hfs ok
+T 35 D_v6 ok
+T 35 C_ts+нарезка ok
+T 33 D_v6 ok
+T 33 C_ts+нарезка ok
+T 35 G_google443 ok
+T 37 H_роутер 113
+T 37 F_контроль ok
+T 37 A_ts_без_нарезки ok
+T 37 G_google443 ok
+T 33 E_без_обхода молчит
+T 37 D_v6 ok
+T 37 B_hfs ok
+T 37 C_ts+нарезка ok
+T 39 H_роутер 1
+T 39 F_контроль ok
+T 39 G_google443 ok
+T 39 A_ts_без_нарезки ok
+T 39 B_hfs ok
+T 35 E_без_обхода молчит
+T 39 D_v6 ok
+T 39 C_ts+нарезка ok
+T 41 H_роутер 27
+T 41 F_контроль ok
+T 41 C_ts+нарезка ok
+T 41 D_v6 ok
+T 41 B_hfs ok
+T 37 E_без_обхода молчит
+T 41 A_ts_без_нарезки ok
+T 41 G_google443 ok
+T 43 H_роутер 43
+T 39 E_без_обхода молчит
+T 43 G_google443 ok
+T 43 F_контроль ok
+T 43 C_ts+нарезка ok
+T 43 B_hfs ok
+T 43 D_v6 ok
+T 45 H_роутер 4
+T 45 F_контроль ok
+T 45 G_google443 ok
+T 41 E_без_обхода молчит
+T 45 A_ts_без_нарезки ok
+T 45 D_v6 ok
+T 45 C_ts+нарезка ok
+T 45 B_hfs ok
+T 47 H_роутер 3
+T 47 F_контроль ok
+T 47 A_ts_без_нарезки ok
+T 47 D_v6 ok
+T 47 B_hfs ok
+T 47 C_ts+нарезка ok
+T 47 G_google443 ok
+T 43 E_без_обхода молчит
+T 43 A_ts_без_нарезки молчит
+T 49 H_роутер 6
+T 49 F_контроль ok
+T 49 C_ts+нарезка ok
+T 49 A_ts_без_нарезки ok
+T 49 B_hfs ok
+T 49 D_v6 ok
+T 49 G_google443 ok
+T 45 E_без_обхода молчит
+T 51 H_роутер 3
+T 51 F_контроль ok
+T 51 G_google443 ok
+T 51 B_hfs ok
+T 51 D_v6 ok
+T 47 E_без_обхода молчит
+T 51 A_ts_без_нарезки ok
+T 51 C_ts+нарезка ok
+T 53 H_роутер 7
+T 53 F_контроль ok
+T 53 A_ts_без_нарезки ok
+T 53 B_hfs ok
+T 53 D_v6 ok
+T 53 C_ts+нарезка ok
+T 53 G_google443 ok
+T 49 E_без_обхода молчит
+T 55 H_роутер 3
+T 55 F_контроль ok
+T 55 A_ts_без_нарезки ok
+T 55 B_hfs ok
+T 55 D_v6 ok
+T 55 C_ts+нарезка ok
+T 55 G_google443 ok
+T 51 E_без_обхода молчит
+T 57 H_роутер 6
+T 57 F_контроль ok
+T 57 G_google443 ok
+T 57 A_ts_без_нарезки ok
+T 57 B_hfs ok
+T 57 D_v6 ok
+T 53 E_без_обхода молчит
+T 57 C_ts+нарезка ok
+T 59 H_роутер 7
+T 59 F_контроль ok
+T 59 D_v6 ok
+T 59 A_ts_без_нарезки ok
+T 59 C_ts+нарезка ok
+T 59 B_hfs ok
+T 59 G_google443 ok
+T 55 E_без_обхода молчит
+T 61 H_роутер 17
+T 61 F_контроль ok
+T 61 C_ts+нарезка ok
+T 61 B_hfs ok
+T 61 G_google443 ok
+T 57 E_без_обхода молчит
+T 61 A_ts_без_нарезки ok
+T 63 H_роутер 77
+T 63 F_контроль ok
+T 63 G_google443 ok
+T 59 E_без_обхода молчит
+T 63 D_v6 ok
+T 63 B_hfs ok
+T 63 A_ts_без_нарезки ok
+T 63 C_ts+нарезка ok
+T 65 H_роутер 20
+T 65 F_контроль ok
+T 65 D_v6 ok
+T 65 C_ts+нарезка ok
+T 65 A_ts_без_нарезки ok
+T 65 B_hfs ok
+T 65 G_google443 ok
+T 61 D_v6 нет_tcp
+T 61 E_без_обхода молчит
+T 67 H_роутер 7
+T 67 F_контроль ok
+T 67 A_ts_без_нарезки ok
+T 67 D_v6 ok
+T 67 C_ts+нарезка ok
+T 67 G_google443 ok
+T 67 B_hfs ok
+T 63 E_без_обхода молчит
+T 65 E_без_обхода молчит
+T 67 E_без_обхода молчит
+# щадящий тест, повтор одновременного замера, сайты через рабочий обход
+СЕТЬ wlan0 25.12 15:41:35
+АДРЕСА с номера 3461
+R 0_контроль ya.ru ok
+R 0_без_обхода www.linkedin.com молчит
+R 0_без_обхода rutracker.org молчит
+R 0_без_обхода discord.com молчит
+R 0_без_обхода www.linkedin.com молчит
+R 0_без_обхода discord.com молчит
+R 0_без_обхода rutracker.org молчит
+R 0_чужое_имя rutracker.org ok
+R 0_чужое_имя www.linkedin.com ok
+R 0_чужое_имя discord.com ok
+R 0_чужое_имя discord.com ok
+R 0_чужое_имя www.linkedin.com ok
+R 0_чужое_имя rutracker.org ok
+R 2_подделка_badsum rutracker.org ok
+R 2_подделка_ts rutracker.org ok
+R 3_подмена_имени_hfs rutracker.org ok
+R 2_подделка_ts discord.com ok
+R 2_подделка_badsum discord.com ok
+R 3_подмена_имени_hfs discord.com ok
+R 2_подделка_badsum www.linkedin.com ok
+R 2_подделка_badsum www.linkedin.com rst
+R 2_подделка_ts www.linkedin.com ok
+R 3_подмена_имени_hfs www.linkedin.com ok
+R 2_подделка_badsum rutracker.org ok
+R 2_подделка_ts rutracker.org ok
+R 3_подмена_имени_hfs rutracker.org ok
+R 2_подделка_ts discord.com ok
+R 3_подмена_имени_hfs discord.com ok
+R 3_подмена_имени_hfs www.linkedin.com ok
+R 2_подделка_ts www.linkedin.com ok
+R 3_подмена_имени_hfs rutracker.org ok
+R 3_подмена_имени_hfs discord.com ok
+R 2_подделка_ts rutracker.org ok
+R 2_подделка_ts discord.com ok
+R 3_подмена_имени_hfs www.linkedin.com ok
+R 2_подделка_ts www.linkedin.com ok
+R 0_контроль ya.ru ok
+R 0_контроль ya.ru ok
+R 3_имя_google_ts rutracker.org ok
+R 3_имя_google_ts discord.com ok
+R 2_подделка_seq rutracker.org ok
+R 1_разрез_по_порядку discord.com молчит
+R 1_разрез_по_порядку www.linkedin.com молчит
+R 1_разрез_по_порядку rutracker.org молчит
+R 2_подделка_seq discord.com ok
+R 3_имя_google_ts www.linkedin.com ok
+R 3_имя_google_ts rutracker.org ok
+R 2_подделка_seq www.linkedin.com ok
+R 2_подделка_badsum discord.com молчит
+R 3_имя_google_ts discord.com ok
+R 2_подделка_seq discord.com ok
+R 2_подделка_badsum rutracker.org ok
+R 2_подделка_seq www.linkedin.com ok
+R 2_подделка_badsum discord.com ok
+R 3_имя_google_ts www.linkedin.com ok
+R 3_имя_google_ts rutracker.org ok
+R 3_имя_google_ts discord.com ok
+R 3_имя_google_ts www.linkedin.com ok
+R 0_контроль ya.ru ok
+R 4_ts+нарезка+synack rutracker.org ok
+R 4_ts+нарезка+synack discord.com ok
+R 4_ts+нарезка+synack www.linkedin.com ok
+R 1_разрез_по_порядку www.linkedin.com молчит
+R 1_разрез_по_порядку discord.com молчит
+R 1_разрез_по_порядку rutracker.org молчит
+R 4_ts+нарезка+synack rutracker.org ok
+R 4_ts+нарезка+synack discord.com ok
+R 2_подделка_seq rutracker.org нет_tcp
+R 2_подделка_badsum www.linkedin.com молчит
+R 4_ts+нарезка+synack www.linkedin.com ok
+R 0_контроль ya.ru ok
+R 2_подделка_seq www.linkedin.com ok
+R 4_ts+нарезка+synack rutracker.org ok
+R 4_ts+нарезка+synack discord.com ok
+R 4_ts+нарезка+synack www.linkedin.com ok
+R 2_подделка_seq rutracker.org ok
+R 2_подделка_seq discord.com ok
+R 0_контроль ya.ru ok
+R 3_ts+нарезка rutracker.org ok
+R 0_контроль ya.ru ok
+R 3_ts+нарезка discord.com ok
+R 3_ts+нарезка www.linkedin.com ok
+R 3_ts+нарезка rutracker.org ok
+R 3_ts+нарезка discord.com ok
+R 3_ts+нарезка www.linkedin.com ok
+R 2_подделка_ack rutracker.org ok
+R 2_подделка_ack discord.com ok
+R 3_ts+нарезка rutracker.org ok
+R 1_разрез_по_порядку discord.com молчит
+R 1_разрез_по_порядку www.linkedin.com молчит
+R 1_разрез_по_порядку rutracker.org молчит
+R 3_ts+нарезка discord.com ok
+R 2_подделка_ack www.linkedin.com ok
+R 0_контроль ya.ru ok
+R 3_ts+нарезка www.linkedin.com ok
+R 2_подделка_ack rutracker.org ok
+R 0_контроль ya.ru ok
+R 2_подделка_ack discord.com ok
+R 2_подделка_ack www.linkedin.com ok
+R 2_подделка_ack rutracker.org ok
+R 2_подделка_ack discord.com ok
+R 2_подделка_ack www.linkedin.com ok
+R 3_md5+нарезка rutracker.org ok
+R 0_контроль ya.ru ok
+R 3_md5+нарезка discord.com ok
+R 3_md5+нарезка www.linkedin.com ok
+R 3_md5+нарезка rutracker.org ok
+R 2_подделка_md5 rutracker.org rst
+R 3_md5+нарезка discord.com ok
+R 3_md5+нарезка www.linkedin.com ok
+R 2_подделка_md5 discord.com ok
+R 3_md5+нарезка rutracker.org ok
+R 2_подделка_md5 www.linkedin.com ok
+R 3_md5+нарезка discord.com ok
+R 3_md5+нарезка www.linkedin.com ok
+R 2_подделка_md5 rutracker.org ok
+R 0_контроль ya.ru ok
+R 2_подделка_md5 discord.com ok
+R 2_подделка_md5 www.linkedin.com ok
+R 2_подделка_md5 rutracker.org ok
+R 2_подделка_md5 discord.com ok
+R 3_ack+нарезка rutracker.org ok
+R 1_нарезка_7_наоборот discord.com молчит
+R 1_нарезка_7_наоборот rutracker.org молчит
+R 1_нарезка_7_наоборот www.linkedin.com молчит
+R 2_подделка_md5 www.linkedin.com ok
+R 3_ack+нарезка discord.com ok
+R 0_контроль ya.ru ok
+R 3_ack+нарезка www.linkedin.com ok
+R 3_ack+нарезка rutracker.org ok
+R 3_ack+нарезка discord.com ok
+R 3_ack+нарезка www.linkedin.com ok
+R 3_ack+нарезка rutracker.org ok
+R 3_ack+нарезка discord.com ok
+R 3_ack+нарезка www.linkedin.com ok
+R 0_контроль ya.ru ok
+R 1_нарезка_7_наоборот discord.com молчит
+R 1_нарезка_7_наоборот rutracker.org молчит
+R 1_нарезка_7_наоборот www.linkedin.com молчит
+R 1_нарезка_7_наоборот www.linkedin.com молчит
+R 1_нарезка_7_наоборот discord.com молчит
+R 1_нарезка_7_наоборот rutracker.org молчит
+R 0_контроль ya.ru ok
+R 1_перекрытие_seqovl rutracker.org ok
+R 1_перекрытие_seqovl discord.com ok
+R 1_перекрытие_seqovl www.linkedin.com ok
+R 1_перекрытие_seqovl rutracker.org ok
+R 1_перекрытие_seqovl discord.com ok
+R 1_перекрытие_seqovl www.linkedin.com ok
+R 1_перекрытие_seqovl rutracker.org ok
+R 1_перекрытие_seqovl discord.com ok
+R 1_перекрытие_seqovl www.linkedin.com ok
+R 0_контроль ya.ru ok
+F Cloudflare 100000Б rc=0 0.575146с
+F Vultr 100000Б rc=0 0.778297с
+F OVH 0Б rc=28 7.001827с
+F Hetzner 0Б rc=28 7.001618с
+КОНЕЦ 15:42:26
+ФАЗЫ
+СЕТЬ wlan0 25.12 15:42:27
+АДРЕСА с номера 3513
+R 0_контроль ya.ru ok
+T 0 H_роутер 35
+T 0 F_контроль ok
+T 0 C_ts+нарезка ok
+T 0 D_v6 ok
+T 0 B_hfs ok
+T 0 A_ts_без_нарезки ok
+T 0 G_google443 ok
+T 2 H_роутер 11
+T 2 F_контроль ok
+T 2 G_google443 ok
+T 2 A_ts_без_нарезки ok
+T 2 C_ts+нарезка ok
+T 2 D_v6 ok
+T 2 B_hfs ok
+T 4 H_роутер 12
+T 4 F_контроль ok
+T 4 A_ts_без_нарезки ok
+T 4 D_v6 ok
+T 4 B_hfs ok
+T 4 C_ts+нарезка ok
+T 4 G_google443 ok
+T 0 E_без_обхода молчит
+T 7 H_роутер 26
+T 7 F_контроль ok
+T 7 G_google443 ok
+T 7 C_ts+нарезка ok
+T 2 E_без_обхода молчит
+T 7 A_ts_без_нарезки ok
+T 7 D_v6 ok
+T 7 B_hfs ok
+T 9 H_роутер 7
+T 9 F_контроль ok
+T 9 G_google443 ok
+T 4 E_без_обхода молчит
+T 9 C_ts+нарезка ok
+T 9 B_hfs ok
+T 9 D_v6 ok
+T 9 A_ts_без_нарезки ok
+T 11 H_роутер 2
+T 11 F_контроль ok
+T 11 B_hfs ok
+T 11 A_ts_без_нарезки ok
+T 11 C_ts+нарезка ok
+T 11 D_v6 ok
+T 11 G_google443 ok
+T 7 E_без_обхода молчит
+T 13 H_роутер 8
+T 13 F_контроль ok
+T 13 C_ts+нарезка ok
+T 13 B_hfs ok
+T 13 A_ts_без_нарезки ok
+T 13 D_v6 ok
+T 13 G_google443 ok
+T 9 E_без_обхода молчит
+T 15 H_роутер 9
+T 15 F_контроль ok
+T 15 G_google443 ok
+T 15 A_ts_без_нарезки ok
+T 15 B_hfs ok
+T 11 E_без_обхода молчит
+T 15 C_ts+нарезка ok
+T 17 H_роутер 3
+T 17 D_v6 ok
+T 17 C_ts+нарезка ok
+T 17 F_контроль ok
+T 17 B_hfs ok
+T 17 G_google443 ok
+T 13 E_без_обхода молчит
+T 19 H_роутер 10
+T 19 F_контроль ok
+T 19 C_ts+нарезка ok
+T 19 D_v6 ok
+T 19 B_hfs ok
+T 19 A_ts_без_нарезки ok
+T 19 G_google443 ok
+T 15 D_v6 нет_tcp
+T 15 E_без_обхода молчит
+T 21 H_роутер 16
+T 21 F_контроль ok
+T 21 G_google443 ok
+T 21 A_ts_без_нарезки ok
+T 21 B_hfs ok
+T 21 C_ts+нарезка ok
+T 17 A_ts_без_нарезки молчит
+T 17 E_без_обхода молчит
+T 21 D_v6 ok
+T 23 H_роутер 3
+T 23 F_контроль ok
+T 23 C_ts+нарезка ok
+T 23 D_v6 ok
+T 23 B_hfs ok
+T 23 A_ts_без_нарезки ok
+T 23 G_google443 ok
+T 19 E_без_обхода молчит
+T 25 H_роутер 101
+T 25 F_контроль ok
+T 25 C_ts+нарезка ok
+T 25 B_hfs ok
+T 25 A_ts_без_нарезки ok
+T 25 D_v6 ok
+T 25 G_google443 ok
+T 21 E_без_обхода молчит
+T 27 H_роутер 46
+T 27 F_контроль ok
+T 27 G_google443 ok
+T 27 C_ts+нарезка ok
+T 27 B_hfs ok
+T 23 E_без_обхода молчит
+T 27 A_ts_без_нарезки ok
+T 27 D_v6 ok
+T 29 H_роутер 63
+T 29 F_контроль ok
+T 29 A_ts_без_нарезки ok
+T 29 B_hfs ok
+T 29 C_ts+нарезка ok
+T 29 G_google443 ok
+T 25 E_без_обхода молчит
+T 29 D_v6 ok
+T 31 H_роутер 11
+T 31 F_контроль ok
+T 31 D_v6 ok
+T 31 C_ts+нарезка ok
+T 31 A_ts_без_нарезки ok
+T 31 B_hfs ok
+T 31 G_google443 ok
+T 27 E_без_обхода молчит
+T 33 H_роутер 12
+T 33 F_контроль ok
+T 33 G_google443 ok
+T 33 C_ts+нарезка ok
+T 33 D_v6 ok
+T 33 A_ts_без_нарезки ok
+T 33 B_hfs ok
+T 29 E_без_обхода молчит
+T 35 H_роутер 10
+T 35 F_контроль ok
+T 35 D_v6 ok
+T 35 A_ts_без_нарезки ok
+T 35 B_hfs ok
+T 35 C_ts+нарезка ok
+T 35 G_google443 ok
+T 31 E_без_обхода молчит
+T 37 H_роутер 11
+T 37 F_контроль ok
+T 37 A_ts_без_нарезки ok
+T 37 G_google443 ok
+T 37 B_hfs ok
+T 37 D_v6 ok
+T 33 E_без_обхода молчит
+T 37 C_ts+нарезка ok
+T 39 H_роутер 99
+T 39 F_контроль ok
+T 39 G_google443 ok
+T 39 B_hfs ok
+T 39 D_v6 ok
+T 35 E_без_обхода молчит
+T 39 C_ts+нарезка ok
+T 39 A_ts_без_нарезки ok
+T 41 H_роутер 3
+T 41 F_контроль ok
+T 41 D_v6 ok
+T 41 B_hfs ok
+T 41 C_ts+нарезка ok
+T 41 A_ts_без_нарезки ok
+T 41 G_google443 ok
+T 37 E_без_обхода молчит
+T 43 H_роутер 7
+T 43 F_контроль ok
+T 43 A_ts_без_нарезки ok
+T 43 C_ts+нарезка ok
+T 43 D_v6 ok
+T 43 B_hfs ok
+T 43 G_google443 ok
+T 39 E_без_обхода молчит
+T 45 H_роутер 1
+T 45 F_контроль ok
+T 45 A_ts_без_нарезки ok
+T 45 G_google443 ok
+T 45 D_v6 ok
+T 45 C_ts+нарезка ok
+T 41 E_без_обхода молчит
+T 45 B_hfs ok
+T 47 H_роутер 8
+T 47 F_контроль ok
+T 47 C_ts+нарезка ok
+T 47 D_v6 ok
+T 47 A_ts_без_нарезки ok
+T 47 B_hfs ok
+T 47 G_google443 ok
+T 43 E_без_обхода молчит
+T 50 H_роутер 6
+T 50 F_контроль ok
+T 50 C_ts+нарезка ok
+T 50 A_ts_без_нарезки ok
+T 50 B_hfs ok
+T 50 D_v6 ok
+T 50 G_google443 ok
+T 45 E_без_обхода молчит
+T 52 H_роутер 8
+T 52 F_контроль ok
+T 52 G_google443 ok
+T 52 D_v6 ok
+T 52 B_hfs ok
+T 47 E_без_обхода молчит
+T 52 A_ts_без_нарезки ok
+T 52 C_ts+нарезка ok
+T 54 H_роутер 9
+T 54 F_контроль ok
+T 54 D_v6 ok
+T 54 C_ts+нарезка ok
+T 54 A_ts_без_нарезки ok
+T 54 B_hfs ok
+T 54 G_google443 ok
+T 50 E_без_обхода молчит
+T 56 H_роутер 1
+T 56 F_контроль ok
+T 56 A_ts_без_нарезки ok
+T 56 C_ts+нарезка ok
+T 56 B_hfs ok
+T 56 D_v6 ok
+T 56 G_google443 ok
+T 52 E_без_обхода молчит
+T 58 H_роутер 14
+T 58 F_контроль ok
+T 58 G_google443 ok
+T 54 E_без_обхода молчит
+T 58 D_v6 ok
+T 58 A_ts_без_нарезки ok
+T 58 C_ts+нарезка ok
+T 58 B_hfs ok
+T 60 H_роутер 3
+T 60 F_контроль ok
+T 60 B_hfs ok
+T 60 A_ts_без_нарезки ok
+T 60 C_ts+нарезка ok
+T 60 D_v6 ok
+T 60 G_google443 ok
+T 56 E_без_обхода молчит
+T 62 H_роутер 2
+T 62 F_контроль ok
+T 62 D_v6 ok
+T 62 C_ts+нарезка ok
+T 62 A_ts_без_нарезки ok
+T 62 B_hfs ok
+T 62 G_google443 ok
+T 58 E_без_обхода молчит
+T 64 H_роутер 6
+T 64 F_контроль ok
+T 64 G_google443 ok
+T 64 D_v6 ok
+T 64 C_ts+нарезка ok
+T 60 E_без_обхода молчит
+T 64 B_hfs ok
+T 64 A_ts_без_нарезки ok
+T 66 H_роутер 34
+T 66 F_контроль ok
+T 66 B_hfs ok
+T 66 C_ts+нарезка ok
+T 66 A_ts_без_нарезки ok
+T 66 D_v6 ok
+T 66 G_google443 ok
+T 62 E_без_обхода молчит
+T 68 H_роутер 27
+T 68 F_контроль ok
+T 68 A_ts_без_нарезки ok
+T 68 B_hfs ok
+T 68 C_ts+нарезка ok
+T 68 G_google443 ok
+T 68 D_v6 ok
+T 64 E_без_обхода молчит
+T 66 E_без_обхода молчит
+T 68 E_без_обхода молчит
+САЙТЫ
+V ya.ru 302 rc0 0.253586
+V www.reddit.com 200 rc0 0.521353
+V gateway.discord.gg 404 rc0 0.591379
+V x.com 200 rc0 0.637802
+V discord.com 200 rc0 0.739670
+V rutracker.org 301 rc0 0.813494
+V ntc.party 200 rc0 0.891830
+V github.com 200 rc0 1.432194
+V www.linkedin.com 200 rc0 1.773533
+V ya.ru 302 rc0 0.250123
+V www.reddit.com 200 rc0 0.344975
+V gateway.discord.gg 404 rc0 0.424568
+V x.com 200 rc0 0.474846
+V discord.com 200 rc0 0.593008
+V ntc.party 200 rc0 0.625561
+V rutracker.org 301 rc0 1.349399
+V www.linkedin.com 200 rc0 1.662837
+V github.com 200 rc0 1.768396
+V ya.ru 302 rc0 0.307506
+V www.reddit.com 200 rc0 0.333518
+V gateway.discord.gg 404 rc0 0.435955
+V x.com 200 rc0 0.499636
+V discord.com 200 rc0 0.534074
+V ntc.party 200 rc0 0.602550
+V rutracker.org 301 rc0 0.608700
+V www.linkedin.com 200 rc0 1.145765
+V github.com 200 rc0 1.334865
+V ya.ru 302 rc0 0.212849
+V www.reddit.com 200 rc0 0.334476
+V gateway.discord.gg 404 rc0 0.445562
+V x.com 200 rc0 0.457055
+V discord.com 200 rc0 0.541111
+V ntc.party 200 rc0 0.557241
+V rutracker.org 301 rc0 0.607644
+V github.com 200 rc0 1.148498
+V www.linkedin.com 200 rc0 1.159282
+V rutracker.org 000 rc35 0.147690
+V ya.ru 302 rc0 0.209904
+V www.reddit.com 200 rc0 0.282331
+V gateway.discord.gg 404 rc0 0.393385
+V x.com 200 rc0 0.396134
+V discord.com 200 rc0 0.475067
+V ntc.party 200 rc0 0.562767
+V www.linkedin.com 200 rc0 1.286540
+V github.com 200 rc0 1.522634
+V ya.ru 302 rc0 0.212250
+V www.reddit.com 200 rc0 0.323623
+V gateway.discord.gg 404 rc0 0.425547
+V x.com 200 rc0 0.435448
+V discord.com 200 rc0 0.530211
+V ntc.party 200 rc0 0.557268
+V rutracker.org 301 rc0 0.614831
+V github.com 200 rc0 1.180199
+V www.linkedin.com 200 rc0 1.762441
+ГОТОВО
+# YouTube (v6)
+связь: пингов 72, без ответа 0, медиана 66 мс, худший 216 мс
+API      quic     3      0       1050          0   113 / 220 мс
+API      tcp      4      0         26          0   153 / 182 мс
+видео    quic    18      0      45259          4   33 / 255 мс
+видео    tcp      5      0         41          0   219 / 250 мс
+разрывы модуля: не было
+быстрых запусков 8, с ошибкой 7
+  экран #1 15:44:03 движение с 1.9 с, самая долгая остановка 0.4 с
+  экран #2 15:44:10 движение с 0.7 с, самая долгая остановка 0.0 с
+  экран #3 15:44:18 движение с 4.7 с, самая долгая остановка 0.0 с
+  экран #4 15:44:25 движение с 5.9 с, самая долгая остановка 0.2 с
+  экран #5 15:44:33 движение с 5.3 с, самая долгая остановка 0.0 с
+  экран #6 15:44:40 движение с 5.3 с, самая долгая остановка 0.2 с
+  экран #7 15:44:48 движение с 4.7 с, самая долгая остановка 0.2 с
+  экран #8 15:44:55 движение НЕТ, самая долгая остановка 0.0 с
+== /m3-1
+   ClientHello без ответа 142.251.14.139 1
+   SYN без ответа 142.251.153.14 1
+   ок всего 14

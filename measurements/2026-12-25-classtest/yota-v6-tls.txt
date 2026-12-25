@@ -1,0 +1,467 @@
+# YOTA 25.12 14:42 варианты v6, два круга
+СЕТЬ rmnet_data2 25.12 14:42:55
+R 0_контроль ya.ru ok
+R B_tls2_stun2 rutracker.org ok
+R E_tls2_ts_seq_stun2 rutracker.org ok
+R B_tls2_stun2 rutracker.org ok
+R F_tls2_без_stun rutracker.org ok
+R B_tls2_stun2 rutracker.org ok
+R F_tls2_без_stun rutracker.org ok
+R E_tls2_ts_seq_stun2 rutracker.org ok
+R G_v6_mix rutracker.org ok
+R G_v6_mix rutracker.org ok
+R E_tls2_ts_seq_stun2 rutracker.org ok
+R F_tls2_без_stun rutracker.org ok
+R G_v6_mix rutracker.org ok
+R F_tls2_без_stun discord.com ok
+R G_v6_mix discord.com ok
+R F_tls2_без_stun discord.com ok
+R B_tls2_stun2 discord.com ok
+R E_tls2_ts_seq_stun2 discord.com ok
+R B_tls2_stun2 discord.com ok
+R F_tls2_без_stun www.linkedin.com ok
+R G_v6_mix www.linkedin.com ok
+R F_tls2_без_stun discord.com ok
+R E_tls2_ts_seq_stun2 discord.com ok
+R G_v6_mix discord.com ok
+R E_tls2_ts_seq_stun2 www.linkedin.com ok
+R B_tls2_stun2 www.linkedin.com ok
+R E_tls2_ts_seq_stun2 www.linkedin.com ok
+R G_v6_mix www.linkedin.com ok
+R B_tls2_stun2 www.linkedin.com ok
+R G_v6_mix www.linkedin.com ok
+R B_tls2_stun2 www.linkedin.com ok
+R F_tls2_без_stun www.linkedin.com ok
+R B_tls2_stun2 discord.com ok
+R E_tls2_ts_seq_stun2 discord.com ok
+R G_v6_mix discord.com ok
+R E_tls2_ts_seq_stun2 www.linkedin.com ok
+R 0_контроль ya.ru ok
+R F_tls2_без_stun www.linkedin.com ok
+R 0_контроль ya.ru ok
+R 0_контроль ya.ru ok
+R 0_контроль ya.ru ok
+R C_tls1_stun2_tls1 rutracker.org ok
+R C_tls1_stun2_tls1 rutracker.org ok
+R C_tls1_stun2_tls1 rutracker.org ok
+R A_v6 rutracker.org ok
+R A_v6 rutracker.org ok
+R A_v6 rutracker.org ok
+R C_tls1_stun2_tls1 discord.com ok
+R C_tls1_stun2_tls1 discord.com ok
+R F_tls2_без_stun rutracker.org ok
+R F_tls2_без_stun rutracker.org ok
+R A_v6 discord.com ok
+R F_tls2_без_stun rutracker.org ok
+R C_tls1_stun2_tls1 www.linkedin.com ok
+R A_v6 discord.com ok
+R C_tls1_stun2_tls1 discord.com ok
+R G_v6_mix rutracker.org ok
+R G_v6_mix rutracker.org ok
+R F_tls2_без_stun discord.com ok
+R F_tls2_без_stun discord.com ok
+R F_tls2_без_stun discord.com ok
+R A_v6 discord.com ok
+R A_v6 www.linkedin.com ok
+R G_v6_mix discord.com ok
+R G_v6_mix discord.com ok
+R G_v6_mix discord.com ok
+R C_tls1_stun2_tls1 www.linkedin.com ok
+R C_tls1_stun2_tls1 www.linkedin.com ok
+R G_v6_mix www.linkedin.com ok
+R A_v6 www.linkedin.com ok
+R F_tls2_без_stun www.linkedin.com ok
+R G_v6_mix www.linkedin.com ok
+R G_v6_mix rutracker.org ok
+R F_tls2_без_stun www.linkedin.com ok
+R A_v6 www.linkedin.com ok
+R 0_контроль ya.ru ok
+R F_tls2_без_stun www.linkedin.com ok
+R 0_контроль ya.ru ok
+R 0_контроль ya.ru ok
+R G_v6_mix www.linkedin.com ok
+R 0_контроль ya.ru ok
+R A_v6 rutracker.org ok
+R A_v6 rutracker.org ok
+R A_v6 rutracker.org ok
+R E_tls2_ts_seq_stun2 rutracker.org ok
+R E_tls2_ts_seq_stun2 rutracker.org ok
+R E_tls2_ts_seq_stun2 rutracker.org ok
+R A_v6 discord.com ok
+R A_v6 discord.com ok
+R E_tls2_ts_seq_stun2 discord.com ok
+R A_v6 discord.com ok
+R E_tls2_ts_seq_stun2 discord.com ok
+R E_tls2_ts_seq_stun2 discord.com ok
+R B_tls2_stun2 rutracker.org ok
+R A_v6 www.linkedin.com ok
+R B_tls2_stun2 rutracker.org ok
+R B_tls2_stun2 rutracker.org ok
+R E_tls2_ts_seq_stun2 www.linkedin.com ok
+R B_tls2_stun2 discord.com ok
+R B_tls2_stun2 discord.com ok
+R B_tls2_stun2 discord.com ok
+R B_tls2_stun2 www.linkedin.com ok
+R B_tls2_stun2 www.linkedin.com ok
+R A_v6 www.linkedin.com ok
+R E_tls2_ts_seq_stun2 www.linkedin.com ok
+R E_tls2_ts_seq_stun2 www.linkedin.com ok
+R B_tls2_stun2 rutracker.org ok
+R B_tls2_stun2 rutracker.org ok
+R B_tls2_stun2 rutracker.org ok
+R A_v6 www.linkedin.com ok
+R B_tls2_stun2 www.linkedin.com ok
+R B_tls2_stun2 discord.com ok
+R B_tls2_stun2 discord.com ok
+R B_tls2_stun2 discord.com ok
+R 0_контроль ya.ru ok
+R 0_контроль ya.ru ok
+R B_tls2_stun2 www.linkedin.com ok
+R 0_контроль ya.ru ok
+R B_tls2_stun2 www.linkedin.com ok
+R B_tls2_stun2 www.linkedin.com ok
+R 0_контроль ya.ru ok
+R B_tls2_stun2 rutracker.org ok
+R B_tls2_stun2 rutracker.org ok
+R B_tls2_stun2 rutracker.org ok
+R G_v6_mix rutracker.org ok
+R G_v6_mix rutracker.org ok
+R B_tls2_stun2 discord.com ok
+R B_tls2_stun2 discord.com ok
+R G_v6_mix rutracker.org ok
+R A_v6 rutracker.org ok
+R B_tls2_stun2 discord.com ok
+R A_v6 rutracker.org ok
+R A_v6 rutracker.org ok
+R G_v6_mix discord.com ok
+R G_v6_mix discord.com ok
+R G_v6_mix discord.com ok
+R B_tls2_stun2 www.linkedin.com ok
+R A_v6 discord.com ok
+R A_v6 discord.com ok
+R A_v6 discord.com ok
+R B_tls2_stun2 www.linkedin.com ok
+R B_tls2_stun2 www.linkedin.com ok
+R G_v6_mix www.linkedin.com ok
+R A_v6 www.linkedin.com ok
+R A_v6 www.linkedin.com ok
+R G_v6_mix www.linkedin.com ok
+R A_v6 www.linkedin.com ok
+R 0_контроль ya.ru ok
+R G_v6_mix www.linkedin.com ok
+R E_tls2_ts_seq_stun2 rutracker.org ok
+R E_tls2_ts_seq_stun2 rutracker.org ok
+R E_tls2_ts_seq_stun2 rutracker.org ok
+R E_tls2_ts_seq_stun2 discord.com ok
+R E_tls2_ts_seq_stun2 discord.com ok
+R E_tls2_ts_seq_stun2 discord.com ok
+R E_tls2_ts_seq_stun2 www.linkedin.com ok
+R 0_контроль ya.ru ok
+R 0_контроль ya.ru ok
+R E_tls2_ts_seq_stun2 www.linkedin.com ok
+R E_tls2_ts_seq_stun2 www.linkedin.com ok
+R 0_контроль ya.ru ok
+СЕТЬ rmnet_data2 25.12 14:43:11
+R 0_контроль ya.ru ok
+R B_tls2_stun2 rutracker.org ok
+R F_tls2_без_stun rutracker.org ok
+R G_v6_mix rutracker.org ok
+R E_tls2_ts_seq_stun2 rutracker.org ok
+R B_tls2_stun2 rutracker.org ok
+R B_tls2_stun2 rutracker.org ok
+R F_tls2_без_stun rutracker.org ok
+R F_tls2_без_stun rutracker.org ok
+R E_tls2_ts_seq_stun2 rutracker.org ok
+R E_tls2_ts_seq_stun2 rutracker.org ok
+R G_v6_mix rutracker.org ok
+R G_v6_mix rutracker.org ok
+R F_tls2_без_stun discord.com ok
+R G_v6_mix www.linkedin.com ok
+R F_tls2_без_stun discord.com ok
+R B_tls2_stun2 discord.com ok
+R B_tls2_stun2 discord.com ok
+R E_tls2_ts_seq_stun2 discord.com ok
+R E_tls2_ts_seq_stun2 discord.com ok
+R B_tls2_stun2 discord.com ok
+R E_tls2_ts_seq_stun2 discord.com ok
+R G_v6_mix discord.com ok
+R G_v6_mix discord.com ok
+R G_v6_mix discord.com ok
+R F_tls2_без_stun discord.com ok
+R F_tls2_без_stun www.linkedin.com ok
+R F_tls2_без_stun www.linkedin.com ok
+R E_tls2_ts_seq_stun2 www.linkedin.com ok
+R B_tls2_stun2 www.linkedin.com ok
+R B_tls2_stun2 www.linkedin.com ok
+R G_v6_mix www.linkedin.com ok
+R E_tls2_ts_seq_stun2 www.linkedin.com ok
+R G_v6_mix www.linkedin.com ok
+R E_tls2_ts_seq_stun2 www.linkedin.com ok
+R B_tls2_stun2 www.linkedin.com ok
+R F_tls2_без_stun www.linkedin.com ok
+R 0_контроль ya.ru ok
+R 0_контроль ya.ru ok
+R 0_контроль ya.ru ok
+R 0_контроль ya.ru ok
+R F_tls2_без_stun rutracker.org ok
+R F_tls2_без_stun rutracker.org ok
+R F_tls2_без_stun rutracker.org ok
+R A_v6 rutracker.org ok
+R A_v6 rutracker.org ok
+R C_tls1_stun2_tls1 rutracker.org ok
+R A_v6 rutracker.org ok
+R C_tls1_stun2_tls1 rutracker.org ok
+R C_tls1_stun2_tls1 rutracker.org ok
+R A_v6 discord.com ok
+R F_tls2_без_stun discord.com ok
+R A_v6 discord.com ok
+R G_v6_mix rutracker.org ok
+R G_v6_mix rutracker.org ok
+R G_v6_mix rutracker.org ok
+R A_v6 discord.com ok
+R F_tls2_без_stun discord.com ok
+R F_tls2_без_stun discord.com ok
+R C_tls1_stun2_tls1 discord.com ok
+R C_tls1_stun2_tls1 discord.com ok
+R C_tls1_stun2_tls1 discord.com ok
+R A_v6 www.linkedin.com ok
+R F_tls2_без_stun www.linkedin.com ok
+R C_tls1_stun2_tls1 www.linkedin.com ok
+R G_v6_mix discord.com ok
+R G_v6_mix discord.com ok
+R G_v6_mix discord.com ok
+R G_v6_mix www.linkedin.com ok
+R A_v6 www.linkedin.com ok
+R C_tls1_stun2_tls1 www.linkedin.com ok
+R C_tls1_stun2_tls1 www.linkedin.com ok
+R A_v6 www.linkedin.com ok
+R G_v6_mix www.linkedin.com ok
+R G_v6_mix www.linkedin.com ok
+R F_tls2_без_stun www.linkedin.com ok
+R F_tls2_без_stun www.linkedin.com ok
+R 0_контроль ya.ru ok
+R 0_контроль ya.ru ok
+R 0_контроль ya.ru ok
+R 0_контроль ya.ru ok
+R A_v6 rutracker.org ok
+R A_v6 rutracker.org ok
+R A_v6 rutracker.org ok
+R A_v6 discord.com ok
+R E_tls2_ts_seq_stun2 rutracker.org ok
+R E_tls2_ts_seq_stun2 rutracker.org ok
+R E_tls2_ts_seq_stun2 rutracker.org ok
+R A_v6 discord.com ok
+R A_v6 discord.com ok
+R B_tls2_stun2 rutracker.org ok
+R B_tls2_stun2 rutracker.org ok
+R B_tls2_stun2 rutracker.org ok
+R B_tls2_stun2 rutracker.org ok
+R B_tls2_stun2 rutracker.org ok
+R B_tls2_stun2 rutracker.org ok
+R E_tls2_ts_seq_stun2 discord.com ok
+R A_v6 www.linkedin.com ok
+R A_v6 www.linkedin.com ok
+R E_tls2_ts_seq_stun2 discord.com ok
+R E_tls2_ts_seq_stun2 discord.com ok
+R B_tls2_stun2 discord.com ok
+R B_tls2_stun2 discord.com ok
+R B_tls2_stun2 discord.com ok
+R E_tls2_ts_seq_stun2 www.linkedin.com ok
+R B_tls2_stun2 discord.com ok
+R B_tls2_stun2 discord.com ok
+R B_tls2_stun2 discord.com ok
+R B_tls2_stun2 www.linkedin.com ok
+R B_tls2_stun2 www.linkedin.com ok
+R B_tls2_stun2 www.linkedin.com ok
+R E_tls2_ts_seq_stun2 www.linkedin.com ok
+R A_v6 www.linkedin.com ok
+R E_tls2_ts_seq_stun2 www.linkedin.com ok
+R B_tls2_stun2 www.linkedin.com ok
+R B_tls2_stun2 www.linkedin.com ok
+R B_tls2_stun2 www.linkedin.com ok
+R 0_контроль ya.ru ok
+R 0_контроль ya.ru ok
+R 0_контроль ya.ru ok
+R 0_контроль ya.ru ok
+R G_v6_mix rutracker.org ok
+R B_tls2_stun2 rutracker.org ok
+R G_v6_mix rutracker.org ok
+R E_tls2_ts_seq_stun2 rutracker.org ok
+R E_tls2_ts_seq_stun2 rutracker.org ok
+R A_v6 rutracker.org ok
+R B_tls2_stun2 rutracker.org ok
+R B_tls2_stun2 rutracker.org ok
+R E_tls2_ts_seq_stun2 rutracker.org ok
+R A_v6 rutracker.org ok
+R A_v6 rutracker.org ok
+R G_v6_mix discord.com ok
+R G_v6_mix discord.com ok
+R G_v6_mix discord.com ok
+R E_tls2_ts_seq_stun2 discord.com ok
+R G_v6_mix rutracker.org ok
+R G_v6_mix www.linkedin.com ok
+R B_tls2_stun2 discord.com ok
+R E_tls2_ts_seq_stun2 discord.com ok
+R B_tls2_stun2 discord.com ok
+R B_tls2_stun2 discord.com ok
+R A_v6 discord.com ok
+R A_v6 discord.com ok
+R E_tls2_ts_seq_stun2 www.linkedin.com ok
+R E_tls2_ts_seq_stun2 discord.com ok
+R G_v6_mix www.linkedin.com ok
+R A_v6 www.linkedin.com ok
+R G_v6_mix www.linkedin.com ok
+R A_v6 discord.com ok
+R B_tls2_stun2 www.linkedin.com ok
+R A_v6 www.linkedin.com ok
+R E_tls2_ts_seq_stun2 www.linkedin.com ok
+R A_v6 www.linkedin.com ok
+R B_tls2_stun2 www.linkedin.com ok
+R B_tls2_stun2 www.linkedin.com ok
+R E_tls2_ts_seq_stun2 www.linkedin.com ok
+R 0_контроль ya.ru ok
+R 0_контроль ya.ru ok
+R 0_контроль ya.ru ok
+R 0_контроль ya.ru ok
+# 14:43 vt_soft_crck_v6_tls в составе модуля
+V ya.ru 302 rc0 0.228871
+V gateway.discord.gg 404 rc0 0.496567
+V www.reddit.com 200 rc0 0.502501
+V rutracker.org 301 rc0 0.508847
+V x.com 200 rc0 0.559123
+V discord.com 200 rc0 0.579597
+V www.linkedin.com 200 rc0 0.797255
+V ntc.party 200 rc0 0.851230
+V github.com 200 rc0 1.112228
+V ya.ru 302 rc0 0.244835
+V www.reddit.com 200 rc0 0.371497
+V gateway.discord.gg 404 rc0 0.407206
+V rutracker.org 301 rc0 0.421103
+V discord.com 200 rc0 0.445108
+V x.com 200 rc0 0.442285
+V ntc.party 200 rc0 0.722684
+V www.linkedin.com 200 rc0 1.468814
+V github.com 200 rc0 1.602619
+V ya.ru 302 rc0 0.279363
+V www.reddit.com 200 rc0 0.346146
+V gateway.discord.gg 404 rc0 0.419057
+V rutracker.org 301 rc0 0.429698
+V discord.com 200 rc0 0.449838
+V x.com 200 rc0 0.441020
+V ntc.party 200 rc0 0.650369
+V www.linkedin.com 200 rc0 0.847311
+V github.com 200 rc0 1.347732
+V ya.ru 302 rc0 0.231059
+V www.reddit.com 200 rc0 0.334799
+V gateway.discord.gg 404 rc0 0.432781
+V rutracker.org 301 rc0 0.429430
+V x.com 200 rc0 0.446548
+V discord.com 200 rc0 0.473975
+V ntc.party 200 rc0 0.643089
+V www.linkedin.com 200 rc0 0.963043
+V github.com 200 rc0 1.471449
+V ya.ru 302 rc0 0.250915
+V www.reddit.com 200 rc0 0.340852
+V gateway.discord.gg 404 rc0 0.402300
+V rutracker.org 301 rc0 0.420481
+V discord.com 200 rc0 0.456140
+V x.com 200 rc0 0.469098
+V ntc.party 200 rc0 0.631191
+V www.linkedin.com 200 rc0 0.675246
+V github.com 200 rc0 1.501450
+V ya.ru 302 rc0 0.241955
+V www.reddit.com 200 rc0 0.348792
+V gateway.discord.gg 404 rc0 0.422790
+V rutracker.org 301 rc0 0.424890
+V discord.com 200 rc0 0.463343
+V ntc.party 200 rc0 0.642147
+V x.com 200 rc0 0.652918
+V www.linkedin.com 200 rc0 0.923226
+V github.com 200 rc0 0.957399
+# YouTube 14:43–14:53, yt-doctor (fresh)
+##### 1 vt_soft_crck_v6_tls jerk
+связь: пингов 72, без ответа 0, медиана 70 мс, худший 202 мс
+API      quic     3      0       1063          0   113 / 207 мс
+API      tcp      4      0         26          0   250 / 269 мс
+видео    quic   188    155      35969          5   97 / 201 мс
+видео    tcp     66     36       5752          9   103 / 366 мс
+разрывы модуля: {'прочее': 2}
+быстрых запусков 8, с ошибкой 0
+  экран #1 14:44:09 движение с 4.7 с, самая долгая остановка 0.2 с
+  экран #2 14:44:16 движение с 0.7 с, самая долгая остановка 0.0 с
+  экран #3 14:44:24 движение с 0.7 с, самая долгая остановка 0.0 с
+  экран #4 14:44:31 движение с 0.7 с, самая долгая остановка 0.0 с
+  экран #5 14:44:39 движение с 0.7 с, самая долгая остановка 0.0 с
+  экран #6 14:44:46 движение с 0.7 с, самая долгая остановка 3.4 с
+  экран #7 14:44:54 движение с 0.7 с, самая долгая остановка 0.0 с
+  экран #8 14:45:01 движение с 0.7 с, самая долгая остановка 0.0 с
+##### 2 vt_soft_crck_v6_mix jerk
+связь: пингов 72, без ответа 0, медиана 73 мс, худший 244 мс
+API      quic     3      0       1034          0   118 / 299 мс
+API      tcp      2      0         15          0   122 / 122 мс
+видео    quic   223    170      53710          0   97 / 265 мс
+видео    tcp     63     41        265          6   97 / 128 мс
+разрывы модуля: не было
+быстрых запусков 8, с ошибкой 0
+  экран #1 14:45:45 движение с 0.7 с, самая долгая остановка 0.0 с
+  экран #2 14:45:52 движение с 0.7 с, самая долгая остановка 0.2 с
+  экран #3 14:46:00 движение с 0.7 с, самая долгая остановка 0.0 с
+  экран #4 14:46:07 движение с 0.7 с, самая долгая остановка 0.0 с
+  экран #5 14:46:15 движение с 0.7 с, самая долгая остановка 0.4 с
+  экран #6 14:46:23 движение с 0.9 с, самая долгая остановка 3.2 с
+  экран #7 14:46:30 движение с 0.7 с, самая долгая остановка 0.0 с
+  экран #8 14:46:38 движение с 0.7 с, самая долгая остановка 0.0 с
+##### 3 vt_soft_crck_v6_mix jerk
+связь: пингов 71, без ответа 1, медиана 72 мс, худший 201 мс
+API      quic     3      0        979          0   105 / 227 мс
+API      tcp      7      0         38          0   126 / 217 мс
+видео    quic   230    177      49959          0   102 / 217 мс
+видео    tcp     31     20         62          0   167 / 981 мс
+разрывы модуля: не было
+быстрых запусков 8, с ошибкой 1
+  экран #1 14:47:18 движение с 0.7 с, самая долгая остановка 0.0 с
+  экран #2 14:47:26 движение с 0.7 с, самая долгая остановка 0.2 с
+  экран #3 14:47:33 движение с 0.7 с, самая долгая остановка 0.0 с
+  экран #4 14:47:41 движение с 0.7 с, самая долгая остановка 0.2 с
+  экран #5 14:47:48 движение с 0.7 с, самая долгая остановка 0.0 с
+  экран #6 14:47:56 движение с 0.7 с, самая долгая остановка 0.2 с
+  экран #7 14:48:03 движение с 0.7 с, самая долгая остановка 0.0 с
+  экран #8 14:48:11 движение с 0.7 с, самая долгая остановка 0.0 с
+##### 4 vt_soft_crck_v6_tls jerk
+связь: пингов 71, без ответа 0, медиана 78 мс, худший 389 мс
+API      quic     3      0       1145          0   108 / 261 мс
+API      tcp      7      3         27          0   104 / 202 мс
+видео    quic   206    167      41655          0   96 / 313 мс
+видео    tcp     92     58        164          0   137 / 551 мс
+разрывы модуля: не было
+быстрых запусков 8, с ошибкой 0
+  экран #1 14:48:59 движение с 0.7 с, самая долгая остановка 0.0 с
+  экран #2 14:49:06 движение с 0.7 с, самая долгая остановка 0.0 с
+  экран #3 14:49:14 движение с 1.1 с, самая долгая остановка 0.0 с
+  экран #4 14:49:21 движение с 1.3 с, самая долгая остановка 0.0 с
+  экран #5 14:49:29 движение с 0.7 с, самая долгая остановка 0.0 с
+  экран #6 14:49:36 движение с 0.7 с, самая долгая остановка 0.4 с
+  экран #7 14:49:44 движение с 0.7 с, самая долгая остановка 0.2 с
+  экран #8 14:49:52 движение с 0.7 с, самая долгая остановка 0.0 с
+##### 5 vt_soft_crck_v6_tls video
+связь: пингов 68, без ответа 0, медиана 78 мс, худший 163 мс
+API      quic     3      0         90          0   115 / 245 мс
+API      tcp      7      4         21          0   100 / 130 мс
+видео    quic    34     29      35238          0   102 / 301 мс
+видео    tcp     21     16         10          0   97 / 100 мс
+разрывы модуля: не было
+быстрых запусков 3, с ошибкой 0
+  экран #1 14:50:29 движение с 0.9 с, самая долгая остановка 1.2 с
+  экран #2 14:50:52 движение с 0.7 с, самая долгая остановка 0.0 с
+  экран #3 14:51:16 движение с 0.7 с, самая долгая остановка 0.0 с
+##### 6 vt_soft_crck_v6_mix video
+связь: пингов 69, без ответа 0, медиана 76 мс, худший 220 мс
+API      quic     3      0        292          0   121 / 406 мс
+API      tcp      4      0         24          0   123 / 644 мс
+видео    quic    34     28       7841          0   110 / 253 мс
+видео    tcp      3      1         10          0   87 / 171 мс
+разрывы модуля: не было
+быстрых запусков 3, с ошибкой 1
+  экран #1 14:52:06 движение с 0.7 с, самая долгая остановка 1.0 с
+  экран #2 14:52:30 движение с 0.7 с, самая долгая остановка 0.0 с
+  экран #3 14:52:53 движение с 0.7 с, самая долгая остановка 0.0 с
