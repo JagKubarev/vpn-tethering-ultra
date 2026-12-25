@@ -562,6 +562,9 @@ EOF
     # 6/16); чужие стратегии в эти минуты теряли соединения (стенд API: «tcp» 1–9 из 20, у стратегий с synack — 0)
     # synack — из zapret-antidpi.lua: в своей стратегии без него nfqws2 не запустился бы
     [ -z "$Z2_SYN" ] && case "$Z2_BASE" in *zapret-antidpi.lua*) Z2_SYN="--payload=empty --lua-desync=synack:repeats=2" ;; esac
+    # только к сетям Google: польза доказана там, а на остальных 25.12 YOTA с ним не открывался nude-moon.* (0 из 5, без
+    # него 5 из 5 с теми же подделками), и скорости он не прибавляет (132 пары, разница 1 мс)
+    [ -n "$Z2_SYN" ] && Z2_SYN="--ipset=$ZAPRET2_DIR/../warp/google-ipv4.txt --ipset=$ZAPRET2_DIR/../zapret/google-ipv6.txt $Z2_SYN"
     # имя в подделке — из конфига (ZAPRET2_FAKE_SNI), у всех стратегий одно и для демона, и для подбора. Только общий
     # профиль (сайты, API YouTube): свои профили стратегий (Google, YouTube, Discord у alt*, видео у vt_soft_crck) авторы
     # делали с подделкой Google под адреса Google — имя .рф там ТСПУ видел бы на адресе Google (ревью 18.11)
@@ -1000,8 +1003,8 @@ zapret2_args() {
     [ -n "$ruh" ] && _z2p "$(zapret2_add "$tcp" "$ruh")"
     _z2p "$(zapret2_add "$tcp" "$extra")"
     [ "$ZAPRET_MODE" = "all" ] && _z2p "$(zapret2_add "$tcpt" "--hostlist-exclude=$S/exclude.list $rux")"
-    # приёмы стратегии на SYN клиента (NFQWS_ARGS_SYN, у vt_soft_crck — synack) — последним профилем, без фильтров
-    # по имени и протоколу: на SYN их ещё нет, а профили выше с --filter-l7 и списками SYN не берут. Стоял бы
+    # приёмы стратегии на SYN клиента (NFQWS_ARGS_SYN, у vt_soft_crck — synack) — последним профилем, только к сетям
+    # Google (zapret2_strat_load), без фильтров по имени и протоколу: на SYN их ещё нет, а профили выше с --filter-l7 и списками SYN не берут. Стоял бы
     # раньше — при пересмотре профиля на ClientHello забрал бы соединение у профилей с приёмами TLS. Стойкам малого
     # окна — нет: их профиль первый и берёт SYN по адресу. Из локальной копии: Z2_* к этому месту перезаписаны
     # стратегиями сайтов (zapret2_alt_profiles) — 17.11 на 13T synack из-за этого не встал
