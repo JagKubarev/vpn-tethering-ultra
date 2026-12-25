@@ -79,6 +79,7 @@ handle_change() {
         # Wi-Fi <-> мобилка. Смену tun (реконнект VPN) ловит apply_state.
         log "Network change (VPN mode, без пересборки): iface=$LAST_WAN_IFACE→$current_wan ip=$LAST_WAN_IP→$current_wan_ip"
         yt_front_netchg   # отказы и волна YouTube — прошлого адреса
+        ipwave_reset
         $ip route flush cache 2>/dev/null || true
         VPN_DNS_CACHE=""
         VPN_DNS_CACHE_TIME=0
@@ -111,6 +112,7 @@ handle_change() {
         # «TCP напрямую мёртв» — вердикт прошлой сети: здесь проверить заново
         warp_td_off "сменилась сеть"; WARP_TD_LAST=0; WARP_TD_HITS=0; WARP_TD_LNOTE=""
         yt_front_netchg   # отказы и волна YouTube — прошлого адреса
+        ipwave_reset
         flush_conntrack
         $ip route flush cache 2>/dev/null || true
         ndc resolver flushdefaultif 2>/dev/null || true
@@ -500,6 +502,8 @@ monitor_loop() {
         yt_dead_scan
         yt_race_sync
         yt_qrace_sync
+        # до сторожа и проверки сайтов: сервис закрыт по IP — им не время
+        [ $((_loop_count % 5)) -eq 2 ] && ipwave_tick "$(date +%s)"
         zapret_watchdog
         zapret_sites_check
         warp_reconcile

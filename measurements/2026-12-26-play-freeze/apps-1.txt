@@ -1,0 +1,4 @@
+01:19:26
+как сейчас | org.mozilla.focus | нет кнопки: text="Firefox Focus: No Fuss Browser" text="Mozilla" text="This item isn't available in your country."  | обрывов: запрос 0, на середине 0
+01:20:01
+  mCurrentFocus=Window{a343173 u0 com.android.vending/com.google.android.finsky.transparentmainactivity.Transp

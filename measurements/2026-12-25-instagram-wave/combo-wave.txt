@@ -1,0 +1,11 @@
+НАЧАЛО8 23:38:31
+К v6+длина: discord 3/3 картинки_IG 3/3 youtube 0/3 rutracker 3/3 reddit 3/3 x.com 3/3 linkedin 3/3 facebook 3/3 вики2 0/3 вики1 0/3 вики_kyber 0/3
+К v6: discord 3/3 картинки_IG 3/3 youtube 2/3 rutracker 3/3 reddit 3/3 x.com 3/3 linkedin 3/3 facebook 3/3 вики2 0/3 вики1 0/3 вики_kyber 0/3
+К без_приёма: discord 0/3 картинки_IG 0/3 youtube 0/3 rutracker 0/3 reddit 3/3 x.com 0/3 linkedin 0/3 facebook 0/3 вики2 0/3 вики1 0/3 вики_kyber 0/3
+К длина+v6: discord 3/3 картинки_IG 0/3 youtube 0/3 rutracker 0/3 reddit 3/3 x.com 3/3 linkedin 0/3 facebook 0/3 вики2 0/3 вики1 0/3 вики_kyber 0/3
+К длина+задом_наперёд: discord 0/3 картинки_IG 0/3 youtube 0/3 rutracker 0/3 reddit 3/3 x.com 0/3 linkedin 0/3 facebook 0/3 вики2 0/3 вики1 0/3 вики_kyber 0/3
+К длина+разрез: discord 3/3 картинки_IG 0/3 youtube 3/3 rutracker 0/3 reddit 3/3 x.com 3/3 linkedin 0/3 facebook 0/3 вики2 3/3 вики1 3/3 вики_kyber 3/3
+К длина: discord 3/3 картинки_IG 0/3 youtube 3/3 rutracker 0/3 reddit 3/3 x.com 3/3 linkedin 0/3 facebook 0/3 вики2 3/3 вики1 3/3 вики_kyber 3/3
+К длина_x1+v6: discord 3/3 картинки_IG 0/3 youtube 0/3 rutracker 0/3 reddit 3/3 x.com 3/3 linkedin 0/3 facebook 0/3 вики2 0/3 вики1 0/3 вики_kyber 0/3
+КОНЕЦ8 23:38:50
+H 23:38:43 wikiIP_имя_ya 000/0.000000/28 yaIP_имя_wiki 406/0.464934/0 wiki_80 000/0.000000/28 wiki_o 000/0.000000/35 wiki_b 000/0.000000/28 wikimedia_

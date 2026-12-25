@@ -642,6 +642,8 @@ details.sect > summary:active { background: var(--input); }
       <optgroup label="Kubarev">
         <option value="vt_soft_crck">vt_soft_crck</option>
         <option value="vt_soft_crck_v6">vt_soft_crck_v6, по умолчанию</option>
+        <option value="vt_soft_crck_v6_long">vt_soft_crck_v6_long</option>
+        <option value="vt_soft_crck_v6_auto">vt_soft_crck_v6_auto</option>
         <option value="vt_soft_crck_v6_mix">vt_soft_crck_v6_mix</option>
         <option value="vt_soft_crck_v6_nofake">vt_soft_crck_v6_nofake</option>
         <option value="vt_soft_crck_v6_tls">vt_soft_crck_v6_tls</option>
@@ -2008,6 +2010,12 @@ function renderHealth(s, w, confBad) {
   // волна с живым QUIC (qwave): TLS по TCP к Google режут, QUIC отвечает — модуль переводит приложения на QUIC
   if (s.qwave === '1' && s.mode !== 'vpn') add('Волна', 'amber', 'ТСПУ режет TLS по TCP к Google, QUIC работает: приложения переведены на QUIC' + (s.qwave_adg === '1' ? ', QUIC к Google идёт мимо AdGuard' : '') + '.');
   else if ((s.zwave === '1' || exw) && (s.net_key || '').indexOf('mobile:') === 0) add('Волна', 'amber', s.mode === 'vpn' ? 'ТСПУ душит Google на этом адресе. Без VPN поможет «Переподключить сеть» на вкладке «Сервис».' : '');
+  // сервис закрыт оператором по IP (ipwave_tick): «meta:с_какого_времени wiki:…»
+  for (const x of (s.ipwave || '').split(' ').filter(Boolean)) {
+    const [k, t] = x.split(':'), m = k === 'meta';
+    add(m ? 'Meta закрыта' : 'Википедия закрыта', 'amber', 'С ' + new Date(+t * 1000).toTimeString().slice(0, 5) + ' оператор закрыл ' +
+      (m ? 'Instagram, Facebook и WhatsApp' : 'Википедию') + ' по IP-адресам. Стратегия тут ни при чём, менять её не нужно: обычно проходит само за 5–30 минут. Через VPN или WARP открывается.');
+  }
   if (s.curl_src === 'none') add('curl', 'red', 'Нет curl: WARP, подбор и проверки сайтов не работают. Отправьте логи (вкладка «Сервис»).');
   if (s.stealth_rivals) add('Лишний модуль', 'amber', s.stealth_rivals + ': подробности в «Подробнее».');
   // чужая NFQUEUE (nfqttl и подобные) забирает весь трафик: не работают обход, Firefox VPN и WARP

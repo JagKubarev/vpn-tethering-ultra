@@ -738,6 +738,8 @@
 #   vt_soft_crck_v6_mix: подделка с плохим ack заменена на плохой seq — из-за ack на YOTA глохли соединения к Fastly и Akamai (GitHub и др.).
 #   Поддельный SYN-ACK (synack) — только к сетям Google: другому сайту он мешал открыться.
 #   QUIC к Meta — 16 подделок вместо 8 (ZAPRET2_META_NETS): на YOTA он открывается с 11-й.
+#   WhatsApp: первый байт к порту 5222 сетей Meta — отдельным куском, иначе YOTA узнаёт вход с нуля и глушит (26.12: 35 из 36 против 0).
+#   Play: стойкам малого окна в профиле gvt1.com обе подделки с меткой времени — от подделки с плохим ack загрузка замирала.
 #   «Российские сайты напрямую» при «весь трафик» (WARP_ALL_RU, OPERA_ALL_RU, выкл.): адреса, выданные России, — мимо
 #   туннеля; список warp/ru-ipv4.rules, разметка lib/ru.sh.
 #   Потолок отдачи через WARP (WARP_UP_MBIT и WARP_UP_CHAIN_MBIT, выкл.): большая отправка не забивает канал остальным, warp_shape_sync.
@@ -1865,6 +1867,10 @@ YT_RETRY_RJ=""          # раздача: "до_когда клиент порт
 YT_RETRY_RSTS=0         # поставлено таких правил (status: yt_retry_rsts)
 YT_STUCK=""             # время соединений, застрявших на ClientHello (для сторожа)
 ZWD_LAST=0              # когда последний раз запускали сторож
+IPW_ON=""               # сервисы, закрытые оператором по IP, — «meta:с_какого_времени wiki:…» (ipwave_tick)
+IPW_TS=0; IPW_NET_TS=$(date +%s)   # когда началась последняя проверка; старт или смена сети (проверки старше не в счёт)
+IPW_FILE="/data/local/tmp/vpn_tether_ipwave"
+IPW_WIKI="185.15.59.224 185.15.58.224 208.80.154.224"   # адреса Википедии для проверки
 ZWD_EVENTS="/data/adb/vpn_tether_zapret_events"
 ZSCAN_PID_FILE="/data/local/tmp/vpn_tether_zscan.pid"
 ZALT_FILE="/data/adb/vpn_tether_zapret_alt"   # своя стратегия сайтов: ключ|название|сайт|аргументы|дата

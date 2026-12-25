@@ -1,0 +1,453 @@
+# YOTA, волна 25.12 18:40–18:43: порядок подделок. Четыре ядра одновременно, одни адреса. v6 и v6_mix — STUN первым, v6_tls — TLS (max.ru) первым,
+# google_ts — TLS (защитник.рф) первым, без STUN. Поля: S приём сервер:адрес секунда код rc время
+
+## до сравнения, рабочий обход v6_tls, 18:41–18:42 (TLS / HTTP / QUIC к Google, потом сайты)
+T HTTP 142.251.153.119 204 0.091360 0.000000
+T HTTP 142.251.38.110 204 0.084499 0.000000
+T HTTP 172.217.119.4 204 0.092025 0.000000
+T HTTP 172.217.115.4 204 0.107334 0.000000
+T HTTP 142.251.150.4 204 0.087190 0.000000
+T HTTP 172.217.112.4 204 0.106218 0.000000
+T TLS 77.88.55.242 302 0.071926 0.181087
+T QUIC 142.251.38.110 204 0.099802 0.195577
+T QUIC 172.217.119.4 204 0.098441 0.181248
+T QUIC 142.251.153.119 204 0.097892 0.193584
+T QUIC 142.251.150.4 204 0.104496 0.203640
+T QUIC 172.217.112.4 204 0.118959 0.208248
+T QUIC 172.217.115.4 204 0.108198 0.204797
+T TLS 172.217.112.4 000 0.000000 0.000000
+T TLS 172.217.119.4 000 0.000000 0.000000
+T TLS 172.217.115.4 000 0.000000 0.000000
+T TLS 142.251.153.119 000 0.000000 0.000000
+T TLS 142.251.38.110 000 0.000000 0.000000
+T TLS 142.251.150.4 000 0.000000 0.000000
+T HTTP 142.251.38.110 204 0.086152 0.000000
+T HTTP 142.251.150.4 204 0.084408 0.000000
+T HTTP 142.251.153.119 204 0.093581 0.000000
+T HTTP 172.217.119.4 204 0.098413 0.000000
+T HTTP 172.217.115.4 204 0.093687 0.000000
+T HTTP 172.217.112.4 204 0.109835 0.000000
+T TLS 77.88.55.242 302 0.070066 0.166338
+T QUIC 142.251.38.110 204 0.093299 0.183340
+T QUIC 142.251.153.119 204 0.091527 0.184674
+T QUIC 172.217.112.4 204 0.109617 0.210796
+T QUIC 172.217.115.4 204 0.110510 0.210627
+T QUIC 142.251.150.4 204 0.102840 0.198208
+T QUIC 172.217.119.4 204 0.110145 0.208160
+T TLS 172.217.115.4 000 0.115969 0.000000
+T TLS 172.217.119.4 000 0.120627 0.000000
+T TLS 142.251.38.110 000 0.099737 0.000000
+T TLS 142.251.153.119 000 0.100164 0.000000
+T TLS 142.251.150.4 000 0.100866 0.000000
+T TLS 172.217.112.4 000 0.000000 0.000000
+T HTTP 142.251.153.119 204 0.082501 0.000000
+T HTTP 142.251.38.110 204 0.083514 0.000000
+T HTTP 172.217.115.4 204 0.086579 0.000000
+T HTTP 172.217.119.4 204 0.088277 0.000000
+T HTTP 172.217.112.4 204 0.088802 0.000000
+T HTTP 142.251.150.4 204 0.092317 0.000000
+T TLS 77.88.55.242 302 0.063642 0.144976
+T QUIC 142.251.153.119 204 0.092482 0.183272
+T QUIC 172.217.115.4 204 0.104764 0.197555
+T QUIC 142.251.38.110 204 0.097271 0.189292
+T QUIC 172.217.112.4 204 0.115836 0.215004
+T QUIC 142.251.150.4 204 0.099476 0.194093
+T QUIC 172.217.119.4 204 0.097925 0.197317
+T TLS 172.217.119.4 000 0.000000 0.000000
+T TLS 172.217.112.4 000 0.000000 0.000000
+T TLS 172.217.115.4 000 0.000000 0.000000
+T TLS 142.251.153.119 000 0.000000 0.000000
+T TLS 142.251.38.110 000 0.000000 0.000000
+T TLS 142.251.150.4 000 0.000000 0.000000
+V ya.ru 302 rc0 0.266107
+V rutracker.org 301 rc0 0.543283
+V x.com 200 rc0 0.592508
+V discord.com 200 rc0 0.595412
+V ntc.party 200 rc0 0.795263
+V gateway.discord.gg 404 rc0 0.832347
+V github.com 200 rc0 1.894601
+V www.linkedin.com 000 rc28 7.002660
+V www.reddit.com 000 rc28 7.001875
+V ya.ru 302 rc0 0.285107
+V gateway.discord.gg 404 rc0 0.529059
+V rutracker.org 301 rc0 0.528092
+V x.com 200 rc0 0.589397
+V discord.com 200 rc0 0.688969
+V ntc.party 200 rc0 0.882103
+V www.linkedin.com 000 rc35 2.678014
+V github.com 200 rc0 3.630194
+V www.reddit.com 000 rc28 7.002460
+V ya.ru 302 rc0 0.245625
+V rutracker.org 301 rc0 0.404577
+V gateway.discord.gg 404 rc0 0.427292
+V discord.com 200 rc0 0.442687
+V x.com 200 rc0 0.460165
+V ntc.party 200 rc0 0.637932
+V github.com 200 rc0 1.261957
+V www.reddit.com 000 rc28 7.003036
+V www.linkedin.com 000 rc28 7.003216
+V ya.ru 302 rc0 0.235071
+V rutracker.org 301 rc0 0.419028
+V gateway.discord.gg 404 rc0 0.420126
+V ntc.party 200 rc0 0.933079
+V x.com 200 rc0 0.949302
+V discord.com 200 rc0 1.839164
+V github.com 200 rc0 3.686368
+V www.linkedin.com 000 rc28 7.002373
+V www.reddit.com 000 rc28 7.002907
+V ya.ru 302 rc0 0.266294
+V rutracker.org 301 rc0 0.398762
+V gateway.discord.gg 404 rc0 0.415008
+V x.com 200 rc0 0.452286
+V discord.com 200 rc0 0.479830
+V ntc.party 200 rc0 0.848451
+V github.com 200 rc0 1.911638
+V www.linkedin.com 000 rc28 7.002550
+V www.reddit.com 000 rc28 7.002588
+V ya.ru 302 rc0 0.289388
+V rutracker.org 301 rc0 0.428351
+V gateway.discord.gg 404 rc0 0.469997
+V discord.com 200 rc0 0.505924
+V x.com 200 rc0 0.519159
+V ntc.party 200 rc0 0.696843
+V github.com 200 rc0 3.136236
+V www.linkedin.com 000 rc28 7.003228
+V www.reddit.com 000 rc28 7.002593
+
+## сравнение, 18:42:37–18:43:26
+S v6 www.google.com:172.217.112.4 0 204 rc0 0.318798
+S v6_mix_стар www.google.com:142.251.150.4 0 204 rc0 0.331135
+S v6 www.google.com:142.251.150.4 0 204 rc0 0.330675
+S v6_mix_стар www.google.com:172.217.112.4 0 204 rc0 0.329963
+S v6_mix_стар www.reddit.com:151.101.65.140 0 200 rc0 0.358027
+S v6 www.reddit.com:151.101.65.140 0 200 rc0 0.395067
+S google_ts discord.com:162.159.138.232 0 404 rc0 0.709847
+S v6 discord.com:162.159.138.232 0 404 rc0 0.708989
+S v6_tls discord.com:162.159.138.232 0 404 rc0 0.710099
+S v6_mix_стар discord.com:162.159.138.232 0 404 rc0 0.794176
+S v6 www.linkedin.com:130.211.32.14 0 404 rc0 1.510172
+S v6_mix_стар www.linkedin.com:130.211.32.14 0 404 rc0 1.801643
+S google_ts www.google.com:172.217.112.4 0 000 rc28 5.002124
+S v6_tls www.google.com:172.217.112.4 0 000 rc28 5.002794
+S google_ts www.google.com:142.251.150.4 0 000 rc28 5.002497
+S v6_tls www.reddit.com:151.101.65.140 0 000 rc28 5.002602
+S v6_tls www.google.com:142.251.150.4 0 000 rc28 5.002006
+S google_ts www.reddit.com:151.101.65.140 0 000 rc28 5.002538
+S v6_tls www.linkedin.com:130.211.32.14 0 000 rc28 5.002395
+S google_ts www.linkedin.com:130.211.32.14 0 000 rc28 5.002643
+S v6 www.google.com:142.251.150.4 7 204 rc0 0.331594
+S v6_mix_стар www.google.com:172.217.112.4 7 204 rc0 0.369051
+S v6 www.google.com:172.217.112.4 7 204 rc0 0.357233
+S v6_mix_стар www.google.com:142.251.150.4 7 204 rc0 0.359031
+S v6 www.reddit.com:151.101.65.140 7 200 rc0 0.427491
+S v6_mix_стар www.reddit.com:151.101.65.140 7 200 rc0 0.412859
+S google_ts discord.com:162.159.138.232 7 404 rc0 0.523297
+S v6_mix_стар discord.com:162.159.138.232 7 404 rc0 0.530568
+S v6_tls discord.com:162.159.138.232 7 404 rc0 0.554286
+S v6 discord.com:162.159.138.232 7 404 rc0 0.578633
+S v6_mix_стар www.linkedin.com:130.211.32.14 7 404 rc0 1.215950
+S v6 www.linkedin.com:130.211.32.14 7 404 rc0 1.218325
+S v6_tls www.google.com:172.217.112.4 7 000 rc28 5.001894
+S google_ts www.linkedin.com:130.211.32.14 7 000 rc28 5.002346
+S v6_tls www.reddit.com:151.101.65.140 7 000 rc28 5.002676
+S google_ts www.google.com:172.217.112.4 7 000 rc28 5.003392
+S v6_tls www.google.com:142.251.150.4 7 000 rc28 5.002783
+S google_ts www.google.com:142.251.150.4 7 000 rc28 5.002319
+S v6_tls www.linkedin.com:130.211.32.14 7 000 rc28 5.002540
+S google_ts www.reddit.com:151.101.65.140 7 000 rc28 5.002674
+S v6_mix_стар www.google.com:172.217.112.4 13 204 rc0 0.309060
+S v6 www.google.com:142.251.150.4 13 204 rc0 0.314689
+S v6 www.google.com:172.217.112.4 13 204 rc0 0.330807
+S v6_mix_стар www.google.com:142.251.150.4 13 204 rc0 0.348853
+S v6 www.reddit.com:151.101.65.140 13 200 rc0 0.352004
+S v6_mix_стар www.reddit.com:151.101.65.140 13 200 rc0 0.397796
+S v6_mix_стар discord.com:162.159.138.232 13 404 rc0 0.487984
+S v6_tls discord.com:162.159.138.232 13 404 rc0 0.553906
+S google_ts discord.com:162.159.138.232 13 404 rc0 0.595646
+S v6 discord.com:162.159.138.232 13 404 rc0 0.837738
+S v6 www.linkedin.com:130.211.32.14 13 404 rc0 0.917862
+S v6_mix_стар www.linkedin.com:130.211.32.14 13 404 rc0 1.556310
+S google_ts www.google.com:142.251.150.4 13 000 rc28 5.002365
+S v6_tls www.reddit.com:151.101.65.140 13 000 rc28 5.002515
+S google_ts www.google.com:172.217.112.4 13 000 rc28 5.002332
+S google_ts www.linkedin.com:130.211.32.14 13 000 rc28 5.003698
+S v6_tls www.linkedin.com:130.211.32.14 13 000 rc28 5.002582
+S google_ts www.reddit.com:151.101.65.140 13 000 rc28 5.002783
+S v6_tls www.google.com:142.251.150.4 13 000 rc28 5.003175
+S v6_tls www.google.com:172.217.112.4 13 000 rc28 5.002904
+S v6 www.google.com:142.251.150.4 19 204 rc0 0.313708
+S v6_mix_стар www.google.com:172.217.112.4 19 204 rc0 0.337360
+S v6_mix_стар www.google.com:142.251.150.4 19 204 rc0 0.342967
+S v6 www.google.com:172.217.112.4 19 204 rc0 0.363918
+S v6 www.reddit.com:151.101.65.140 19 200 rc0 0.357312
+S v6_mix_стар www.reddit.com:151.101.65.140 19 200 rc0 0.367941
+S google_ts discord.com:162.159.138.232 19 404 rc0 0.569299
+S v6 discord.com:162.159.138.232 19 404 rc0 0.563820
+S v6_tls discord.com:162.159.138.232 19 404 rc0 0.566788
+S v6_mix_стар discord.com:162.159.138.232 19 404 rc0 0.605969
+S v6_mix_стар www.linkedin.com:130.211.32.14 19 404 rc0 0.994284
+S v6 www.linkedin.com:130.211.32.14 19 404 rc0 1.336712
+S google_ts www.google.com:172.217.112.4 19 000 rc28 5.001811
+S v6_tls www.google.com:172.217.112.4 19 000 rc28 5.004209
+S google_ts www.google.com:142.251.150.4 19 000 rc28 5.002657
+S v6_tls www.google.com:142.251.150.4 19 000 rc28 5.002194
+S google_ts www.linkedin.com:130.211.32.14 19 000 rc28 5.001978
+S google_ts www.reddit.com:151.101.65.140 19 000 rc28 5.002493
+S v6_tls www.reddit.com:151.101.65.140 19 000 rc28 5.002922
+S v6_tls www.linkedin.com:130.211.32.14 19 000 rc28 5.002960
+S v6_mix_стар www.google.com:142.251.150.4 25 204 rc0 0.296939
+S v6 www.google.com:172.217.112.4 25 204 rc0 0.307142
+S v6_mix_стар www.google.com:172.217.112.4 25 204 rc0 0.301982
+S v6 www.google.com:142.251.150.4 25 204 rc0 0.325292
+S v6 www.reddit.com:151.101.65.140 25 200 rc0 0.349494
+S v6_mix_стар www.reddit.com:151.101.65.140 25 200 rc0 0.387654
+S v6_mix_стар discord.com:162.159.138.232 25 404 rc0 0.496302
+S google_ts discord.com:162.159.138.232 25 404 rc0 0.507974
+S v6 discord.com:162.159.138.232 25 404 rc0 0.598678
+S v6_tls discord.com:162.159.138.232 25 404 rc0 0.625027
+S v6 www.linkedin.com:130.211.32.14 25 404 rc0 1.362333
+S v6_mix_стар www.linkedin.com:130.211.32.14 25 404 rc0 1.568180
+S v6_tls www.google.com:142.251.150.4 25 000 rc28 5.001946
+S v6_tls www.google.com:172.217.112.4 25 000 rc28 5.002297
+S google_ts www.google.com:172.217.112.4 25 000 rc28 5.002230
+S v6_tls www.reddit.com:151.101.65.140 25 000 rc28 5.002446
+S google_ts www.google.com:142.251.150.4 25 000 rc28 5.001800
+S google_ts www.linkedin.com:130.211.32.14 25 000 rc28 5.002389
+S google_ts www.reddit.com:151.101.65.140 25 000 rc28 5.002742
+S v6_tls www.linkedin.com:130.211.32.14 25 000 rc28 5.002650
+S v6_mix_стар www.google.com:142.251.150.4 31 204 rc0 3.960890
+S v6_mix_стар www.google.com:172.217.112.4 31 204 rc0 3.970582
+S v6 www.google.com:142.251.150.4 31 204 rc0 3.971007
+S v6 www.google.com:172.217.112.4 31 204 rc0 3.999054
+S v6 www.reddit.com:151.101.65.140 31 200 rc0 4.042255
+S v6_mix_стар www.reddit.com:151.101.65.140 31 200 rc0 4.051471
+S v6_mix_стар discord.com:162.159.138.232 31 404 rc0 4.293149
+S v6_tls discord.com:162.159.138.232 31 404 rc0 4.299588
+S v6 discord.com:162.159.138.232 31 404 rc0 4.341836
+S google_ts discord.com:162.159.138.232 31 404 rc0 4.354816
+S google_ts www.google.com:172.217.112.4 31 000 rc28 5.002132
+S v6_tls www.reddit.com:151.101.65.140 31 000 rc28 5.002135
+S v6_tls www.google.com:172.217.112.4 31 000 rc28 5.002867
+S v6 www.linkedin.com:130.211.32.14 31 404 rc28 5.002080
+S google_ts www.google.com:142.251.150.4 31 000 rc28 5.002634
+S google_ts www.reddit.com:151.101.65.140 31 000 rc28 5.002380
+S v6_tls www.linkedin.com:130.211.32.14 31 000 rc28 5.002525
+S google_ts www.linkedin.com:130.211.32.14 31 000 rc28 5.001329
+S v6_mix_стар www.linkedin.com:130.211.32.14 31 000 rc28 5.000976
+S v6_tls www.google.com:142.251.150.4 31 000 rc28 5.002631
+S google_ts www.google.com:142.251.150.4 37 204 rc0 2.019976
+S v6_mix_стар www.google.com:172.217.112.4 37 204 rc0 2.042853
+S google_ts www.google.com:172.217.112.4 37 204 rc0 2.099533
+S v6_mix_стар www.google.com:142.251.150.4 37 204 rc0 2.096859
+S v6 www.google.com:142.251.150.4 37 204 rc0 2.101694
+S v6_tls www.google.com:172.217.112.4 37 204 rc0 2.096306
+S v6 www.google.com:172.217.112.4 37 204 rc0 2.098244
+S v6_tls www.google.com:142.251.150.4 37 204 rc0 2.091532
+S google_ts www.reddit.com:151.101.65.140 37 200 rc0 2.139412
+S v6 www.reddit.com:151.101.65.140 37 200 rc0 2.143152
+S v6_mix_стар www.reddit.com:151.101.65.140 37 200 rc0 2.167214
+S v6_tls www.reddit.com:151.101.65.140 37 200 rc0 2.161100
+S v6_tls discord.com:162.159.138.232 37 404 rc0 2.257596
+S v6 discord.com:162.159.138.232 37 404 rc0 2.258714
+S google_ts discord.com:162.159.138.232 37 404 rc0 2.318976
+S v6_mix_стар discord.com:162.159.138.232 37 404 rc0 2.332825
+S v6 www.linkedin.com:130.211.32.14 37 404 rc0 2.835759
+S v6_mix_стар www.linkedin.com:130.211.32.14 37 404 rc0 2.890154
+S google_ts www.linkedin.com:130.211.32.14 37 404 rc0 2.900133
+S v6_tls www.linkedin.com:130.211.32.14 37 404 rc0 2.988221
+S v6 www.google.com:142.251.150.4 41 204 rc0 0.280433
+S v6 www.google.com:172.217.112.4 41 204 rc0 0.306118
+S google_ts www.google.com:172.217.112.4 41 204 rc0 0.325721
+S v6_tls www.google.com:172.217.112.4 41 204 rc0 0.339019
+S v6_mix_стар www.google.com:142.251.150.4 41 204 rc0 0.332488
+S v6_mix_стар www.google.com:172.217.112.4 41 204 rc0 0.336219
+S google_ts www.google.com:142.251.150.4 41 204 rc0 0.345172
+S v6_tls www.google.com:142.251.150.4 41 204 rc0 0.355263
+S v6 www.reddit.com:151.101.65.140 41 200 rc0 0.375093
+S v6_tls www.reddit.com:151.101.65.140 41 200 rc0 0.374844
+S v6_mix_стар www.reddit.com:151.101.65.140 41 200 rc0 0.388412
+S google_ts www.reddit.com:151.101.65.140 41 200 rc0 0.405152
+S v6_mix_стар discord.com:162.159.138.232 41 404 rc0 0.551562
+S v6 discord.com:162.159.138.232 41 404 rc0 0.623457
+S google_ts discord.com:162.159.138.232 41 404 rc0 0.609944
+S v6_tls discord.com:162.159.138.232 41 404 rc0 0.651988
+S v6_mix_стар www.linkedin.com:130.211.32.14 41 404 rc0 1.318634
+S google_ts www.linkedin.com:130.211.32.14 41 404 rc0 1.425003
+S v6_tls www.linkedin.com:130.211.32.14 41 404 rc0 1.496293
+S v6 www.linkedin.com:130.211.32.14 41 404 rc0 1.604568
+S v6_mix_стар www.google.com:172.217.112.4 44 204 rc0 0.295211
+S v6 www.google.com:172.217.112.4 44 204 rc0 0.301900
+S google_ts www.google.com:172.217.112.4 44 204 rc0 0.307114
+S v6_tls www.google.com:172.217.112.4 44 204 rc0 0.327569
+S v6 www.google.com:142.251.150.4 44 204 rc0 0.324835
+S v6_mix_стар www.google.com:142.251.150.4 44 204 rc0 0.353440
+S google_ts www.google.com:142.251.150.4 44 204 rc0 0.356143
+S v6_tls www.google.com:142.251.150.4 44 204 rc0 0.361222
+S v6 www.reddit.com:151.101.65.140 44 200 rc0 0.386268
+S google_ts www.reddit.com:151.101.65.140 44 200 rc0 0.380700
+S v6_tls www.reddit.com:151.101.65.140 44 200 rc0 0.388786
+S v6_mix_стар www.reddit.com:151.101.65.140 44 200 rc0 0.391442
+S v6_mix_стар discord.com:162.159.138.232 44 404 rc0 0.543620
+S v6 discord.com:162.159.138.232 44 404 rc0 0.547806
+S google_ts discord.com:162.159.138.232 44 404 rc0 0.551087
+S v6_tls discord.com:162.159.138.232 44 404 rc0 0.818590
+S google_ts www.linkedin.com:130.211.32.14 44 404 rc0 1.142999
+S v6 www.linkedin.com:130.211.32.14 44 404 rc0 1.164916
+S v6_mix_стар www.linkedin.com:130.211.32.14 44 404 rc0 1.294139
+S v6_tls www.linkedin.com:130.211.32.14 44 404 rc0 1.622238
+
+## после возврата v6_mix: сайты через рабочий обход и то же сравнение
+V ya.ru 302 rc0 0.241442
+V rutracker.org 301 rc0 0.396621
+V gateway.discord.gg 404 rc0 0.490733
+V www.reddit.com 200 rc0 0.511954
+V discord.com 200 rc0 0.610134
+V ntc.party 200 rc0 0.729680
+V x.com 200 rc0 0.759120
+V github.com 200 rc0 1.097908
+V www.linkedin.com 200 rc0 2.393920
+V ya.ru 302 rc0 0.261892
+V www.reddit.com 200 rc0 0.371031
+V rutracker.org 301 rc0 0.404163
+V gateway.discord.gg 404 rc0 0.412054
+V discord.com 200 rc0 0.509768
+V ntc.party 200 rc0 0.622693
+V x.com 200 rc0 0.627756
+V www.linkedin.com 200 rc0 0.863267
+V github.com 200 rc0 1.999956
+V ya.ru 302 rc0 0.256856
+V www.reddit.com 200 rc0 0.345936
+V rutracker.org 301 rc0 0.396890
+V discord.com 200 rc0 0.515316
+V gateway.discord.gg 404 rc0 0.510321
+V x.com 200 rc0 0.594413
+V ntc.party 200 rc0 0.618152
+V github.com 200 rc0 1.134772
+V www.linkedin.com 200 rc0 1.210391
+V ya.ru 302 rc0 0.250009
+V www.reddit.com 200 rc0 0.408842
+V rutracker.org 301 rc0 0.412378
+V gateway.discord.gg 404 rc0 0.419153
+V discord.com 200 rc0 0.540897
+V x.com 200 rc0 0.703572
+V ntc.party 200 rc0 0.772426
+V github.com 200 rc0 1.600786
+V www.linkedin.com 200 rc0 2.161797
+V ya.ru 302 rc0 0.247033
+V www.reddit.com 200 rc0 0.389448
+V gateway.discord.gg 404 rc0 0.428435
+V rutracker.org 301 rc0 0.466444
+V discord.com 200 rc0 0.528447
+V x.com 200 rc0 0.594315
+V ntc.party 200 rc0 0.648027
+V www.linkedin.com 200 rc0 0.952109
+V github.com 200 rc0 2.095317
+V ya.ru 302 rc0 0.220671
+V www.reddit.com 200 rc0 0.385811
+V gateway.discord.gg 404 rc0 0.409519
+V rutracker.org 301 rc0 0.413063
+V discord.com 200 rc0 0.493023
+V ntc.party 200 rc0 0.616774
+V x.com 200 rc0 0.633722
+V github.com 200 rc0 1.069745
+V www.linkedin.com 200 rc0 1.338974
+S v6_mix_стар www.google.com:142.251.150.4 0 204 rc0 0.665231
+S v6 www.google.com:142.251.150.4 0 204 rc0 0.658562
+S v6_tls www.google.com:142.251.150.4 0 204 rc0 0.669705
+S google_ts www.google.com:142.251.150.4 0 204 rc0 0.670347
+S google_ts www.reddit.com:151.101.1.140 0 200 rc0 0.709674
+S v6 www.reddit.com:151.101.1.140 0 200 rc0 0.713130
+S v6_mix_стар www.reddit.com:151.101.1.140 0 200 rc0 0.706302
+S v6_tls www.reddit.com:151.101.1.140 0 200 rc0 0.723434
+S google_ts discord.com:162.159.137.232 0 404 rc0 0.866480
+S v6 discord.com:162.159.137.232 0 404 rc0 0.909763
+S v6_mix_стар discord.com:162.159.137.232 0 404 rc0 0.909165
+S v6_tls discord.com:162.159.137.232 0 404 rc0 0.907632
+S v6_mix_стар www.linkedin.com:130.211.32.14 0 404 rc0 1.360208
+S v6_tls www.linkedin.com:130.211.32.14 0 404 rc0 1.499474
+S google_ts www.linkedin.com:130.211.32.14 0 404 rc0 1.636689
+S v6 www.linkedin.com:130.211.32.14 0 404 rc0 1.706273
+S v6_tls www.google.com:172.217.112.4 0 000 rc28 5.002359
+S google_ts www.google.com:172.217.112.4 0 000 rc28 5.001624
+S v6_mix_стар www.google.com:172.217.112.4 0 000 rc28 5.002814
+S v6 www.google.com:172.217.112.4 0 000 rc28 5.002927
+S v6 www.google.com:142.251.150.4 6 204 rc0 0.311702
+S v6_tls www.google.com:142.251.150.4 6 204 rc0 0.336173
+S v6_mix_стар www.google.com:142.251.150.4 6 204 rc0 0.334118
+S google_ts www.google.com:142.251.150.4 6 204 rc0 0.353729
+S v6 www.reddit.com:151.101.1.140 6 200 rc0 0.384141
+S v6_mix_стар www.reddit.com:151.101.1.140 6 200 rc0 0.405660
+S google_ts www.reddit.com:151.101.1.140 6 200 rc0 0.416653
+S v6_tls www.reddit.com:151.101.1.140 6 200 rc0 0.412082
+S v6_mix_стар discord.com:162.159.137.232 6 404 rc0 0.499651
+S google_ts discord.com:162.159.137.232 6 404 rc0 0.541516
+S v6 discord.com:162.159.137.232 6 404 rc0 0.609602
+S v6_tls discord.com:162.159.137.232 6 404 rc0 0.633418
+S v6_mix_стар www.linkedin.com:130.211.32.14 6 404 rc0 1.214824
+S google_ts www.linkedin.com:130.211.32.14 6 404 rc0 1.358790
+S v6 www.linkedin.com:130.211.32.14 6 404 rc0 1.456127
+S v6_tls www.linkedin.com:130.211.32.14 6 404 rc0 1.881303
+S v6_tls www.google.com:172.217.112.4 6 000 rc28 5.002892
+S v6_mix_стар www.google.com:172.217.112.4 6 000 rc28 5.002575
+S google_ts www.google.com:172.217.112.4 6 000 rc28 5.002167
+S v6 www.google.com:172.217.112.4 6 000 rc28 5.002446
+S v6_mix_стар www.google.com:142.251.150.4 12 204 rc0 0.315523
+S v6_tls www.google.com:142.251.150.4 12 204 rc0 0.321169
+S google_ts www.google.com:142.251.150.4 12 204 rc0 0.329445
+S v6 www.google.com:142.251.150.4 12 204 rc0 0.328897
+S google_ts www.reddit.com:151.101.1.140 12 200 rc0 0.363625
+S v6 www.reddit.com:151.101.1.140 12 200 rc0 0.354186
+S v6_tls www.reddit.com:151.101.1.140 12 200 rc0 0.372149
+S v6_mix_стар www.reddit.com:151.101.1.140 12 200 rc0 0.378012
+S v6 discord.com:162.159.137.232 12 404 rc0 0.604462
+S google_ts discord.com:162.159.137.232 12 404 rc0 0.610888
+S v6_tls discord.com:162.159.137.232 12 404 rc0 0.606516
+S v6_mix_стар discord.com:162.159.137.232 12 404 rc0 0.610756
+S google_ts www.linkedin.com:130.211.32.14 12 404 rc0 1.247043
+S v6 www.linkedin.com:130.211.32.14 12 404 rc0 1.306297
+S v6_mix_стар www.linkedin.com:130.211.32.14 12 404 rc0 1.361443
+S v6_tls www.linkedin.com:130.211.32.14 12 404 rc0 1.596814
+S v6 www.google.com:172.217.112.4 12 000 rc28 5.002906
+S v6_tls www.google.com:172.217.112.4 12 000 rc28 5.002703
+S v6_mix_стар www.google.com:172.217.112.4 12 000 rc28 5.002615
+S google_ts www.google.com:172.217.112.4 12 000 rc28 5.002879
+S google_ts www.google.com:142.251.150.4 18 204 rc0 0.286742
+S v6 www.google.com:142.251.150.4 18 204 rc0 0.353091
+S v6_mix_стар www.google.com:142.251.150.4 18 204 rc0 0.362450
+S v6_tls www.google.com:142.251.150.4 18 204 rc0 0.364500
+S v6_tls www.reddit.com:151.101.1.140 18 200 rc0 0.395274
+S google_ts www.reddit.com:151.101.1.140 18 200 rc0 0.405267
+S v6_mix_стар www.reddit.com:151.101.1.140 18 200 rc0 0.417235
+S v6 www.reddit.com:151.101.1.140 18 200 rc0 0.404819
+S google_ts discord.com:162.159.137.232 18 404 rc0 0.540142
+S v6_tls discord.com:162.159.137.232 18 404 rc0 0.586735
+S v6_mix_стар discord.com:162.159.137.232 18 404 rc0 0.593937
+S v6 discord.com:162.159.137.232 18 404 rc0 0.593416
+S v6_mix_стар www.linkedin.com:130.211.32.14 18 404 rc0 1.098409
+S v6 www.linkedin.com:130.211.32.14 18 404 rc0 1.207175
+S v6_tls www.linkedin.com:130.211.32.14 18 404 rc0 1.605233
+S google_ts www.linkedin.com:130.211.32.14 18 404 rc0 1.886644
+S v6_mix_стар www.google.com:172.217.112.4 18 000 rc28 5.002025
+S v6 www.google.com:172.217.112.4 18 000 rc28 5.002917
+S google_ts www.google.com:172.217.112.4 18 000 rc28 5.002609
+S v6_tls www.google.com:172.217.112.4 18 000 rc28 5.002652
+S v6_mix_стар www.google.com:142.251.150.4 24 204 rc0 0.309280
+S v6 www.google.com:142.251.150.4 24 204 rc0 0.333777
+S google_ts www.google.com:142.251.150.4 24 204 rc0 0.330363
+S v6_tls www.google.com:142.251.150.4 24 204 rc0 0.330884
+S v6 www.reddit.com:151.101.1.140 24 200 rc0 0.375022
+S v6_tls www.reddit.com:151.101.1.140 24 200 rc0 0.398479
+S google_ts www.reddit.com:151.101.1.140 24 200 rc0 0.411979
+S v6_mix_стар www.reddit.com:151.101.1.140 24 200 rc0 0.417855
+S v6_mix_стар discord.com:162.159.137.232 24 404 rc0 0.566986
+S v6_tls discord.com:162.159.137.232 24 404 rc0 0.570582
+S google_ts discord.com:162.159.137.232 24 404 rc0 0.573387
+S v6 discord.com:162.159.137.232 24 404 rc0 0.682850
+S v6_tls www.linkedin.com:130.211.32.14 24 404 rc0 1.207226
+S v6_mix_стар www.linkedin.com:130.211.32.14 24 404 rc0 1.237465
+S google_ts www.linkedin.com:130.211.32.14 24 404 rc0 1.659273
+S v6 www.linkedin.com:130.211.32.14 24 404 rc0 1.884772
+S v6 www.google.com:172.217.112.4 24 000 rc28 5.002162
+S v6_mix_стар www.google.com:172.217.112.4 24 000 rc28 5.002456
+S google_ts www.google.com:172.217.112.4 24 000 rc28 5.002516
+S v6_tls www.google.com:172.217.112.4 24 000 rc28 5.002895

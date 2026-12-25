@@ -164,3 +164,34 @@ function vt_mq_fake(ctx, desync)
 	return fake(ctx, desync)
 end
 
+-- vt_alt_failure (vt_soft_crck_v6_auto): счёт провалов для circular. Провал считается, только если соединение начато с нынешним приёмом
+-- сайта: два сорвавшихся разом соединения (у Google их всегда несколько) со штатным счётом переключали приём дважды, то есть обратно
+-- (25.12, волна YOTA: Google 0 из 10, с этим — всё после первого срыва). Сброс клиенту (reset) уходит и несчитанному, чтобы не ждал впустую
+function vt_alt_failure(desync, crec)
+	local hrec = automate_host_record(desync)
+	if not hrec then return false end
+	if not crec.vt_n then crec.vt_n = hrec.nstrategy end
+	return standard_failure_detector(desync, crec) and crec.vt_n == hrec.nstrategy
+end
+
+-- vt_long_hello: ТСПУ YOTA пропускает данные, пока приветствие TLS не полное, и решает на пакете, которым оно закончилось (25.12). Перед
+-- настоящим ClientHello — его копия с заголовком «запись и приветствие на len байт»: фильтр ждёт дальше, сервер подделку отбрасывает
+-- (fooling — tcp_ts и др.) и отвечает на настоящее. Так открывается и то, что оператор закрыл по IP: волна Википедии — 80 из 80 против 0 из 16.
+-- Предел: клиент отправил len байт — соединение глохнет. Длины 1200–4000 годятся, 6000 — уже нет. ClientHello не короче len — ничего не делаем
+-- arg: len=N (4000), blob=<приветствие вместо копии настоящего>, standard fooling, repeats
+function vt_long_hello(ctx, desync)
+	direction_cutoff_opposite(ctx, desync)
+	if not (desync.dis.tcp and direction_check(desync) and payload_check(desync, "tls_client_hello")) then return end
+	if not replay_first(desync) then return end
+	local p = desync.reasm_data or desync.dis.payload
+	local len = tonumber(desync.arg.len) or 4000
+	if #p < 50 or #p >= len or string.byte(p, 1) ~= 22 then return end
+	if desync.arg.blob then   -- чужое приветствие вместо копии; не короче настоящего — иначе хвост настоящего лёг бы за ним
+		local n = #p
+		p = blob(desync, desync.arg.blob)
+		if #p < n then p = p..string.rep("\0", n - #p) end
+	end
+	local h = len - 4
+	rawsend_payload_segmented(desync, string.sub(p, 1, 3)..string.char(math.floor(len / 256), len % 256, 1, 0,
+		math.floor(h / 256), h % 256)..string.sub(p, 10))
+end

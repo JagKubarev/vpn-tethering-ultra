@@ -923,9 +923,9 @@ zapret2_args() {
         # Загрузкам Play (rr…---sn-….gvt1.com) с тех же стоек — своя подделка, профилем раньше: на SYN имени нет, берётся общий ниже,
         # по ClientHello nfqws2 переходит сюда, состояние окна (lua_state) остаётся. 24.12 YOTA: ТСПУ держит gvt1.com на ~300 КБ/с, а
         # googlevideo и посторонние имена на той же стойке — нет; сдвиг seq имя от него не прячет, метка времени прячет: 8 стоек из 8,
-        # 0,8 МБ/с против 0,23 (measurements/2026-12-24-play-load). Две подделки испорчены по-разному (метка, ack), как у v6_mix до 24.12: каждая
-        # снимает потолок и одна, так что отбраковку одного признака переживёт; ack годится и клиентам без меток времени (Windows)
-        _z2p "--filter-tcp=443 --ipset=$YT_RAMP_RUN --hostlist-domains=gvt1.com --out-range=a --payload=all --lua-desync=vt_wssize_ramp:wsize=1:scale=1 --payload=tls_client_hello --lua-desync=fake:blob=vt_v6_stun:tcp_ts=-10000 --lua-desync=fake:blob=vt_v6_stun:tcp_ack=-66000 --lua-desync=multisplit:pos=midsld"
+        # 0,8 МБ/с против 0,23 (measurements/2026-12-24-play-load). Обе подделки — с меткой: с подделкой ack (была второй) поток посреди
+        # загрузки замирал — 3 из 11 кусков по 6–9 с и 3 из 3 у Play, без неё 0 из 12 (26.12, measurements/2026-12-26-play-freeze)
+        _z2p "--filter-tcp=443 --ipset=$YT_RAMP_RUN --hostlist-domains=gvt1.com --out-range=a --payload=all --lua-desync=vt_wssize_ramp:wsize=1:scale=1 --payload=tls_client_hello --lua-desync=fake:blob=vt_v6_stun:repeats=2:tcp_ts=-10000 --lua-desync=multisplit:pos=midsld"
         _z2p "--filter-tcp=443 --ipset=$YT_RAMP_RUN --out-range=a --payload=all --lua-desync=vt_wssize_ramp:wsize=1:scale=1 $(zapret2_ramp_techs "$custom" "$tcpt")"
     fi
     # DoH через обход (DNS_VIA_ZAPRET): свои профили первыми; «как есть» (ZAPRET_DOH_ASIS) — пустой профиль.
@@ -1012,6 +1012,10 @@ zapret2_args() {
     # Gmail по IMAP (ZAPRET2_IMAP_NETS) — те же приёмы и «мимо обхода», что у адресов на 443, и так же с приёмом на SYN последним
     _z2p "$(echo "$tcpt" | sed "s|--filter-tcp=[^ ]*|--filter-tcp=993 --ipset-ip=$ZAPRET2_IMAP_NETS|g")"
     [ -n "$syn" ] && _z2p "--filter-tcp=993 --ipset-ip=$ZAPRET2_IMAP_NETS $syn"
+    # Сервер сообщений WhatsApp (порт 5222, не TLS): вход с нуля начинается с «WA» 06 03, и ТСПУ узнаёт его по этим байтам. 26.12 YOTA:
+    # целиком 0 из 36, первый байт отдельным куском — 35 из 36, уже вошедшее приложение (начинает с ED) — 18 из 18
+    # (measurements/2026-12-26-whatsapp-login). payload=all: без него multisplit незнакомый протокол не режет
+    _z2p "--filter-tcp=5222 --ipset-ip=$ZAPRET2_META_NETS --out-range=-d8 --payload=unknown --lua-desync=multisplit:payload=all:pos=1"
     # малое окно: настоящий масштаб окна соединения vt_wssize_ramp держит в conntrack nfqws2, а тот по
     # умолчанию забывает соединение через 300 с без пакетов (60:300:60:60) — пул YouTube простаивает
     # дольше, и после простоя сервер видел бы окно в ~128 раз меньше. Закрытые уходят по FIN/RST (их
@@ -1078,6 +1082,9 @@ zapret2_rules() {   # таблица: правила очереди nfqws2 в у
     # Gmail по IMAP: порт 993 только к сетям Google
     # shellcheck disable=SC2086
     [ "$t" = "$iptables" ] && $t -t mangle -A "$CHAIN_ZAPRET" -p tcp -d "$ZAPRET2_IMAP_NETS" --dport 993 $co $q 2>/dev/null
+    # WhatsApp: порт 5222 только к сетям Meta
+    # shellcheck disable=SC2086
+    [ "$t" = "$iptables" ] && $t -t mangle -A "$CHAIN_ZAPRET" -p tcp -d "$ZAPRET2_META_NETS" --dport 5222 $co $q 2>/dev/null
     # FIN/RST — в nfqws2: по ним он закрывает соединения у себя (circular)
     # shellcheck disable=SC2086
     zapret2_rule "$t" "$CHAIN_ZAPRET" tcp dports "$ZAPRET2_TP" "--tcp-flags fin fin" $q
@@ -1207,9 +1214,10 @@ zapret_rules_on() {
         # own=0: любое такое правило забрало бы весь трафик до NFQUEUE
         zapret_cap own && $t -t mangle -A "$CHAIN_ZAPRET" -m owner --gid-owner "$ZAPRET_GID" -j RETURN 2>/dev/null
         # проверки демона (белые списки, есть ли сеть) — мимо обхода при любых настройках, до правила DoH ниже
-        # кроме адресов Meta из dns/yota-alt.txt: их проверка (yalt_ok, tls) — через обход, как у приложений
+        # кроме адресов Meta из dns/yota-alt.txt и Википедии (IPW_WIKI): их проверка (yalt_ok, tls) — через обход, как у приложений
         if [ "$t" = "$iptables" ] && zapret_cap own && [ -f "$DNS_YALT_LIST" ]; then
             u=$(awk '$1 == "tls" { for (i = 3; i <= NF; i++) printf "%s%s", (n++ ? "," : ""), $i }' "$DNS_YALT_LIST")
+            u="$u${u:+,}$(echo $IPW_WIKI | tr ' ' ',')"
             # shellcheck disable=SC2086
             [ -n "$u" ] && $t -t mangle -A "$CHAIN_ZAPRET" -p tcp -d "$u" --dport 443 -m owner --gid-owner "$CHECK_GID" \
                 $ZAPRET_CB_OUT -j NFQUEUE --queue-num "$ZAPRET_QNUM" --queue-bypass 2>/dev/null
@@ -1310,8 +1318,90 @@ zapret_rules_on() {
     yt_dead_on
 }
 
+# Оператор на время закрывает сервис по IP (25.12 YOTA: Meta на 4–5 мин, Википедия на 25): рукопожатие TCP проходит, первый же
+# пакет с данными и повторы — без ответа, с любым именем и всеми приёмами обхода (measurements/2026-12-25-instagram-wave).
+# Открытые соединения живут, WARP работает. Обойти нечем — узнаём, пишем в WebUI и не даём подбору менять исправную стратегию.
+# Повод — сокеты телефона, где отправленное не подтверждено (ss, раз в ~10 с, без запросов в сеть; раздачу так не видно): два и
+# больше к сетям сервиса. Тогда проверка: три адреса сервиса, со своим именем и с ya.ru. Молчат все шесть, а ya.ru у себя отвечает —
+# закрыт по IP (ответило хоть одно — дело в имени или связи). Дальше — раз в минуту, пока сервис не ответит хотя бы с двух адресов.
+# Адреса Meta — из dns/yota-alt.txt, Википедии — IPW_WIKI: к ним группа проверок идёт через обход (zapret_rules_on), иначе «закрыто» пишется
+# и там, где стратегия открывает (26.12, vt_soft_crck_v6_long: Википедия через обход 60 из 60, мимо 1 из 15)
+ipwave_nets() {
+    case "$1" in
+        meta) echo "$ZAPRET2_META_NETS" ;;
+        wiki) echo "185.15.56.0/22,91.198.174.0/24,195.200.68.0/24,208.80.152.0/22,198.35.26.0/23,103.102.166.0/24" ;;
+    esac
+}
+ipwave_probe() {   # сервис время — в фоне; в IPW_FILE.сервис: «время ответивших_своё_имя ответивших_ya.ru ya.ru»
+    local n h a f="$IPW_FILE.$1" y=0 own=0 alien=0
+    case "$1" in
+        meta) h=scontent-hel3-1.cdninstagram.com; n="57.144.74.192 31.13.72.53 157.240.200.63" ;;
+        wiki) h=ru.wikipedia.org; n="$IPW_WIKI" ;;
+    esac
+    rm -f "$f".o.* "$f".y.*
+    for a in $n; do
+        yalt_ok tls "$h" "$a" && : > "$f.o.$a" &
+        yalt_ok tls ya.ru "$a" && : > "$f.y.$a" &
+    done
+    wait
+    zapret_url_ok https://ya.ru/ && y=1
+    for a in $n; do [ -f "$f.o.$a" ] && own=$((own + 1)); [ -f "$f.y.$a" ] && alien=$((alien + 1)); done
+    rm -f "$f".o.* "$f".y.*
+    echo "$2 $own $alien $y" > "$f.tmp" && mv -f "$f.tmp" "$f.new"
+}
+ipwave_name() { case "$1" in meta) echo "Meta (Instagram, Facebook, WhatsApp)" ;; wiki) echo "Википедия" ;; esac; }
+ipwave_reset() {   # сменилась сеть или адрес: вердикт прошлого адреса
+    IPW_ON=""; IPW_NET_TS=$(date +%s); IPW_TS=0
+}
+# Придержать проверки — первые 40 мин: где сервис закрыт по IP постоянно, сторож не должен стоять без конца
+ipwave_hold() {   # [сервис]
+    local o
+    for o in $IPW_ON; do
+        case "$o" in "$1"*) [ $(($(date +%s) - ${o#*:})) -lt 2400 ] && return 0 ;; esac
+    done
+    return 1
+}
+ipwave_tick() {   # now
+    local s ts own alien y on o ch=0 due=0 flt
+    if [ "$ZAPRET_STATE" != on ] || [ -z "$CURL_BIN" ] || [ -z "$LAST_WAN_IFACE" ] || vpn_up_now || \
+       [ "$WARP_ALL_PHONE$WARP_STATE" = 1up ] || [ "$OPERA_ALL_PHONE$OPERA_STATE" = 1on ]; then   # телефон идёт не напрямую
+        [ -n "$IPW_ON" ] && { IPW_ON=""; phone_status_refresh; }
+        return 0
+    fi
+    for s in meta wiki; do
+        [ -f "$IPW_FILE.$s.new" ] || continue
+        ts=0; read -r ts own alien y < "$IPW_FILE.$s.new" 2>/dev/null
+        rm -f "$IPW_FILE.$s.new"
+        [ "${ts:-0}" -gt "$IPW_NET_TS" ] || continue
+        on=""; for o in $IPW_ON; do case "$o" in "$s":*) on=${o#*:} ;; esac; done
+        if [ -z "$on" ]; then
+            [ "$own$alien$y" = 001 ] || continue
+            IPW_ON="$IPW_ON${IPW_ON:+ }$s:$ts"; ch=1
+            log "$(ipwave_name "$s"): оператор закрыл по IP — три адреса молчат и с посторонним именем, остальная сеть есть. Обход не поможет, обычно проходит само за 5–30 мин; подбор придерживаю"
+        elif [ "$own" -ge 2 ]; then
+            IPW_ON=$(echo " $IPW_ON " | sed "s/ $s:[0-9]* / /; s/^ *//; s/ *$//"); ch=1
+            log "$(ipwave_name "$s"): снова отвечает, была закрыта $((($1 - on + 30) / 60)) мин"
+        fi
+    done
+    [ $ch = 1 ] && phone_status_refresh
+    [ $(($1 - IPW_TS)) -ge 60 ] && due=1
+    [ $due = 1 ] || return 0
+    for s in meta wiki; do
+        case " $IPW_ON" in
+            *" $s:"*) ;;
+            *)  # shellcheck disable=SC2046
+                flt="( $(ipwave_nets "$s" | sed 's/,/ or dst /g; s/^/dst /') )"
+                [ "$(ss -tnH state established "$flt" 2>/dev/null | awk '$2 > 0 && $4 ~ /:443$/ { n++ } END { print n + 0 }')" -ge 2 ] || continue ;;
+        esac
+        IPW_TS=$1
+        ipwave_probe "$s" "$1" </dev/null >/dev/null 2>&1 &
+    done
+}
+
 # --- сторож обхода: zapret/scan.sh check в фоне --------------------------
 zapret_watchdog() {
+    # Meta закрыта по IP: в проверке есть www.facebook.com, и подбор сменил бы исправную стратегию (ipwave_tick)
+    ipwave_hold meta && { YT_STUCK=""; return 0; }
     local now due n pid
     [ "$ZAPRET_WATCHDOG" = "1" ] && [ "$ZAPRET_STATE" = "on" ] && [ "$ZAPRET_PER_NET" = "1" ] && [ -n "$NET_KEY" ] || return 0
     vpn_up_now && return 0
@@ -1338,6 +1428,7 @@ zapret_watchdog() {
 # --- сайты, которых основная стратегия не открывает: scan.sh sites в фоне ---
 zapret_sites_check() {
     local now pid
+    ipwave_hold && return 0   # оператор закрыл часть сайтов по IP — проверка записала бы «не открылись ничем»
     [ "$ZAPRET_ALT" = "1" ] && [ "$ZAPRET_STATE" = "on" ] && [ "$ZAPRET_PER_NET" = "1" ] && [ -n "$NET_KEY" ] || return 0
     now=$(date +%s)
     # прошлая сорвалась (scan.sh оставил метку) — повтор через ~час: сорвалась

@@ -1,0 +1,439 @@
+# Дом.ру, третья сеть, 18:19–18:23: служебные серверы, ядро v6c со STUN первым (A_stun) и с TLS первым (B_tls), без обхода (E_без)
+# поля: приём сервер:порт [сек] время TCP, TLS, код. Фильтр к этому времени пропускал и A (в 18:05–18:11 было 0)
+S E_без dns.google:443 0.136755 200
+S A_stun dns.google:443 0.180561 200
+S B_tls common.dot.dns.yandex.net:443 0.183742 000
+S A_stun common.dot.dns.yandex.net:443 0.193270 000
+S B_tls cloudflare-dns.com:443 0.171402 301
+S A_stun cloudflare-dns.com:443 0.176982 301
+S E_без cloudflare-dns.com:443 0.168098 301
+S E_без common.dot.dns.yandex.net:443 0.188349 000
+S B_tls api.accounts.firefox.com:443 0.203637 200
+S E_без api.accounts.firefox.com:443 0.202146 200
+S A_stun api.accounts.firefox.com:443 0.202741 200
+S B_tls consumer-masque.cloudflareclient.com:4443 0.173427 000
+S A_stun consumer-masque.cloudflareclient.com:8443 0.178389 000
+S A_stun consumer-masque.cloudflareclient.com:4443 0.190127 000
+S A_stun consumer-masque.cloudflareclient.com:443 0.183155 000
+S B_tls consumer-masque.cloudflareclient.com:443 0.237529 000
+S B_tls consumer-masque.cloudflareclient.com:8443 0.226465 000
+S A_stun discord.com:443 0.111175 200
+S A_stun vpn.mozilla.org:443 0.143240 301
+S E_без vpn.mozilla.org:443 0.170267 301
+S B_tls vpn.mozilla.org:443 0.232534 301
+S E_без dns.zapret.moe:443 0.193819 200
+S A_stun dns.zapret.moe:443 0.194634 200
+S B_tls dns.zapret.moe:443 0.196051 200
+S B_tls discord.com:443 0.109094 200
+S B_tls dns.google:443 0.000000 000
+S E_без consumer-masque.cloudflareclient.com:443 0.000000 000
+S E_без discord.com:443 0.000000 000
+S E_без consumer-masque.cloudflareclient.com:8443 0.000000 000
+S E_без consumer-masque.cloudflareclient.com:4443 0.000000 000
+S E_без cloudflare-dns.com:443 0.119093 301
+S B_tls cloudflare-dns.com:443 0.133022 301
+S A_stun cloudflare-dns.com:443 0.147658 301
+S B_tls common.dot.dns.yandex.net:443 0.155906 000
+S E_без dns.google:443 0.179395 200
+S A_stun dns.google:443 0.202686 200
+S B_tls consumer-masque.cloudflareclient.com:4443 0.236344 000
+S A_stun common.dot.dns.yandex.net:443 0.138610 000
+S E_без common.dot.dns.yandex.net:443 0.131327 000
+S B_tls consumer-masque.cloudflareclient.com:8443 0.240343 000
+S A_stun consumer-masque.cloudflareclient.com:8443 0.254870 000
+S E_без vpn.mozilla.org:443 0.239739 301
+S E_без api.accounts.firefox.com:443 0.194911 200
+S B_tls discord.com:443 0.124511 200
+S A_stun vpn.mozilla.org:443 0.288742 301
+S A_stun api.accounts.firefox.com:443 0.192628 200
+S A_stun consumer-masque.cloudflareclient.com:4443 0.595794 000
+S A_stun consumer-masque.cloudflareclient.com:443 0.599148 000
+S B_tls consumer-masque.cloudflareclient.com:443 0.593857 000
+S E_без dns.zapret.moe:443 0.162382 200
+S B_tls api.accounts.firefox.com:443 0.198975 200
+S B_tls vpn.mozilla.org:443 0.766822 301
+S A_stun discord.com:443 0.120320 200
+S B_tls dns.google:443 0.000000 000
+S A_stun dns.zapret.moe:443 0.000000 000
+S B_tls dns.zapret.moe:443 0.000000 000
+S E_без consumer-masque.cloudflareclient.com:4443 0.000000 000
+S E_без consumer-masque.cloudflareclient.com:8443 0.000000 000
+S E_без discord.com:443 0.000000 000
+S E_без consumer-masque.cloudflareclient.com:443 0.000000 000
+S B_tls dns.google:443 0.130685 200
+S A_stun cloudflare-dns.com:443 0.223981 301
+S B_tls cloudflare-dns.com:443 0.211763 301
+S B_tls common.dot.dns.yandex.net:443 0.214598 000
+S E_без common.dot.dns.yandex.net:443 0.190933 000
+S A_stun common.dot.dns.yandex.net:443 0.216224 000
+S E_без cloudflare-dns.com:443 0.195639 301
+S E_без dns.google:443 0.239448 200
+S B_tls consumer-masque.cloudflareclient.com:443 0.288216 000
+S B_tls consumer-masque.cloudflareclient.com:8443 0.309985 000
+S A_stun dns.google:443 0.156784 200
+S E_без api.accounts.firefox.com:443 0.184409 200
+S A_stun vpn.mozilla.org:443 0.221840 301
+S B_tls api.accounts.firefox.com:443 0.203011 200
+S B_tls consumer-masque.cloudflareclient.com:4443 0.424571 000
+S E_без vpn.mozilla.org:443 0.243989 301
+S B_tls vpn.mozilla.org:443 0.258031 301
+S A_stun consumer-masque.cloudflareclient.com:4443 0.500100 000
+S A_stun consumer-masque.cloudflareclient.com:443 0.554954 000
+S A_stun consumer-masque.cloudflareclient.com:8443 0.567072 000
+S B_tls discord.com:443 0.420438 200
+S A_stun dns.zapret.moe:443 0.517087 200
+S E_без dns.zapret.moe:443 0.187659 200
+S A_stun discord.com:443 0.390297 200
+S B_tls dns.zapret.moe:443 0.203349 200
+S A_stun api.accounts.firefox.com:443 0.000000 000
+S E_без consumer-masque.cloudflareclient.com:443 0.000000 000
+S E_без consumer-masque.cloudflareclient.com:4443 0.000000 000
+S E_без discord.com:443 0.000000 000
+S E_без consumer-masque.cloudflareclient.com:8443 0.000000 000
+S A_stun cloudflare-dns.com:443 0.278080 301
+S E_без common.dot.dns.yandex.net:443 0.257440 000
+S E_без dns.google:443 0.293593 200
+S A_stun dns.google:443 0.312487 200
+S E_без cloudflare-dns.com:443 0.288682 301
+S A_stun common.dot.dns.yandex.net:443 0.338301 000
+S B_tls common.dot.dns.yandex.net:443 0.328871 000
+S B_tls dns.google:443 0.420916 200
+S A_stun consumer-masque.cloudflareclient.com:4443 0.370820 000
+S A_stun consumer-masque.cloudflareclient.com:8443 0.446714 000
+S A_stun consumer-masque.cloudflareclient.com:443 0.448945 000
+S B_tls consumer-masque.cloudflareclient.com:443 0.423555 000
+S B_tls consumer-masque.cloudflareclient.com:4443 0.371022 000
+S B_tls consumer-masque.cloudflareclient.com:8443 0.453381 000
+S B_tls api.accounts.firefox.com:443 0.283466 200
+S A_stun discord.com:443 0.178309 200
+S A_stun api.accounts.firefox.com:443 0.424296 200
+S A_stun vpn.mozilla.org:443 0.387864 301
+S E_без vpn.mozilla.org:443 0.388920 301
+S E_без api.accounts.firefox.com:443 0.270332 200
+S B_tls cloudflare-dns.com:443 0.869590 301
+S E_без dns.zapret.moe:443 0.280726 200
+S B_tls vpn.mozilla.org:443 0.744527 301
+S B_tls dns.zapret.moe:443 0.302283 200
+S A_stun dns.zapret.moe:443 0.433615 200
+S B_tls discord.com:443 0.740515 200
+S E_без consumer-masque.cloudflareclient.com:4443 0.000000 000
+S E_без consumer-masque.cloudflareclient.com:8443 0.000000 000
+S E_без consumer-masque.cloudflareclient.com:443 0.000000 000
+S E_без discord.com:443 0.000000 000
+S A_stun cloudflare-dns.com:443 0.137577 301
+S E_без common.dot.dns.yandex.net:443 0.143797 000
+S A_stun common.dot.dns.yandex.net:443 0.156380 000
+S B_tls common.dot.dns.yandex.net:443 0.135345 000
+S B_tls cloudflare-dns.com:443 0.141801 301
+S E_без dns.google:443 0.170438 200
+S E_без cloudflare-dns.com:443 0.154548 301
+S A_stun dns.google:443 0.180860 200
+S A_stun consumer-masque.cloudflareclient.com:4443 0.221335 000
+S B_tls consumer-masque.cloudflareclient.com:4443 0.211323 000
+S A_stun consumer-masque.cloudflareclient.com:8443 0.220640 000
+S B_tls consumer-masque.cloudflareclient.com:443 0.217890 000
+S A_stun consumer-masque.cloudflareclient.com:443 0.312157 000
+S B_tls consumer-masque.cloudflareclient.com:8443 0.316212 000
+S A_stun discord.com:443 0.152782 200
+S A_stun api.accounts.firefox.com:443 0.184505 200
+S A_stun vpn.mozilla.org:443 0.235805 301
+S E_без vpn.mozilla.org:443 0.236466 301
+S B_tls api.accounts.firefox.com:443 0.248411 200
+S B_tls discord.com:443 0.225307 200
+S E_без api.accounts.firefox.com:443 0.240562 200
+S E_без dns.zapret.moe:443 0.135847 200
+S A_stun dns.zapret.moe:443 0.152583 200
+S B_tls dns.zapret.moe:443 0.179286 200
+S B_tls vpn.mozilla.org:443 0.240448 301
+S B_tls dns.google:443 0.000000 000
+S E_без consumer-masque.cloudflareclient.com:4443 0.000000 000
+S E_без consumer-masque.cloudflareclient.com:443 0.000000 000
+S E_без discord.com:443 0.000000 000
+S E_без consumer-masque.cloudflareclient.com:8443 0.000000 000
+S A_stun cloudflare-dns.com:443 0.147941 301
+S B_tls cloudflare-dns.com:443 0.150702 301
+S B_tls common.dot.dns.yandex.net:443 0.144836 000
+S E_без common.dot.dns.yandex.net:443 0.153238 000
+S E_без cloudflare-dns.com:443 0.159992 301
+S A_stun common.dot.dns.yandex.net:443 0.156385 000
+S E_без dns.google:443 0.170691 200
+S A_stun dns.google:443 0.171727 200
+S B_tls dns.google:443 0.186393 200
+S B_tls consumer-masque.cloudflareclient.com:443 0.265923 000
+S A_stun consumer-masque.cloudflareclient.com:4443 0.274715 000
+S B_tls consumer-masque.cloudflareclient.com:4443 0.311490 000
+S B_tls consumer-masque.cloudflareclient.com:8443 0.316693 000
+S A_stun consumer-masque.cloudflareclient.com:8443 0.311104 000
+S A_stun consumer-masque.cloudflareclient.com:443 0.329826 000
+S A_stun api.accounts.firefox.com:443 0.182235 200
+S A_stun discord.com:443 0.156640 200
+S B_tls discord.com:443 0.211134 200
+S E_без vpn.mozilla.org:443 0.231112 301
+S A_stun vpn.mozilla.org:443 0.274113 301
+S B_tls vpn.mozilla.org:443 0.287386 301
+S E_без api.accounts.firefox.com:443 0.248722 200
+S B_tls api.accounts.firefox.com:443 0.255264 200
+S B_tls dns.zapret.moe:443 0.165509 200
+S A_stun dns.zapret.moe:443 0.183663 200
+S E_без dns.zapret.moe:443 0.194254 200
+S E_без consumer-masque.cloudflareclient.com:8443 0.000000 000
+S E_без consumer-masque.cloudflareclient.com:4443 0.000000 000
+S E_без consumer-masque.cloudflareclient.com:443 0.000000 000
+S E_без discord.com:443 0.000000 000
+S A_stun cloudflare-dns.com:443 0.237177 301
+S E_без cloudflare-dns.com:443 0.229467 301
+S B_tls dns.google:443 0.261535 200
+S E_без common.dot.dns.yandex.net:443 0.250839 000
+S B_tls common.dot.dns.yandex.net:443 0.241790 000
+S A_stun dns.google:443 0.272156 200
+S A_stun common.dot.dns.yandex.net:443 0.237091 000
+S B_tls consumer-masque.cloudflareclient.com:8443 0.300207 000
+S B_tls cloudflare-dns.com:443 0.281774 301
+S E_без dns.google:443 0.324835 200
+S B_tls consumer-masque.cloudflareclient.com:4443 0.364510 000
+S A_stun consumer-masque.cloudflareclient.com:8443 0.388282 000
+S A_stun consumer-masque.cloudflareclient.com:443 0.374286 000
+S B_tls consumer-masque.cloudflareclient.com:443 0.377043 000
+S A_stun consumer-masque.cloudflareclient.com:4443 0.384611 000
+S B_tls vpn.mozilla.org:443 0.259122 301
+S A_stun api.accounts.firefox.com:443 0.240464 200
+S E_без vpn.mozilla.org:443 0.248923 301
+S B_tls api.accounts.firefox.com:443 0.265104 200
+S E_без api.accounts.firefox.com:443 0.258905 200
+S A_stun vpn.mozilla.org:443 0.287589 301
+S B_tls discord.com:443 0.228669 200
+S A_stun discord.com:443 0.202097 200
+S E_без dns.zapret.moe:443 0.246221 200
+S A_stun dns.zapret.moe:443 0.264590 200
+S B_tls dns.zapret.moe:443 0.000000 000
+S E_без consumer-masque.cloudflareclient.com:4443 0.000000 000
+S E_без consumer-masque.cloudflareclient.com:8443 0.000000 000
+S E_без discord.com:443 0.000000 000
+S E_без consumer-masque.cloudflareclient.com:443 0.000000 000
+S A_stun cloudflare-dns.com:443 0.126132 301
+S B_tls dns.google:443 0.142796 200
+S E_без cloudflare-dns.com:443 0.160174 301
+S E_без common.dot.dns.yandex.net:443 0.126085 000
+S B_tls common.dot.dns.yandex.net:443 0.127480 000
+S A_stun common.dot.dns.yandex.net:443 0.162617 000
+S B_tls cloudflare-dns.com:443 0.168382 301
+S E_без dns.google:443 0.195936 200
+S B_tls consumer-masque.cloudflareclient.com:4443 0.291834 000
+S B_tls consumer-masque.cloudflareclient.com:443 0.232377 000
+S B_tls consumer-masque.cloudflareclient.com:8443 0.295677 000
+S A_stun consumer-masque.cloudflareclient.com:443 0.297245 000
+S A_stun consumer-masque.cloudflareclient.com:4443 0.295252 000
+S A_stun consumer-masque.cloudflareclient.com:8443 0.258301 000
+S B_tls vpn.mozilla.org:443 0.215141 301
+S E_без api.accounts.firefox.com:443 0.233714 200
+S A_stun api.accounts.firefox.com:443 0.226526 200
+S A_stun vpn.mozilla.org:443 0.224502 301
+S B_tls api.accounts.firefox.com:443 0.232497 200
+S E_без vpn.mozilla.org:443 0.231887 301
+S A_stun discord.com:443 0.191074 200
+S B_tls discord.com:443 0.177304 200
+S E_без dns.zapret.moe:443 0.140258 200
+S A_stun dns.zapret.moe:443 0.174219 200
+S B_tls dns.zapret.moe:443 0.184460 200
+S A_stun dns.google:443 0.000000 000
+S E_без consumer-masque.cloudflareclient.com:8443 0.000000 000
+S E_без consumer-masque.cloudflareclient.com:4443 0.000000 000
+S E_без discord.com:443 0.000000 000
+S E_без consumer-masque.cloudflareclient.com:443 0.000000 000
+
+# повтор, 62 с
+S E_без dns.google:8.8.4.4 0 0.068293 0.151207 rc0
+S A_stun dns.google:8.8.4.4 0 0.069600 0.152576 rc0
+S B_tls dns.google:8.8.4.4 0 0.064528 0.153194 rc0
+S E_без dns.google:8.8.8.8 0 0.074468 0.159830 rc0
+S B_tls dns.google:8.8.8.8 0 0.073881 0.173347 rc0
+S A_stun dns.google:8.8.8.8 0 0.077041 0.180097 rc0
+S A_stun rutracker.org:104.18.21.41 0 0.048915 0.130203 rc0
+S A_stun discord.com:104.17.21.40 0 0.051196 0.130938 rc0
+S B_tls rutracker.org:104.18.21.41 0 0.050461 0.137336 rc0
+S B_tls discord.com:104.17.21.40 0 0.065654 0.149545 rc0
+S E_без dns.zapret.moe:188.114.97.1 1 0.086278 0.190829 rc0
+S A_stun dns.zapret.moe:188.114.97.1 1 0.071151 0.182776 rc0
+S B_tls dns.zapret.moe:188.114.97.1 1 0.072170 0.179752 rc0
+S E_без discord.com:104.17.21.40 4 0.000000 0.000000 rc28
+S E_без rutracker.org:104.18.21.41 4 0.000000 0.000000 rc28
+S E_без dns.google:8.8.8.8 5 0.065615 0.147576 rc0
+S A_stun dns.google:8.8.4.4 5 0.061163 0.146714 rc0
+S A_stun rutracker.org:104.18.22.41 5 0.056463 0.132119 rc0
+S E_без dns.google:8.8.4.4 6 0.078307 0.183374 rc0
+S A_stun discord.com:104.17.22.40 6 0.055012 0.127820 rc0
+S B_tls rutracker.org:104.18.22.41 6 0.065484 0.185308 rc0
+S B_tls discord.com:104.17.22.40 6 0.067681 0.153213 rc0
+S B_tls dns.google:8.8.8.8 6 0.097950 0.273007 rc0
+S A_stun dns.zapret.moe:188.114.97.1 6 0.077116 0.261745 rc0
+S B_tls dns.google:8.8.4.4 6 0.089015 0.196018 rc0
+S B_tls dns.zapret.moe:188.114.97.1 6 0.076291 0.198037 rc0
+S E_без dns.zapret.moe:188.114.97.1 6 0.076283 0.181348 rc0
+S A_stun dns.google:8.8.8.8 9 0.000000 0.000000 rc28
+S E_без discord.com:104.17.22.40 9 0.000000 0.000000 rc28
+S E_без rutracker.org:104.18.22.41 9 0.000000 0.000000 rc28
+S A_stun dns.google:8.8.4.4 10 0.056550 0.158847 rc0
+S B_tls dns.google:8.8.4.4 11 0.076465 0.161395 rc0
+S E_без dns.google:8.8.8.8 11 0.094554 0.182694 rc0
+S E_без dns.google:8.8.4.4 11 0.093852 0.195615 rc0
+S A_stun dns.google:8.8.8.8 11 0.101477 0.226473 rc0
+S B_tls rutracker.org:104.18.23.41 11 0.077330 0.161535 rc0
+S A_stun rutracker.org:104.18.23.41 11 0.074371 0.153800 rc0
+S A_stun discord.com:104.17.23.40 11 0.076969 0.158329 rc0
+S B_tls discord.com:104.17.23.40 11 0.075213 0.158154 rc0
+S B_tls dns.zapret.moe:188.114.97.1 11 0.091369 0.177327 rc0
+S E_без dns.zapret.moe:188.114.97.1 11 0.086265 0.166053 rc0
+S A_stun dns.zapret.moe:188.114.97.1 12 0.084722 0.182837 rc0
+S B_tls dns.google:8.8.8.8 14 0.000000 0.000000 rc28
+S E_без discord.com:104.17.23.40 14 0.000000 0.000000 rc28
+S E_без rutracker.org:104.18.23.41 14 0.000000 0.000000 rc28
+S A_stun dns.google:8.8.4.4 16 0.134407 0.199827 rc0
+S E_без dns.google:8.8.4.4 16 0.134426 0.205844 rc0
+S E_без dns.google:8.8.8.8 16 0.124252 0.215815 rc0
+S B_tls dns.google:8.8.8.8 16 0.125956 0.228430 rc0
+S A_stun rutracker.org:104.18.24.41 16 0.114841 0.187880 rc0
+S A_stun dns.google:8.8.8.8 16 0.137935 0.243476 rc0
+S B_tls dns.google:8.8.4.4 16 0.150862 0.253506 rc0
+S A_stun discord.com:104.17.24.40 16 0.122581 0.193405 rc0
+S B_tls rutracker.org:104.18.24.41 16 0.114979 0.191313 rc0
+S B_tls discord.com:104.17.24.40 16 0.133090 0.236367 rc0
+S A_stun dns.zapret.moe:188.114.97.1 17 0.137266 0.397675 rc0
+S E_без dns.zapret.moe:188.114.97.1 17 0.124677 0.235289 rc0
+S B_tls dns.zapret.moe:188.114.97.1 17 0.119044 0.235363 rc0
+S E_без discord.com:104.17.24.40 19 0.000000 0.000000 rc28
+S E_без rutracker.org:104.18.24.41 19 0.000000 0.000000 rc28
+S B_tls dns.google:8.8.8.8 21 0.078377 0.153974 rc0
+S B_tls dns.google:8.8.4.4 21 0.092951 0.167112 rc0
+S E_без dns.google:8.8.8.8 21 0.079284 0.160969 rc0
+S E_без dns.google:8.8.4.4 21 0.087369 0.171022 rc0
+S A_stun dns.google:8.8.8.8 21 0.086266 0.168581 rc0
+S B_tls rutracker.org:104.18.25.41 21 0.078446 0.146764 rc0
+S A_stun rutracker.org:104.18.25.41 21 0.073039 0.137824 rc0
+S B_tls discord.com:104.17.25.40 21 0.070135 0.137482 rc0
+S A_stun discord.com:104.17.25.40 21 0.084231 0.164175 rc0
+S A_stun dns.zapret.moe:188.114.97.1 23 0.073126 0.163154 rc0
+S E_без dns.zapret.moe:188.114.97.1 24 0.081249 0.166234 rc0
+S B_tls dns.zapret.moe:188.114.97.1 24 0.106305 0.193684 rc0
+S A_stun dns.google:8.8.4.4 24 0.000000 0.000000 rc28
+S E_без discord.com:104.17.25.40 24 0.000000 0.000000 rc28
+S E_без rutracker.org:104.18.25.41 24 0.000000 0.000000 rc28
+S E_без dns.google:8.8.8.8 26 0.088857 0.203035 rc0
+S B_tls dns.google:8.8.8.8 26 0.093099 0.190001 rc0
+S E_без dns.google:8.8.4.4 26 0.095203 0.208668 rc0
+S A_stun rutracker.org:104.18.26.41 26 0.078470 0.170155 rc0
+S B_tls rutracker.org:104.18.26.41 26 0.085293 0.180057 rc0
+S A_stun dns.google:8.8.8.8 26 0.083710 0.284984 rc0
+S A_stun dns.google:8.8.4.4 26 0.093163 0.291331 rc0
+S A_stun discord.com:104.17.26.40 26 0.084823 0.187475 rc0
+S A_stun dns.zapret.moe:188.114.97.1 26 0.084444 0.193352 rc0
+S B_tls dns.google:8.8.4.4 26 0.094090 0.624533 rc0
+S B_tls dns.zapret.moe:188.114.97.1 27 0.083494 0.283959 rc0
+S B_tls discord.com:104.17.26.40 27 0.079866 0.608643 rc0
+S E_без dns.zapret.moe:188.114.97.1 30 0.000000 0.000000 rc28
+S E_без rutracker.org:104.18.26.41 30 0.000000 0.000000 rc28
+S E_без discord.com:104.17.26.40 30 0.000000 0.000000 rc28
+S A_stun rutracker.org:104.18.27.41 31 0.075386 0.185170 rc0
+S B_tls dns.google:8.8.4.4 31 0.077344 0.198583 rc0
+S E_без dns.google:8.8.8.8 31 0.111280 0.216487 rc0
+S A_stun dns.google:8.8.8.8 31 0.062194 0.176971 rc0
+S E_без dns.google:8.8.4.4 31 0.069933 0.177156 rc0
+S B_tls dns.google:8.8.8.8 31 0.057158 0.178405 rc0
+S B_tls rutracker.org:104.18.27.41 31 0.071642 0.187669 rc0
+S A_stun dns.google:8.8.4.4 31 0.065497 0.355272 rc0
+S B_tls discord.com:104.17.27.40 31 0.060451 0.126969 rc0
+S A_stun discord.com:104.17.27.40 32 0.068009 0.176748 rc0
+S B_tls dns.zapret.moe:188.114.97.1 32 0.084445 0.207563 rc0
+S E_без dns.zapret.moe:188.114.97.1 32 0.075345 0.192084 rc0
+S A_stun dns.zapret.moe:188.114.97.1 32 0.071310 0.198115 rc0
+S E_без discord.com:104.17.27.40 35 0.000000 0.000000 rc28
+S E_без rutracker.org:104.18.27.41 35 0.000000 0.000000 rc28
+S E_без dns.google:8.8.4.4 36 0.066302 0.161043 rc0
+S E_без dns.google:8.8.8.8 36 0.065738 0.161542 rc0
+S A_stun dns.google:8.8.4.4 36 0.077069 0.173687 rc0
+S B_tls dns.google:8.8.8.8 36 0.063952 0.169033 rc0
+S A_stun rutracker.org:104.18.28.41 36 0.054290 0.144456 rc0
+S B_tls dns.google:8.8.4.4 36 0.086731 0.185046 rc0
+S B_tls rutracker.org:104.18.28.41 36 0.055371 0.134251 rc0
+S A_stun dns.google:8.8.8.8 36 0.081482 0.180182 rc0
+S B_tls discord.com:104.17.28.40 37 0.065658 0.167111 rc0
+S A_stun discord.com:104.17.28.40 37 0.066081 0.169681 rc0
+S A_stun dns.zapret.moe:188.114.97.1 37 0.055447 0.163860 rc0
+S B_tls dns.zapret.moe:188.114.97.1 37 0.090001 0.217971 rc0
+S E_без dns.zapret.moe:188.114.97.1 37 0.084861 0.192856 rc0
+S E_без discord.com:104.17.28.40 40 0.000000 0.000000 rc28
+S E_без rutracker.org:104.18.28.41 40 0.000000 0.000000 rc28
+S B_tls dns.google:8.8.8.8 41 0.069547 0.175459 rc0
+S A_stun dns.google:8.8.4.4 41 0.072557 0.168189 rc0
+S A_stun rutracker.org:104.18.29.41 41 0.052594 0.141343 rc0
+S B_tls rutracker.org:104.18.29.41 41 0.055113 0.144164 rc0
+S B_tls dns.google:8.8.4.4 41 0.103241 0.334806 rc0
+S A_stun dns.google:8.8.8.8 41 0.105258 0.336951 rc0
+S B_tls discord.com:104.17.29.40 42 0.054610 0.147779 rc0
+S A_stun discord.com:104.17.29.40 42 0.067524 0.161254 rc0
+S E_без dns.zapret.moe:188.114.97.1 42 0.061471 0.156161 rc0
+S A_stun dns.zapret.moe:188.114.97.1 42 0.096104 0.186385 rc0
+S E_без dns.google:8.8.8.8 45 0.000000 0.000000 rc28
+S E_без discord.com:104.17.29.40 45 0.000000 0.000000 rc28
+S E_без dns.google:8.8.4.4 45 0.000000 0.000000 rc28
+S B_tls dns.zapret.moe:188.114.97.1 45 0.000000 0.000000 rc28
+S E_без rutracker.org:104.18.29.41 45 0.000000 0.000000 rc28
+S B_tls dns.google:8.8.8.8 46 0.095405 0.169161 rc0
+S A_stun rutracker.org:104.18.30.41 46 0.061009 0.182838 rc0
+S B_tls rutracker.org:104.18.30.41 46 0.102886 0.186137 rc0
+S A_stun dns.google:8.8.8.8 47 0.103173 0.189451 rc0
+S A_stun discord.com:104.17.30.40 47 0.083488 0.167957 rc0
+S E_без dns.google:8.8.4.4 47 0.110230 0.507149 rc0
+S B_tls discord.com:104.17.30.40 47 0.114085 0.198718 rc0
+S E_без dns.google:8.8.8.8 47 0.438621 0.752139 rc0
+S E_без dns.zapret.moe:188.114.97.1 47 0.111942 0.198358 rc0
+S A_stun dns.zapret.moe:188.114.97.1 47 0.098127 0.184073 rc0
+S B_tls dns.zapret.moe:188.114.97.1 48 0.114025 0.933648 rc0
+S B_tls dns.google:8.8.4.4 50 0.000000 0.000000 rc28
+S E_без discord.com:104.17.30.40 50 0.000000 0.000000 rc28
+S A_stun dns.google:8.8.4.4 50 0.000000 0.000000 rc28
+S E_без rutracker.org:104.18.30.41 50 0.000000 0.000000 rc28
+S A_stun rutracker.org:104.18.31.41 52 0.066274 0.232087 rc0
+S B_tls dns.google:8.8.4.4 52 0.066503 0.207984 rc0
+S B_tls dns.google:8.8.8.8 52 0.067297 0.234966 rc0
+S A_stun dns.google:8.8.4.4 52 0.072838 0.201019 rc0
+S B_tls rutracker.org:104.18.31.41 52 0.056181 0.177130 rc0
+S A_stun dns.google:8.8.8.8 52 0.072179 0.206646 rc0
+S E_без dns.google:8.8.8.8 52 0.069923 0.207361 rc0
+S E_без dns.google:8.8.4.4 52 0.064386 0.183983 rc0
+S E_без dns.zapret.moe:188.114.97.1 52 0.063073 0.200107 rc0
+S B_tls discord.com:104.17.31.40 52 0.061661 0.160440 rc0
+S A_stun dns.zapret.moe:188.114.97.1 52 0.064935 0.233211 rc0
+S A_stun discord.com:104.17.31.40 52 0.059102 0.178893 rc0
+S B_tls dns.zapret.moe:188.114.97.1 53 0.076291 0.727717 rc0
+S E_без discord.com:104.17.31.40 55 0.000000 0.000000 rc28
+S E_без rutracker.org:104.18.31.41 55 0.000000 0.000000 rc28
+S E_без dns.google:8.8.4.4 57 0.088453 0.199979 rc0
+S A_stun dns.google:8.8.4.4 57 0.075653 0.175931 rc0
+S B_tls rutracker.org:104.18.32.41 57 0.057555 0.156399 rc0
+S E_без dns.google:8.8.8.8 57 0.074210 0.185783 rc0
+S A_stun dns.google:8.8.8.8 57 0.079433 0.187179 rc0
+S B_tls dns.google:8.8.4.4 57 0.085082 0.192951 rc0
+S A_stun rutracker.org:104.18.32.41 57 0.068828 0.181577 rc0
+S B_tls dns.google:8.8.8.8 57 0.064023 0.170503 rc0
+S E_без dns.zapret.moe:188.114.97.1 57 0.062530 0.161108 rc0
+S A_stun discord.com:104.17.32.40 57 0.069514 0.169654 rc0
+S A_stun dns.zapret.moe:188.114.97.1 57 0.064971 0.176383 rc0
+S B_tls dns.zapret.moe:188.114.97.1 57 0.071199 0.184572 rc0
+S B_tls discord.com:104.17.32.40 57 0.054358 0.393490 rc0
+S E_без rutracker.org:104.18.32.41 60 0.000000 0.000000 rc28
+S E_без discord.com:104.17.32.40 60 0.000000 0.000000 rc28
+S A_stun dns.google:8.8.8.8 62 0.158736 0.237142 rc0
+S E_без dns.google:8.8.4.4 62 0.159579 0.266858 rc0
+S E_без dns.google:8.8.8.8 62 0.175920 0.260826 rc0
+S B_tls dns.google:8.8.8.8 62 0.175914 0.387353 rc0
+S A_stun rutracker.org:104.18.33.41 62 0.173270 0.383027 rc0
+S E_без dns.zapret.moe:188.114.97.1 62 0.173746 0.248704 rc0
+S B_tls dns.google:8.8.4.4 62 0.176800 0.556397 rc0
+S B_tls dns.zapret.moe:188.114.97.1 62 0.168278 0.376626 rc0
+S B_tls rutracker.org:104.18.33.41 63 1.068188 1.140783 rc0
+S A_stun discord.com:104.17.33.40 63 1.054815 1.116629 rc0
+S B_tls discord.com:104.17.33.40 63 1.058305 1.130419 rc0
+S A_stun dns.google:8.8.4.4 65 0.000000 0.000000 rc28
+S E_без discord.com:104.17.33.40 65 0.000000 0.000000 rc28
+S A_stun dns.zapret.moe:188.114.97.1 65 0.000000 0.000000 rc28
+S E_без rutracker.org:104.18.33.41 65 0.000000 0.000000 rc28
