@@ -140,8 +140,9 @@ restore_hw_offload() {
 guard_apply() {
     local mode="$1"; shift
     local ifaces="$*" iface
-    [ "$KILL_SWITCH" = "1" ] || return 0
-    [ -z "$ifaces" ] && return 0
+    # yt_race_t_cut: раздача идёт в VPN или под запрет, а гонки ей ходят напрямую и мимо FORWARD. Сразу после правил
+    # FORWARD, а не до них: снятие гонок занимает до секунды, и kill-switch вставал бы на столько же позже
+    if [ "$KILL_SWITCH" != "1" ] || [ -z "$ifaces" ]; then yt_race_t_cut; return 0; fi
 
     # Цепочка и хук (первым в FORWARD) — одной транзакцией iptables-restore.
     # Раньше -F, -A, -D хука и -I шли по отдельности: при занятом xtables
@@ -183,8 +184,10 @@ guard_apply() {
         [ "$ok" = "1" ] || {
             # занят xtables lock и т.п. — не делать вид, что kill-switch стоит
             log "ERROR: Kill-switch: цепочка или хук FORWARD -> $CHAIN_GUARD не встали ($mode [$ifaces])"
+            yt_race_t_cut
             return 1; }
     fi
+    yt_race_t_cut
 
     # DNS к самому телефону. В armed его ловит DNAT в DNS VPN, а в hard
     # (пересборка / VPN не поднят) DNAT снят, и запросы клиента уходили
@@ -308,6 +311,7 @@ cleanup_all_rules() {
     # отбой гео-имён отката (lib/dns.sh): пересборка поставит снова, если откат ещё идёт; на старте — от убитого демона
     dns_geo_block_off
     dns_meta_fix_off
+    yt_race_t_off       # гонки раздаче: цикл поставит снова, если раздача напрямую
 
     # Восстанавливаем оригинальный MTU перед сбросом
     # только тому же tun: если VPN-приложение пересоздало tun0 (смена

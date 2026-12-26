@@ -723,6 +723,9 @@
 #   адресам (24.12 YOTA: 1 из 113, через WARP 112). Нужен вход Mozilla (webctl fx-import), идёт через обход своим профилем
 #   (ZAPRET_FX_NAMES). OPERA_ENGINE, OPERA_COUNTRY и OPERA_API_PROXY больше нет, прочие OPERA_* — теперь о Firefox VPN.
 #   YouTube: гонка QUIC к молчащим стойкам (YT_QRACE, bin/vtqrace, yt_qrace_sync) — проба, по умолчанию выключена, только телефон.
+#   Обе гонки — и раздаче напрямую (YT_RACE_TETHER, yt_race_t_sync) — проба, по умолчанию выключена.
+#   Кэш оператора не отвечает на быстрый запуск YouTube (Дом.ру, МТС: ролик стартует на ~4 с позже) — предупреждение в WebUI
+#   и журнале, для каждой сети своё (yt_oc_tick, по журналу приложения YouTube).
 #   Play: загрузкам со стоек Google (gvt1.com) свой профиль nfqws2 — подделка с меткой времени. 24.12 YOTA: ТСПУ держит
 #   это имя на ~300 КБ/с, сдвиг seq его не прячет, метка прячет (0,23 -> 0,8 МБ/с на соединение, с гонкой TCP больше).
 #   Gmail по IMAP (порт 993) — через обход, только к сетям Google (ZAPRET2_IMAP_NETS): 24.12 YOTA в волну без обхода молчал.
@@ -1145,6 +1148,10 @@ YT_RACE=1
 # молчащих запросов по TCP 27 против 71. По числу затыков не доказано. Цена — отдачи в ~2,5 раза больше при частой перемотке.
 # Нужны YT_WSSIZE_RAMP, подделка QUIC (QUIC_YT_FAKE) и /proc/net/nf_conntrack; от YT_RACE не зависит
 YT_QRACE=0
+# Те же гонки — клиентам раздачи, когда она идёт напрямую (проба, по умолчанию выключена): заворачиваем то, что включено выше. Стенд 26.12
+# (NX1 раздаёт, measurements/2026-12-26-tether-race), имитация молчащих стоек: с гонками 26 из 26, без них 9 из 26 по TCP и 5 из 26 по QUIC.
+# Приложений клиента не видно, поэтому в гонку идут и загрузки Play. VPN, WARP и Firefox VPN — мимо
+YT_RACE_TETHER=0
 # Подмена портов в «волну» Meta — приложениям телефона (проба, по умолчанию выключена). YOTA раз в ~15 мин минут на пять не пускает новые
 # соединения к Instagram, Facebook и WhatsApp, а порты недавно закрытых пропускает. bin/vtswap держит запас таких портов (до ~200
 # соединений к серверам Meta, пока горит экран) и в волну отдаёт их приложениям; подробно — lib/meta.sh. Только мобильный
@@ -1330,7 +1337,7 @@ _conf_set() {   # _conf_set KEY VALUE  (KEY уже из белого списк�
     case "$key" in
         VT_PAUSE|DNSPROXY_ENABLE|DNS_GEO_STRICT|DNS_GEO_AUTO|DNS_PHONE|KILL_SWITCH|KILL_SWITCH_STRICT|NET_PROFILE_ADAPTIVE|STATUS_IN_DESCRIPTION|\
         DNS_VIA_ZAPRET|ZAPRET_ENABLE|ZAPRET_PHONE|ZAPRET_QUIC_BLOCK|ZAPRET_QUIC_FAKE|QUIC_BLOCK_YT|QUIC_YT_FAKE|ZAPRET_PER_NET|DNS_META_EU|DNS_RU|YT_GGC_BLOCK|\
-        OPERA_ENABLE|OPERA_TELEGRAM|OPERA_GOOGLE|OPERA_PHONE|OPERA_TETHER|YT_DEAD_FAILFAST|YT_WSSIZE_RAMP|YT_RACE|YT_QRACE|META_SWAP|ZAPRET_WATCHDOG|ZAPRET_AUTOPICK|TETHER_STEALTH|TETHER_TTL_STRICT|TETHER_TTL_FIX|ZAPRET_ALT|WARP_ENABLE|WARP_GOOGLE|WARP_TELEGRAM|WARP_PHONE|WARP_TETHER|WARP_SPEED_HIST|WARP_STICK|WARP_CHAIN_SKIP_TG|WARP_MASQUE_H2|WARP_ALL_PHONE|WARP_ALL_TETHER|WARP_ALL_RU|WARP_TCPDEAD|OPERA_ALL_PHONE|OPERA_ALL_TETHER|OPERA_ALL_RU)
+        OPERA_ENABLE|OPERA_TELEGRAM|OPERA_GOOGLE|OPERA_PHONE|OPERA_TETHER|YT_DEAD_FAILFAST|YT_WSSIZE_RAMP|YT_RACE|YT_QRACE|YT_RACE_TETHER|META_SWAP|ZAPRET_WATCHDOG|ZAPRET_AUTOPICK|TETHER_STEALTH|TETHER_TTL_STRICT|TETHER_TTL_FIX|ZAPRET_ALT|WARP_ENABLE|WARP_GOOGLE|WARP_TELEGRAM|WARP_PHONE|WARP_TETHER|WARP_SPEED_HIST|WARP_STICK|WARP_CHAIN_SKIP_TG|WARP_MASQUE_H2|WARP_ALL_PHONE|WARP_ALL_TETHER|WARP_ALL_RU|WARP_TCPDEAD|OPERA_ALL_PHONE|OPERA_ALL_TETHER|OPERA_ALL_RU)
             case "$val" in 0|1) ;; *) ok=0 ;; esac ;;
         ZAPRET_WATCHDOG_MIN)
             case "$val" in ''|*[!0-9]*) ok=0 ;; *) [ "$val" -ge 5 ] && [ "$val" -le 240 ] || ok=0 ;; esac ;;
@@ -1430,7 +1437,7 @@ load_user_conf() {
 }
 
 # Ключи, которые можно задать в vpn_tether.conf (и из WebUI)
-CONF_KEYS="VT_PAUSE DNSPROXY_ENABLE DNS_DIRECT DNS_VPN DNS_PHONE DNS_UPSTREAMS DNS_FALLBACKS DNS_GEO_UPSTREAMS DNS_GEO_DOMAINS DNS_GEO_STRICT DNS_GEO_MODE DNS_GEO_AUTO DNS_VPN_UPSTREAMS DNS_BOOTSTRAP DNS_HEALTH_INTERVAL DNS_HEALTH_RECOVER KILL_SWITCH KILL_SWITCH_STRICT NET_PROFILE_ADAPTIVE STATUS_IN_DESCRIPTION QUIC_BLOCK_APPS QUIC_BLOCK_YT QUIC_YT_FAKE ZAPRET_ENABLE ZAPRET2_STRATEGY ZAPRET2_ARGS ZAPRET2_FAKE_SNI ZAPRET_MODE ZAPRET_PHONE ZAPRET_QUIC_BLOCK ZAPRET_QUIC_FAKE ZAPRET_EXCL_APPS ZAPRET_PER_NET DNS_META_EU DNS_META_ECS DNS_META_UPSTREAMS DNS_RU DNS_VIA_ZAPRET YT_GGC_BLOCK YT_DEAD_FAILFAST YT_WSSIZE_RAMP YT_RAMP_HOURS YT_RACE YT_QRACE META_SWAP YT_RETRY_MAX ZAPRET_WATCHDOG ZAPRET_AUTOPICK ZAPRET_WATCHDOG_MIN TETHER_STEALTH TETHER_TTL_STRICT TETHER_TTL_FIX ZAPRET_ALT ZAPRET_ALT_MIN ZAPRET_AUTO_FAIL WARP_ENABLE WARP_CONF WARP_I1 WARP_ENGINE WARP_MASQUE_SNI WARP_MASQUE_PORT WARP_MASQUE_H2 WARP_CHAIN WARP_CHAIN_SKIP WARP_CHAIN_SKIP_TG WARP_STRICT WARP_STICK WARP_GOOGLE WARP_TELEGRAM WARP_APPS WARP_DOMAINS WARP_PHONE WARP_TETHER WARP_SPEED_HIST WARP_ALL_PHONE WARP_ALL_TETHER WARP_ALL_RU WARP_UP_MBIT WARP_UP_CHAIN_MBIT WARP_TCPDEAD WARP_WL WARP_ALL_EXCL OPERA_ALL_PHONE OPERA_ALL_TETHER OPERA_ALL_RU OPERA_ENABLE OPERA_FX_COUNTRY OPERA_DOMAINS OPERA_TELEGRAM OPERA_GOOGLE OPERA_APPS OPERA_PHONE OPERA_TETHER"
+CONF_KEYS="VT_PAUSE DNSPROXY_ENABLE DNS_DIRECT DNS_VPN DNS_PHONE DNS_UPSTREAMS DNS_FALLBACKS DNS_GEO_UPSTREAMS DNS_GEO_DOMAINS DNS_GEO_STRICT DNS_GEO_MODE DNS_GEO_AUTO DNS_VPN_UPSTREAMS DNS_BOOTSTRAP DNS_HEALTH_INTERVAL DNS_HEALTH_RECOVER KILL_SWITCH KILL_SWITCH_STRICT NET_PROFILE_ADAPTIVE STATUS_IN_DESCRIPTION QUIC_BLOCK_APPS QUIC_BLOCK_YT QUIC_YT_FAKE ZAPRET_ENABLE ZAPRET2_STRATEGY ZAPRET2_ARGS ZAPRET2_FAKE_SNI ZAPRET_MODE ZAPRET_PHONE ZAPRET_QUIC_BLOCK ZAPRET_QUIC_FAKE ZAPRET_EXCL_APPS ZAPRET_PER_NET DNS_META_EU DNS_META_ECS DNS_META_UPSTREAMS DNS_RU DNS_VIA_ZAPRET YT_GGC_BLOCK YT_DEAD_FAILFAST YT_WSSIZE_RAMP YT_RAMP_HOURS YT_RACE YT_QRACE YT_RACE_TETHER META_SWAP YT_RETRY_MAX ZAPRET_WATCHDOG ZAPRET_AUTOPICK ZAPRET_WATCHDOG_MIN TETHER_STEALTH TETHER_TTL_STRICT TETHER_TTL_FIX ZAPRET_ALT ZAPRET_ALT_MIN ZAPRET_AUTO_FAIL WARP_ENABLE WARP_CONF WARP_I1 WARP_ENGINE WARP_MASQUE_SNI WARP_MASQUE_PORT WARP_MASQUE_H2 WARP_CHAIN WARP_CHAIN_SKIP WARP_CHAIN_SKIP_TG WARP_STRICT WARP_STICK WARP_GOOGLE WARP_TELEGRAM WARP_APPS WARP_DOMAINS WARP_PHONE WARP_TETHER WARP_SPEED_HIST WARP_ALL_PHONE WARP_ALL_TETHER WARP_ALL_RU WARP_UP_MBIT WARP_UP_CHAIN_MBIT WARP_TCPDEAD WARP_WL WARP_ALL_EXCL OPERA_ALL_PHONE OPERA_ALL_TETHER OPERA_ALL_RU OPERA_ENABLE OPERA_FX_COUNTRY OPERA_DOMAINS OPERA_TELEGRAM OPERA_GOOGLE OPERA_APPS OPERA_PHONE OPERA_TETHER"
 # Убранные ключи: в старом конфиге — молча мимо, без «неизвестный ключ» (15.11)
 CONF_RETIRED="YT_DEAD_WARP YT_SLOW_RETRY OPERA_ENGINE OPERA_COUNTRY OPERA_API_PROXY ZAPRET_ENGINE ZAPRET_STRATEGY ZAPRET_ARGS"
 # Значения по умолчанию — снимок до чтения файла: при перечитывании (WebUI)
@@ -1847,6 +1854,12 @@ CHAIN_YT_CHDR="VPN_YT_CHDR"     # сети Google мимо паузы (google-ip
 CHAIN_YT_GQ="VPN_YT_GQ"         # mangle OUTPUT: первый пакет UDP 443 к сети Google — пометка YT_GQ_MARK
 YT_RAMP_FILE="/data/adb/vpn_tether_ytramp"         # "сеть|стойка/28|epoch" — молчащие стойки по сетям, YT_RAMP_HOURS, до 128 на сеть
 YT_RAMP_RUN="/data/local/tmp/vpn_tether_ytramp.list"   # стойки текущей сети для --ipset nfqws2 (всегда есть 0.0.0.0/32)
+YT_OC_FILE="/data/adb/vpn_tether_ytcache"          # "сеть|dead или ok|epoch" — отвечает ли кэш оператора на быстрый запуск (yt_oc_tick)
+YT_OC_RUN="/data/local/tmp/vpn_tether_ytcache"     # счёт фонового чтения logcat (.tmp, .new)
+YT_OC_AGE=21600         # с: через сколько проверить сеть заново
+YT_OC_V=""; YT_OC_TS=0  # вердикт текущей сети и когда вынесен
+YT_OC_SIG="-"; YT_OC_SEQ=0; YT_OC_BUSY=0; YT_OC_B=0; YT_OC_G=0
+rm -f "$YT_OC_RUN.tmp" "$YT_OC_RUN.new"
 YT_RAMP_DEAD=""         # "адрес время" — первое молчание адреса (yt_ramp_hit)
 YT_RAMP_BAD=""          # стойки списка, которым малое окно не помогает (уже в журнале)
 YT_RAMP_KEY="-"; YT_RAMP_TS=0; YT_RAMP_N=0
@@ -1876,6 +1889,11 @@ YT_QRACE_PASS="-p udp --dport 443 -m owner --gid-owner $YT_QRACE_GID -j ACCEPT"
 YT_QRACE_FAKE="-m mark --mark $ZAPRET_MARK/$ZAPRET_MARK -j RETURN"
 YT_QRACE_STATE=""               # "" — ещё не смотрели, off / on / fail
 YT_QRACE_SIG=""; YT_QRACE_IF=""; YT_QRACE_TS=0; YT_QRACE_TICK=0
+# YT_RACE_TETHER
+CHAIN_YT_RACE_T="VPN_YT_RACE_T"     # nat PREROUTING: 443 клиентов раздачи к стойкам малого окна — в vtrace и vtqrace
+CHAIN_YT_RACE_LO="VPN_YT_RACE_LO"   # raw PREROUTING: 127.0.0.0/8 от клиентов — отказ, пока включён route_localnet
+YT_RACE_T_STATE=""; YT_RACE_T_SIG=""; YT_RACE_T_TS=0; YT_RACE_T_TICK=0
+YT_RACE_T_LIVE=0                    # 1 — у vtrace и vtqrace могли остаться соединения раздачи (yt_race_t_cut)
 # META_SWAP
 META_SWAP_GID=3990              # в POSTROUTING vtswap не подменяет группы 3981–3999 (проверки модуля)
 META_SWAP_LOG="/data/local/tmp/vpn_tether_mswap.log"

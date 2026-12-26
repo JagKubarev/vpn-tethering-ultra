@@ -614,7 +614,7 @@ yt_ramp_chain() {
     # (выбирается по адресу), поэтому метка и на пакете: по ней vt_wssize_ramp их не трогает
     $iptables -t mangle -A "$CHAIN_YT_RAMP" -m connmark --mark "$YT_RACE_MARK/$YT_RACE_MARK" -j MARK --set-xmark "$YT_RACE_MARK/$YT_RACE_MARK" 2>/dev/null
     $iptables -t mangle -A "$CHAIN_YT_RAMP" -m connmark --mark "$YT_RACE_MARK/$YT_RACE_MARK" -j RETURN 2>/dev/null
-    YT_RACE_SIG=""; YT_QRACE_SIG=""      # список стоек поменялся — перенаправление гонок собрать заново
+    YT_RACE_SIG=""; YT_QRACE_SIG=""; YT_RACE_T_SIG=""      # список стоек поменялся — перенаправление гонок собрать заново
     if [ "${YT_RAMP_QUIC:-0}" = 1 ]; then
         $iptables -A "$CHAIN_YT_RAMPQ" -o tun+ -j RETURN 2>/dev/null
         $iptables -A "$CHAIN_YT_RAMPQ" -o warp+ -j RETURN 2>/dev/null
@@ -911,6 +911,103 @@ yt_race_sync() {
         YT_RACE_STATE=fail; YT_RACE_TS=$now; YT_RACE_SIG=""; YT_RACE_IF=""
         phone_status_refresh
     fi
+}
+# --- YT_RACE_TETHER: те же гонки — клиентам раздачи напрямую (см. service.sh) ---------------
+# nat PREROUTING -> CHAIN_YT_RACE_T: TCP и UDP 443 к стойкам малого окна -> тем же vtrace и vtqrace. Они слушают только 127.0.0.1,
+# поэтому DNAT и route_localnet на интерфейсе раздачи; сами клиенты на 127.0.0.0/8 телефона не попадут — отказ в raw (CHAIN_YT_RACE_LO).
+# Наружу выходит уже телефон, мимо FORWARD и kill-switch, поэтому только VPN_TETHER_MODE=off, а при переходе в VPN — yt_race_t_cut
+yt_race_t_off() {
+    local l i
+    $iptables -t nat -S PREROUTING 2>/dev/null | sed -n "s/^-A \(PREROUTING .*-j $CHAIN_YT_RACE_T\)\$/\1/p" | while read -r l; do
+        # shellcheck disable=SC2086
+        $iptables -t nat -D $l 2>/dev/null
+    done
+    $iptables -t nat -F "$CHAIN_YT_RACE_T" 2>/dev/null; $iptables -t nat -X "$CHAIN_YT_RACE_T" 2>/dev/null
+    # сначала route_localnet, потом отказ: в обратном порядке 127.0.0.1 на миг открыт клиентам
+    $iptables -t raw -S PREROUTING 2>/dev/null | sed -n "s/^-A \(PREROUTING .*-j $CHAIN_YT_RACE_LO\)\$/\1/p" | while read -r l; do
+        i=${l#*-i }; i=${i%% *}
+        [ -f "/proc/sys/net/ipv4/conf/$i/route_localnet" ] && echo 0 > "/proc/sys/net/ipv4/conf/$i/route_localnet"
+        # shellcheck disable=SC2086
+        $iptables -t raw -D $l 2>/dev/null
+    done
+    $iptables -t raw -F "$CHAIN_YT_RACE_LO" 2>/dev/null; $iptables -t raw -X "$CHAIN_YT_RACE_LO" 2>/dev/null
+    YT_RACE_T_STATE=off; YT_RACE_T_SIG=""
+}
+# раздача уходит в VPN или под запрет: открытые соединения гонок жили бы напрямую — снять вместе с программами
+# (телефону цикл поднимет их снова). По YT_RACE_T_LIVE, а не по состоянию: правила уже сняты (выключили, сбой, пересборка),
+# а начатые через них соединения ещё идут
+yt_race_t_cut() {
+    [ "$YT_RACE_T_LIVE" = 1 ] || return 0
+    YT_RACE_T_LIVE=0
+    yt_race_t_off
+    [ "$YT_RACE_STATE" = on ] && yt_race_off
+    [ "$YT_QRACE_STATE" = on ] && yt_qrace_off
+    return 0
+}
+yt_race_t_on() {   # tcp udp (1 — заворачивать), дальше интерфейсы раздачи
+    local n i wo t="$1" u="$2"
+    shift 2
+    wo=$(printf '0x%x' $((${WARP_MARK:-0x20000000} | OPERA_MARK)))
+    yt_race_t_off
+    YT_RACE_T_LIVE=1
+    $iptables -t raw -N "$CHAIN_YT_RACE_LO" 2>/dev/null
+    $iptables -t raw -A "$CHAIN_YT_RACE_LO" -j DROP 2>/dev/null || return 1
+    $iptables -t nat -N "$CHAIN_YT_RACE_T" 2>/dev/null
+    $iptables -t nat -A "$CHAIN_YT_RACE_T" -m mark ! --mark "0x0/$wo" -j RETURN 2>/dev/null || return 1
+    $iptables -t nat -A "$CHAIN_YT_RACE_T" -m connmark ! --mark "0x0/$wo" -j RETURN 2>/dev/null || return 1
+    for n in $(grep -v '^0\.0\.0\.0/32$' "$YT_RAMP_RUN" 2>/dev/null); do
+        case "$n" in *[!0-9./]*|'') continue ;; esac
+        [ "$t" = 1 ] && { $iptables -t nat -A "$CHAIN_YT_RACE_T" -d "$n" -p tcp --dport 443 -j DNAT --to-destination "127.0.0.1:$YT_RACE_PORT" 2>/dev/null || return 1; }
+        [ "$u" = 1 ] && { $iptables -t nat -A "$CHAIN_YT_RACE_T" -d "$n" -p udp --dport 443 -j DNAT --to-destination "127.0.0.1:$YT_QRACE_PORT" 2>/dev/null || return 1; }
+    done
+    for i in "$@"; do
+        $iptables -t raw -I PREROUTING 1 -i "$i" -d 127.0.0.0/8 -j "$CHAIN_YT_RACE_LO" 2>/dev/null || return 1
+        echo 1 > "/proc/sys/net/ipv4/conf/$i/route_localnet" 2>/dev/null || return 1
+        $iptables -t nat -A PREROUTING -i "$i" -j "$CHAIN_YT_RACE_T" 2>/dev/null || return 1
+    done
+}
+yt_race_t_ok() {   # интерфейсы раздачи
+    local i
+    for i in "$@"; do
+        [ "$(cat "/proc/sys/net/ipv4/conf/$i/route_localnet" 2>/dev/null)" = 1 ] || return 1
+        $iptables -t raw -C PREROUTING -i "$i" -d 127.0.0.0/8 -j "$CHAIN_YT_RACE_LO" 2>/dev/null || return 1
+        $iptables -t nat -C PREROUTING -i "$i" -j "$CHAIN_YT_RACE_T" 2>/dev/null || return 1
+    done
+}
+# из цикла, после yt_race_sync и yt_qrace_sync: что из них работает, то и раздаче
+yt_race_t_sync() {
+    local t=0 u=0 sig i now
+    if [ "$YT_RACE_TETHER" = 1 ] && [ "$VPN_TETHER_MODE" = off ] && [ -n "$LAST_TETHER_IFACES" ]; then
+        [ "$YT_RACE_STATE" = on ] && t=1
+        # QUIC раздачи закрыт настройкой — не обходим её
+        [ "$YT_QRACE_STATE" = on ] && { [ "$ZAPRET_QUIC_BLOCK" != 1 ] || [ "$ZAPRET_QUIC_FAKE" = 1 ]; } && u=1
+    fi
+    if [ $t$u = 00 ]; then
+        [ "$YT_RACE_T_STATE" = off ] && return 0
+        i="$YT_RACE_T_STATE"; yt_race_t_off
+        [ "$i" = on ] && log "YouTube: гонки раздаче выключены"
+        [ -z "$i" ] || phone_status_refresh
+        return 0
+    fi
+    now=$(date +%s)
+    [ "$YT_RACE_T_STATE" = fail ] && [ $((now - YT_RACE_T_TS)) -lt 60 ] && return 0
+    sig="$t$u|$LAST_TETHER_IFACES"
+    YT_RACE_T_TICK=$((YT_RACE_T_TICK + 1))
+    if [ "$YT_RACE_T_STATE" = on ] && [ "$sig" = "$YT_RACE_T_SIG" ]; then
+        [ $((YT_RACE_T_TICK % 15)) -eq 0 ] || return 0
+        # shellcheck disable=SC2086
+        yt_race_t_ok $LAST_TETHER_IFACES && return 0
+    fi
+    i="$YT_RACE_T_STATE"
+    # shellcheck disable=SC2086
+    if yt_race_t_on $t $u $LAST_TETHER_IFACES; then
+        YT_RACE_T_STATE=on; YT_RACE_T_SIG="$sig"
+        [ "$i" = on ] || log "YouTube: гонки раздаче включены ([$LAST_TETHER_IFACES], TCP: $t, QUIC: $u)"
+    else
+        yt_race_t_off; YT_RACE_T_STATE=fail; YT_RACE_T_TS=$now
+        [ "$i" = fail ] || log "WARNING: YouTube: гонки раздаче не включились (правила или route_localnet) — ей малое окно, повторяю раз в минуту"
+    fi
+    [ "$i" = "$YT_RACE_T_STATE" ] || phone_status_refresh
 }
 # --- YT_QRACE: гонка QUIC к тем же стойкам — клиентам YouTube на телефоне (см. service.sh) ---------------
 # nat OUTPUT -> CHAIN_YT_QRACE: UDP 443 клиентов YouTube к стойкам малого окна -> vtqrace на 127.0.0.1. Отказ QUIC стойкам
@@ -1568,4 +1665,78 @@ $rqc:$rqs>$rqd $now"
     n=$YT_RETRY_ESC; YT_RETRY_ESC=0
     while [ "$n" -gt 0 ]; do keep="$keep $now"; n=$((n - 1)); done
     YT_STUCK="$keep"
+}
+
+# Кэш оператора и «быстрый запуск» YouTube (onesie). На Дом.ру, у МТС и на части сетей YOTA кэш оператора принимает этот
+# запрос, молчит ~4 с и отдаёт пустой ответ — ролик стоит без описания и только потом играет (23.12, 26.12). Обойти это модуль
+# не может, поэтому только предупреждает (WebUI, журнал), вердикт — на сеть. С устройств раздачи этого не видно.
+# Признак — журнал самого YouTube: loadOnesieVideo, за ним ошибка YT.onesie (срыв) или onPlaying без неё (успех).
+# Ошибки считаю все: ролик, взятый заранее, строки loadOnesieVideo не пишет, а срывается так же (NX1, YouTube 21.43); пролистнутый ошибок не даёт.
+# logcat читаем до 3 мин и только пока YouTube качает, а вердикту сети больше YT_OC_AGE.
+yt_oc_uids() {
+    local p
+    for p in $(pkg_with_clones $QUIC_YT_PKGS); do
+        case "$p" in *music*|*vending*) continue ;; *youtube*) pkg_uid "$p" ;; esac
+    done | sort -u | tr '\n' ' '
+}
+yt_oc_read() {   # номер_круга срывов успехов — в фоне; в YT_OC_RUN.new: «номер срывов успехов»
+    timeout 180 logcat -b main -v epoch -T 1 -s YT.onesie:E YT.mlplayer:E 2>/dev/null | {
+        awk -v n="$1" -v b="$2" -v g="$3" '
+            /YT\.mlplayer/ && /loadOnesieVideo\(/ { p = 1; next }
+            /YT\.onesie/ && /net\.read error|Fatal error occurred during Onesie/ && (!e || $1 - e >= 1) { e = $1; b++; p = 0 }
+            /YT\.mlplayer/ && /onPlaying\(/ && p { g++; p = 0 }
+            !p && ((b >= 3 && b > g) || (g >= 5 && !b) || b + g >= 12) { exit }
+            END { print n, b + 0, g + 0 }' > "$YT_OC_RUN.tmp"
+        mv -f "$YT_OC_RUN.tmp" "$YT_OC_RUN.new"
+    }
+}
+yt_oc_tick() {   # раз в ~10 с
+    local now sig n b g v u
+    if [ -z "$NET_KEY" ] || [ -z "$LAST_WAN_IFACE" ] || vpn_up_now || [ "$WARP_ALL_PHONE$WARP_STATE" = 1up ] || \
+       [ "$WARP_GOOGLE$WARP_PHONE$WARP_STATE" = 11up ] || [ "$OPERA_ALL_PHONE$OPERA_STATE" = 1on ] || [ "$OPERA_GOOGLE$OPERA_PHONE$OPERA_STATE" = 11on ]; then
+        sig=""
+    else
+        sig="$NET_KEY|$LAST_WAN_IP"
+        # само приложение отправлено в WARP или Firefox VPN
+        u=""; [ "$WARP_STATE" = up ] && u="$WARP_APPS"; [ "$OPERA_STATE" = on ] && u="$u $OPERA_APPS"
+        for n in $u; do case "$n" in *youtube.music*) ;; *youtube*) sig="" ;; esac; done
+    fi
+    if [ "$sig" != "$YT_OC_SIG" ]; then     # другая сеть или YouTube пошёл не напрямую: начатый счёт — не про неё
+        YT_OC_SIG="$sig"; YT_OC_SEQ=$((YT_OC_SEQ + 1)); YT_OC_B=0; YT_OC_G=0; v=""; YT_OC_TS=0
+        if [ -n "$sig" ]; then
+            n=$(K="$NET_KEY" awk -F'|' '$1 == ENVIRON["K"] { print $2, $3 }' "$YT_OC_FILE" 2>/dev/null | tail -n 1)
+            case "${n#* }" in ''|*[!0-9]*) ;; *) v=${n% *}; YT_OC_TS=${n#* } ;; esac
+        fi
+        [ "$v" = "$YT_OC_V" ] || { YT_OC_V="$v"; phone_status_refresh; }
+    fi
+    [ -n "$sig" ] || return 0
+    now=$(date +%s)
+    if [ -f "$YT_OC_RUN.new" ]; then
+        read -r n b g < "$YT_OC_RUN.new" 2>/dev/null; rm -f "$YT_OC_RUN.new"; YT_OC_BUSY=0
+        if [ "$n" = "$YT_OC_SEQ" ]; then
+            YT_OC_B=${b:-0}; YT_OC_G=${g:-0}; v=""
+            if [ "$YT_OC_B" -ge 3 ] && [ "$YT_OC_B" -gt "$YT_OC_G" ]; then v=dead
+            elif [ "$YT_OC_G" -ge 5 ] && [ "$YT_OC_B" = 0 ]; then v=ok
+            elif [ $((YT_OC_B + YT_OC_G)) -ge 12 ]; then v=ok; fi     # срывы вперемешку: предупреждать не о чем
+            if [ -n "$v" ]; then
+                { K="$NET_KEY" awk -F'|' '$1 != ENVIRON["K"]' "$YT_OC_FILE" 2>/dev/null | tail -n 63; echo "$NET_KEY|$v|$now"; } > "$YT_OC_FILE.tmp" && \
+                    mv -f "$YT_OC_FILE.tmp" "$YT_OC_FILE"
+                if [ "$v" != "${YT_OC_V:-ok}" ]; then
+                    if [ "$v" = dead ]; then
+                        log "YouTube: кэш оператора в этой сети не отвечает на быстрый запуск (срывов $YT_OC_B из $((YT_OC_B + YT_OC_G))) — ролики стартуют на ~4 с позже. Модуль ни при чём, исправить это с телефона нельзя"
+                    else
+                        log "YouTube: быстрый запуск в этой сети снова работает (срывов $YT_OC_B из $((YT_OC_B + YT_OC_G)))"
+                    fi
+                fi
+                YT_OC_TS=$now; YT_OC_B=0; YT_OC_G=0
+                [ "$v" = "$YT_OC_V" ] || { YT_OC_V="$v"; phone_status_refresh; }
+            fi
+        fi
+    fi
+    [ $((now - YT_OC_TS)) -ge "$YT_OC_AGE" ] && [ $((now - YT_OC_BUSY)) -ge 200 ] || return 0
+    u=$(yt_oc_uids); [ -n "$u" ] || return 0
+    awk -v u="$u" 'BEGIN { split(u, a, " "); for (i in a) w[a[i]] = 1 } $3 ~ /:01BB$/ && ($8 in w) { f = 1; exit } END { exit !f }' \
+        /proc/net/udp /proc/net/udp6 /proc/net/tcp /proc/net/tcp6 2>/dev/null || return 0
+    YT_OC_BUSY=$now
+    yt_oc_read "$YT_OC_SEQ" "$YT_OC_B" "$YT_OC_G" </dev/null >/dev/null 2>&1 &
 }

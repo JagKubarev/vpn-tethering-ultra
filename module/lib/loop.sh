@@ -502,9 +502,11 @@ monitor_loop() {
         yt_dead_scan
         yt_race_sync
         yt_qrace_sync
+        yt_race_t_sync
         meta_swap_sync
         # до сторожа и проверки сайтов: сервис закрыт по IP — им не время
         [ $((_loop_count % 5)) -eq 2 ] && ipwave_tick "$(date +%s)"
+        [ $((_loop_count % 5)) -eq 4 ] && yt_oc_tick
         zapret_watchdog
         zapret_sites_check
         warp_reconcile
