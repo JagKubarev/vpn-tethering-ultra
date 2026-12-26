@@ -1079,7 +1079,7 @@ details.sect > summary:active { background: var(--input); }
 <div class="card">
   <div class="row" data-dep="ZAPRET_ENABLE" data-dep2="ZAPRET_PHONE">
     <div class="txt"><div class="t">Подмена портов в волну (проба)</div>
-      <div class="s">YOTA временами на ~5 минут не пускает новые соединения к Instagram, Facebook и WhatsApp. Модуль держит запас соединений и в такие минуты отдаёт их порты приложениям. Первые 10–30 секунд волны не спасает. Только телефон на мобильном интернете без VPN; пока горит экран, открыто до 200 лишних соединений.</div></div>
+      <div class="s">YOTA временами на ~5 минут не пускает новые соединения к Instagram, Facebook и WhatsApp. Модуль держит запас соединений и в такие минуты отдаёт их порты приложениям. Первые 10–30 секунд волны не спасает. Только телефон на мобильном интернете без VPN; пока горит экран, открыто до 200 лишних соединений (~20 МБ в час).</div></div>
     <label class="sw"><input type="checkbox" data-key="META_SWAP"><span></span></label>
   </div>
   <div class="row" data-dep="DNSPROXY_ENABLE">
@@ -1950,7 +1950,7 @@ function renderStatus(s) {
     else h += kvRow('Instagram, Facebook, WhatsApp', 'обычный: DoH без VPN сейчас не используется', '');
   }
   if (s.meta_swap) h += kvRow('Подмена портов для Meta', s.meta_swap === 'on wave' ? 'волна: приложениям отдаются порты из запаса' :
-    s.meta_swap === 'on sleep' ? 'экран погашен, запас закрыт' : s.meta_swap.indexOf('on') === 0 ? 'ждёт волну' : 'сейчас не нужна: Wi-Fi, VPN или обход выключен', s.meta_swap === 'off' ? '' : 'green');
+    s.meta_swap === 'on sleep' ? 'экран погашен: первый час держатся только порты, без соединений' : s.meta_swap.indexOf('on') === 0 ? 'ждёт волну' : 'сейчас не нужна: Wi-Fi, VPN или обход выключен', s.meta_swap === 'off' ? '' : 'green');
   if (s.zapret_per_net === '1' && s.net_key && s.net_key !== Z2N.cur && !z2netLoading) loadZ2net();
   const w = warpState(s);
   renderWarpState(w);

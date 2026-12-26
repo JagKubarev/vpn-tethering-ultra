@@ -4,8 +4,9 @@
 //
 // В покое держит запас: соединения TLS к адресам Meta (начальный список + те, что использует телефон, из conntrack) со своих портов.
 // Волна (три адреса молчат после рукопожатия TCP, Google отвечает, обход работает давно): запас закрывается обычным FIN, новые TCP 443
-// телефона к этим адресам получают SNAT на его порты, новый QUIC — отказ; молчащие соединения приложений рвутся (ss -K). Конец — три
-// пробы подряд без подмены: правила снимаются, запас набирается с других портов. Экран погашен дольше 5 мин — запас закрыт.
+// телефона к этим адресам получают SNAT на его порты, новый QUIC — отказ, соединения к серверам картинок вне запаса vtswap принимает и ведёт сам (wave.go); молчащие соединения приложений рвутся (ss -K). Конец — три
+// пробы подряд без подмены: правила снимаются, запас набирается с других портов. Экран погашен дольше 5 мин — запас закрыт, первый
+// час раз в ~3 мин освежаются 24 порта (rest.go), чтобы было чем открыть приложение, если экран включили посреди волны.
 //
 // vtswap ИНТЕРФЕЙС CONNTRACK ФАЙЛ_СОСТОЯНИЯ [ФАЙЛ_ИМИТАЦИИ]; строки в stdout: «время событие». Правила — цепочки VPN_MSWAP*;
 // снимает их сам и демон (lib/meta.sh).
@@ -26,6 +27,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 )
@@ -177,7 +179,7 @@ func hook() string  { return "POSTROUTING -o " + wan + " -p tcp --dport 443 -j V
 func hookq() string { return "OUTPUT -o " + wan + " -p udp --dport 443 -j VPN_MSWAPQ" }
 
 func rulesOff() {
-	for _, r := range []string{"-t nat -D " + hook(), "-t nat -F VPN_MSWAP", "-t nat -X VPN_MSWAP", "-D " + hookq(), "-F VPN_MSWAPQ", "-X VPN_MSWAPQ"} {
+	for _, r := range []string{"-t nat -D " + hook(), "-t nat -F VPN_MSWAP", "-t nat -X VPN_MSWAP", "-t nat -D " + hookd(), "-t nat -F VPN_MSWAPD", "-t nat -X VPN_MSWAPD", "-D " + hookq(), "-F VPN_MSWAPQ", "-X VPN_MSWAPQ"} {
 		ipt(true, r)
 	}
 }
@@ -192,7 +194,7 @@ func bypassOld() bool {
 // экран: свойство системы (Android 12+), иначе dumpsys
 func screenOn() bool {
 	if o, _ := run("getprop", "debug.tracing.screen_state"); strings.TrimSpace(o) != "" && strings.TrimSpace(o) != "0" {
-		return strings.TrimSpace(o) == "2"
+		return strings.TrimSpace(o) == "2" && !simIs("sleep")
 	}
 	o, err := run("dumpsys", "power")
 	return err != nil || !strings.Contains(o, "mWakefulness=") || strings.Contains(o, "mWakefulness=Awake")
@@ -203,7 +205,13 @@ func sim() bool {
 		return false
 	}
 	_, err := os.Stat(simFile)
-	return err == nil
+	return err == nil && !simIs("sleep")
+}
+
+// в файле имитации «sleep» — как будто экран давно погашен
+func simIs(s string) bool {
+	b, _ := os.ReadFile(simFile)
+	return strings.TrimSpace(string(b)) == s
 }
 
 type target struct {
@@ -214,6 +222,7 @@ type target struct {
 	bad   map[int]time.Time // порт не открылся: 30 с не пробовать (только tend)
 	seen  time.Time
 	empty int // кругов подряд без единого соединения
+	hits  int // сколько раз адрес видели у приложений (rest.go)
 }
 
 type pool struct {
@@ -222,6 +231,9 @@ type pool struct {
 	ts   []*target
 	busy bool // волна или экран погашен: запас не трогать
 	dead map[string]time.Time
+	rest map[string]map[int]time.Time // экран погашен: адрес → порт → когда закрыт после удачного рукопожатия (rest.go)
+	gen  int
+	idle bool
 }
 
 func count(t *target) int {
@@ -254,7 +266,7 @@ func (p *pool) swapPort(t *target, i int) {
 		busy[p.port(t, j)] = true
 	}
 	lo := base + p.bank*512 + t.idx*slot
-	for q := lo; q < lo+slot; q++ {
+	for q := lo; q < lo+slot-restN; q++ { // последние — rest.go
 		if !busy[q] && time.Since(t.bad[q]) > 5*time.Minute {
 			t.pt[i] = q
 			return
@@ -283,6 +295,7 @@ func (p *pool) add(a string) {
 	for _, t := range p.ts {
 		if t.addr == a {
 			t.seen = time.Now()
+			t.hits++
 			return
 		}
 		used[t.idx] = true
@@ -517,26 +530,38 @@ func silent(w []string) bool {
 	return true
 }
 
+// чем пользуемся в волну: адрес, порты, когда каждый закрыт
+type used struct {
+	a  string
+	ps []int
+	at map[int]time.Time
+}
+
+var fresher, staler atomic.Int32
+
 func (p *pool) wave(w []string) {
 	t0 := time.Now()
 	ip := wanIP()
 	p.Lock()
 	p.busy = true
-	type used struct {
-		a  string
-		ps []int
-	}
-	var us []used
+	var us []*used
 	for _, t := range p.ts {
 		var ps []int
+		at := map[int]time.Time{}
 		for i := len(t.ks) - 1; i >= hold; i-- {
 			if t.ks[i] != nil {
 				t.ks[i].c.Close()
 				ps = append(ps, p.port(t, i))
+				at[p.port(t, i)] = t0
 			}
 		}
 		if len(ps) >= 3 {
-			us = append(us, used{t.addr, ps})
+			us = append(us, &used{t.addr, ps, at})
+		} else if ps = p.rested(t.addr); len(ps) > 0 {
+			for _, q := range ps {
+				at[q] = t0.Add(-wall().Sub(p.rest[t.addr][q]))
+			}
+			us = append(us, &used{t.addr, ps, at})
 		}
 	}
 	p.Unlock()
@@ -575,7 +600,7 @@ func (p *pool) wave(w []string) {
 		}
 		ok = ok && ipt(false, fmt.Sprintf("-A VPN_MSWAPQ -p udp -d %s -m conntrack --ctstate NEW -m owner --uid-owner 10000-19999 -j REJECT", u.a))
 	}
-	ok = ok && len(us) > 0 && ipt(false, "-t nat -I "+strings.Replace(hook(), "POSTROUTING", "POSTROUTING 1", 1)) &&
+	ok = ok && len(us) > 0 && relayOn(us) && ipt(false, "-t nat -I "+strings.Replace(hook(), "POSTROUTING", "POSTROUTING 1", 1)) &&
 		ipt(false, "-I "+strings.Replace(hookq(), "OUTPUT", "OUTPUT 1", 1))
 	if !ok {
 		rulesOff()
@@ -584,6 +609,15 @@ func (p *pool) wave(w []string) {
 	say("волна: подмена к %d адресам", len(us))
 	state(fmt.Sprintf("wave %d %d", t0.Unix(), len(us)))
 
+	umu.Lock()
+	now = us
+	umu.Unlock()
+	relayed.Store(0)
+	relayBad.Store(0)
+	stop := make(chan bool)
+	fresher.Store(0)
+	staler.Store(0)
+	renew(us, stop)
 	good, killed := 0, 0
 	lastProbe := time.Now()
 	for i := 0; good < 3 && time.Since(t0) < waveMax; {
@@ -601,8 +635,13 @@ func (p *pool) wave(w []string) {
 			good = 0
 		}
 	}
+	close(stop)
 	rulesOff()
-	say("конец волны, %d с, порвано молчащих %d", int(time.Since(t0).Seconds()), killed)
+	umu.Lock()
+	now = nil
+	umu.Unlock()
+	say("конец волны, %d с, порвано молчащих %d, освежено портов %d (молчали %d), принято к чужим серверам %d (молчали %d)", int(time.Since(t0).Seconds()), killed, fresher.Load(), staler.Load(),
+		relayed.Load(), relayBad.Load())
 	p.Lock()
 	for _, t := range p.ts {
 		t.closeAll()
@@ -667,17 +706,22 @@ func main() {
 	rulesOff()
 	ip := wanIP()
 	say("старт, %s", wan)
-	p := &pool{dead: map[string]time.Time{}}
+	p := &pool{dead: map[string]time.Time{}, rest: map[string]map[int]time.Time{}}
 	for _, a := range seed {
 		p.add(a)
 	}
 	state("on 0 0 0")
+	relay()
 	go p.tend()
 	lit := time.Now()
 	scr, asleep := true, false
 	for n := 0; ; n++ {
-		time.Sleep(5 * time.Second)
-		if n%2 == 0 {
+		if asleep { // включили экран — узнать быстрее; во сне процессора цикл и так стоит
+			time.Sleep(2 * time.Second)
+		} else {
+			time.Sleep(5 * time.Second)
+		}
+		if n%2 == 0 || asleep {
 			scr = screenOn()
 		}
 		if x := wanIP(); x != ip { // порты держатся за адресом: демон запустит заново
@@ -690,18 +734,26 @@ func main() {
 			if asleep {
 				asleep = false
 				p.Lock()
+				p.idle = false
+				p.Unlock()
+				if p.wokeInWave() {
+					p.wave(p.restAddrs())
+					continue
+				}
+				p.Lock()
 				p.busy = false
 				p.Unlock()
 			}
-		} else if !asleep && time.Since(lit) > idleOff {
+		} else if !asleep && (time.Since(lit) > idleOff || simIs("sleep")) {
 			asleep = true
 			p.Lock()
-			p.busy = true
+			p.busy, p.idle = true, true
 			for _, t := range p.ts {
 				t.closeAll()
 			}
 			p.Unlock()
 			state("sleep")
+			go p.refresh()
 		}
 		if asleep {
 			continue

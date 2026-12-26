@@ -12,11 +12,16 @@ meta_swap_rules_off() {   # правила vtswap: сам снимает по TE
         # shellcheck disable=SC2086
         $iptables -t nat -D $l 2>/dev/null
     done
+    $iptables -t nat -S OUTPUT 2>/dev/null | sed -n "s/^-A \(OUTPUT .*-j VPN_MSWAPD\)\$/\1/p" | while read -r l; do
+        # shellcheck disable=SC2086
+        $iptables -t nat -D $l 2>/dev/null
+    done
     $iptables -S OUTPUT 2>/dev/null | sed -n "s/^-A \(OUTPUT .*-j VPN_MSWAPQ\)\$/\1/p" | while read -r l; do
         # shellcheck disable=SC2086
         $iptables -D $l 2>/dev/null
     done
     $iptables -t nat -F VPN_MSWAP 2>/dev/null; $iptables -t nat -X VPN_MSWAP 2>/dev/null
+    $iptables -t nat -F VPN_MSWAPD 2>/dev/null; $iptables -t nat -X VPN_MSWAPD 2>/dev/null
     $iptables -F VPN_MSWAPQ 2>/dev/null; $iptables -X VPN_MSWAPQ 2>/dev/null
 }
 meta_swap_exempt_off() {
