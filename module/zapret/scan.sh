@@ -588,9 +588,11 @@ site_one() {
     local h="$1" ip="$2"
         (
             r=$(curl -s -o /dev/null -m 6 --interface "$WAN" --capath "$CA" --resolve "$h:443:$ip" \
-                -w '%{http_code} %{time_total}' "https://$h/" 2>/dev/null)
+                -w '%{http_code} %{time_total} %{time_appconnect}' "https://$h/" 2>/dev/null)
             rc=$?
             set -- $r
+            # TLS прошёл, а страница за 6 с не пришла — запоминаем, у кого (slow_drop)
+            [ "$rc" = 28 ] && [ "$1" = 000 ] && [ -n "$RS_A" ] && case "$3" in ''|0|0[.,]000*) ;; *) echo "$h $RS_A" >> "$TMP/tlsok" ;; esac
             # успех = пришёл HTTP-ответ. ТСПУ режет на рукопожатии; если ответ
             # пришёл, а тело не успело докачаться (медленный канал, rc=28) —
             # блокировку обошли, это не провал стратегии
@@ -730,9 +732,11 @@ if [ -n "$SCAN_RAMP" ]; then
     $IPT -t mangle -I POSTROUTING 1 $RULE_RAMP 2>/dev/null
 fi
 
+RS_A=""; _RERUN=""; _NF=""; rm -f "$TMP/tlsok"
 # run_strat "z2:<стратегия>" "этап" -> строка в results
 run_strat() {
     local a="$1" stage="$2" ok=0 brk=0 sum=0 det="" v t
+    RS_A="$a"
     nq_up "$a"
     if ! kill -0 "$NQPID" 2>/dev/null; then
         NQPID=""
@@ -768,7 +772,82 @@ run_strat() {
     st done=$S_done
     # что-то не открылось — не началась ли волна (выход без записи)
     [ "$ok" -lt "$NS" ] && wave_mid
+    [ "$ok" -lt "$NS" ] && net_fail "$a" "$stage"
     return 0
+}
+
+# Стратегия потеряла два и больше сайта, которые в этом же подборе уже открывались, — она или сеть? Их пробует та, что открыла:
+# не открывает и она — сеть. Ждём, пока откроет (6 раз по 30 с), и меряем стратегию заново; не дождались — выход без записи.
+# 27.12 03:17 YOTA: ~2 мин discord, x.com и linkedin не открывал никто — 11 прогонов подряд 4–5 из 11, через 40 мин те же
+# стратегии 11 из 12. У сторожа своё: повтор через минуту
+net_fail() {   # стратегия этап
+    local ref lost nl n=0 _sg="$S_stage" _ok h ip v
+    case "$MODE" in quick|full) ;; *) return 0 ;; esac
+    [ "$MODE0" != check ] && [ -z "$_RERUN" ] && [ -z "$_NF" ] || return 0
+    # опорная — лучшая из прежних строк (при равных — последняя): "стратегия|потерянные сайты"
+    ref=$(awk -F'|' '{ l[NR] = $0 } END {
+        for (i = 1; i < NR; i++) { split(l[i], f, "|"); if (f[7] !~ /^nfqws: / && f[1] + 0 > 0 && f[1] + 0 >= m) { m = f[1] + 0; b = i } }
+        if (!b) exit
+        split(l[b], f, "|"); split(l[NR], c, "|")
+        k = split(f[7], d, " "); for (i = 1; i <= k; i++) { sub(/:.*/, "", d[i]); g[d[i]] = 1 }
+        k = split(c[7], d, " "); for (i = 1; i <= k; i++) { sub(/:.*/, "", d[i]); if (!(d[i] in g)) o = o " " d[i] }
+        print f[5] "|" o }' "$OUT.results")
+    lost="${ref#*"|"}"; ref="${ref%%"|"*}"
+    nl=$(echo $lost | wc -w); nl=$((nl))
+    [ -n "$ref" ] && [ "$nl" -ge 2 ] || return 0
+    cp -f "$TMP/ips" "$TMP/ips.nf"
+    L=" $(echo $lost) " awk '{ h = $1; sub(/^www\./, "", h) } index(ENVIRON["L"], " " h " ")' "$TMP/ips.nf" > "$TMP/ips"
+    while :; do
+        _ok=0; RS_A=""; nq_up "$ref"
+        if kill -0 "$NQPID" 2>/dev/null; then
+            test_sites
+            while read -r h ip; do v=""; read -r v _ < "$TMP/r.$h" 2>/dev/null; [ "$v" = ok ] && _ok=$((_ok + 1)); done < "$TMP/ips"
+            kill "$NQPID" 2>/dev/null; wait "$NQPID" 2>/dev/null
+        else
+            _ok=$nl   # не запустилась — судить не по чему
+        fi
+        NQPID=""
+        [ $((_ok * 2)) -ge "$nl" ] && break
+        n=$((n + 1)); [ "$n" -gt 6 ] && break
+        st stage="сеть не пускает открывавшиеся сайты, жду ($n из 6)"
+        sleep 30 & wait $!   # в фоне: «Стоп» (TERM) прерывает wait сразу, а обычный sleep — только досидев
+    done
+    mv -f "$TMP/ips.nf" "$TMP/ips"
+    [ "$n" = 0 ] && return 0
+    sed -i '$d' "$OUT.results"
+    if [ "$n" -gt 6 ]; then
+        event "подбор: перестали открываться все стратегии ($(echo $lost)) — дело в сети: остановился, ничего не запоминаю"
+        st state=done stage="готово" msg="сеть перестала пускать сайты, которые только что открывались, — подбор остановлен, повторите позже"
+        exit 0
+    fi
+    event "подбор: сеть на время перестала пускать $(echo $lost) — подождал и повторил ${1#z2:}"
+    S_done=$((S_done - 1)); st stage="$_sg" done=$S_done
+    _NF=1; run_strat "$1" "$2"; _NF=""
+}
+
+# Сайт, который не открыла ни одна стратегия, а TLS с ним прошёл у трёх и больше, — отвечает плохо сам сайт (27.12 rutracker: TLS
+# 0,35 с, страница через 20–29 с, ошибка Cloudflare 525) или его морозят при любой: на выбор не влияет, из таблицы его убираем
+slow_drop() {
+    local d="" h ip s
+    [ -s "$TMP/tlsok" ] || return 0
+    while read -r h ip; do
+        case " $BLOCKED " in *" $h "*) ;; *) continue ;; esac
+        [ "$(awk -v h="$h" '$1 == h && !s[$2]++ { n++ } END { print n + 0 }' "$TMP/tlsok")" -ge 3 ] || continue
+        s="${h#www.}"
+        # открыла хоть одна — остаётся
+        H="$s" awk -F'|' '$7 !~ /^nfqws: / && index(" " $7, " " ENVIRON["H"] ":") == 0 { f = 1 } END { exit !f }' "$OUT.results" && continue
+        d="$d $h"
+    done < "$TMP/ips"
+    [ -n "$d" ] || return 0
+    [ "$(echo $d | wc -w)" -lt "$(echo $BLOCKED | wc -w)" ] || return 0   # тормозят все — сравнивать было бы не на чем
+    D=" $d " awk '!index(ENVIRON["D"], " " $1 " ")' "$TMP/ips" > "$TMP/ips2" && mv -f "$TMP/ips2" "$TMP/ips"
+    s=""; for h in $BLOCKED; do case " $d " in *" $h "*) ;; *) s="$s $h" ;; esac; done
+    BLOCKED="$s"; NS=$(wc -l < "$TMP/ips"); NS=$((NS))
+    D="$d" awk -F'|' -v OFS='|' -v ns="$NS" 'BEGIN { k = split(ENVIRON["D"], x, " "); for (i = 1; i <= k; i++) { sub(/^www\./, "", x[i]); g[x[i]] = 1 } }
+        { $2 = ns; if ($7 !~ /^nfqws: /) { k = split($7, p, " "); o = ""; for (i = 1; i <= k; i++) { h = p[i]; sub(/:.*/, "", h); if (!(h in g)) o = o (o == "" ? "" : " ") p[i] }; $7 = o } print }' \
+        "$OUT.results" > "$TMP/res3" && mv -f "$TMP/res3" "$OUT.results"
+    st blocked="$(echo $BLOCKED)"
+    event "подбор: $(echo $d) — TLS проходит, страница не приходит ни у одной стратегии: медленный сам сайт, в оценку не беру"
 }
 
 # лучшие N стратегий из results (не ломают, больше ok, быстрее), фильтр по этапу
@@ -1160,6 +1239,8 @@ if [ "$MODE0" != check ] && [ "$_rr" = 1 ]; then
         event "подбор: не открылся контрольный сайт у $_rn — повторил, лучше стало у $_rb"
     fi
 fi
+
+{ [ "$MODE" = quick ] || [ "$MODE" = full ]; } && [ "$MODE0" != check ] && slow_drop
 
 # перепроверка лучших: случайный успех не должен выиграть
 st stage="перепроверяю лучшие"

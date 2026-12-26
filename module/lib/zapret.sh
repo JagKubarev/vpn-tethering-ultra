@@ -1313,6 +1313,12 @@ zapret_rules_on() {
         $t -t mangle -A "$CHAIN_ZAPRET_IN" -i warp+ -j RETURN 2>/dev/null
         $t -t mangle -A "$CHAIN_ZAPRET_IN" -i lo -j RETURN 2>/dev/null
         $t -t mangle -A "$CHAIN_ZAPRET_IN" -s "$lan" -j RETURN 2>/dev/null
+        # Википедия — все пакеты с данными, а не первые 40: vt_long_reset ждёт повтор пакета за 4005-м байтом, а на странице
+        # одни ACK съедают 40 раньше. Пустые ACK (до 52 Б) — мимо, исходящих данных мало. При любой стратегии: смена стратегии
+        # на ходу правила не пересобирает (zapret_reconcile)
+        [ "$t" = "$iptables" ] && zapret_cap cb && \
+            $t -t mangle -A "$CHAIN_ZAPRET" -p tcp -d "$(ipwave_nets wiki)" --dport 443 -m length --length 53:65535 \
+                -j NFQUEUE --queue-num "$ZAPRET_QNUM" --queue-bypass 2>/dev/null
         zapret2_rules "$t"   # очередь — и исходящие, и ответы
         $t -t mangle -C PREROUTING -j "$CHAIN_ZAPRET_IN" 2>/dev/null || \
             $t -t mangle -A PREROUTING -j "$CHAIN_ZAPRET_IN" 2>/dev/null

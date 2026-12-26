@@ -208,7 +208,29 @@ function vt_long_hello(ctx, desync)
 		p = blob(desync, desync.arg.blob)
 		if #p < n then p = p..string.rep("\0", n - #p) end
 	end
+	if desync.track and desync.track.lua_state then desync.track.lua_state.vt_long = len + 5 end   -- для vt_long_reset
 	local h = len - 4
 	rawsend_payload_segmented(desync, string.sub(p, 1, 3)..string.char(math.floor(len / 256), len % 256, 1, 0,
 		math.floor(h / 256), h % 256)..string.sub(p, 10))
+end
+
+-- vt_long_reset: соединение открыто подделкой длины (vt_long_hello), адрес закрыт по IP — всё за len+5 байт от начала потока ТСПУ молча
+-- отбрасывает (measurements/2026-12-26-strict-wifi), и браузер, который шлёт все запросы в одно соединение, ждёт до тайм-аута. Клиент
+-- дважды повторил пакет, пересекающий эту границу, — сброс клиенту: запрос уйдёт в новое соединение. С первого повтора нельзя: где адрес
+-- открыт, он бывает и от обычной потери в эфире, и доходит. Очередь должна видеть пакеты с данными и после connbytes. Ставить с --payload=all до circular
+function vt_long_reset(ctx, desync)
+	local st = desync.dis.tcp and desync.outgoing and desync.track and desync.track.lua_state
+	if not st or not st.vt_long then return end
+	local n, pos = #desync.dis.payload, pos_get(desync, 's') - 1
+	if n == 0 or pos > st.vt_long or pos + n <= st.vt_long or not is_retransmission(desync) then return end
+	st.vt_long_n = (st.vt_long_n or 0) + 1
+	if st.vt_long_n < 2 then return end
+	local dis = deepcopy(desync.dis)
+	dis.payload = nil
+	dis_reverse(dis)
+	dis.tcp.th_flags = TH_RST
+	dis.tcp.options = nil
+	DLOG("vt_long_reset: "..pos.."+"..n.." > "..st.vt_long..", RST")
+	rawsend_dissect(dis, {ifout = desync.ifin})
+	st.vt_long = nil
 end
