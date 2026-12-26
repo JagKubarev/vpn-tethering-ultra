@@ -943,7 +943,7 @@ zapret2_args() {
     # «отваливается Google DNS» (Kubarev 12.12)
     local dt dn di dpp dx dd v6c="--payload=tls_client_hello --lua-desync=fake:blob=vt_v6_stun:repeats=2:tcp_ts=-10000 --lua-desync=fake:blob=vt_v6_max:repeats=2:tcp_ts=-10000 --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1"
     base="$base --blob=vt_v6_max:@$B/tls_clienthello_max_ru.bin --blob=vt_v6_stun:@$B/stun.bin"
-    # DoH, HTTP/2 MASQUE и регистрация WARP — два приёма по очереди (circular, как в vt_soft_crck_v6_auto): сервер промолчал — следующее соединение
+    # DoH, HTTP/2 MASQUE и регистрация WARP — два приёма по очереди (circular, как в vt_soft_crck_v6_long): сервер промолчал — следующее соединение
     # к нему другим. Один порядок подделок всем сетям не годится: строгий домашний Wi-Fi пускает, только если первой идёт TLS (26.12:
     # cloudflare-dns.com, dns.zapret.moe, MASQUE — 0 со STUN первым), волна YOTA к Google — только со STUN (25.12, 69/69 против 1/69).
     # Стенд 26.12, 9 адресов: Wi-Fi — первый заход 4 из 9, дальше 26 из 27; YOTA 36 из 36 (measurements/2026-12-26-strict-wifi)
