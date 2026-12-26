@@ -90,6 +90,7 @@ WARP_MQ_DIR=/data/local/tmp/vpn_tether_mq
 WARP_MQ_UID=1000
 WARP_MQ_SU=""                        # как запускать от uid 1000 (warp_mq_su)
 WARP_MQ_REG_TS=0                     # когда начата регистрация (0 — не идёт)
+WARP_MQ_REG_N=0                      # отказов подряд
 WARP_MQ_WARN=""                      # «MASQUE только arm64» — в журнал один раз
 # Перебор, если не поднялся (28.11): днём YOTA режет UDP 443 к Cloudflare до 0,2–2,5 Мбит/с, другие порты — 12–18;
 # сначала выбранный (WARP_MASQUE_PORT; HTTP/2 без обхода nfqws2 — сначала 443), дальше остальные QUIC, HTTP/2 443
@@ -709,7 +710,7 @@ warp_mq_register() {
     if grep -q '"private_key"' "$WARP_MQ_DIR/new.json" 2>/dev/null; then
         mkdir -p "$WARP_DIR"
         (umask 077; cp -f "$WARP_MQ_DIR/new.json" "$WARP_MQ_CONF.tmp") && mv -f "$WARP_MQ_CONF.tmp" "$WARP_MQ_CONF" || return 2
-        rm -f "$WARP_MQ_DIR/new.json"; WARP_MQ_REG_TS=0
+        rm -f "$WARP_MQ_DIR/new.json"; WARP_MQ_REG_TS=0; WARP_MQ_REG_N=0
         log "WARP: MASQUE — аккаунт Cloudflare создан"
         return 0
     fi
@@ -718,6 +719,9 @@ warp_mq_register() {
         e=$(grep -v '^[[:space:]]*$' "$WARP_MQ_DIR/reg.log" 2>/dev/null | tail -1 | cut -c1-160)
         log "WARP: MASQUE — аккаунт не создался (${e:-нет ответа за минуту})"
         WARP_MQ_REG_TS=0
+        # первый отказ — сразу ещё раз: обход уже сменил приём (circular, zapret2_args); потом — пауза WARP_RETRY_SECS
+        WARP_MQ_REG_N=$((WARP_MQ_REG_N + 1)); [ "$WARP_MQ_REG_N" = 1 ] && return 1
+        WARP_MQ_REG_N=0
         return 2
     fi
     warp_mq_prep || return 2

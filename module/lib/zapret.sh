@@ -943,10 +943,19 @@ zapret2_args() {
     # «отваливается Google DNS» (Kubarev 12.12)
     local dt dn di dpp dx dd v6c="--payload=tls_client_hello --lua-desync=fake:blob=vt_v6_stun:repeats=2:tcp_ts=-10000 --lua-desync=fake:blob=vt_v6_max:repeats=2:tcp_ts=-10000 --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1"
     base="$base --blob=vt_v6_max:@$B/tls_clienthello_max_ru.bin --blob=vt_v6_stun:@$B/stun.bin"
+    # DoH, HTTP/2 MASQUE и регистрация WARP — два приёма по очереди (circular, как в vt_soft_crck_v6_auto): сервер промолчал — следующее соединение
+    # к нему другим. Один порядок подделок всем сетям не годится: строгий домашний Wi-Fi пускает, только если первой идёт TLS (26.12:
+    # cloudflare-dns.com, dns.zapret.moe, MASQUE — 0 со STUN первым), волна YOTA к Google — только со STUN (25.12, 69/69 против 1/69).
+    # Стенд 26.12, 9 адресов: Wi-Fi — первый заход 4 из 9, дальше 26 из 27; YOTA 36 из 36 (measurements/2026-12-26-strict-wifi)
+    local rot vm="--lua-desync=fake:blob=vt_v6_max:repeats=2:tcp_ts=-10000" vs="--lua-desync=fake:blob=vt_v6_stun:repeats=2:tcp_ts=-10000"
+    local vd="--lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1" v6r
+    case "$base" in *zapret-auto.lua*) ;; *) base="$base --lua-init=@$L/zapret-auto.lua" ;; esac
+    rot="--in-range=-s34228 --out-range=-s34228 --payload=all --lua-desync=circular:key=vtsvc:failure_detector=vt_alt_failure:fails=1:time=300:retrans=2:reset --in-range=x --out-range=-s34228 --payload=tls_client_hello"
+    v6r="$rot $vs:strategy=1 $vm:strategy=1 $vd:strategy=1 $vm:strategy=2 $vs:strategy=2 $vd:strategy=2"
     if [ "$DNS_VIA_ZAPRET" = "1" ]; then
         dt=$(zapret_doh_targets)
         dn=${dt%%"|"*}; dt=${dt#*"|"}; di=${dt%%"|"*}; dt=${dt#*"|"}; dpp=${dt%%"|"*}; dx=${dt#*"|"}
-        dd="$v6c"
+        dd="$v6r"
         [ -n "$dx" ] && _z2p "--filter-tcp=$dpp --hostlist-domains=$dx"
         [ -n "$dn" ] && _z2p "--filter-tcp=$dpp --filter-l7=tls $ex --hostlist-domains=$dn $dd"
         # серверы по адресу — «как есть»: SNI в ClientHello нет, прятать нечего, а приёмы только тормозят. 23.12 YOTA:
@@ -961,12 +970,13 @@ zapret2_args() {
     # Прежний приём DoH (нулевая подделка с ack −66000 и разрез midsld) TLS проводит, но туннель потом встаёт (5 из 11)
     local mqp
     mqp=$(zapret_mq_ports)
-    [ -n "$mqp" ] && _z2p "--filter-tcp=$mqp --filter-l7=tls --hostlist-domains=cloudflareclient.com $v6c"
+    [ -n "$mqp" ] && _z2p "--filter-tcp=$mqp --filter-l7=tls --hostlist-domains=cloudflareclient.com $v6r"
     # Регистрация WARP (usque register): API Cloudflare — подделкой длины приветствия (vt_long_hello). 26.12 домашний Wi-Fi,
     # где фильтр обманывается, только если поток начинается с TLS (v6 начинает со STUN): без приёмов, с v6 и с прежним приёмом
     # warp.sh не открывалось ни разу, с этим 6 из 6; YOTA 12 из 12 (measurements/2026-12-26-strict-wifi)
-    # (вместе с другими подделками не работает — отдельным профилем). Отправить так можно ~4 КБ за соединение: регистрации хватает
-    _z2p "--filter-tcp=443 --filter-l7=tls --hostlist-domains=api.cloudflareclient.com --payload=tls_client_hello --lua-desync=vt_long_hello:blob=vt_v6_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2"
+    # (вместе с другими подделками не работает — отдельным профилем). Отправить так можно ~4 КБ за соединение: регистрации хватает.
+    # Не прошло — следующая попытка (warp_mq_register) с TLS первым
+    _z2p "--filter-tcp=443 --filter-l7=tls --hostlist-domains=api.cloudflareclient.com $rot --lua-desync=vt_long_hello:blob=vt_v6_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2:strategy=1 $vm:strategy=2 $vs:strategy=2 $vd:strategy=2"
     # Firefox VPN (vtfox, OPERA_FX_GID): серверы *.fastly-masque.net:2499 и API Mozilla — тем же ядром v6. 23.12 YOTA: в волну
     # вся Fastly молчит после ClientHello, без приёма 0 из 24, с ним 24 из 24; порт 2499 общие профили не берут. По именам,
     # а не списком сайтов: в режиме list незнакомое имя шло бы голым, пока его не заметит автосписок. Всегда, как MASQUE

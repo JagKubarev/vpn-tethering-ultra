@@ -159,7 +159,9 @@ bypass_on() {
     fi
 }
 bypass_off() {
-    [ -n "$NQPID" ] && kill "$NQPID" 2>/dev/null
+    # ждём, пока прежний nfqws2 отпустит очередь (до 2 с): bypass_on old принял бы её за свою
+    [ -n "$NQPID" ] && kill "$NQPID" 2>/dev/null && { j=0
+        while grep -q "^ *$Q " /proc/net/netfilter/nfnetlink_queue 2>/dev/null && [ $j -lt 20 ]; do sleep 0.1; j=$((j + 1)); done; }
     [ -n "$RULE_NFQ" ] && iptables -w 2 -t mangle -D POSTROUTING $RULE_NFQ 2>/dev/null
     iptables -w 2 -t mangle -D VPN_ZAPRET -m connmark --mark 0x08000000/0x08000000 -j RETURN 2>/dev/null
     iptables -w 2 -t mangle -D OUTPUT $RULE_MK 2>/dev/null
