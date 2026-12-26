@@ -69,7 +69,7 @@ OPERA_DOM_IPS=""
 OPERA_DOM_LAST=""
 OPERA_DOM_FLAST=""
 OPERA_DOM_SKIP=0
-OPERA_NETS=0            # сколько сетей и приложений в правилах (для WebUI)
+OPERA_NETS=""           # сколько сетей и приложений в правилах (для WebUI); пусто — правил ещё нет, 0 — направлять нечего
 OPERA_DOM_RETRY=15      # повтор пустого DNS: 30, 60, 120… 600 с — цикл демона ждёт ответ
 OPERA_V6_OK=""          # 0 = ip6tables не работает, IPv6 не трогать и не проверять
 OPERA_V6_SIG=""         # что стоит в IPv6: сотни вызовов ip6tables — только при смене
@@ -317,7 +317,7 @@ opera_rules_off() {
     _n=0; while [ $_n -lt 8 ] && $ip rule del fwmark "$OPERA_MARK/$OPERA_MARK" lookup "$OPERA_TABLE" pref "$OPERA_PREF" 2>/dev/null; do _n=$((_n + 1)); done
     $ip route flush table "$OPERA_TABLE" 2>/dev/null
     OPERA_RULES_SIG=""
-    OPERA_NETS=0
+    OPERA_NETS=""
 }
 
 # есть ли TPROXY в ядре: иначе iptables-restore падает, а повторять незачем
@@ -731,6 +731,9 @@ opera_reconcile() {
     fi
     if [ -z "$OPERA_DOM_IPS$OPERA_APP_UIDS" ] && [ "$OPERA_TELEGRAM$OPERA_GOOGLE$OPERA_ALL_PHONE$OPERA_ALL_TETHER" = "0000" ]; then
         [ -n "$OPERA_RULES_SIG" ] && opera_rules_off
+        # первую минуту после старта DNS мог ещё не ответить — «Сайты не направлены» в WebUI рано
+        [ "$OPERA_NETS" != 0 ] && { [ "${OPERA_DOM_SKIP:-0}" != 0 ] || [ $((now - OPERA_START_TS)) -ge 60 ]; } && \
+            { OPERA_NETS=0; phone_status_refresh; }
         return 0
     fi
     # раздача — только в режиме «напрямую»: TPROXY забирает пакет до FORWARD, и
