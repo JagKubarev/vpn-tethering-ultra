@@ -100,6 +100,7 @@ ZQUIC=/data/adb/vpn_tether_zapret_quic      # ключ|название|1 под
 QBY=0
 nq_up() { # nq_up "z2:<стратегия>" | "z2q:<её QUIC>" -> nfqws2 на очереди сканера, $NQPID
     local _i _a
+    NQ_CIRC=0   # стратегия с circular — test_sites даёт не открывшимся ещё попытки
     case "$1" in
         z2:*)
             # лог прошлого прогона — вон до запуска: иначе в нём уже есть «copy_packet», ожидание
@@ -116,6 +117,7 @@ nq_up() { # nq_up "z2:<стратегия>" | "z2q:<её QUIC>" -> nfqws2 на �
             "$NQ2" $_a > "$TMP/nq.log" 2>&1 &
             NQPID=$!
             set +f
+            NQ_CIRC=0; case "$_a" in *":lua-desync=circular"*|*"--lua-desync=circular"*) NQ_CIRC=1 ;; esac
             # nfqws2 грузит Lua и подделки: до привязки к очереди пакеты шли бы мимо (--queue-bypass)
             _i=0
             while [ $_i -lt 30 ] && kill -0 "$NQPID" 2>/dev/null && ! grep -q 'copy_packet' "$TMP/nq.log" 2>/dev/null; do sleep 0.1; _i=$((_i + 1)); done
@@ -548,9 +550,42 @@ done
 # test_sites -> "ok_count avg_ms" и $TMP/res (h ok|rc)
 TPAR=16; [ "$MODE" = sites ] && TPAR=4
 test_sites() {
-    local pids="" n=0
+    local pids="" n=0 h ip v _try
     rm -f "$TMP"/r.* "$TMP"/b.*
     while read -r h ip; do
+        site_one "$h" "$ip"
+        # по 16 сайтов сразу; проверка сайтов (сотни) — по 4: залп ~400
+        # ClientHello к закрытым именам за минуту, похоже, провоцирует ТСПУ
+        # резать абоненту всё на минуты (31.10 14:21: «закрыто 198 из 202»)
+        n=$((n + 1))
+        [ $((n % TPAR)) -eq 0 ] && { wait $pids; pids=""; }
+    done < "$TMP/ips"
+    # ждём только свои curl: голый wait ждал бы и nfqws (он тоже наш потомок)
+    [ -n "$pids" ] && wait $pids
+    site_big
+    # стратегия с circular (v6_long) меняет приём сайта после срыва, и в жизни сайт открывается со 2-й–3-й
+    # попытки: одна попытка мерила бы только первый приём. 27.12 строгий Wi-Fi Дом.ру: discord, x.com, rutracker,
+    # linkedin, cloudflare-dns — первой попыткой нет, с 3-й все 0,13–0,25 с. Не открывшимся — ещё две тем же nfqws2
+    if [ "$NQ_CIRC" = 1 ] && [ -n "$NQPID" ] && kill -0 "$NQPID" 2>/dev/null; then
+        for _try in 2 3; do
+            pids=""; n=0
+            while read -r h ip; do
+                v=""; read -r v _ < "$TMP/r.$h" 2>/dev/null
+                [ "$v" = ok ] && continue
+                rm -f "$TMP/r.$h" "$TMP/b.$h"
+                site_one "$h" "$ip"
+                n=$((n + 1))
+                [ $((n % TPAR)) -eq 0 ] && { wait $pids; pids=""; }
+            done < "$TMP/ips"
+            [ -n "$pids" ] && wait $pids
+            [ "$n" = 0 ] && break
+            site_big
+        done
+    fi
+}
+# один сайт (в фоне, pid — в pids вызывающего): $TMP/r.$h — «ok время» или «x<rc> 0», $TMP/b.$h — большим ClientHello
+site_one() {
+    local h="$1" ip="$2"
         (
             r=$(curl -s -o /dev/null -m 6 --interface "$WAN" --capath "$CA" --resolve "$h:443:$ip" \
                 -w '%{http_code} %{time_total}' "https://$h/" 2>/dev/null)
@@ -571,21 +606,17 @@ test_sites() {
             ) &
             pids="$pids $!"
         fi
-        # по 16 сайтов сразу; проверка сайтов (сотни) — по 4: залп ~400
-        # ClientHello к закрытым именам за минуту, похоже, провоцирует ТСПУ
-        # резать абоненту всё на минуты (31.10 14:21: «закрыто 198 из 202»)
-        n=$((n + 1))
-        [ $((n % TPAR)) -eq 0 ] && { wait $pids; pids=""; }
+}
+# большой ClientHello не прошёл — сайт не открыт (только у тех, что открылись обычным: r.$h — ok)
+site_big() {
+    local h ip v r
+    [ -n "$BIG" ] || return 0
+    while read -r h ip; do
+        r=""; read -r r _ < "$TMP/r.$h" 2>/dev/null
+        [ "$r" = ok ] || continue
+        v=""; read -r v _ < "$TMP/b.$h" 2>/dev/null
+        [ "$v" = ok ] || echo "${v:-xb} 0" > "$TMP/r.$h"
     done < "$TMP/ips"
-    # ждём только свои curl: голый wait ждал бы и nfqws (он тоже наш потомок)
-    [ -n "$pids" ] && wait $pids
-    # большой ClientHello не прошёл — сайт не открыт
-    if [ -n "$BIG" ]; then
-        while read -r h ip; do
-            v=""; read -r v _ < "$TMP/b.$h" 2>/dev/null
-            [ "$v" = ok ] || echo "${v:-xb} 0" > "$TMP/r.$h"
-        done < "$TMP/ips"
-    fi
 }
 
 # Белый список оператора: свои сайты открыты, всё зарубежное закрыто по адресу — стратегия

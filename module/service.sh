@@ -753,6 +753,8 @@
 #   ZAPRET_ARGS (в старом конфиге не читаются). nfqws2 не запустился — обхода нет, новая попытка через ~минуту.
 #   Стратегия по умолчанию — vt_soft_crck_v6_long: три приёма по очереди у каждого сайта (STUN первым, подделка длины TLS, TLS первым).
 #   На строгом Wi-Fi Дом.ру 41 и 40 из 48 против 28 у v6, на YOTA обе 48 из 48. v6_mix, v6_tls и v6_auto убраны — всё их есть в v6_long.
+#   Убранные имена в настройках и у сетей ведут на v6_long (z2_renamed), а не на vt_soft_crck. Сторож и подбор дают
+#   стратегии с circular не открывшимся сайтам ещё две попытки (scan.sh test_sites): Дом.ру — 10–11 из 11 против 4–6.
 # ============================================================================
 # ============================================================================
 
@@ -1521,6 +1523,12 @@ conf_apply_overrides() {
     # (lib/warp.sh, warp_td_*); пока режим включён, перечитанные настройки его не снимают
     WARP_ALL_P0="$WARP_ALL_PHONE"; WARP_ALL_T0="$WARP_ALL_TETHER"
     [ "${WARP_TD:-0}" = 1 ] && { WARP_ALL_PHONE=1; WARP_ALL_TETHER=1; }
+    ZAPRET2_STRATEGY=$(z2_renamed "$ZAPRET2_STRATEGY")
+}
+# Стратегии, убранные 27.12 (были в тестовой сборке 24.12): их приёмы — в v6_long. Без этого выбранная
+# в настройках или для сети откатывалась бы на vt_soft_crck (нет файла — zapret2_strat_file)
+z2_renamed() {
+    case "$1" in vt_soft_crck_v6_mix|vt_soft_crck_v6_tls|vt_soft_crck_v6_auto) echo vt_soft_crck_v6_long ;; *) echo "$1" ;; esac
 }
 conf_apply_overrides
 
@@ -1543,6 +1551,7 @@ zapret2_net_entry() {
     [ -n "$line" ] || return 1
     n=$(printf '%s\n' "$line" | cut -d'|' -f2)
     case "$n" in ''|*[!A-Za-z0-9_]*) return 2 ;; esac
+    n=$(z2_renamed "$n")
     [ -f "$3/$n.conf" ] || return 2
     echo "$n"
     return $rc
