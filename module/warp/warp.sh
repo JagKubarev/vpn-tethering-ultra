@@ -42,7 +42,10 @@ WARP_DIR=/data/adb/vpn_tether_warp
 STATUS_FILE="$MODDIR/status"
 ZSCAN=/data/local/tmp/vpn_tether_zscan
 GEN_LOCK=/data/local/tmp/vpn_tether_warpgen.lock
-API=https://api.cloudflareclient.com/v0i1909051800
+# Новое имя API (клиент Cloudflare One с 2026.6.0): 27.12 YOTA — без обхода 6/6, прежнее 0/6. Прежнее — запасным (gen)
+API_V=v0i1909051800
+API_H=api.devices.cloudflare.com
+API_H2=api.cloudflareclient.com
 case "$(uname -m)" in aarch64|arm64) AWG="$MODDIR/bin/awg-arm64"; NQ2="$MODDIR/bin/nfqws2-arm64" ;;
                      *) AWG="$MODDIR/bin/awg-arm"; NQ2="$MODDIR/bin/nfqws2-arm" ;; esac
 CA=/apex/com.android.conscrypt/cacerts
@@ -174,7 +177,7 @@ api() {
     curl -s -m 15 --capath "$CA" -X "$1" \
         -H 'User-Agent: CloudflareWarp/1.0' \
         -H 'Content-Type: application/json; charset=UTF-8' \
-        ${3:+-H "Authorization: Bearer $3"} -d "$4" "$API/$2" 2>/dev/null
+        ${3:+-H "Authorization: Bearer $3"} -d "$4" "https://$API_H/$API_V/$2" 2>/dev/null
 }
 jstr() { grep -o "\"$1\":\"[^\"]*\"" | head -1 | sed 's/.*:"//; s/"$//'; }
 
@@ -183,7 +186,7 @@ gen_one() {
     local priv pub r id tok ppub addr v4 v6
     priv=$("$AWG" genkey) && pub=$(printf '%s\n' "$priv" | "$AWG" pubkey) || { echo "awg genkey"; return 1; }
     r=$(api POST reg "" "{\"install_id\":\"\",\"tos\":\"$(date -u +%Y-%m-%dT%H:%M:%S.000Z)\",\"key\":\"$pub\",\"fcm_token\":\"\",\"type\":\"ios\",\"locale\":\"en_US\"}")
-    [ -n "$r" ] || { echo "нет ответа от api.cloudflareclient.com"; return 1; }
+    [ -n "$r" ] || { echo "нет ответа от $API_H"; return 1; }
     id=$(printf '%s' "$r" | jstr id); tok=$(printf '%s' "$r" | jstr token)
     [ -n "$id" ] && [ -n "$tok" ] || { echo "регистрация: $(printf '%s' "$r" | head -c 120)"; return 1; }
     r=$(api PATCH "reg/$id" "$tok" '{"warp_enabled":true}')
@@ -243,8 +246,12 @@ gen() {
     while [ $i -lt "$n" ]; do
         name=$(free_name warp)
         touch "$GEN_LOCK"   # живой: замок свежий (gen 5 бывает дольше 2 мин)
-        e=$(gen_one "$name") || case "$i$e" in
-            # первый запрос без ответа — ещё раз прежним приёмом
+        e=$(gen_one "$name") || case "$i$API_H$e" in
+            # первый запрос: новое имя не ответило или не зарегистрировало — прежнее
+            "0api.devices.cloudflare.com"*"нет ответа"*|"0api.devices.cloudflare.com"*"регистрация: "*) API_H=$API_H2; e=$(gen_one "$name") ;;
+            *) false ;;
+        esac || case "$i$e" in
+            # и оно без ответа — ещё раз прежним приёмом
             "0нет ответа"*) bypass_off; bypass_on old; e=$(gen_one "$name") ;;
             *) false ;;
         esac || { rm -f "$WARP_DIR/.$name.tmp"; break; }
