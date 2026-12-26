@@ -177,7 +177,14 @@ case "$1" in
         # волна с Wi-Fi соседей горела на YOTA)
         if [ -n "$(find "$ZSCAN.wave" -maxdepth 0 -mmin -30 2>/dev/null)" ]; then
             w=$(head -n 1 "$ZSCAN.wave" 2>/dev/null)
-            { [ -z "$w" ] || [ "$w" = "$(sed -n 's/^net_key=//p' "$STATUS_FILE" 2>/dev/null | head -n 1)" ]; } && echo "zwave=1"
+            # HTTPS ответил уже после метки (yt_google_probe: «время https …») — волну не показываем: 27.12 «Google не отвечает
+            # по HTTPS» висело над четырьмя зелёными строками. Сама метка остаётся: по ней сторож 15 мин не проверяет сайты
+            gt=0; gh=000
+            read -r gt gh _ < /data/local/tmp/vpn_tether_gprobe 2>/dev/null
+            case "$gt" in ''|*[!0-9]*) gt=0 ;; esac
+            case "$gh" in [1-5][0-9][0-9]) ;; *) gt=0 ;; esac
+            { [ -z "$w" ] || [ "$w" = "$(sed -n 's/^net_key=//p' "$STATUS_FILE" 2>/dev/null | head -n 1)" ]; } && \
+                [ "$gt" -lt "$(stat -c %Y "$ZSCAN.wave" 2>/dev/null || echo 1)" ] && echo "zwave=1"
         fi
         # выход и Google после последней смены сети (пишет демон, wan_exit_probe)
         [ -f /data/local/tmp/vpn_tether_exit ] && echo "exit=$(head -n 1 /data/local/tmp/vpn_tether_exit)"

@@ -1768,8 +1768,13 @@ let CLIENTS_N = -1;   // устройств в раздаче (loadClients), -1 
 // rst — адрес в нашем отказе мёртвым фронтам
 const gpOk = (c) => !!c && c !== '000' && c !== '-' && c !== 'rst';
 const gpFresh = (s) => { const gp = (s.gprobe || '').split(' '); return gp.length >= 5 && Date.now() / 1000 - +gp[0] < 1800 ? gp : null; };
+// выход после смены сети: HTTPS к Google молчал, HTTP отвечал — и с тех пор HTTPS не ответил (gprobe новее — волны уже нет)
+const exWave = (s, ex) => {
+  const gp = gpFresh(s);
+  return ex[4] === '000' && !!ex[5] && ex[5] !== '000' && Date.now() / 1000 - +ex[0] < 1800 && !(gp && gpOk(gp[1]) && +gp[0] > +ex[0]);
+};
 const isWave = (s) => {
-  const ex = (s.exit || '').split('|'), exw = ex[4] === '000' && ex[5] && ex[5] !== '000' && Date.now() / 1000 - +ex[0] < 1800;
+  const ex = (s.exit || '').split('|'), exw = exWave(s, ex);
   return (s.zwave === '1' || exw) && (s.net_key || '').indexOf('mobile:') === 0 && s.mode !== 'vpn';
 };
 // что у Google отвечает — в карточку волны: демон проверяет, пока она показана (yt_wave_gprobe, не чаще раза в 10 мин)
@@ -2033,7 +2038,7 @@ function renderHealth(s, w, confBad) {
   if (s.warp && s.warp !== 'disabled') add('WARP', w.d, w.d === 'red' || (w.d === 'amber' && w.s) ? w.t + (w.s ? '. ' + w.s : '') : '');
   if (s.opera && s.opera !== 'disabled') { const o = operaState(s); add('Firefox', o[0], o[0] === 'red' || (o[0] === 'amber' && o[2]) ? o[1] + (o[2] ? '. ' + o[2] : '') : ''); }
   // волна: по сторожу или по проверке после смены сети (свежей, до 30 мин)
-  const ex = (s.exit || '').split('|'), exw = ex[4] === '000' && ex[5] && ex[5] !== '000' && Date.now() / 1000 - +ex[0] < 1800;
+  const ex = (s.exit || '').split('|'), exw = exWave(s, ex);
   // волна с живым QUIC (qwave): TLS по TCP к Google режут, QUIC отвечает — модуль переводит приложения на QUIC
   if (s.qwave === '1' && s.mode !== 'vpn') add('Волна', 'amber', 'ТСПУ режет TLS по TCP к Google, QUIC работает: приложения переведены на QUIC' + (s.qwave_adg === '1' ? ', QUIC к Google идёт мимо AdGuard' : '') + '.');
   else if ((s.zwave === '1' || exw) && (s.net_key || '').indexOf('mobile:') === 0) add('Волна', 'amber', s.mode === 'vpn' ? 'ТСПУ душит Google на этом адресе. Без VPN поможет «Переподключить сеть» на вкладке «Сервис».' : '');
