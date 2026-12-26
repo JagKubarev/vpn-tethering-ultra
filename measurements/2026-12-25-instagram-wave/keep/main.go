@@ -30,6 +30,8 @@ var (
 	ctl  = flag.String("ctl", "142.251.150.4:www.google.com", "посторонняя точка: адрес:имя")
 	dur  = flag.Int("t", 14400, "секунд")
 	sim  = flag.String("sim", "", "файл имитации волны")
+	np   = flag.Int("np", 16, "живых соединений для пробы порта")
+	only = flag.Bool("only", false, "только пробы порта, без «молчит» и «держим»")
 	zone = flag.Int("z", 0, "часовой пояс, часов")
 	mu   sync.Mutex
 )
@@ -136,13 +138,17 @@ func main() {
 	end := time.Now().Add(time.Duration(*dur) * time.Second)
 
 	var ws []*worker
-	for _, gap := range []int{5, 15, 30, 50} {
+	gaps := []int{5, 15, 30, 50}
+	if *only {
+		gaps = nil
+	}
+	for _, gap := range gaps {
 		for i := 0; i < 2; i++ {
 			ws = append(ws, &worker{name: "молчит", gap: gap}, &worker{name: "держим", gap: gap, ka: 3 * time.Second})
 		}
 	}
-	for i := 0; i < 4; i++ {
-		ws = append(ws, &worker{name: "порт", gap: 20, ka: 3 * time.Second})
+	for i := 0; i < *np; i++ {
+		ws = append(ws, &worker{name: "порт", gap: 45, ka: 3 * time.Second})
 	}
 	for i, w := range ws {
 		go w.run(time.Duration(i)*700*time.Millisecond, inWave)
@@ -269,46 +275,83 @@ func report(ws []*worker, full bool) int {
 	return live
 }
 
-// волна: новое соединение и повтор порта по расписанию (с от начала)
+// закрыть без единого пакета в сеть (TCP_REPAIR): фильтр и сервер считают соединение живым
+func (k *conn) vanish() bool {
+	rc, err := k.c.NetConn().(*net.TCPConn).SyscallConn()
+	if err != nil {
+		return false
+	}
+	ok := false
+	rc.Control(func(fd uintptr) { ok = repair(fd) == nil })
+	k.c.NetConn().Close()
+	return ok
+}
+
+// волна: просто новое по расписанию, а на портах живых соединений — новое через d секунд после закрытия: сбросом или молча.
+// Сработало — тот же порт ещё до 4 раз подряд («цепочка»)
 func stage(inWave func() (bool, time.Time), ws []*worker) {
 	_, t0 := inWave()
-	for _, at := range []int{0, 15, 40, 90, 180, 300} {
-		for secs(t0) < at {
+	go func() {
+		for _, at := range []int{0, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300} {
+			for secs(t0) < at {
+				time.Sleep(300 * time.Millisecond)
+			}
 			if w, _ := inWave(); !w {
 				return
 			}
-			time.Sleep(300 * time.Millisecond)
+			say("ВОЛНА +%d новое: %s", secs(t0), word(fresh(*addr, *name)))
 		}
-		if w, _ := inWave(); !w {
-			return
+	}()
+	type probe struct {
+		how string
+		d   float64
+	}
+	ps := []probe{{"сброс", 0.2}, {"молча", 0.2}, {"сброс", 3}, {"молча", 3}, {"сброс", 10}, {"молча", 10}, {"сброс", 25}, {"молча", 25}, {"молча", 60}, {"сброс", 60}, {"молча", 120}, {"молча", 200}, {"сброс", 0.2}, {"молча", 0.2}, {"сброс", 1}, {"молча", 25}}
+	n := 0
+	for _, w := range ws {
+		if w.name != "порт" || n >= len(ps) {
+			continue
 		}
-		tag := fmt.Sprintf("ВОЛНА +%d", secs(t0))
-		say("%s открытых %d, новое: %s", tag, report(ws, false), word(fresh(*addr, *name)))
-		for _, w := range ws {
-			if w.name != "порт" {
-				continue
-			}
+		p := ps[n]
+		n++
+		go func(w *worker, p probe, i int) {
+			time.Sleep(time.Duration(i) * 250 * time.Millisecond)
 			w.Lock()
 			k := w.k
 			w.k = nil
 			w.Unlock()
 			if k == nil {
-				continue
+				return
 			}
+			tag := func() string { return fmt.Sprintf("ВОЛНА +%d порт %s %.1f с", secs(t0), p.how, p.d) }
 			if err := k.get(*name); err != nil {
-				say("%s порт: старое уже %s", tag, word(err))
+				say("%s: старое уже %s", tag(), word(err))
 				k.close(true)
-				continue
+				return
 			}
-			k.close(true)
-			time.Sleep(200 * time.Millisecond)
-			x, err := open(*addr, *name, 0, k.port)
-			if err == nil {
-				err = x.get(*name)
-				x.close(true)
+			if p.how == "сброс" {
+				k.close(true)
+			} else if !k.vanish() {
+				say("%s: TCP_REPAIR не вышел", tag())
+				return
 			}
-			say("%s порт: старое ОТВЕТИЛО, новое с того же порта: %s", tag, word(err))
-			break
-		}
+			time.Sleep(time.Duration(p.d * float64(time.Second)))
+			for c := 0; c < 5; c++ {
+				if on, _ := inWave(); !on {
+					say("%s: волна кончилась раньше", tag())
+					return
+				}
+				x, err := open(*addr, *name, 0, k.port)
+				if err == nil {
+					err = x.get(*name)
+					x.close(true)
+				}
+				say("%s, раз %d: %s", tag(), c+1, word(err))
+				if err != nil {
+					return
+				}
+				time.Sleep(time.Second)
+			}
+		}(w, p, n)
 	}
 }

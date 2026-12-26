@@ -1,0 +1,13 @@
+#!/system/bin/sh
+# Play по QUIC: серверы загрузок gvt1 и фронты Play. Приёмы: без обхода; подделка как в модуле (Initial www.google.com, TTL 18) ×6 и ×16. playquic.sh файл...  (очереди 283–284, группы 3972–3974)
+M=/data/adb/modules/vpn-to-hotspot-usb; V=$M/bin/vtgid-arm64; I="iptables -w 5"; T=/data/local/tmp/pq.$$; mkdir $T; chmod 777 $T; J=""; Q=$M/zapret2/lua; X="-m owner --uid-owner 0 --gid-owner 3972-3974"
+j=0; w=""; for f in "$@"; do j=$((j+1)); ( $V 3996 -c "curl -skL -m 9 -r 0-999 -o /dev/null -w '%{http_code} %{remote_ip} %{url_effective}\n' https://redirector.gvt1.com/edgedl/android/studio/$f" > $T/u$j ) & w="$w $!"; done; wait $w
+cat $T/u[0-9]* | awk '$1 == 206 && $2 !~ /^188/ && !z[$2]++ { print "стойка", $2, $3 }' | head -n 10 > $T/in
+for h in play.googleapis.com android.clients.google.com play-fe.googleapis.com dl.google.com redirector.gvt1.com; do a=$($V 3996 -c "curl -sk -m 5 -o /dev/null -w '%{remote_ip}' https://$h/"); echo "фронт $a https://$h/" >> $T/in; done
+net() { $I -t nat $1 OUTPUT $X -p udp -j RETURN; $I $1 OUTPUT $X -p udp --dport 443 -j ACCEPT; $I -t mangle $1 VPN_ZAPRET $X -j RETURN; for n in 3 4; do $I -t mangle $1 POSTROUTING -p udp --dport 443 -m owner --gid-owner 397$n -m mark ! --mark 0x40000000/0x40000000 -j NFQUEUE --queue-num 28$n --queue-bypass; done; }
+trap 'trap "" EXIT; net -D 2>/dev/null; kill $J 2>/dev/null; rm -rf $T' EXIT; trap 'exit 1' INT TERM HUP
+for n in 3 4; do r=6; [ $n = 4 ] && r=16; $M/bin/nfqws2-arm64 --qnum=28$n --uid=0:3998 --bind-fix4 --lua-init=@$Q/zapret-lib.lua --lua-init=@$Q/zapret-antidpi.lua --blob=gg:@$M/zapret2/blobs/quic_initial_www_google_com.bin --filter-udp=443 --payload=quic_initial --lua-desync=fake:blob=gg:ip_ttl=18:repeats=$r > $T/q$n 2>&1 & J="$J $!"; done
+sleep 1; for p in $J; do kill -0 $p || cat $T/q*; done; net -I; echo "НАЧАЛО $(date +%T), стоек $(grep -c стойка $T/in)"; w=""; k=0
+while [ $k -lt 4 ]; do k=$((k+1)); while read -r t a u; do h=${u#*://}; h=${h%%/*}; for v in 2:без_обхода 3:подделка_6 4:подделка_16; do i=$k$a${v%%:*}; printf 'url = "%s"\n' "$u" > $T/k$i; chmod 644 $T/k$i
+ ( o=$($V 397${v%%:*} -c "$M/bin/curl -sk --http3-only -r 0-60000 -m 6 --resolve $h:443:$a -K $T/k$i -o /dev/null -w '%{http_code} %{time_appconnect} %{size_download}'"); echo "$t $a $h ${v#*:} $o" >> $T/r ) & w="$w $!"; done; done < $T/in; sleep 6.5; done; wait $w
+awk '{ x=$1=="фронт"?$3:"все стойки"; k=x " " $4; n[k]++; if($6+0>0)h[k]++; if($5+0>0)o[k]++ } END { for(k in n) print k ": рукопожатие " h[k]+0 ", ответ " o[k]+0 " из " n[k] }' $T/r | sort; awk '$1=="стойка"&&$5+0>0{print "ответила", $2, $4, $5, $7}' $T/r | sort | uniq -c; date +%T

@@ -1132,13 +1132,14 @@ YT_WSSIZE_RAMP=1
 # узнавались заново (по два зависших соединения на каждую). У кого стойки оживают быстрее — меньше (WebUI)
 YT_RAMP_HOURS=48
 # Гонка соединений — телефону вместо малого окна, к тем же стойкам (по умолчанию выключена). Стойка отвечает
-# примерно на каждое второе соединение, какие приёмы ни бери; bin/vtrace отправляет один ClientHello в 2 соединения сразу
+# примерно на каждое второе соединение, какие приёмы ни бери; bin/vtrace отправляет один ClientHello в 4 соединения сразу
 # и ещё по одному каждые 240 мс (всего до 6), остаётся первое ответившее, прочие — RST. Стенд 22.12 (YOTA,
 # measurements/2026-12-22-rack-coin): 104 из 104 ответа, как у малого окна (101 из 104), TLS 0,27 с против 0,66, и окно
-# полное. Цена — в среднем 2,8 соединения вместо одного. vtrace не работает — у стоек остаётся малое окно
+# полное. Сразу 4, а не 2 — с 26.12: первый ответ в среднем 0,21 с против 0,28.
+# Цена — в среднем 4,1 соединения вместо одного. vtrace не работает — у стоек остаётся малое окно
 YT_RACE=0
 # Гонка QUIC — клиентам YouTube на телефоне, к тем же стойкам (по умолчанию выключена). Обычно QUIC к ним закрыт (YT_RAMP_QUIC): с одного
-# порта стойка отвечает через раз. bin/vtqrace шлёт свои пробные Initial с 8 портов, через 0,5 с — ещё с 8, и ведёт приложение через тот
+# порта стойка отвечает через раз. bin/vtqrace шлёт свои пробные Initial с 8 портов, через 0,25 с — ещё с 8, и ведёт приложение через тот
 # порт, что ответил. Замеры 23.12 (YOTA): стенд 47 из 48; шортсы, 8 прогонов вперемешку — видео стояло 1 раз из 32 против 4 из 32,
 # молчащих запросов по TCP 27 против 71. По числу затыков не доказано. Цена — отдачи в ~2,5 раза больше при частой перемотке.
 # Нужны YT_WSSIZE_RAMP, подделка QUIC (QUIC_YT_FAKE) и /proc/net/nf_conntrack; от YT_RACE не зависит
@@ -1846,7 +1847,7 @@ CHAIN_YT_RACE="VPN_YT_RACE"     # nat OUTPUT: TCP 443 приложений к с
 YT_RACE_MARK=0x01000000         # connmark соединений vtrace и метка их пакетов в очереди (число — и в vpn-tether.lua, yt_dead_scan)
 YT_RACE_GID=3993
 YT_RACE_PORT=5358
-YT_RACE_ARGS="2 240 6"          # сразу, шаг мс, всего
+YT_RACE_ARGS="4 240 6"          # сразу, шаг мс, всего
 YT_RACE_LOG="/data/local/tmp/vpn_tether_ytrace.log"    # строка на гонку, сам себя обрезает (128 КБ)
 YT_RACE_CM="-p tcp --dport 443 --syn -m owner --gid-owner $YT_RACE_GID -j CONNMARK --set-xmark $(printf '0x%x/0x%x' $((YT_RACE_MARK | YT_CTMARK)) $((YT_RACE_MARK | YT_CTMARK)))"
 YT_RACE_CM_G="-p tcp --dport 443 -m owner --gid-owner $YT_RACE_GID -m connbytes --connbytes 1:6 --connbytes-dir original --connbytes-mode packets -m string --string .gvt1.com --algo bm -j CONNMARK --set-xmark $YT_PLAY_XMARK"
@@ -1857,7 +1858,7 @@ YT_RACE_MISS_TS=0               # до какого времени журнал 
 CHAIN_YT_QRACE="VPN_YT_QRACE"   # nat OUTPUT: UDP 443 клиентов YouTube к стойкам малого окна — в vtqrace
 YT_QRACE_GID=3992
 YT_QRACE_PORT=5359
-YT_QRACE_ARGS="8 500 16 1"      # портов сразу, шаг мс, всего, 1 — разведка порта своими Initial
+YT_QRACE_ARGS="8 250 16 1"      # портов сразу, шаг мс, всего, 1 — разведка порта своими Initial
 YT_QRACE_LOG="/data/local/tmp/vpn_tether_ytqrace.log"  # сам себя обрезает (128 КБ)
 YT_QRACE_PASS="-p udp --dport 443 -m owner --gid-owner $YT_QRACE_GID -j ACCEPT"
 YT_QRACE_FAKE="-m mark --mark $ZAPRET_MARK/$ZAPRET_MARK -j RETURN"

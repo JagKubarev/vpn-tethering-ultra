@@ -1,0 +1,12 @@
+#!/system/bin/sh
+# Гонка QUIC: шаг до второй восьмёрки портов 500 против 250 мс — два своих vtqrace по очереди, по одной гонке за раз (все разом забивают исходящий канал: до первого байта 3 с), одни стойки. qstep.sh СЕК файл gvt1...
+K0=${K0:-8}; M=/data/adb/modules/vpn-to-hotspot-usb; V=$M/bin/vtgid-arm64; I="iptables -w 5"; T=/data/local/tmp/qst.$$; mkdir $T; chmod 777 $T; W=$(sed -n 's/^wan=//p' $M/status); E=$1; shift; J=""
+j=0; w=""; for f in "$@"; do j=$((j+1)); ( $V 3996 -c "curl -skL -m 9 -r 0-999 -o /dev/null -w '%{http_code} %{remote_ip} %{url_effective}\n' https://redirector.gvt1.com/edgedl/android/studio/$f" > $T/u$j ) & w="$w $!"; done; wait $w
+cat $T/u[0-9]* | awk '$1 == 206 && $2 !~ /^188/ && !z[$2]++ { print $2, $3 }' | head -n 10 > $T/in
+net() { for g in 3973:5369 3974:5370; do $I -t nat $1 OUTPUT -o $W -p udp --dport 443 -m owner --uid-owner 0 --gid-owner ${g%:*} -j REDIRECT --to-ports ${g#*:}; done; }
+trap 'trap "" EXIT; net -D 2>/dev/null; kill $J 2>/dev/null; rm -rf $T' EXIT; trap 'exit 1' INT TERM HUP
+for s in 5369:500 5370:250; do $V 3992 -c "exec $M/bin/vtqrace-arm64 $W ${s%:*} ${K0:-8} ${s#*:} 16 1" > $T/l${s#*:} 2>&1 & J="$J $!"; done; sleep 0.5; net -I; e=$(($(date +%s)+E)); echo "стоек $(grep -c . $T/in)"
+n=0; while [ $(date +%s) -lt $e ]; do while read -r a u; do [ $(date +%s) -ge $e ] && break; h=${u#*://}; h=${h%%/*}; printf 'url = "%s"\n' "$u" > $T/k; chmod 644 $T/k; n=$((n+1)); O="3973:500 3974:250"; [ $((n%2)) = 0 ] && O="3974:250 3973:500"
+ for s in $O; do o=$($V ${s%:*} -c "$M/bin/curl -sk --http3-only -r 0-2000 -m 5 --resolve $h:443:$a -K $T/k -o /dev/null -w '%{http_code} %{time_starttransfer}'"); echo "${s#*:} $a $o" >> $T/r; done; done < $T/in; done
+for s in 500 250; do awk -v s=$s '$1==s{n++; if($3==206){o++; print $4*1000}}  END{print "N", o+0, n > "/dev/stderr"}' $T/r 2>$T/n | sort -n > $T/v; awk -v s=$s -v z="$(cat $T/n)" '{v[NR]=$1; t+=$1} END{split(z,q," "); printf "шаг %s: ответили %d из %d, до первого байта: средн %d, медиана %d, 80%% %d, 90%% %d, макс %d мс\n", s, q[2], q[3], t/NR, v[int(NR/2)+1], v[int(NR*.8)], v[int(NR*.9)], v[NR]}' $T/v
+ awk '/ ответил /{n++; k[$4]++; if($6==0)z++} END{printf "   гонок %d, первой порцией %d, понадобилась вторая и дальше %d, без ответа %d\n", n, k['"$K0"']+0, n-k['"$K0"'], z}' $T/l$s; done; grep -hE ' ответил ' $T/l500 | awk '{print $8}' | sort -n | awk '{v[NR]=$1} END{print "первый ответ разведке: медиана", v[int(NR/2)+1], "80%", v[int(NR*.8)]}'; date +%T
