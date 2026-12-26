@@ -962,6 +962,11 @@ zapret2_args() {
     local mqp
     mqp=$(zapret_mq_ports)
     [ -n "$mqp" ] && _z2p "--filter-tcp=$mqp --filter-l7=tls --hostlist-domains=cloudflareclient.com $v6c"
+    # Регистрация WARP (usque register): API Cloudflare — подделкой длины приветствия (vt_long_hello). 26.12 домашний Wi-Fi,
+    # где фильтр обманывается, только если поток начинается с TLS (v6 начинает со STUN): без приёмов, с v6 и с прежним приёмом
+    # warp.sh не открывалось ни разу, с этим 6 из 6; YOTA 12 из 12 (measurements/2026-12-26-strict-wifi)
+    # (вместе с другими подделками не работает — отдельным профилем). Отправить так можно ~4 КБ за соединение: регистрации хватает
+    _z2p "--filter-tcp=443 --filter-l7=tls --hostlist-domains=api.cloudflareclient.com --payload=tls_client_hello --lua-desync=vt_long_hello:blob=vt_v6_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2"
     # Firefox VPN (vtfox, OPERA_FX_GID): серверы *.fastly-masque.net:2499 и API Mozilla — тем же ядром v6. 23.12 YOTA: в волну
     # вся Fastly молчит после ClientHello, без приёма 0 из 24, с ним 24 из 24; порт 2499 общие профили не берут. По именам,
     # а не списком сайтов: в режиме list незнакомое имя шло бы голым, пока его не заметит автосписок. Всегда, как MASQUE

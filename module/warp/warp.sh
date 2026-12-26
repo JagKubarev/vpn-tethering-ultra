@@ -116,8 +116,8 @@ free_name() {
 
 # --- доступ к API Cloudflare -------------------------------------------------
 # api.cloudflareclient.com у ТСПУ режется по имени. Мимо VPN — свой nfqws2 с приёмом DoH через обход
-# (DNS_VIA_ZAPRET: 2 нулевые подделки с плохим ack + разрез посередине имени; 19.11 YOTA: API 6/6, без
-# обхода 0/9) — от стратегии сети не зависит; нет nfqws2 или не запустился — без обхода. Всё — на curl от root (как sitetest в webctl.sh); при VPN
+# (подделка длины приветствия, 26.12; нет ответа — прежний: 2 нулевые подделки с плохим ack + разрез
+# посередине имени, 19.11 YOTA: API 6/6, без обхода 0/9) — от стратегии сети не зависит; нет nfqws2 или не запустился — без обхода. Всё — на curl от root (как sitetest в webctl.sh); при VPN
 # правило -o <WAN> не совпадёт, и запрос просто уйдёт в туннель. В обоих
 # случаях — мимо прокси AdGuard (подменяет сертификаты).
 Q=204   # 202 — sitetest, 203 — scan.sh
@@ -138,11 +138,14 @@ bypass_on() {
     iptables -w 2 -t mangle -I POSTROUTING 1 $RULE_NFQ
     local L="$MODDIR/zapret2/lua" QF=/proc/net/netfilter/nfnetlink_queue i=0
     if [ -x "$NQ2" ] && [ -f "$L/zapret-antidpi.lua" ]; then
-        # приём — прежний у DoH через обход (zapret2_args в lib/zapret.sh). 12.12 DoH перешёл на ядро v6: этот встаёт на
-        # долгом соединении; здесь соединение одно и короткое (регистрация) — оставлен
-        "$NQ2" --qnum=$Q --uid=0:3998 --bind-fix4 --lua-init=@$L/zapret-lib.lua --lua-init=@$L/zapret-antidpi.lua \
+        # приём — подделка длины приветствия, как у usque register (zapret2_args в lib/zapret.sh, 26.12: 6 из 6 против 0 из 6
+        # у прежнего). bypass_on old — прежний (2 нулевые подделки с плохим ack + разрез имени): gen пробует его вторым
+        local dz="--blob=vt_max:@$MODDIR/zapret2/blobs/tls_clienthello_max_ru.bin --lua-desync=vt_long_hello:blob=vt_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2"
+        [ "$1" = old ] && dz="--lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2 --lua-desync=multisplit:pos=midsld"
+        # shellcheck disable=SC2086
+        "$NQ2" --qnum=$Q --uid=0:3998 --bind-fix4 --lua-init=@$L/zapret-lib.lua --lua-init=@$L/zapret-antidpi.lua --lua-init=@$L/vpn-tether.lua \
             --filter-tcp=443 --filter-l7=tls --payload=tls_client_hello \
-            --lua-desync=fake:blob=0x00000000:tcp_ack=-66000:tcp_ts_up:repeats=2 --lua-desync=multisplit:pos=midsld >/dev/null 2>&1 &
+            $dz >/dev/null 2>&1 &
         NQPID=$!
         # готов — когда занял очередь: до неё пакеты идут мимо (--queue-bypass), а запрос к API не повторяется.
         # 19.11: 13T ~50 мс, Redmi 4X ~100–170; ждём до 3 с (MT6580 под нагрузкой)
@@ -238,7 +241,11 @@ gen() {
     while [ $i -lt "$n" ]; do
         name=$(free_name warp)
         touch "$GEN_LOCK"   # живой: замок свежий (gen 5 бывает дольше 2 мин)
-        e=$(gen_one "$name") || { rm -f "$WARP_DIR/.$name.tmp"; break; }
+        e=$(gen_one "$name") || case "$i$e" in
+            # первый запрос без ответа — ещё раз прежним приёмом
+            "0нет ответа"*) bypass_off; bypass_on old; e=$(gen_one "$name") ;;
+            *) false ;;
+        esac || { rm -f "$WARP_DIR/.$name.tmp"; break; }
         made="$made $name"; i=$((i + 1))
         [ $i -lt "$n" ] && sleep 1
     done
