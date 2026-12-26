@@ -1256,7 +1256,12 @@ warp_reconcile() {
             WARP_CHECK_TS=$now
             rx0=$(cat /sys/class/net/$WARP_IF/statistics/rx_bytes 2>/dev/null)
             if { warp_probe && WARP_BUSY_TS=0 && WARP_BUSY_OVER=0; } || warp_rx_busy "$rx0"; then
-                { [ $WARP_FAILS -gt 0 ] || [ "$WARP_NONET" = 1 ]; } && log "WARP: $WARP_CUR снова отвечает"
+                if [ $WARP_FAILS -gt 0 ] || [ "$WARP_NONET" = 1 ]; then
+                    log "WARP: $WARP_CUR снова отвечает"
+                    # свой сервер падал вместе с WARP и набрал паузу (до 30 мин) — одна попытка сразу (26.12: связь уже была, а он ждал 2 мин).
+                    # Саму паузу не сбрасываю: у мёртвого сервера каждый сбой WARP давал бы по три подъёма, а они стоят цикла демона
+                    [ "$WARP_CH_STATE" = fail ] && WARP_CH_RETRY_TS=0
+                fi
                 WARP_FAILS=0; WARP_NETCHG=0; WARP_NONET=0
                 WARP_MQ_SAME=0
                 warp_hist_tick "$now"

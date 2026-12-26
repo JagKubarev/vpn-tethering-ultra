@@ -927,7 +927,8 @@ zapret2_args() {
         # загрузки замирал — 3 из 11 кусков по 6–9 с и 3 из 3 у Play, без неё 0 из 12 (26.12, measurements/2026-12-26-play-freeze)
         # req — малое окно ещё раз, на запросе: без него стойка полосами принимает запрос и молчит (vt_wssize_ramp)
         _z2p "--filter-tcp=443 --ipset=$YT_RAMP_RUN --hostlist-domains=gvt1.com --out-range=a --payload=all --lua-desync=vt_wssize_ramp:wsize=1:scale=1:req --payload=tls_client_hello --lua-desync=fake:blob=vt_v6_stun:repeats=2:tcp_ts=-10000 --lua-desync=multisplit:pos=midsld"
-        _z2p "--filter-tcp=443 --ipset=$YT_RAMP_RUN --out-range=a --payload=all --lua-desync=vt_wssize_ramp:wsize=1:scale=1 $(zapret2_ramp_techs "$custom" "$tcpt")"
+        # YT_RAMP_REQ — окно на каждом запросе, пока не пришло 32 КБ
+        _z2p "--filter-tcp=443 --ipset=$YT_RAMP_RUN --out-range=a --payload=all --lua-desync=vt_wssize_ramp:wsize=1:scale=1$([ "$YT_RAMP_REQ" = 1 ] && echo ":req=32768") $(zapret2_ramp_techs "$custom" "$tcpt")"
     fi
     # DoH через обход (DNS_VIA_ZAPRET): свои профили первыми; «как есть» (ZAPRET_DOH_ASIS) — пустой профиль.
     # Приём — как у видеопрофиля vt_soft_crck: 2 нулевые подделки с плохим ack и разрез посередине имени. 18.11 YOTA

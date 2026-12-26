@@ -854,39 +854,61 @@ details.sect > summary:active { background: var(--input); }
       <option value="5">5</option><option value="6">6</option><option value="7">7</option>
     </select>
   </div>
-  <div class="row" data-dep="YT_DEAD_FAILFAST">
-    <div class="txt"><div class="t">Малое окно для молчащих серверов</div>
-      <div class="s">Видеосервер дважды принял соединение и замолчал — его группе адресов на время ниже уменьшается окно приёма, и фильтр пропускает ответ. Старт на ~0,5 с дольше, до ~5 Мбит/с на соединение. Только nfqws2.</div></div>
-    <label class="sw"><input type="checkbox" data-key="YT_WSSIZE_RAMP"><span></span></label>
-  </div>
-  <div class="row" data-dep="YT_DEAD_FAILFAST" data-dep2="YT_WSSIZE_RAMP">
-    <div class="txt"><div class="t">Сколько держать малое окно</div>
-      <div class="s">Потом сервер снова пробует полное окно; замолчит дважды — малое вернётся. У некоторых операторов такие серверы молчат днями. Оживают у вас быстрее — поставьте меньше: полная скорость вернётся раньше.</div></div>
-    <select data-key="YT_RAMP_HOURS" style="width:auto" aria-label="Сколько держать малое окно">
-      <option value="6">6 ч</option><option value="12">12 ч</option><option value="24">сутки</option>
-      <option value="48">2 суток</option><option value="72">3 суток</option><option value="168">неделю</option>
-    </select>
-  </div>
-  <div class="row" data-dep="YT_DEAD_FAILFAST" data-dep2="YT_WSSIZE_RAMP">
-    <div class="txt"><div class="t">Гонка соединений</div>
-      <div class="s">Телефону, вместо малого окна: к молчащему видеосерверу открывается сразу несколько соединений, остаётся первое ответившее. Полная скорость и быстрее старт, но соединений в 4–5 раз больше. Раздаче и Play — малое окно. Если телефон гонку не тянет — везде оно, само.</div></div>
-    <label class="sw"><input type="checkbox" data-key="YT_RACE"><span></span></label>
-  </div>
-  <div class="row" data-dep="YT_DEAD_FAILFAST" data-dep2="YT_WSSIZE_RAMP">
-    <div class="txt"><div class="t">Гонка QUIC (проба)</div>
-      <div class="s">Приложению YouTube на телефоне: к молчащему видеосерверу модуль стучится по QUIC сразу с нескольких портов и ведёт видео через ответивший. На замерах зависаний меньше, но трафика на отдачу больше. Нужна «Подделка» для QUIC. Не ответит — видео пойдёт как обычно.</div></div>
-    <label class="sw"><input type="checkbox" data-key="YT_QRACE"><span></span></label>
-  </div>
-  <div class="row" data-dep="YT_DEAD_FAILFAST" data-dep2="YT_WSSIZE_RAMP">
-    <div class="txt"><div class="t">Гонки для раздачи (проба)</div>
-      <div class="s">Те же гонки, что включены выше, — и устройствам в раздаче, когда она идёт напрямую. В гонку пойдут и загрузки Play на этих устройствах. Через VPN не действует. Нужен включённый обход для телефона.</div></div>
-    <label class="sw"><input type="checkbox" data-key="YT_RACE_TETHER"><span></span></label>
-  </div>
   <div class="row" data-dep="ZAPRET_ENABLE">
     <div class="txt"><div class="t">YouTube без кэшей оператора</div>
       <div class="s">Видео грузится с серверов Google, а не с кэшей оператора. Не включайте, если оператор отдаёт видео только с кэшей.</div></div>
     <label class="sw"><input type="checkbox" data-key="YT_GGC_BLOCK"><span></span></label>
   </div>
+</div>
+</details>
+
+<details class="sect" data-fold="tricks">
+<summary><div class="sx"><h2>Приёмы модуля</h2><div class="sv" data-sv="tricks"></div></div></summary>
+<div class="card">
+  <div class="row col" data-dep="YT_DEAD_FAILFAST">
+    <div class="txt"><div class="t">Молчащие видеосерверы YouTube</div>
+      <div class="s">Сервер дважды принял соединение и замолчал — дальше модуль идёт к нему так:</div></div>
+    <select id="ytTcp" aria-label="Приём для молчащих видеосерверов">
+      <option value="off">Как обычно, без приёма</option><option value="ramp">Малое окно</option>
+      <option value="req">Малое окно на каждом запросе (проба)</option><option value="race">Гонка соединений</option>
+    </select>
+    <div class="s" id="ytTcpSub" style="margin-top:8px"></div>
+    <input type="checkbox" data-key="YT_WSSIZE_RAMP" hidden><input type="checkbox" data-key="YT_RAMP_REQ" hidden><input type="checkbox" data-key="YT_RACE" hidden>
+  </div>
+  <div class="row" data-dep="YT_DEAD_FAILFAST" data-dep2="YT_WSSIZE_RAMP">
+    <div class="txt"><div class="t">Сколько помнить молчащий сервер</div>
+      <div class="s">Потом сервер снова идёт как обычный; замолчит дважды — приём вернётся. У некоторых операторов серверы молчат днями.</div></div>
+    <select data-key="YT_RAMP_HOURS" style="width:auto" aria-label="Сколько помнить молчащий сервер">
+      <option value="6">6 ч</option><option value="12">12 ч</option><option value="24">сутки</option>
+      <option value="48">2 суток</option><option value="72">3 суток</option><option value="168">неделю</option>
+    </select>
+  </div>
+  <div class="row" data-dep="YT_DEAD_FAILFAST" data-dep2="YT_WSSIZE_RAMP">
+    <div class="txt"><div class="t">Гонка QUIC (проба)</div>
+      <div class="s">Приложению YouTube на телефоне: к молчащему видеосерверу модуль стучится по QUIC сразу с нескольких портов и ведёт видео через ответивший. Зависаний меньше, но отдачи в ~2,5 раза больше. Нужно «Пробивать» в разделе QUIC. Не ответит — видео пойдёт по TCP, как выбрано выше.</div></div>
+    <label class="sw"><input type="checkbox" data-key="YT_QRACE"><span></span></label>
+  </div>
+  <div class="row" data-dep="YT_DEAD_FAILFAST" data-dep2="YT_WSSIZE_RAMP">
+    <div class="txt"><div class="t">Гонки для раздачи (проба)</div>
+      <div class="s">Гонки, включённые выше, — и устройствам в раздаче, когда она идёт напрямую. Без этого у раздачи малое окно. В гонку пойдут и загрузки Play на этих устройствах. Через VPN не действует. Нужен включённый обход для телефона.</div></div>
+    <label class="sw"><input type="checkbox" data-key="YT_RACE_TETHER"><span></span></label>
+  </div>
+  <div class="row" data-dep="ZAPRET_ENABLE" data-dep2="ZAPRET_PHONE">
+    <div class="txt"><div class="t">Подмена портов в волну (проба)</div>
+      <div class="s">YOTA временами на ~5 минут не пускает новые соединения к Instagram, Facebook и WhatsApp. Модуль держит запас соединений и в такие минуты отдаёт их порты приложениям. Первые 10–30 секунд волны не спасает. Только телефон на мобильном интернете без VPN; пока горит экран, открыто до 200 лишних соединений (~20 МБ в час).</div></div>
+    <label class="sw"><input type="checkbox" data-key="META_SWAP"><span></span></label>
+  </div>
+  <details style="margin-top:8px"><summary>Что выбрать</summary>
+    <div class="kv">
+      <span class="k">Всё и так работает</span><span class="v"><span>Ничего не меняйте. Приёмы действуют только на серверы, которые замолчали.</span></span>
+      <span class="k">Видео и шортсы не стартуют или замирают</span><span class="v"><span>«Малое окно на каждом запросе» и «Гонка QUIC». Запросы теряются реже всего.</span></span>
+      <span class="k">Смотрите в 1440p и 4K, не хватает скорости</span><span class="v"><span>«Гонка соединений»: скорость полная, но часть запросов теряется. С малым окном — около 8 Мбит/с на соединение.</span></span>
+      <span class="k">Оператор не пропускает QUIC</span><span class="v"><span>«Гонка QUIC» не поможет, всё решает выбор вверху раздела.</span></span>
+      <span class="k">Мало трафика</span><span class="v"><span>Малое окно лишнего не тратит. Гонки и подмена портов — тратят.</span></span>
+      <span class="k">Instagram и WhatsApp замолкают на несколько минут</span><span class="v"><span>«Подмена портов в волну». Проверена на YOTA.</span></span>
+      <span class="k">Как сравнить</span><span class="v"><span>Меняйте что-то одно, закройте YouTube и посмотрите минут десять в той же сети.</span></span>
+    </div>
+  </details>
 </div>
 </details>
 
@@ -1082,11 +1104,6 @@ details.sect > summary:active { background: var(--input); }
 <details class="sect" data-fold="meta">
 <summary><div class="sx"><h2>Instagram, Facebook и WhatsApp</h2><div class="sv" data-sv="meta"></div></div></summary>
 <div class="card">
-  <div class="row" data-dep="ZAPRET_ENABLE" data-dep2="ZAPRET_PHONE">
-    <div class="txt"><div class="t">Подмена портов в волну (проба)</div>
-      <div class="s">YOTA временами на ~5 минут не пускает новые соединения к Instagram, Facebook и WhatsApp. Модуль держит запас соединений и в такие минуты отдаёт их порты приложениям. Первые 10–30 секунд волны не спасает. Только телефон на мобильном интернете без VPN; пока горит экран, открыто до 200 лишних соединений (~20 МБ в час).</div></div>
-    <label class="sw"><input type="checkbox" data-key="META_SWAP"><span></span></label>
-  </div>
   <div class="row" data-dep="DNSPROXY_ENABLE">
     <div class="txt"><div class="t">Европейские адреса</div>
       <div class="s">Instagram, Facebook, Threads и WhatsApp открываются через обход, без VPN.</div></div>
@@ -2058,7 +2075,7 @@ let DEF = {}, USR = {}, CUR = {};   // умолчания, из файла, те
 const KEYS = ['VT_PAUSE','DNSPROXY_ENABLE','DNS_DIRECT','DNS_VPN','DNS_PHONE','DNS_UPSTREAMS','DNS_FALLBACKS','DNS_GEO_UPSTREAMS','DNS_GEO_DOMAINS','DNS_GEO_STRICT','DNS_GEO_MODE','DNS_GEO_AUTO','DNS_RU','DNS_VPN_UPSTREAMS',
   'DNS_BOOTSTRAP','DNS_HEALTH_INTERVAL','DNS_HEALTH_RECOVER','KILL_SWITCH','KILL_SWITCH_STRICT','NET_PROFILE_ADAPTIVE',
   'STATUS_IN_DESCRIPTION','QUIC_BLOCK_APPS','QUIC_BLOCK_YT','QUIC_YT_FAKE','ZAPRET_ENABLE','ZAPRET2_STRATEGY','ZAPRET2_ARGS','ZAPRET2_FAKE_SNI','ZAPRET_MODE','ZAPRET_PHONE','ZAPRET_QUIC_BLOCK','ZAPRET_QUIC_FAKE','ZAPRET_EXCL_APPS',
-  'ZAPRET_PER_NET','DNS_META_EU','DNS_META_ECS','DNS_META_UPSTREAMS','DNS_VIA_ZAPRET','YT_GGC_BLOCK','YT_DEAD_FAILFAST','YT_WSSIZE_RAMP','YT_RAMP_HOURS','YT_RACE','YT_QRACE','YT_RACE_TETHER','META_SWAP','YT_RETRY_MAX','ZAPRET_WATCHDOG','ZAPRET_AUTOPICK','ZAPRET_WATCHDOG_MIN',
+  'ZAPRET_PER_NET','DNS_META_EU','DNS_META_ECS','DNS_META_UPSTREAMS','DNS_VIA_ZAPRET','YT_GGC_BLOCK','YT_DEAD_FAILFAST','YT_WSSIZE_RAMP','YT_RAMP_REQ','YT_RAMP_HOURS','YT_RACE','YT_QRACE','YT_RACE_TETHER','META_SWAP','YT_RETRY_MAX','ZAPRET_WATCHDOG','ZAPRET_AUTOPICK','ZAPRET_WATCHDOG_MIN',
   'TETHER_STEALTH','TETHER_TTL_STRICT','TETHER_TTL_FIX','ZAPRET_ALT','ZAPRET_ALT_MIN','ZAPRET_AUTO_FAIL',
   'WARP_ENABLE','WARP_SPEED_HIST','WARP_CONF','WARP_I1','WARP_ENGINE','WARP_MASQUE_SNI','WARP_MASQUE_PORT','WARP_MASQUE_H2','WARP_CHAIN','WARP_CHAIN_SKIP','WARP_CHAIN_SKIP_TG','WARP_STRICT','WARP_STICK','WARP_GOOGLE','WARP_TELEGRAM','WARP_APPS','WARP_DOMAINS','WARP_PHONE','WARP_TETHER','WARP_ALL_PHONE','WARP_ALL_TETHER','WARP_ALL_RU','WARP_UP_MBIT','WARP_UP_CHAIN_MBIT','WARP_TCPDEAD','WARP_WL','WARP_ALL_EXCL','OPERA_ALL_PHONE','OPERA_ALL_TETHER','OPERA_ALL_RU','OPERA_ENABLE','OPERA_FX_COUNTRY','OPERA_DOMAINS','OPERA_TELEGRAM','OPERA_GOOGLE','OPERA_APPS','OPERA_PHONE','OPERA_TETHER'];   // = CONF_KEYS в service.sh
 // интервал в минутах человеческим языком: 15 -> «15 минут», 180 -> «3 часа»
@@ -2486,6 +2503,7 @@ function renderDeps() {
   $$('[data-mdot]').forEach((d) => { d.className = 'dot big' + (CUR[d.dataset.mdot] === '1' ? ' green' : ''); });
   $$('[data-msub]').forEach((d) => { d.textContent = CUR[d.dataset.msub] === '1' ? MASTER_SUB[d.dataset.msub] : 'Выключен — настройки ниже не действуют.'; });
   renderQuic();
+  renderYtTcp();
   $$('[data-offnote]').forEach((n) => { n.hidden = CUR[n.dataset.offnote] === '1'; });
   // подсказка про метки времени Windows — при включённом обходе (hardcorp74 на них держится)
   renderWinHint();
@@ -2537,6 +2555,23 @@ Object.keys(QUIC_SEG).forEach((id) => $('#' + id).addEventListener('click', (e) 
   const q = QUIC_SEG[id], m = b.dataset.q;
   setCur(q.b, m === 'off' ? '0' : '1'); setCur(q.f, m === 'fake' ? '1' : '0');
 }));
+
+// приём для молчащих видеосерверов: один выбор на три настройки. Гонка телефона и окно на каждом запросе вместе не работают
+const YT_TCP_SUB = {
+  off: 'Видео зависает и пробует другой сервер.',
+  ramp: 'Окно приёма 2 байта, пока сервер не начал отвечать, и фильтр пропускает ответ. Старт на ~0,5 с дольше. Запрос видео иногда всё же теряется.',
+  req: 'То же и на каждом запросе, пока не пришло 32 КБ: на замерах такие запросы не терялись. Старт шортсов быстрый, но около 8 Мбит/с на соединение: для 4K мало.',
+  race: 'Телефону: открывается сразу несколько соединений, остаётся первое ответившее. Скорость полная, но запрос видео иногда теряется. Раздаче и Play — малое окно; не потянет телефон — оно же.' };
+const ytTcpMode = () => CUR.YT_WSSIZE_RAMP !== '1' ? 'off' : CUR.YT_RACE === '1' ? 'race' : CUR.YT_RAMP_REQ === '1' ? 'req' : 'ramp';
+function renderYtTcp() {
+  const m = ytTcpMode(); $('#ytTcp').value = m;
+  $('#ytTcpSub').textContent = (CUR.YT_DEAD_FAILFAST === '1' ? '' : 'Не действует: выключен «Повтор зависших видеосоединений» в разделе YouTube. ') + YT_TCP_SUB[m];
+}
+$('#ytTcp').addEventListener('change', (e) => {
+  const m = e.target.value;
+  if (m !== 'off') { setCur('YT_RACE', m === 'race' ? '1' : '0'); setCur('YT_RAMP_REQ', m === 'req' ? '1' : '0'); }
+  setCur('YT_WSSIZE_RAMP', m === 'off' ? '0' : '1');
+});
 
 function changedKeys() { return KEYS.filter((k) => (CUR[k] || '') !== (saved(k) || '')); }
 const normList = (t) => t.toLowerCase().split(/[\s,;]+/).filter(Boolean).join('\n');
@@ -2616,8 +2651,12 @@ const SUMS = {
     const n = $('#zlist').value.split(/\s+/).filter(Boolean).length;
     return sumJoin([CUR.ZAPRET_MODE === 'all' ? 'все сайты' : 'из списков и автосписка', n ? 'свои: ' + n : '', isOn('ZAPRET_ALT') ? 'отдельные стратегии' : '']);
   },
-  yt: () => sumJoin([isOn('YT_DEAD_FAILFAST') ? 'повтор зависших' : '', isOn('YT_DEAD_FAILFAST') && isOn('YT_WSSIZE_RAMP') ? 'малое окно' + (isOn('YT_RACE') ? ' и гонка' : '') : '', isOn('YT_DEAD_FAILFAST') && isOn('YT_WSSIZE_RAMP') && isOn('YT_QRACE') ? 'гонка QUIC' : '', isOn('YT_DEAD_FAILFAST') && isOn('YT_WSSIZE_RAMP') && isOn('YT_RACE_TETHER') && (isOn('YT_RACE') || isOn('YT_QRACE')) ? 'гонки раздаче' : '',
-    isOn('YT_GGC_BLOCK') ? 'без кэшей оператора' : '']) || 'всё выключено',
+  yt: () => sumJoin([isOn('YT_DEAD_FAILFAST') ? 'повтор зависших' : '', isOn('YT_GGC_BLOCK') ? 'без кэшей оператора' : '']) || 'всё выключено',
+  tricks: () => {
+    const y = isOn('YT_DEAD_FAILFAST') && isOn('YT_WSSIZE_RAMP');
+    return sumJoin([y ? { ramp: 'малое окно', req: 'окно на каждом запросе', race: 'гонка соединений' }[ytTcpMode()] : '', y && isOn('YT_QRACE') ? 'гонка QUIC' : '',
+      y && isOn('YT_RACE_TETHER') && (isOn('YT_RACE') || isOn('YT_QRACE')) ? 'и раздаче' : '', isOn('META_SWAP') ? 'подмена портов Meta' : '']) || 'всё выключено';
+  },
   quic: () => sumJoin(['YouTube: ' + QUIC_SUM[quicMode(QUIC_SEG.quicYt)], 'раздача: ' + QUIC_SUM[quicMode(QUIC_SEG.quicTeth)],
     nWords('QUIC_BLOCK_APPS') ? 'приложений без QUIC: ' + nWords('QUIC_BLOCK_APPS') : '']),
   zphone: () => sumJoin([isOn('ZAPRET_PHONE') ? 'телефон и раздача' : 'только раздача', nWords('ZAPRET_EXCL_APPS') ? 'мимо: ' + nWords('ZAPRET_EXCL_APPS') : '']),
@@ -2626,7 +2665,7 @@ const SUMS = {
     sumJoin([dnsName(upList()[0] || '—'), upList().length > upN() ? 'запасных: ' + (upList().length - upN()) : '']),
   geo: () => CUR.DNS_GEO_MODE === 'off' ? 'не спрашиваются' : geoList().length ? sumJoin(['первый: ' + dnsName(geoList()[0]), 'всего ' + geoList().length]) : 'пусто',
   dnswho: () => sumJoin([isOn('DNS_PHONE') ? 'телефон' : '', CUR.DNS_DIRECT !== 'plain' ? 'раздача напрямую' : '', 'при VPN: ' + optText('DNS_VPN')]),
-  meta: () => sumJoin([isOn('DNS_META_EU') ? 'европейские адреса' : '', isOn('META_SWAP') ? 'подмена портов в волну' : '']) || 'выключено',
+  meta: () => sumJoin([isOn('DNS_META_EU') ? 'европейские адреса' : '']) || 'выключено',
   dnsadv: () => 'DoH через VPN, начальный DNS, интервалы проверки',
   routes: () => sumJoin(['Telegram → ' + routeSum('TELEGRAM'), 'Google → ' + routeSum('GOOGLE')]),
   rsites: () => { const n = nWords('WARP_DOMAINS') + nWords('OPERA_DOMAINS'); return n ? 'сайтов: ' + n : 'нет'; },
@@ -4657,7 +4696,7 @@ function mockExec(cmd) {
     '\ntarget=' + M.target + '\nifaces=wlan2 rndis0\nvpn_up=1\ndns_state=' + (M.target === 'vpn' ? 'DNAT 8.8.8.8' : 'dnsproxy doh') +
     '\nzapret=on\nzapret_auto=2\nzapret_per_net=1\nzapret2_strategy=vt_soft_crck_v6\nzapret2_src=net\nzapret2_ts=1\nnet_key=' + (M.target === 'vpn' ? 'wifi:Дом_5G' : 'mobile:25011') + '\nnet_label=' + (M.target === 'vpn' ? 'Дом_5G' : 'YOTA') + '\nmeta_eu=1\nmeta_eu_on=1\nmeta_ecs=185.15.56.0\ndns_degraded=0\ndns_alt=0\nggc=on\nyt_dead=2\nyt_dead_hits=37\nyt_slow=on\nyt_slow_kills=43\nyt_slow_fast=5\nstealth=on\nstealth_strict=0\nttl_foreign=3055\nstealth_rivals=Tether Unblock\nstealth_rival_rules=3\nzwd=1\nzwd_last=13:45|починил: прежняя стратегия\nwan=rmnet_data1\nexit=' + (Math.floor(Date.now() / 1000) - 120) + '|rmnet_data1|188.162.73.24|RU|' + (M.wave ? '000|204' : '204|204') + (M.wave ? '\ngprobe=' + (Math.floor(Date.now() / 1000) - 90) + ' 000 204 204 302 200\nqwave=1\nqwave_adg=1' : '') + '\nphone_dns=0\ndns_phone_enabled=1\ndnsproxy_enable=1\ndns_upstream=dns.google\ndns_geo=dns.zapret.moe\nkill_switch=1\nmtu=1420\nmss=1380\nquic_uids=10538\nwarp=up\nwarp_conf=warp-2\nwarp_note=\nconf_note= DNSPROXY_ENABLE\nupdated=20:15:04\n' };
   if (/^z2-reserve [01]$/.test(a)) { M.res = a.slice(-1) === '1'; return { errno: 0, out: 'OK' }; }
-  if (a === 'conf') return { errno: 0, out: (M.res ? 'R enabled\n' : '') + 'R name exp\nR name rostelecom\nR name simple_fake\nD DNSPROXY_ENABLE=1\nD ZAPRET2_STRATEGY=vt_soft_crck\nD ZAPRET2_ARGS=\nD ZAPRET2_FAKE_SNI=\nD DNS_DIRECT=doh\nD DNS_VPN=dnat\nD DNS_PHONE=1\nD DNS_RU=1\nD OPERA_FX_COUNTRY=REC\nD DNS_UPSTREAMS=https://dns.google/dns-query\nD DNS_FALLBACKS=https://cloudflare-dns.com/dns-query https://dns.quad9.net/dns-query https://dns.adguard-dns.com/dns-query https://doh.libredns.gr/dns-query https://1.1.1.1/dns-query https://8.8.8.8/dns-query https://9.9.9.9/dns-query\nD DNS_GEO_UPSTREAMS=https://dns.semqka.xyz/dns-query https://doh.fuckingspeedtest.com/dns-query https://dns.commonnet.work/dns-query https://not-a-dns.quic.best/dns-query https://w.quic.best/dns-query https://sync.bezmezhau.com/dns-query https://dns.geodema.love/dns-query https://dns.dagami.ru/dns-query https://dns.zapret.moe/dns-query https://dns.keyoneday.ru/dns-query https://d.webshiftvpn.ru/dns-query https://cf.dns-ai.ru/dns-query\nD DNS_GEO_DOMAINS=\nD DNS_GEO_STRICT=1\nD DNS_GEO_MODE=split\nD DNS_GEO_AUTO=1\nD DNS_VPN_UPSTREAMS=https://dns.google/dns-query https://cloudflare-dns.com/dns-query\nD DNS_BOOTSTRAP=77.88.8.8:53 1.1.1.1:53 8.8.8.8:53\nD DNS_HEALTH_INTERVAL=5\nD DNS_HEALTH_RECOVER=30\nD KILL_SWITCH=1\nD KILL_SWITCH_STRICT=0\nD NET_PROFILE_ADAPTIVE=0\nD STATUS_IN_DESCRIPTION=1\nD QUIC_BLOCK_APPS=\nD QUIC_BLOCK_YT=1\nD QUIC_YT_FAKE=1\nD ZAPRET_ENABLE=1\nD ZAPRET_MODE=all\nD ZAPRET_PHONE=1\nD ZAPRET_QUIC_BLOCK=1\nD ZAPRET_QUIC_FAKE=1\nD ZAPRET_PER_NET=1\nD DNS_META_EU=1\nD DNS_META_ECS=185.15.56.0\nD DNS_META_UPSTREAMS=https://dns.google/dns-query\nD DNS_VIA_ZAPRET=1\nD YT_GGC_BLOCK=0\nD YT_DEAD_FAILFAST=1\nD YT_WSSIZE_RAMP=1\nD YT_RAMP_HOURS=48\nD YT_RACE=1\nD YT_QRACE=0\nD YT_RACE_TETHER=0\nD YT_RETRY_MAX=3\nD ZAPRET_WATCHDOG=1\nD ZAPRET_AUTOPICK=0\nD ZAPRET_WATCHDOG_MIN=15\nD TETHER_STEALTH=1\nD TETHER_TTL_STRICT=0\nD TETHER_TTL_FIX=1\nD ZAPRET_ALT=1\nD ZAPRET_ALT_MIN=360\nD ZAPRET_AUTO_FAIL=3\nD WARP_ENABLE=0\nD WARP_CONF=\nD WARP_GOOGLE=0\nD WARP_TELEGRAM=1\nD WARP_APPS=\nD WARP_DOMAINS=\nD WARP_PHONE=1\nD WARP_TETHER=1\nD WARP_ENGINE=awg\nD WARP_MASQUE_SNI=apteka.ru\nD WARP_MASQUE_PORT=4443\nD WARP_MASQUE_H2=0\nD WARP_ALL_PHONE=0\nD WARP_ALL_TETHER=0\nD WARP_TCPDEAD=1\nD WARP_WL=0\nD WARP_ALL_EXCL=\nD OPERA_ALL_PHONE=0\nD OPERA_ALL_TETHER=0\n' +
+  if (a === 'conf') return { errno: 0, out: (M.res ? 'R enabled\n' : '') + 'R name exp\nR name rostelecom\nR name simple_fake\nD DNSPROXY_ENABLE=1\nD ZAPRET2_STRATEGY=vt_soft_crck\nD ZAPRET2_ARGS=\nD ZAPRET2_FAKE_SNI=\nD DNS_DIRECT=doh\nD DNS_VPN=dnat\nD DNS_PHONE=1\nD DNS_RU=1\nD OPERA_FX_COUNTRY=REC\nD DNS_UPSTREAMS=https://dns.google/dns-query\nD DNS_FALLBACKS=https://cloudflare-dns.com/dns-query https://dns.quad9.net/dns-query https://dns.adguard-dns.com/dns-query https://doh.libredns.gr/dns-query https://1.1.1.1/dns-query https://8.8.8.8/dns-query https://9.9.9.9/dns-query\nD DNS_GEO_UPSTREAMS=https://dns.semqka.xyz/dns-query https://doh.fuckingspeedtest.com/dns-query https://dns.commonnet.work/dns-query https://not-a-dns.quic.best/dns-query https://w.quic.best/dns-query https://sync.bezmezhau.com/dns-query https://dns.geodema.love/dns-query https://dns.dagami.ru/dns-query https://dns.zapret.moe/dns-query https://dns.keyoneday.ru/dns-query https://d.webshiftvpn.ru/dns-query https://cf.dns-ai.ru/dns-query\nD DNS_GEO_DOMAINS=\nD DNS_GEO_STRICT=1\nD DNS_GEO_MODE=split\nD DNS_GEO_AUTO=1\nD DNS_VPN_UPSTREAMS=https://dns.google/dns-query https://cloudflare-dns.com/dns-query\nD DNS_BOOTSTRAP=77.88.8.8:53 1.1.1.1:53 8.8.8.8:53\nD DNS_HEALTH_INTERVAL=5\nD DNS_HEALTH_RECOVER=30\nD KILL_SWITCH=1\nD KILL_SWITCH_STRICT=0\nD NET_PROFILE_ADAPTIVE=0\nD STATUS_IN_DESCRIPTION=1\nD QUIC_BLOCK_APPS=\nD QUIC_BLOCK_YT=1\nD QUIC_YT_FAKE=1\nD ZAPRET_ENABLE=1\nD ZAPRET_MODE=all\nD ZAPRET_PHONE=1\nD ZAPRET_QUIC_BLOCK=1\nD ZAPRET_QUIC_FAKE=1\nD ZAPRET_PER_NET=1\nD DNS_META_EU=1\nD DNS_META_ECS=185.15.56.0\nD DNS_META_UPSTREAMS=https://dns.google/dns-query\nD DNS_VIA_ZAPRET=1\nD YT_GGC_BLOCK=0\nD YT_DEAD_FAILFAST=1\nD YT_WSSIZE_RAMP=1\nD YT_RAMP_REQ=0\nD YT_RAMP_HOURS=48\nD YT_RACE=1\nD YT_QRACE=0\nD YT_RACE_TETHER=0\nD YT_RETRY_MAX=3\nD ZAPRET_WATCHDOG=1\nD ZAPRET_AUTOPICK=0\nD ZAPRET_WATCHDOG_MIN=15\nD TETHER_STEALTH=1\nD TETHER_TTL_STRICT=0\nD TETHER_TTL_FIX=1\nD ZAPRET_ALT=1\nD ZAPRET_ALT_MIN=360\nD ZAPRET_AUTO_FAIL=3\nD WARP_ENABLE=0\nD WARP_CONF=\nD WARP_GOOGLE=0\nD WARP_TELEGRAM=1\nD WARP_APPS=\nD WARP_DOMAINS=\nD WARP_PHONE=1\nD WARP_TETHER=1\nD WARP_ENGINE=awg\nD WARP_MASQUE_SNI=apteka.ru\nD WARP_MASQUE_PORT=4443\nD WARP_MASQUE_H2=0\nD WARP_ALL_PHONE=0\nD WARP_ALL_TETHER=0\nD WARP_TCPDEAD=1\nD WARP_WL=0\nD WARP_ALL_EXCL=\nD OPERA_ALL_PHONE=0\nD OPERA_ALL_TETHER=0\n' +
     Object.keys(M.usr).map((k) => 'U ' + k + '=' + M.usr[k] + '\n').join('') };
   if (a === 'metatest') return { errno: 0, out: 'ecs 185.15.56.0\nhost www.instagram.com 57.144.244.34 31.13.72.174\nhost scontent.cdninstagram.com 57.144.244.192 157.240.205.63\nhost www.facebook.com 57.144.244.1 31.13.72.36\nhost static.xx.fbcdn.net 57.144.244.13 31.13.72.12\n' };
   if (a === 'toggle') { M.target = M.target === 'vpn' ? 'direct' : 'vpn'; M.ack = 't' + Date.now(); return { errno: 0, out: 'OK ' + M.ack }; }

@@ -42,7 +42,9 @@ end
 -- req — окно wsize ещё раз: с первых данных клиента после ответа рукопожатия (Finished и запрос) до первых байт ответа на них. 26.12 YOTA:
 -- полосами по 5–12 мин стойка принимает запрос Play и молчит — 26 из 70 и 47 из 628 с одним окном, с повтором 0 из 698; цена ~0,4 с на
 -- соединение, следующим запросам не нужно (measurements/2026-12-26-play-silent)
--- arg: wsize=N (1), scale=N (1), req
+-- req=N — так на каждом запросе, пока сервер не прислал N байт (YT_RAMP_REQ): первый ответ YouTube ~1 КБ, видео просят вторым запросом.
+-- 26.12 YOTA: с окном на запросе молчит 0 из 232, без него 85 из 389 (measurements/2026-12-26-yt-window)
+-- arg: wsize=N (1), scale=N (1), req[=N]
 function vt_wssize_ramp(ctx, desync)
 	local tcp = desync.dis.tcp
 	if not tcp or not desync.outgoing then return end
@@ -74,13 +76,15 @@ function vt_wssize_ramp(ctx, desync)
 		end
 	end
 	if desync.arg.req and not r.done then
-		if not r.ack1 and #desync.dis.payload > 0 then r.ack1 = tcp.th_ack end
-		if r.ack1 then
-			if tcp.th_ack == r.ack1 then
-				tcp.th_win = tonumber(desync.arg.wsize) or 1
-				return VERDICT_MODIFY
-			end
-			r.done = true
+		-- только по пакетам с данными: у пустого ACK бывают чужие номера (vtpoke). Следующий запрос — от 100 Б, служебное HTTP/2 короче
+		local n = #desync.dis.payload
+		if n > 0 and r.ack1 ~= tcp.th_ack and (not r.ack1 or n > 100) then
+			if r.ack1 and bitand(tcp.th_ack - r.ack0, 0xFFFFFFFF) > (tonumber(desync.arg.req) or 0) then r.done = true
+			else r.ack1 = tcp.th_ack end
+		end
+		if not r.done and r.ack1 == tcp.th_ack then
+			tcp.th_win = tonumber(desync.arg.wsize) or 1
+			return VERDICT_MODIFY
 		end
 	end
 	local w = math.floor(tcp.th_win * 2 ^ (r.orig - scale))
