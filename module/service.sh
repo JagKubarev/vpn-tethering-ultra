@@ -1857,6 +1857,8 @@ YT_RAMP_RUN="/data/local/tmp/vpn_tether_ytramp.list"   # стойки текущ
 YT_OC_FILE="/data/adb/vpn_tether_ytcache"          # "сеть|dead или ok|epoch" — отвечает ли кэш оператора на быстрый запуск (yt_oc_tick)
 YT_OC_RUN="/data/local/tmp/vpn_tether_ytcache"     # счёт фонового чтения logcat (.tmp, .new)
 YT_OC_AGE=21600         # с: через сколько проверить сеть заново
+YT_OC_SETTLE=1800       # с: столько после смены сети не считать — YouTube ещё ходит к кэшу прошлой
+YT_OC_NET_TS=0
 YT_OC_V=""; YT_OC_TS=0  # вердикт текущей сети и когда вынесен
 YT_OC_SIG="-"; YT_OC_SEQ=0; YT_OC_BUSY=0; YT_OC_B=0; YT_OC_G=0
 rm -f "$YT_OC_RUN.tmp" "$YT_OC_RUN.new"

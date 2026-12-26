@@ -1670,8 +1670,11 @@ $rqc:$rqs>$rqd $now"
 # Кэш оператора и «быстрый запуск» YouTube (onesie). На Дом.ру, у МТС и на части сетей YOTA кэш оператора принимает этот
 # запрос, молчит ~4 с и отдаёт пустой ответ — ролик стоит без описания и только потом играет (23.12, 26.12). Обойти это модуль
 # не может, поэтому только предупреждает (WebUI, журнал), вердикт — на сеть. С устройств раздачи этого не видно.
-# Признак — журнал самого YouTube: loadOnesieVideo, за ним ошибка YT.onesie (срыв) или onPlaying без неё (успех).
-# Ошибки считаю все: ролик, взятый заранее, строки loadOnesieVideo не пишет, а срывается так же (NX1, YouTube 21.43); пролистнутый ошибок не даёт.
+# Признак — журнал самого YouTube: начало ролика (loadOnesieVideo или playNextInQueue — взят заранее), за ним ошибка YT.onesie
+# (срыв) или onPlaying быстрее 2 с (успех).
+# Считаю только срыв, которого ролик ждал: ошибка раньше 1 с — от прошлого ролика, после onPlaying — от взятого заранее, старт
+# они не задерживают. И не раньше YT_OC_SETTLE после смены сети: 26.12 YouTube, открытый на Дом.ру, и через
+# 5 мин после перехода на Сибсети слал запуски кэшу Дом.ру (перезапуск приложения — срывов 0), и предупреждение вышло ложным.
 # logcat читаем до 3 мин и только пока YouTube качает, а вердикту сети больше YT_OC_AGE.
 yt_oc_uids() {
     local p
@@ -1682,9 +1685,9 @@ yt_oc_uids() {
 yt_oc_read() {   # номер_круга срывов успехов — в фоне; в YT_OC_RUN.new: «номер срывов успехов»
     timeout 180 logcat -b main -v epoch -T 1 -s YT.onesie:E YT.mlplayer:E 2>/dev/null | {
         awk -v n="$1" -v b="$2" -v g="$3" '
-            /YT\.mlplayer/ && /loadOnesieVideo\(/ { p = 1; next }
-            /YT\.onesie/ && /net\.read error|Fatal error occurred during Onesie/ && (!e || $1 - e >= 1) { e = $1; b++; p = 0 }
-            /YT\.mlplayer/ && /onPlaying\(/ && p { g++; p = 0 }
+            /YT\.mlplayer/ && /loadOnesieVideo\(|playNextInQueue\(/ { p = $1; next }
+            /YT\.onesie/ && /net\.read error|Fatal error occurred during Onesie/ && p && $1 - p >= 1 { b++; p = 0 }
+            /YT\.mlplayer/ && /onPlaying\(/ && p { if ($1 - p < 2) g++; p = 0 }
             !p && ((b >= 3 && b > g) || (g >= 5 && !b) || b + g >= 12) { exit }
             END { print n, b + 0, g + 0 }' > "$YT_OC_RUN.tmp"
         mv -f "$YT_OC_RUN.tmp" "$YT_OC_RUN.new"
@@ -1696,13 +1699,13 @@ yt_oc_tick() {   # раз в ~10 с
        [ "$WARP_GOOGLE$WARP_PHONE$WARP_STATE" = 11up ] || [ "$OPERA_ALL_PHONE$OPERA_STATE" = 1on ] || [ "$OPERA_GOOGLE$OPERA_PHONE$OPERA_STATE" = 11on ]; then
         sig=""
     else
-        sig="$NET_KEY|$LAST_WAN_IP"
+        sig="$NET_KEY"      # без адреса: новый IP в той же сети — тот же кэш, а пауза YT_OC_SETTLE началась бы заново
         # само приложение отправлено в WARP или Firefox VPN
         u=""; [ "$WARP_STATE" = up ] && u="$WARP_APPS"; [ "$OPERA_STATE" = on ] && u="$u $OPERA_APPS"
         for n in $u; do case "$n" in *youtube.music*) ;; *youtube*) sig="" ;; esac; done
     fi
     if [ "$sig" != "$YT_OC_SIG" ]; then     # другая сеть или YouTube пошёл не напрямую: начатый счёт — не про неё
-        YT_OC_SIG="$sig"; YT_OC_SEQ=$((YT_OC_SEQ + 1)); YT_OC_B=0; YT_OC_G=0; v=""; YT_OC_TS=0
+        YT_OC_SIG="$sig"; YT_OC_SEQ=$((YT_OC_SEQ + 1)); YT_OC_B=0; YT_OC_G=0; v=""; YT_OC_TS=0; YT_OC_NET_TS=$(date +%s)
         if [ -n "$sig" ]; then
             n=$(K="$NET_KEY" awk -F'|' '$1 == ENVIRON["K"] { print $2, $3 }' "$YT_OC_FILE" 2>/dev/null | tail -n 1)
             case "${n#* }" in ''|*[!0-9]*) ;; *) v=${n% *}; YT_OC_TS=${n#* } ;; esac
@@ -1733,7 +1736,7 @@ yt_oc_tick() {   # раз в ~10 с
             fi
         fi
     fi
-    [ $((now - YT_OC_TS)) -ge "$YT_OC_AGE" ] && [ $((now - YT_OC_BUSY)) -ge 200 ] || return 0
+    [ $((now - YT_OC_TS)) -ge "$YT_OC_AGE" ] && [ $((now - YT_OC_BUSY)) -ge 200 ] && [ $((now - YT_OC_NET_TS)) -ge "$YT_OC_SETTLE" ] || return 0
     u=$(yt_oc_uids); [ -n "$u" ] || return 0
     awk -v u="$u" 'BEGIN { split(u, a, " "); for (i in a) w[a[i]] = 1 } $3 ~ /:01BB$/ && ($8 in w) { f = 1; exit } END { exit !f }' \
         /proc/net/udp /proc/net/udp6 /proc/net/tcp /proc/net/tcp6 2>/dev/null || return 0
