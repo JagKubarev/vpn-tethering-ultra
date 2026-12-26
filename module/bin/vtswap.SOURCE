@@ -1,0 +1,2 @@
+vtswap — свой код VPN Tethering Ultra (GPL-3.0, см. LICENSE модуля). Собран Go — golang.LICENSE.
+Исходник и сборка — в репозитории: tools/vtswap/, tools/vtswap/build.sh (Go 1.26, статически).

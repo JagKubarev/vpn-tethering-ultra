@@ -14,9 +14,11 @@ case "$ARCH" in
         rm -f "$MODPATH/bin/vtpoke-arm"
         rm -f "$MODPATH/bin/vtrace-arm"
         rm -f "$MODPATH/bin/vtqrace-arm"
+        rm -f "$MODPATH/bin/vtswap-arm"
         set_perm "$MODPATH/bin/vtpoke-arm64"    0 0 0755
         set_perm "$MODPATH/bin/vtrace-arm64"    0 0 0755
         set_perm "$MODPATH/bin/vtqrace-arm64"    0 0 0755
+        set_perm "$MODPATH/bin/vtswap-arm64"    0 0 0755
         rm -f "$MODPATH/bin/vtgid-arm"
         set_perm "$MODPATH/bin/vtgid-arm64"     0 0 0755
         set_perm "$MODPATH/bin/usque-arm64"     0 0 0755
@@ -35,9 +37,11 @@ case "$ARCH" in
         rm -f "$MODPATH/bin/vtpoke-arm64"
         rm -f "$MODPATH/bin/vtrace-arm64"
         rm -f "$MODPATH/bin/vtqrace-arm64"
+        rm -f "$MODPATH/bin/vtswap-arm64"
         set_perm "$MODPATH/bin/vtpoke-arm"      0 0 0755
         set_perm "$MODPATH/bin/vtrace-arm"      0 0 0755
         set_perm "$MODPATH/bin/vtqrace-arm"      0 0 0755
+        set_perm "$MODPATH/bin/vtswap-arm"      0 0 0755
         rm -f "$MODPATH/bin/vtgid-arm64"
         set_perm "$MODPATH/bin/vtgid-arm"       0 0 0755
         rm -f "$MODPATH/bin/usque-arm64"   # сборки usque для armv7 нет — WARP только AmneziaWG
@@ -62,9 +66,11 @@ case "$ARCH" in
         set_perm "$MODPATH/bin/vtpoke-arm64"    0 0 0755
         set_perm "$MODPATH/bin/vtrace-arm64"    0 0 0755
         set_perm "$MODPATH/bin/vtqrace-arm64"    0 0 0755
+        set_perm "$MODPATH/bin/vtswap-arm64"    0 0 0755
         set_perm "$MODPATH/bin/vtpoke-arm"      0 0 0755
         set_perm "$MODPATH/bin/vtrace-arm"      0 0 0755
         set_perm "$MODPATH/bin/vtqrace-arm"      0 0 0755
+        set_perm "$MODPATH/bin/vtswap-arm"      0 0 0755
         set_perm "$MODPATH/bin/vtgid-arm64"     0 0 0755
         set_perm "$MODPATH/bin/vtgid-arm"       0 0 0755
         set_perm "$MODPATH/bin/usque-arm64"     0 0 0755

@@ -29,18 +29,19 @@ import (
 )
 
 var (
-	name = flag.String("n", "scontent-hel3-1.cdninstagram.com", "имя")
-	list = flag.String("a", "57.144.74.192,157.240.205.63,31.13.72.53,57.144.74.141,57.145.8.5,57.144.74.1,57.144.74.128,57.144.244.141", "адреса на старте")
-	ctl  = flag.String("ctl", "142.251.150.4:www.google.com", "посторонняя точка")
-	wan  = flag.String("w", "rmnet_data1", "интерфейс")
-	ctb  = flag.String("ct", "conntrack", "путь к conntrack")
-	dur  = flag.Int("t", 3600, "секунд")
-	per  = flag.Int("per", 10, "соединений на адрес; первым трём — 24")
-	most = flag.Int("max", 12, "адресов")
-	sim  = flag.String("sim", "", "файл имитации")
-	zone = flag.Int("z", 0, "часовой пояс")
-	mu   sync.Mutex
-	nets []netip.Prefix
+	name   = flag.String("n", "scontent-hel3-1.cdninstagram.com", "имя")
+	list   = flag.String("a", "57.144.74.192,157.240.205.63,31.13.72.53,57.144.75.32,57.144.223.32,157.240.205.11,57.144.244.141,57.144.74.141,57.145.8.5,57.144.74.1,57.144.74.128,31.13.72.12", "адреса на старте; 57.144.75.32 и 57.144.223.32 — WhatsApp по TLS, 157.240.205.11 — видео и картинки Facebook")
+	ctl    = flag.String("ctl", "142.251.150.4:www.google.com", "посторонняя точка")
+	wan    = flag.String("w", "rmnet_data1", "интерфейс")
+	ctb    = flag.String("ct", "conntrack", "путь к conntrack")
+	dur    = flag.Int("t", 3600, "секунд")
+	per    = flag.Int("per", 14, "соединений на адрес; первым семи — 24")
+	bareOn = flag.Bool("bare", false, "нечётные адреса — только TCP, без TLS (26.12 12:35: не хватает)")
+	most   = flag.Int("max", 16, "адресов")
+	sim    = flag.String("sim", "", "файл имитации")
+	zone   = flag.Int("z", 0, "часовой пояс")
+	mu     sync.Mutex
+	nets   []netip.Prefix
 )
 
 // порты: запас 12000–13023 (два банка по 512: в следующую волну — другой), пробы с подменой 16000–16999, пробы без неё 17000–17999.
@@ -60,6 +61,18 @@ type conn struct {
 	born time.Time
 	last time.Time // последний обмен
 	port int
+	gone bool // сервер закрывает после ответа: закрыто сразу и обычно, порт открыть заново через 90 с
+}
+
+// имя для адреса: серверы Facebook с чужим именем отвечают 404 и закрывают
+func nameOf(a string) string {
+	switch a {
+	case "157.240.205.11":
+		return "scontent-hel3-1.xx.fbcdn.net"
+	case "31.13.72.12":
+		return "static.xx.fbcdn.net"
+	}
+	return *name
 }
 
 func open(a, n string, ka time.Duration, lport int) (*conn, error) {
@@ -106,6 +119,10 @@ func (k *conn) get(n string) error {
 	if err != nil {
 		return fmt.Errorf("тело")
 	}
+	if resp.Close {
+		k.gone = true
+		k.c.Close()
+	}
 	return nil
 }
 
@@ -121,6 +138,20 @@ func (k *conn) close(rst bool) {
 		return
 	}
 	k.c.Close()
+}
+
+// обход модуля работает дольше 40 с: иначе «волна» — это перезапуск модуля
+func bypassOld() bool {
+	return exec.Command("sh", "-c", `read u _ < /proc/uptime; for p in $(pgrep -f "nfqws2.*--qnum=200"); do cat /proc/$p/stat 2>/dev/null; done | awk -v u=$u '{sub(/.*\) /, ""); if (u - $20 / 100 > 40) f = 1} END{exit !f}'`).Run() == nil
+}
+
+// идёт имитация волны
+func busySim() bool {
+	if *sim == "" {
+		return false
+	}
+	_, e := os.Stat(*sim)
+	return e == nil
 }
 
 func secs(t time.Time) int { return int(time.Since(t).Seconds() + 0.5) }
@@ -154,6 +185,8 @@ type target struct {
 	addr string
 	idx  int
 	ks   []*conn
+	pt   map[int]int       // место запаса → порт, если свой не открылся
+	bad  map[int]time.Time // порт не открылся: 30 с не пробовать, чтобы не держал остальные (только tend)
 	seen time.Time
 }
 
@@ -165,7 +198,7 @@ type pool struct {
 }
 
 func count(t *target) int {
-	if t.idx < 3 {
+	if t.idx < 7 {
 		return 24
 	}
 	return *per
@@ -182,7 +215,43 @@ func bare(a string, lport int) (*conn, error) {
 	return &conn{raw: t, last: time.Now(), port: lport}, nil
 }
 
-func (p *pool) port(t *target, i int) int { return base + p.bank*512 + t.idx*slot + i }
+func (p *pool) port(t *target, i int) int {
+	if q, ok := t.pt[i]; ok {
+		return q
+	}
+	return base + p.bank*512 + t.idx*slot + i
+}
+
+// порт не открылся: месту i — свободный запасной из того же диапазона, давно не пробованный
+func (p *pool) swapPort(t *target, i int) {
+	busy := map[int]bool{}
+	for j := 0; j < count(t); j++ {
+		busy[p.port(t, j)] = true
+	}
+	lo := base + p.bank*512 + t.idx*slot
+	for q := lo; q < lo+slot; q++ {
+		if !busy[q] && time.Since(t.bad[q]) > 5*time.Minute {
+			if t.pt == nil {
+				t.pt = map[int]int{}
+			}
+			t.pt[i] = q
+			return
+		}
+	}
+}
+
+// проверенные порты подряд: [от, до]
+func runs(ps []int) (o [][2]int) {
+	sort.Ints(ps)
+	for _, q := range ps {
+		if n := len(o); n > 0 && o[n-1][1] == q-1 {
+			o[n-1][1] = q
+		} else {
+			o = append(o, [2]int{q, q})
+		}
+	}
+	return
+}
 
 func (p *pool) add(a string) {
 	p.Lock()
@@ -205,7 +274,7 @@ func (p *pool) add(a string) {
 			old = t
 		}
 	}
-	if !p.busy && old.idx > 2 && time.Since(old.seen) > time.Hour {
+	if !p.busy && old.idx > 6 && time.Since(old.seen) > time.Hour {
 		for _, k := range old.ks {
 			if k != nil {
 				k.close(false)
@@ -227,6 +296,10 @@ func (p *pool) tend() {
 			wg.Add(1)
 			go func(t *target) {
 				defer wg.Done()
+				fail := 0
+				if t.bad == nil {
+					t.bad = map[int]time.Time{}
+				}
 				for i := 0; i < count(t); i++ {
 					p.Lock()
 					if p.busy {
@@ -238,10 +311,13 @@ func (p *pool) tend() {
 					}
 					k, a, port := t.ks[i], t.addr, p.port(t, i)
 					p.Unlock()
-					if k != nil && time.Since(k.last) < 45*time.Second {
+					if k != nil && (time.Since(k.last) < 45*time.Second || k.gone && time.Since(k.last) < 90*time.Second) {
 						continue
 					}
-					if t.idx%2 == 1 {
+					if k != nil && k.gone {
+						k = nil
+					}
+					if *bareOn && t.idx%2 == 1 {
 						if k != nil {
 							k.close(false)
 							time.Sleep(50 * time.Millisecond)
@@ -261,14 +337,26 @@ func (p *pool) tend() {
 						p.Unlock()
 						continue
 					}
+					if k == nil && time.Since(t.bad[port]) < 30*time.Second {
+						continue
+					}
 					if k == nil {
-						x, err := open(a, *name, 10*time.Second, port)
+						x, err := open(a, nameOf(a), 10*time.Second, port)
 						if err != nil {
-							return // молчит или порт занят — в следующий круг
+							t.bad[port] = time.Now()
+							p.Lock()
+							if !p.busy {
+								p.swapPort(t, i)
+							}
+							p.Unlock()
+							if fail++; fail > 2 {
+								return // адрес молчит — в следующий круг
+							}
+							continue // занят один порт — остальные открыть
 						}
 						k = x
 					}
-					bad := k.get(*name) != nil
+					bad := k.get(nameOf(a)) != nil
 					p.Lock()
 					if p.busy || t.addr != a || i >= len(t.ks) {
 						p.Unlock()
@@ -285,6 +373,19 @@ func (p *pool) tend() {
 			}(t)
 		}
 		wg.Wait()
+		p.Lock()
+		o := time.Now().In(time.FixedZone("", *zone*3600)).Format("15:04:05") + fmt.Sprintf(" набор %d:", p.bank+1)
+		for _, t := range p.ts {
+			n := 0
+			for _, k := range t.ks {
+				if k != nil {
+					n++
+				}
+			}
+			o += fmt.Sprintf(" %s %d/%d", t.addr, n, count(t))
+		}
+		p.Unlock()
+		os.WriteFile("swap.stock", []byte(o+"\n"), 0644)
 		time.Sleep(3 * time.Second)
 	}
 }
@@ -367,22 +468,24 @@ func (p *pool) wave(t0 time.Time, over func() bool) {
 	p.busy = true
 	ip := wanIP()
 	type used struct {
-		a      string
-		lo, hi int
+		a  string
+		ps []int
 	}
 	var us []used
 	for _, t := range p.ts {
 		n := 0
+		var ps []int
 		for i := len(t.ks) - 1; i >= 2; i-- {
 			if t.ks[i] != nil {
 				t.ks[i].close(false)
+				ps = append(ps, p.port(t, i))
 				n++
 			}
 		}
 		if n >= 3 {
-			us = append(us, used{t.addr, p.port(t, 2), p.port(t, len(t.ks)-1)})
+			us = append(us, used{t.addr, ps})
 		}
-		say("запас %s: закрыто %d%s", t.addr, n, map[bool]string{true: ", голые"}[t.idx%2 == 1])
+		say("запас %s: закрыто %d%s", t.addr, n, map[bool]string{true: ", голые"}[*bareOn && t.idx%2 == 1])
 	}
 	p.Unlock()
 	base0 := map[int]bool{}
@@ -392,7 +495,7 @@ func (p *pool) wave(t0 time.Time, over func() bool) {
 	time.Sleep(700 * time.Millisecond)
 	for _, u := range us {
 		var wg sync.WaitGroup
-		for q := u.lo; q <= u.hi; q++ {
+		for _, q := range u.ps {
 			wg.Add(1)
 			go func(q int) {
 				defer wg.Done()
@@ -408,7 +511,16 @@ func (p *pool) wave(t0 time.Time, over func() bool) {
 		ipt(false, r)
 	}
 	for _, u := range us {
-		ipt(false, fmt.Sprintf("-t nat -A PSWAP2 -p tcp -d %s -j SNAT --to-source %s:%d-%d", u.a, ip, u.lo, u.hi))
+		// только проверенные порты: куски подряд, между ними — случайно по длине куска (13:21: в диапазон попадали неоткрывшиеся, 57.144.244.141 — 7 из 32)
+		rs, left := runs(u.ps), len(u.ps)
+		for i, r := range rs {
+			k, m := r[1]-r[0]+1, ""
+			if i < len(rs)-1 {
+				m = fmt.Sprintf("-m statistic --mode random --probability %.4f ", float64(k)/float64(left))
+			}
+			left -= k
+			ipt(false, fmt.Sprintf("-t nat -A PSWAP2 -p tcp -d %s %s-j SNAT --to-source %s:%d-%d", u.a, m, ip, r[0], r[1]))
+		}
 		ipt(false, fmt.Sprintf("-A PSWAPQ -p udp -d %s -m conntrack --ctstate NEW -m owner --uid-owner 10000-19999 -j REJECT", u.a))
 	}
 	ipt(false, "-t nat -I POSTROUTING 1 -o "+*wan+" -p tcp --dport 443 -j PSWAP")
@@ -444,7 +556,9 @@ func (p *pool) wave(t0 time.Time, over func() bool) {
 	}()
 	res := map[string][2]int{}
 	tp, cp := 16000+int(time.Now().Unix()%400), 17000+int(time.Now().Unix()%400)
-	for !over() && time.Since(t0) < 20*time.Minute {
+	open2 := 0 // кругов подряд, где без подмены проходит почти всё: волны нет (13:15 ложная держалась на коротких срывах)
+	for !over() && open2 < 2 && time.Since(t0) < 20*time.Minute {
+		b0 := res["без"]
 		var wg sync.WaitGroup
 		var rm sync.Mutex
 		var line []string
@@ -459,7 +573,7 @@ func (p *pool) wave(t0 time.Time, over func() bool) {
 				go func(a, m string, port int) {
 					defer wg.Done()
 					s := time.Now()
-					err := fresh(a, *name, port)
+					err := fresh(a, nameOf(a), port)
 					rm.Lock()
 					defer rm.Unlock()
 					r := res[m]
@@ -475,6 +589,11 @@ func (p *pool) wave(t0 time.Time, over func() bool) {
 			}
 		}
 		wg.Wait()
+		if b := res["без"]; !busySim() && (b[0]-b0[0])*10 >= (b[1]-b0[1])*8 {
+			open2++
+		} else {
+			open2 = 0
+		}
 		sort.Strings(line)
 		say("+%d %s", secs(t0), strings.Join(line, "; "))
 		for i := 0; i < 5 && !over(); i++ {
@@ -514,7 +633,7 @@ func (p *pool) wave(t0 time.Time, over func() bool) {
 				k.close(false)
 			}
 		}
-		t.ks = nil
+		t.ks, t.pt = nil, nil
 	}
 	p.bank = 1 - p.bank
 	p.busy = false
@@ -563,7 +682,7 @@ func main() {
 		if port > 17970 {
 			port = 17500
 		}
-		return fresh(a, *name, port) == nil
+		return fresh(a, nameOf(a), port) == nil
 	}
 	end := time.Now().Add(time.Duration(*dur) * time.Second)
 	last := time.Now()
@@ -596,14 +715,21 @@ func main() {
 				p.Lock()
 				a := p.ts[i].addr
 				p.Unlock()
-				go func(i int) { defer wg.Done(); ok[i] = fresh(a, *name, pp) == nil }(i)
+				go func(i int) { defer wg.Done(); ok[i] = fresh(a, nameOf(a), pp) == nil }(i)
 			}
 			g := fresh(ca, cn, 0) == nil
 			wg.Wait()
 			if !ok[0] && !ok[1] && !ok[2] && g { // ещё раз: волна — это надолго
-				for i := range ok {
-					ok[i] = try(i)
+				for r := 0; r < 2 && !ok[0] && !ok[1] && !ok[2]; r++ {
+					for i := range ok {
+						ok[i] = try(i)
+					}
 				}
+			}
+			if !bypassOld() {
+				say("обход модуля перезапускается, не волна")
+				time.Sleep(10 * time.Second)
+				continue
 			}
 			if ok[0] || ok[1] || ok[2] || !g {
 				say("срыв, не волна: %v, Google %v", ok, g)

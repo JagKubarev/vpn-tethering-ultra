@@ -1477,6 +1477,7 @@ zapret_rules_off() {
 }
 
 zapret_down() {
+    meta_swap_off       # без обхода Meta не открывается вовсе
     zapret_rules_off
     zapret_kill_all
     [ "$ZAPRET_STATE" = "on" ] && log "zapret: выключен"

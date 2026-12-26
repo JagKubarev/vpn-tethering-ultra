@@ -868,8 +868,8 @@ details.sect > summary:active { background: var(--input); }
     </select>
   </div>
   <div class="row" data-dep="YT_DEAD_FAILFAST" data-dep2="YT_WSSIZE_RAMP">
-    <div class="txt"><div class="t">Гонка соединений (проба)</div>
-      <div class="s">Телефону, вместо малого окна: к молчащему видеосерверу открывается сразу несколько соединений, остаётся первое ответившее. Полная скорость и быстрее старт, но соединений в 4–5 раз больше. Раздаче — по-прежнему малое окно. Не сработает — телефону оно же.</div></div>
+    <div class="txt"><div class="t">Гонка соединений</div>
+      <div class="s">Телефону, вместо малого окна: к молчащему видеосерверу открывается сразу несколько соединений, остаётся первое ответившее. Полная скорость и быстрее старт, но соединений в 4–5 раз больше. Раздаче и Play — малое окно. Если телефон гонку не тянет — везде оно, само.</div></div>
     <label class="sw"><input type="checkbox" data-key="YT_RACE"><span></span></label>
   </div>
   <div class="row" data-dep="YT_DEAD_FAILFAST" data-dep2="YT_WSSIZE_RAMP">
@@ -1077,6 +1077,11 @@ details.sect > summary:active { background: var(--input); }
 <details class="sect" data-fold="meta">
 <summary><div class="sx"><h2>Instagram, Facebook и WhatsApp</h2><div class="sv" data-sv="meta"></div></div></summary>
 <div class="card">
+  <div class="row" data-dep="ZAPRET_ENABLE" data-dep2="ZAPRET_PHONE">
+    <div class="txt"><div class="t">Подмена портов в волну (проба)</div>
+      <div class="s">YOTA временами на ~5 минут не пускает новые соединения к Instagram, Facebook и WhatsApp. Модуль держит запас соединений и в такие минуты отдаёт их порты приложениям. Первые 10–30 секунд волны не спасает. Только телефон на мобильном интернете без VPN; пока горит экран, открыто до 200 лишних соединений.</div></div>
+    <label class="sw"><input type="checkbox" data-key="META_SWAP"><span></span></label>
+  </div>
   <div class="row" data-dep="DNSPROXY_ENABLE">
     <div class="txt"><div class="t">Европейские адреса</div>
       <div class="s">Instagram, Facebook, Threads и WhatsApp открываются через обход, без VPN.</div></div>
@@ -1944,6 +1949,8 @@ function renderStatus(s) {
     else if (s.vpn_up === '1') h += kvRow('Instagram, Facebook, WhatsApp', 'через VPN, Европа не нужна', '');
     else h += kvRow('Instagram, Facebook, WhatsApp', 'обычный: DoH без VPN сейчас не используется', '');
   }
+  if (s.meta_swap) h += kvRow('Подмена портов для Meta', s.meta_swap === 'on wave' ? 'волна: приложениям отдаются порты из запаса' :
+    s.meta_swap === 'on sleep' ? 'экран погашен, запас закрыт' : s.meta_swap.indexOf('on') === 0 ? 'ждёт волну' : 'сейчас не нужна: Wi-Fi, VPN или обход выключен', s.meta_swap === 'off' ? '' : 'green');
   if (s.zapret_per_net === '1' && s.net_key && s.net_key !== Z2N.cur && !z2netLoading) loadZ2net();
   const w = warpState(s);
   renderWarpState(w);
@@ -2014,7 +2021,8 @@ function renderHealth(s, w, confBad) {
   for (const x of (s.ipwave || '').split(' ').filter(Boolean)) {
     const [k, t] = x.split(':'), m = k === 'meta';
     add(m ? 'Meta закрыта' : 'Википедия закрыта', 'amber', 'С ' + new Date(+t * 1000).toTimeString().slice(0, 5) + ' оператор закрыл ' +
-      (m ? 'Instagram, Facebook и WhatsApp' : 'Википедию') + ' по IP-адресам. Стратегия тут ни при чём, менять её не нужно: обычно проходит само за 5–30 минут. Через VPN или WARP открывается.');
+      (m ? 'Instagram, Facebook и WhatsApp' : 'Википедию') + ' по IP-адресам. Стратегия тут ни при чём, менять её не нужно: обычно проходит само за 5–30 минут. ' +
+      (m && s.meta_swap === 'on wave' ? 'Модуль подставляет порты: приложения на телефоне должны работать.' : 'Через VPN или WARP открывается.'));
   }
   if (s.curl_src === 'none') add('curl', 'red', 'Нет curl: WARP, подбор и проверки сайтов не работают. Отправьте логи (вкладка «Сервис»).');
   if (s.stealth_rivals) add('Лишний модуль', 'amber', s.stealth_rivals + ': подробности в «Подробнее».');
@@ -2042,7 +2050,7 @@ let DEF = {}, USR = {}, CUR = {};   // умолчания, из файла, те
 const KEYS = ['VT_PAUSE','DNSPROXY_ENABLE','DNS_DIRECT','DNS_VPN','DNS_PHONE','DNS_UPSTREAMS','DNS_FALLBACKS','DNS_GEO_UPSTREAMS','DNS_GEO_DOMAINS','DNS_GEO_STRICT','DNS_GEO_MODE','DNS_GEO_AUTO','DNS_RU','DNS_VPN_UPSTREAMS',
   'DNS_BOOTSTRAP','DNS_HEALTH_INTERVAL','DNS_HEALTH_RECOVER','KILL_SWITCH','KILL_SWITCH_STRICT','NET_PROFILE_ADAPTIVE',
   'STATUS_IN_DESCRIPTION','QUIC_BLOCK_APPS','QUIC_BLOCK_YT','QUIC_YT_FAKE','ZAPRET_ENABLE','ZAPRET2_STRATEGY','ZAPRET2_ARGS','ZAPRET2_FAKE_SNI','ZAPRET_MODE','ZAPRET_PHONE','ZAPRET_QUIC_BLOCK','ZAPRET_QUIC_FAKE','ZAPRET_EXCL_APPS',
-  'ZAPRET_PER_NET','DNS_META_EU','DNS_META_ECS','DNS_META_UPSTREAMS','DNS_VIA_ZAPRET','YT_GGC_BLOCK','YT_DEAD_FAILFAST','YT_WSSIZE_RAMP','YT_RAMP_HOURS','YT_RACE','YT_QRACE','YT_RETRY_MAX','ZAPRET_WATCHDOG','ZAPRET_AUTOPICK','ZAPRET_WATCHDOG_MIN',
+  'ZAPRET_PER_NET','DNS_META_EU','DNS_META_ECS','DNS_META_UPSTREAMS','DNS_VIA_ZAPRET','YT_GGC_BLOCK','YT_DEAD_FAILFAST','YT_WSSIZE_RAMP','YT_RAMP_HOURS','YT_RACE','YT_QRACE','META_SWAP','YT_RETRY_MAX','ZAPRET_WATCHDOG','ZAPRET_AUTOPICK','ZAPRET_WATCHDOG_MIN',
   'TETHER_STEALTH','TETHER_TTL_STRICT','TETHER_TTL_FIX','ZAPRET_ALT','ZAPRET_ALT_MIN','ZAPRET_AUTO_FAIL',
   'WARP_ENABLE','WARP_SPEED_HIST','WARP_CONF','WARP_I1','WARP_ENGINE','WARP_MASQUE_SNI','WARP_MASQUE_PORT','WARP_MASQUE_H2','WARP_CHAIN','WARP_CHAIN_SKIP','WARP_CHAIN_SKIP_TG','WARP_STRICT','WARP_STICK','WARP_GOOGLE','WARP_TELEGRAM','WARP_APPS','WARP_DOMAINS','WARP_PHONE','WARP_TETHER','WARP_ALL_PHONE','WARP_ALL_TETHER','WARP_ALL_RU','WARP_UP_MBIT','WARP_UP_CHAIN_MBIT','WARP_TCPDEAD','WARP_WL','WARP_ALL_EXCL','OPERA_ALL_PHONE','OPERA_ALL_TETHER','OPERA_ALL_RU','OPERA_ENABLE','OPERA_FX_COUNTRY','OPERA_DOMAINS','OPERA_TELEGRAM','OPERA_GOOGLE','OPERA_APPS','OPERA_PHONE','OPERA_TETHER'];   // = CONF_KEYS в service.sh
 // интервал в минутах человеческим языком: 15 -> «15 минут», 180 -> «3 часа»
@@ -2610,7 +2618,7 @@ const SUMS = {
     sumJoin([dnsName(upList()[0] || '—'), upList().length > upN() ? 'запасных: ' + (upList().length - upN()) : '']),
   geo: () => CUR.DNS_GEO_MODE === 'off' ? 'не спрашиваются' : geoList().length ? sumJoin(['первый: ' + dnsName(geoList()[0]), 'всего ' + geoList().length]) : 'пусто',
   dnswho: () => sumJoin([isOn('DNS_PHONE') ? 'телефон' : '', CUR.DNS_DIRECT !== 'plain' ? 'раздача напрямую' : '', 'при VPN: ' + optText('DNS_VPN')]),
-  meta: () => (isOn('DNS_META_EU') ? 'европейские адреса' : 'выключено'),
+  meta: () => sumJoin([isOn('DNS_META_EU') ? 'европейские адреса' : '', isOn('META_SWAP') ? 'подмена портов в волну' : '']) || 'выключено',
   dnsadv: () => 'DoH через VPN, начальный DNS, интервалы проверки',
   routes: () => sumJoin(['Telegram → ' + routeSum('TELEGRAM'), 'Google → ' + routeSum('GOOGLE')]),
   rsites: () => { const n = nWords('WARP_DOMAINS') + nWords('OPERA_DOMAINS'); return n ? 'сайтов: ' + n : 'нет'; },
@@ -4641,7 +4649,7 @@ function mockExec(cmd) {
     '\ntarget=' + M.target + '\nifaces=wlan2 rndis0\nvpn_up=1\ndns_state=' + (M.target === 'vpn' ? 'DNAT 8.8.8.8' : 'dnsproxy doh') +
     '\nzapret=on\nzapret_auto=2\nzapret_per_net=1\nzapret2_strategy=vt_soft_crck_v6\nzapret2_src=net\nzapret2_ts=1\nnet_key=' + (M.target === 'vpn' ? 'wifi:Дом_5G' : 'mobile:25011') + '\nnet_label=' + (M.target === 'vpn' ? 'Дом_5G' : 'YOTA') + '\nmeta_eu=1\nmeta_eu_on=1\nmeta_ecs=185.15.56.0\ndns_degraded=0\ndns_alt=0\nggc=on\nyt_dead=2\nyt_dead_hits=37\nyt_slow=on\nyt_slow_kills=43\nyt_slow_fast=5\nstealth=on\nstealth_strict=0\nttl_foreign=3055\nstealth_rivals=Tether Unblock\nstealth_rival_rules=3\nzwd=1\nzwd_last=13:45|починил: прежняя стратегия\nwan=rmnet_data1\nexit=' + (Math.floor(Date.now() / 1000) - 120) + '|rmnet_data1|188.162.73.24|RU|' + (M.wave ? '000|204' : '204|204') + (M.wave ? '\ngprobe=' + (Math.floor(Date.now() / 1000) - 90) + ' 000 204 204 302 200\nqwave=1\nqwave_adg=1' : '') + '\nphone_dns=0\ndns_phone_enabled=1\ndnsproxy_enable=1\ndns_upstream=dns.google\ndns_geo=dns.zapret.moe\nkill_switch=1\nmtu=1420\nmss=1380\nquic_uids=10538\nwarp=up\nwarp_conf=warp-2\nwarp_note=\nconf_note= DNSPROXY_ENABLE\nupdated=20:15:04\n' };
   if (/^z2-reserve [01]$/.test(a)) { M.res = a.slice(-1) === '1'; return { errno: 0, out: 'OK' }; }
-  if (a === 'conf') return { errno: 0, out: (M.res ? 'R enabled\n' : '') + 'R name exp\nR name rostelecom\nR name simple_fake\nD DNSPROXY_ENABLE=1\nD ZAPRET2_STRATEGY=vt_soft_crck\nD ZAPRET2_ARGS=\nD ZAPRET2_FAKE_SNI=\nD DNS_DIRECT=doh\nD DNS_VPN=dnat\nD DNS_PHONE=1\nD DNS_RU=1\nD OPERA_FX_COUNTRY=REC\nD DNS_UPSTREAMS=https://dns.google/dns-query\nD DNS_FALLBACKS=https://cloudflare-dns.com/dns-query https://dns.quad9.net/dns-query https://dns.adguard-dns.com/dns-query https://doh.libredns.gr/dns-query https://1.1.1.1/dns-query https://8.8.8.8/dns-query https://9.9.9.9/dns-query\nD DNS_GEO_UPSTREAMS=https://dns.semqka.xyz/dns-query https://doh.fuckingspeedtest.com/dns-query https://dns.commonnet.work/dns-query https://not-a-dns.quic.best/dns-query https://w.quic.best/dns-query https://sync.bezmezhau.com/dns-query https://dns.geodema.love/dns-query https://dns.dagami.ru/dns-query https://dns.zapret.moe/dns-query https://dns.keyoneday.ru/dns-query https://d.webshiftvpn.ru/dns-query https://cf.dns-ai.ru/dns-query\nD DNS_GEO_DOMAINS=\nD DNS_GEO_STRICT=1\nD DNS_GEO_MODE=split\nD DNS_GEO_AUTO=1\nD DNS_VPN_UPSTREAMS=https://dns.google/dns-query https://cloudflare-dns.com/dns-query\nD DNS_BOOTSTRAP=77.88.8.8:53 1.1.1.1:53 8.8.8.8:53\nD DNS_HEALTH_INTERVAL=5\nD DNS_HEALTH_RECOVER=30\nD KILL_SWITCH=1\nD KILL_SWITCH_STRICT=0\nD NET_PROFILE_ADAPTIVE=0\nD STATUS_IN_DESCRIPTION=1\nD QUIC_BLOCK_APPS=\nD QUIC_BLOCK_YT=1\nD QUIC_YT_FAKE=1\nD ZAPRET_ENABLE=1\nD ZAPRET_MODE=all\nD ZAPRET_PHONE=1\nD ZAPRET_QUIC_BLOCK=1\nD ZAPRET_QUIC_FAKE=1\nD ZAPRET_PER_NET=1\nD DNS_META_EU=1\nD DNS_META_ECS=185.15.56.0\nD DNS_META_UPSTREAMS=https://dns.google/dns-query\nD DNS_VIA_ZAPRET=1\nD YT_GGC_BLOCK=0\nD YT_DEAD_FAILFAST=1\nD YT_WSSIZE_RAMP=1\nD YT_RAMP_HOURS=48\nD YT_RACE=0\nD YT_QRACE=0\nD YT_RETRY_MAX=3\nD ZAPRET_WATCHDOG=1\nD ZAPRET_AUTOPICK=0\nD ZAPRET_WATCHDOG_MIN=15\nD TETHER_STEALTH=1\nD TETHER_TTL_STRICT=0\nD TETHER_TTL_FIX=1\nD ZAPRET_ALT=1\nD ZAPRET_ALT_MIN=360\nD ZAPRET_AUTO_FAIL=3\nD WARP_ENABLE=0\nD WARP_CONF=\nD WARP_GOOGLE=0\nD WARP_TELEGRAM=1\nD WARP_APPS=\nD WARP_DOMAINS=\nD WARP_PHONE=1\nD WARP_TETHER=1\nD WARP_ENGINE=awg\nD WARP_MASQUE_SNI=apteka.ru\nD WARP_MASQUE_PORT=4443\nD WARP_MASQUE_H2=0\nD WARP_ALL_PHONE=0\nD WARP_ALL_TETHER=0\nD WARP_TCPDEAD=1\nD WARP_WL=0\nD WARP_ALL_EXCL=\nD OPERA_ALL_PHONE=0\nD OPERA_ALL_TETHER=0\n' +
+  if (a === 'conf') return { errno: 0, out: (M.res ? 'R enabled\n' : '') + 'R name exp\nR name rostelecom\nR name simple_fake\nD DNSPROXY_ENABLE=1\nD ZAPRET2_STRATEGY=vt_soft_crck\nD ZAPRET2_ARGS=\nD ZAPRET2_FAKE_SNI=\nD DNS_DIRECT=doh\nD DNS_VPN=dnat\nD DNS_PHONE=1\nD DNS_RU=1\nD OPERA_FX_COUNTRY=REC\nD DNS_UPSTREAMS=https://dns.google/dns-query\nD DNS_FALLBACKS=https://cloudflare-dns.com/dns-query https://dns.quad9.net/dns-query https://dns.adguard-dns.com/dns-query https://doh.libredns.gr/dns-query https://1.1.1.1/dns-query https://8.8.8.8/dns-query https://9.9.9.9/dns-query\nD DNS_GEO_UPSTREAMS=https://dns.semqka.xyz/dns-query https://doh.fuckingspeedtest.com/dns-query https://dns.commonnet.work/dns-query https://not-a-dns.quic.best/dns-query https://w.quic.best/dns-query https://sync.bezmezhau.com/dns-query https://dns.geodema.love/dns-query https://dns.dagami.ru/dns-query https://dns.zapret.moe/dns-query https://dns.keyoneday.ru/dns-query https://d.webshiftvpn.ru/dns-query https://cf.dns-ai.ru/dns-query\nD DNS_GEO_DOMAINS=\nD DNS_GEO_STRICT=1\nD DNS_GEO_MODE=split\nD DNS_GEO_AUTO=1\nD DNS_VPN_UPSTREAMS=https://dns.google/dns-query https://cloudflare-dns.com/dns-query\nD DNS_BOOTSTRAP=77.88.8.8:53 1.1.1.1:53 8.8.8.8:53\nD DNS_HEALTH_INTERVAL=5\nD DNS_HEALTH_RECOVER=30\nD KILL_SWITCH=1\nD KILL_SWITCH_STRICT=0\nD NET_PROFILE_ADAPTIVE=0\nD STATUS_IN_DESCRIPTION=1\nD QUIC_BLOCK_APPS=\nD QUIC_BLOCK_YT=1\nD QUIC_YT_FAKE=1\nD ZAPRET_ENABLE=1\nD ZAPRET_MODE=all\nD ZAPRET_PHONE=1\nD ZAPRET_QUIC_BLOCK=1\nD ZAPRET_QUIC_FAKE=1\nD ZAPRET_PER_NET=1\nD DNS_META_EU=1\nD DNS_META_ECS=185.15.56.0\nD DNS_META_UPSTREAMS=https://dns.google/dns-query\nD DNS_VIA_ZAPRET=1\nD YT_GGC_BLOCK=0\nD YT_DEAD_FAILFAST=1\nD YT_WSSIZE_RAMP=1\nD YT_RAMP_HOURS=48\nD YT_RACE=1\nD YT_QRACE=0\nD YT_RETRY_MAX=3\nD ZAPRET_WATCHDOG=1\nD ZAPRET_AUTOPICK=0\nD ZAPRET_WATCHDOG_MIN=15\nD TETHER_STEALTH=1\nD TETHER_TTL_STRICT=0\nD TETHER_TTL_FIX=1\nD ZAPRET_ALT=1\nD ZAPRET_ALT_MIN=360\nD ZAPRET_AUTO_FAIL=3\nD WARP_ENABLE=0\nD WARP_CONF=\nD WARP_GOOGLE=0\nD WARP_TELEGRAM=1\nD WARP_APPS=\nD WARP_DOMAINS=\nD WARP_PHONE=1\nD WARP_TETHER=1\nD WARP_ENGINE=awg\nD WARP_MASQUE_SNI=apteka.ru\nD WARP_MASQUE_PORT=4443\nD WARP_MASQUE_H2=0\nD WARP_ALL_PHONE=0\nD WARP_ALL_TETHER=0\nD WARP_TCPDEAD=1\nD WARP_WL=0\nD WARP_ALL_EXCL=\nD OPERA_ALL_PHONE=0\nD OPERA_ALL_TETHER=0\n' +
     Object.keys(M.usr).map((k) => 'U ' + k + '=' + M.usr[k] + '\n').join('') };
   if (a === 'metatest') return { errno: 0, out: 'ecs 185.15.56.0\nhost www.instagram.com 57.144.244.34 31.13.72.174\nhost scontent.cdninstagram.com 57.144.244.192 157.240.205.63\nhost www.facebook.com 57.144.244.1 31.13.72.36\nhost static.xx.fbcdn.net 57.144.244.13 31.13.72.12\n' };
   if (a === 'toggle') { M.target = M.target === 'vpn' ? 'direct' : 'vpn'; M.ack = 't' + Date.now(); return { errno: 0, out: 'OK ' + M.ack }; }

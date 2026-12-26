@@ -22,7 +22,7 @@ KernelSU/Magisk-модуль (id `vpn-to-hotspot-usb`, автор Kubarev, те�
   (nfqws2, QUIC приложений), `youtube` (GGC, мёртвые и медленные видеосерверы),
   `stealth` (TTL), `rules` (правила, kill-switch, conntrack, offload, `apply_state`),
   `loop` (`handle_change`, `reload_config`, `monitor_loop`), `ru` («российские сайты напрямую»: цепочка `VPN_RU`, список собирает `tools/rulist.py`), `warp` (туннель WARP,
-  группы маршрутизации, `ss -K`), `opera` (запасной выход Firefox VPN: vtfox, hev, TPROXY; имена `OPERA_*` — от вырезанного 24.12 прокси Opera). В некоторых есть и свои
+  группы маршрутизации, `ss -K`), `meta` (подмена портов в волну Meta: `bin/vtswap`), `opera` (запасной выход Firefox VPN: vtfox, hev, TPROXY; имена `OPERA_*` — от вырезанного 24.12 прокси Opera). В некоторых есть и свои
   переменные состояния — порядок подключения не менять. Новая функция — в файл своей
   области; ранний код до lock (`--check`, `--get` …) не может звать функции из `lib/`.
 - `module/action.sh` — кнопка Action (тоггл VPN ↔ напрямую, ждёт ack от демона).
@@ -30,7 +30,7 @@ KernelSU/Magisk-модуль (id `vpn-to-hotspot-usb`, автор Kubarev, те�
 - `module/zapret/` — `scan.sh` (подбор / сторож / сайты), `netid.sh`, списки.
 - `module/warp/` — `warp.sh` (хранилище конфигов WARP: создать, импорт, экспорт), списки
   сетей групп (Telegram, Google без GCP, общие CDN), `endpoints.txt` — пул адресов Cloudflare.
-- `module/bin/` — `nfqws2`, `dnsproxy`, `conntrack`, `amneziawg-go`, `awg`, `vtfox` (Firefox VPN, свой, исходник `tools/vtfox/`), `hev-socks5-tproxy`, `curl`, `vtpoke` и `vtgid` (свои, исходники `tools/vtpoke/`, `tools/vtgid/`) (arm64 + armv7; `curl` — запасной, если нет системного: `customize.sh` оставляет `bin/curl`, демон и скрипты ищут его по `PATH`).
+- `module/bin/` — `nfqws2`, `dnsproxy`, `conntrack`, `amneziawg-go`, `awg`, `vtfox` (Firefox VPN, свой, исходник `tools/vtfox/`), `hev-socks5-tproxy`, `curl`, `vtpoke`, `vtgid` и `vtswap` (свои, исходники `tools/vtpoke/`, `tools/vtgid/`, `tools/vtswap/`) (arm64 + armv7; `curl` — запасной, если нет системного: `customize.sh` оставляет `bin/curl`, демон и скрипты ищут его по `PATH`).
 - `third_party/conntrack/`, `third_party/amneziawg/` — тарболы исходников `bin/conntrack-*` и
   AmneziaWG (GPL), в zip не входят. awg/amneziawg-go собираются в Actions (`build-awg.yml`).
 - `tools/` — стенды и замеры для разработки (`zt_harness.sh`, `leakmon.py`,

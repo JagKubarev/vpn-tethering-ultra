@@ -1131,19 +1131,25 @@ YT_WSSIZE_RAMP=1
 # 17 стоек 15.11 через 3 дня без малого окна открывались 20 из 34, как и в первый день; при 12 ч за ночь 59 стоек
 # узнавались заново (по два зависших соединения на каждую). У кого стойки оживают быстрее — меньше (WebUI)
 YT_RAMP_HOURS=48
-# Гонка соединений — телефону вместо малого окна, к тем же стойкам (по умолчанию выключена). Стойка отвечает
+# Гонка соединений — телефону вместо малого окна, к тем же стойкам (с 26.12 включена по умолчанию). Стойка отвечает
 # примерно на каждое второе соединение, какие приёмы ни бери; bin/vtrace отправляет один ClientHello в 4 соединения сразу
 # и ещё по одному каждые 240 мс (всего до 6), остаётся первое ответившее, прочие — RST. Стенд 22.12 (YOTA,
 # measurements/2026-12-22-rack-coin): 104 из 104 ответа, как у малого окна (101 из 104), TLS 0,27 с против 0,66, и окно
 # полное. Сразу 4, а не 2 — с 26.12: первый ответ в среднем 0,21 с против 0,28.
-# Цена — в среднем 4,1 соединения вместо одного. vtrace не работает — у стоек остаётся малое окно
-YT_RACE=0
+# Цена — в среднем 4,1 соединения вместо одного. Нет vtrace, прав или нужных правил ядра, 6 гонок подряд молчат —
+# у стоек само остаётся малое окно; раздаче и Play — всегда оно
+YT_RACE=1
 # Гонка QUIC — клиентам YouTube на телефоне, к тем же стойкам (по умолчанию выключена). Обычно QUIC к ним закрыт (YT_RAMP_QUIC): с одного
 # порта стойка отвечает через раз. bin/vtqrace шлёт свои пробные Initial с 8 портов, через 0,25 с — ещё с 8, и ведёт приложение через тот
 # порт, что ответил. Замеры 23.12 (YOTA): стенд 47 из 48; шортсы, 8 прогонов вперемешку — видео стояло 1 раз из 32 против 4 из 32,
 # молчащих запросов по TCP 27 против 71. По числу затыков не доказано. Цена — отдачи в ~2,5 раза больше при частой перемотке.
 # Нужны YT_WSSIZE_RAMP, подделка QUIC (QUIC_YT_FAKE) и /proc/net/nf_conntrack; от YT_RACE не зависит
 YT_QRACE=0
+# Подмена портов в «волну» Meta — приложениям телефона (проба, по умолчанию выключена). YOTA раз в ~15 мин минут на пять не пускает новые
+# соединения к Instagram, Facebook и WhatsApp, а порты недавно закрытых пропускает. bin/vtswap держит запас таких портов (до ~200
+# соединений к серверам Meta, пока горит экран) и в волну отдаёт их приложениям; подробно — lib/meta.sh. Только мобильный
+# интернет напрямую, с обходом для телефона
+META_SWAP=0
 # Порог «ClientHello без ответа» — 1 с (у отбоя было 2): ложный разрыв стоит одного соединения;
 # сервер отвечает за 0,3–0,5 с. С RTT — 6×RTT, если больше.
 # Круг демона — 2–3 с (замер 14.11), поэтому при повторе соединения смотрятся и посередине паузы
@@ -1324,7 +1330,7 @@ _conf_set() {   # _conf_set KEY VALUE  (KEY уже из белого списк�
     case "$key" in
         VT_PAUSE|DNSPROXY_ENABLE|DNS_GEO_STRICT|DNS_GEO_AUTO|DNS_PHONE|KILL_SWITCH|KILL_SWITCH_STRICT|NET_PROFILE_ADAPTIVE|STATUS_IN_DESCRIPTION|\
         DNS_VIA_ZAPRET|ZAPRET_ENABLE|ZAPRET_PHONE|ZAPRET_QUIC_BLOCK|ZAPRET_QUIC_FAKE|QUIC_BLOCK_YT|QUIC_YT_FAKE|ZAPRET_PER_NET|DNS_META_EU|DNS_RU|YT_GGC_BLOCK|\
-        OPERA_ENABLE|OPERA_TELEGRAM|OPERA_GOOGLE|OPERA_PHONE|OPERA_TETHER|YT_DEAD_FAILFAST|YT_WSSIZE_RAMP|YT_RACE|YT_QRACE|ZAPRET_WATCHDOG|ZAPRET_AUTOPICK|TETHER_STEALTH|TETHER_TTL_STRICT|TETHER_TTL_FIX|ZAPRET_ALT|WARP_ENABLE|WARP_GOOGLE|WARP_TELEGRAM|WARP_PHONE|WARP_TETHER|WARP_SPEED_HIST|WARP_STICK|WARP_CHAIN_SKIP_TG|WARP_MASQUE_H2|WARP_ALL_PHONE|WARP_ALL_TETHER|WARP_ALL_RU|WARP_TCPDEAD|OPERA_ALL_PHONE|OPERA_ALL_TETHER|OPERA_ALL_RU)
+        OPERA_ENABLE|OPERA_TELEGRAM|OPERA_GOOGLE|OPERA_PHONE|OPERA_TETHER|YT_DEAD_FAILFAST|YT_WSSIZE_RAMP|YT_RACE|YT_QRACE|META_SWAP|ZAPRET_WATCHDOG|ZAPRET_AUTOPICK|TETHER_STEALTH|TETHER_TTL_STRICT|TETHER_TTL_FIX|ZAPRET_ALT|WARP_ENABLE|WARP_GOOGLE|WARP_TELEGRAM|WARP_PHONE|WARP_TETHER|WARP_SPEED_HIST|WARP_STICK|WARP_CHAIN_SKIP_TG|WARP_MASQUE_H2|WARP_ALL_PHONE|WARP_ALL_TETHER|WARP_ALL_RU|WARP_TCPDEAD|OPERA_ALL_PHONE|OPERA_ALL_TETHER|OPERA_ALL_RU)
             case "$val" in 0|1) ;; *) ok=0 ;; esac ;;
         ZAPRET_WATCHDOG_MIN)
             case "$val" in ''|*[!0-9]*) ok=0 ;; *) [ "$val" -ge 5 ] && [ "$val" -le 240 ] || ok=0 ;; esac ;;
@@ -1424,7 +1430,7 @@ load_user_conf() {
 }
 
 # Ключи, которые можно задать в vpn_tether.conf (и из WebUI)
-CONF_KEYS="VT_PAUSE DNSPROXY_ENABLE DNS_DIRECT DNS_VPN DNS_PHONE DNS_UPSTREAMS DNS_FALLBACKS DNS_GEO_UPSTREAMS DNS_GEO_DOMAINS DNS_GEO_STRICT DNS_GEO_MODE DNS_GEO_AUTO DNS_VPN_UPSTREAMS DNS_BOOTSTRAP DNS_HEALTH_INTERVAL DNS_HEALTH_RECOVER KILL_SWITCH KILL_SWITCH_STRICT NET_PROFILE_ADAPTIVE STATUS_IN_DESCRIPTION QUIC_BLOCK_APPS QUIC_BLOCK_YT QUIC_YT_FAKE ZAPRET_ENABLE ZAPRET2_STRATEGY ZAPRET2_ARGS ZAPRET2_FAKE_SNI ZAPRET_MODE ZAPRET_PHONE ZAPRET_QUIC_BLOCK ZAPRET_QUIC_FAKE ZAPRET_EXCL_APPS ZAPRET_PER_NET DNS_META_EU DNS_META_ECS DNS_META_UPSTREAMS DNS_RU DNS_VIA_ZAPRET YT_GGC_BLOCK YT_DEAD_FAILFAST YT_WSSIZE_RAMP YT_RAMP_HOURS YT_RACE YT_QRACE YT_RETRY_MAX ZAPRET_WATCHDOG ZAPRET_AUTOPICK ZAPRET_WATCHDOG_MIN TETHER_STEALTH TETHER_TTL_STRICT TETHER_TTL_FIX ZAPRET_ALT ZAPRET_ALT_MIN ZAPRET_AUTO_FAIL WARP_ENABLE WARP_CONF WARP_I1 WARP_ENGINE WARP_MASQUE_SNI WARP_MASQUE_PORT WARP_MASQUE_H2 WARP_CHAIN WARP_CHAIN_SKIP WARP_CHAIN_SKIP_TG WARP_STRICT WARP_STICK WARP_GOOGLE WARP_TELEGRAM WARP_APPS WARP_DOMAINS WARP_PHONE WARP_TETHER WARP_SPEED_HIST WARP_ALL_PHONE WARP_ALL_TETHER WARP_ALL_RU WARP_UP_MBIT WARP_UP_CHAIN_MBIT WARP_TCPDEAD WARP_WL WARP_ALL_EXCL OPERA_ALL_PHONE OPERA_ALL_TETHER OPERA_ALL_RU OPERA_ENABLE OPERA_FX_COUNTRY OPERA_DOMAINS OPERA_TELEGRAM OPERA_GOOGLE OPERA_APPS OPERA_PHONE OPERA_TETHER"
+CONF_KEYS="VT_PAUSE DNSPROXY_ENABLE DNS_DIRECT DNS_VPN DNS_PHONE DNS_UPSTREAMS DNS_FALLBACKS DNS_GEO_UPSTREAMS DNS_GEO_DOMAINS DNS_GEO_STRICT DNS_GEO_MODE DNS_GEO_AUTO DNS_VPN_UPSTREAMS DNS_BOOTSTRAP DNS_HEALTH_INTERVAL DNS_HEALTH_RECOVER KILL_SWITCH KILL_SWITCH_STRICT NET_PROFILE_ADAPTIVE STATUS_IN_DESCRIPTION QUIC_BLOCK_APPS QUIC_BLOCK_YT QUIC_YT_FAKE ZAPRET_ENABLE ZAPRET2_STRATEGY ZAPRET2_ARGS ZAPRET2_FAKE_SNI ZAPRET_MODE ZAPRET_PHONE ZAPRET_QUIC_BLOCK ZAPRET_QUIC_FAKE ZAPRET_EXCL_APPS ZAPRET_PER_NET DNS_META_EU DNS_META_ECS DNS_META_UPSTREAMS DNS_RU DNS_VIA_ZAPRET YT_GGC_BLOCK YT_DEAD_FAILFAST YT_WSSIZE_RAMP YT_RAMP_HOURS YT_RACE YT_QRACE META_SWAP YT_RETRY_MAX ZAPRET_WATCHDOG ZAPRET_AUTOPICK ZAPRET_WATCHDOG_MIN TETHER_STEALTH TETHER_TTL_STRICT TETHER_TTL_FIX ZAPRET_ALT ZAPRET_ALT_MIN ZAPRET_AUTO_FAIL WARP_ENABLE WARP_CONF WARP_I1 WARP_ENGINE WARP_MASQUE_SNI WARP_MASQUE_PORT WARP_MASQUE_H2 WARP_CHAIN WARP_CHAIN_SKIP WARP_CHAIN_SKIP_TG WARP_STRICT WARP_STICK WARP_GOOGLE WARP_TELEGRAM WARP_APPS WARP_DOMAINS WARP_PHONE WARP_TETHER WARP_SPEED_HIST WARP_ALL_PHONE WARP_ALL_TETHER WARP_ALL_RU WARP_UP_MBIT WARP_UP_CHAIN_MBIT WARP_TCPDEAD WARP_WL WARP_ALL_EXCL OPERA_ALL_PHONE OPERA_ALL_TETHER OPERA_ALL_RU OPERA_ENABLE OPERA_FX_COUNTRY OPERA_DOMAINS OPERA_TELEGRAM OPERA_GOOGLE OPERA_APPS OPERA_PHONE OPERA_TETHER"
 # Убранные ключи: в старом конфиге — молча мимо, без «неизвестный ключ» (15.11)
 CONF_RETIRED="YT_DEAD_WARP YT_SLOW_RETRY OPERA_ENGINE OPERA_COUNTRY OPERA_API_PROXY ZAPRET_ENGINE ZAPRET_STRATEGY ZAPRET_ARGS"
 # Значения по умолчанию — снимок до чтения файла: при перечитывании (WebUI)
@@ -1706,6 +1712,12 @@ case "$(uname -m 2>/dev/null)" in
     *)             VTQRACE_BIN="$MODULE_DIR/bin/vtqrace-arm" ;;
 esac
 [ -x "$VTQRACE_BIN" ] || VTQRACE_BIN=""
+# vtswap (свой, tools/vtswap): подмена портов в волну Meta (META_SWAP, lib/meta.sh)
+case "$(uname -m 2>/dev/null)" in
+    aarch64|arm64) VTSWAP_BIN="$MODULE_DIR/bin/vtswap-arm64" ;;
+    *)             VTSWAP_BIN="$MODULE_DIR/bin/vtswap-arm" ;;
+esac
+[ -x "$VTSWAP_BIN" ] || VTSWAP_BIN=""
 # Запуск со своей группой при uid 0 (dnsproxy, vtfox, проверки мимо AdGuard): «$SUG_CMD GID -c КОМАНДА».
 # KernelSU, APatch и Magisk 26+ — su -g; Magisk старше его не умеет (MT6580, 25.2) — свой bin/vtgid
 # (tools/vtgid: группа и sh -c, то же самое). Без своей группы dnsproxy шёл от root, и мимо перехвата DNS
@@ -1864,6 +1876,12 @@ YT_QRACE_PASS="-p udp --dport 443 -m owner --gid-owner $YT_QRACE_GID -j ACCEPT"
 YT_QRACE_FAKE="-m mark --mark $ZAPRET_MARK/$ZAPRET_MARK -j RETURN"
 YT_QRACE_STATE=""               # "" — ещё не смотрели, off / on / fail
 YT_QRACE_SIG=""; YT_QRACE_IF=""; YT_QRACE_TS=0; YT_QRACE_TICK=0
+# META_SWAP
+META_SWAP_GID=3990              # в POSTROUTING vtswap не подменяет группы 3981–3999 (проверки модуля)
+META_SWAP_LOG="/data/local/tmp/vpn_tether_mswap.log"
+META_SWAP_FILE="/data/local/tmp/vpn_tether_mswap.state"   # «on открыто мест адресов», «wave с_какого_времени адресов» или «sleep» (экран погашен)
+META_SWAP_STATE=""              # "" — ещё не смотрели, off / on
+META_SWAP_SIG=""; META_SWAP_LAST=""; META_SWAP_WAVE=0; META_SWAP_TS=0; META_SWAP_TICK=0
 YT_RETRY_ESC=0          # за круг: адресов, которым не помогли повторы (сигнал сторожу)
 YT_RETRY_RJ=""          # раздача: "до_когда клиент порт сервер" — правила RST в CHAIN_YT_RST
 YT_RETRY_RSTS=0         # поставлено таких правил (status: yt_retry_rsts)
@@ -2029,6 +2047,8 @@ LOG_REPEAT_THRESHOLD=5
 . "$MODULE_DIR/lib/warp.sh"
 # shellcheck source=lib/loop.sh
 . "$MODULE_DIR/lib/opera.sh"
+# shellcheck source=lib/meta.sh
+. "$MODULE_DIR/lib/meta.sh"
 . "$MODULE_DIR/lib/loop.sh"
 
 # Сигналы — СРАЗУ, до долгого старта (ожидание rt_tables, sleep, первая

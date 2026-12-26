@@ -132,6 +132,7 @@ update_status() {
         yt_ramp_on && echo "yt_ramp=$YT_RAMP_N"
         [ "$YT_RACE" = 1 ] && echo "yt_race=$YT_RACE_STATE"
         [ "$YT_QRACE" = 1 ] && echo "yt_qrace=$YT_QRACE_STATE"
+        [ "$META_SWAP" = 1 ] && echo "meta_swap=${META_SWAP_STATE}${META_SWAP_LAST:+ $META_SWAP_LAST}"
         [ "$YT_DEAD_STATE" = on ] && echo "yt_front=$YT_FRONT_N"
         echo "zwd=$ZAPRET_WATCHDOG"
         echo "pause=$VT_PAUSE"
