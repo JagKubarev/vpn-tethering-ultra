@@ -1097,7 +1097,7 @@ warp_reconcile() {
     # раздача на паузе (kill-switch) или VPN переподключается (гистерезис держит «on»):
     # WARP впереди guard открыл бы клиентам Telegram/Google — «VPN или ничего»
     elif [ "$VPN_TETHER_MODE" = "blocked" ]; then why="пауза kill-switch"
-    elif [ "$VPN_TETHER_MODE" != "off" ]; then why="поднят VPN"
+    elif [ "$VPN_TETHER_MODE" != "off" ]; then why="VPN пропал"
     elif wan_gone; then why="нет сети"
     fi
     if [ "$WARP_ENGINE" = masque ] && [ -z "$USQUE_BIN" ] && [ -z "$WARP_MQ_WARN" ]; then
@@ -1109,7 +1109,7 @@ warp_reconcile() {
     # (VPN выбран, но не поднят: иначе Telegram телефона шёл бы через оператора — ревью 25.11; раздачу держит guard).
     # Выключен, поднят VPN — блок и разметку снять (через VPN всё и так идёт в туннель)
     case "$why" in
-        ''|"нет сети"|"пауза kill-switch") warp_block_set "$WARP_STRICT" ;;
+        ''|"нет сети"|"пауза kill-switch"|"VPN пропал") warp_block_set "$WARP_STRICT" ;;
         *) warp_block_set 0; warp_routes_off ;;
     esac
     # блок, а WARP ещё/уже не поднят: разметка всё равно стоит — иначе то, что идёт в WARP, ушло бы напрямую
@@ -1512,7 +1512,7 @@ warp_domains_refresh() {
     ips=$(cat "$WARP_DIR"/.dq* 2>/dev/null | tr '\n' ' '); rm -f "$WARP_DIR"/.dq*
     # с прошлым обновлением (ответы DNS скачут — открытое соединение не теряет
     # маршрут), но не со всеми прошлыми: адрес, ушедший другому, не копится
-    out=$(echo $ips $WARP_DOM_LAST | tr ' ' '\n' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' | sort -u | \
+    out=$(echo $ips $WARP_DOM_LAST $WARP_DOM_LEARN | tr ' ' '\n' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' | sort -u | \
         awk 'function n(s,  a) { split(s, a, "."); return ((a[1] * 256 + a[2]) * 256 + a[3]) * 256 + a[4] }
              FNR == NR { if ($1 ~ /^[0-9]/) { split($1, c, "/"); lo[k] = n(c[1]); sz[k] = 2 ^ (32 - c[2]); k++ } next }
              { v = n($1); for (j = 0; j < k; j++) if (v >= lo[j] && v < lo[j] + sz[j]) { skip++; next }; print }
@@ -1521,6 +1521,18 @@ warp_domains_refresh() {
     WARP_DOM_SKIP=$(echo "$out" | sed -n 's/^skip //p')
     WARP_DOM_IPS=$(echo "$out" | grep -v '^skip ' | tr '\n' ' ')
     WARP_DOM_IPS=${WARP_DOM_IPS% }
+    # на следующий старт (warp_domains_load)
+    [ -n "$WARP_DOM_IPS" ] && printf '%s\n%s\n' "$WARP_DOMAINS" "$WARP_DOM_IPS" > "$WARP_DIR/.dom"
+}
+# Старт демона: DNS ещё нет, и до первого обновления (~10 с) адресов сайтов в разметке не было — раздача стучалась к Proton
+# напрямую (27.12: 31 SYN, имя режет warp_sni_apply). Берём прошлые, если список сайтов тот же
+warp_domains_load() {
+    local d a
+    [ -n "$WARP_DOMAINS" ] && [ -z "$WARP_DOM_IPS" ] && [ -f "$WARP_DIR/.dom" ] || return 0
+    { read -r d; read -r a; } < "$WARP_DIR/.dom"
+    [ "$d" = "$WARP_DOMAINS" ] || return 0
+    case "$a" in ''|*[!0-9.\ ]*) return 0 ;; esac
+    WARP_DOM_IPS="$a"; WARP_DOM_LAST="$a"
 }
 
 # Клиенты Telegram. При WARP_TELEGRAM (и WARP_PHONE) — в WARP целиком, как
@@ -1783,12 +1795,89 @@ warp_start_block() {   # [1 — второй вызов]
         WARP_APP_UIDS=$(warp_app_uids); WARP_ALL_X=$(warp_all_x); WARP_APP_TS=$(date +%s)
         tif=""; { [ "$WARP_TETHER" = 1 ] || [ "$WARP_ALL_TETHER" = 1 ]; } && tif=$(get_active_tether_ifaces)
         warp_block_set "$WARP_STRICT"
+        warp_domains_load
         warp_routes_apply "$tif" || return 0
         # подпись пустая — первый же reconcile пересоберёт с раздачей и доменами; группы — как сейчас
         WARP_RT_SIG=""; WARP_RT_DST=$(warp_dst4); WARP_RT_GRP="$WARP_GOOGLE$WARP_TELEGRAM$WARP_PHONE|$WARP_DOMAINS"
         WARP_RT_ALL="$WARP_ALL_PHONE$WARP_ALL_TETHER"; WARP_RT_RU=0; ru_warp && WARP_RT_RU=1
     fi
-    warp_drop_unmarked "старт демона" "" "$tif"
+    warp_drop_unmarked "${2:-старт демона}" "" "$tif"
+}
+# VPN пропал (apply_state — первый же промах и перед переходом «напрямую»): при WARP_STRICT 1/2 запрет и разметку ставим сразу,
+# до снятия kill-switch, а не в warp_reconcile после пересборки. 27.12, 13T с Incy: приложения из WARP 12 с ходили оператору
+# напрямую, раздача — 2 с
+warp_vpn_lost() {
+    [ "$WARP_RT_ON" = 1 ] || warp_start_block 0 "VPN выключился"
+}
+
+# Новый адрес сайта из WARP_DOMAINS (27.12). Адреса узнаём раз в 10 мин, а DNS отдаёт их по одному и меняет: account.proton.me —
+# 185.70.42.36, которого в списке не было, и до обновления раздача шла к нему мимо своего сервера каждым соединением. При
+# WARP_STRICT 1/2 узнаём сайт по имени в ClientHello (целиком, с длиной: «x.com» не ловит «netflix.com»): соединение без метки
+# WARP — RST и бит в connmark, адрес по биту берёт warp_sni_learn (≤ круга), повтор идёт уже в туннель (27.12: через 3–16 с). Не видит QUIC и ECH.
+# Адрес из общих CDN в WARP не ведём (warp_domains_refresh) — пропускаем, как раньше
+CHAIN_WARP_SNI="VPN_WARP_SNI"
+CHAIN_WARP_SNO="VPN_WARP_SNO"      # OUTPUT: то же + RST приложениям (owner в цепочку под FORWARD ядро не пускает)
+WARP_SNI_BIT=0x00100000
+WARP_DOM_LEARN=""       # адреса, узнанные по имени; до перезапуска демона, не больше 64
+WARP_SNI_ON=0
+warp_sni_off() {
+    local c _n
+    _n=0; while [ $_n -lt 8 ] && $iptables -D FORWARD -p tcp --dport 443 -j "$CHAIN_WARP_SNI" 2>/dev/null; do _n=$((_n + 1)); done
+    _n=0; while [ $_n -lt 8 ] && $iptables -D OUTPUT -p tcp --dport 443 -j "$CHAIN_WARP_SNO" 2>/dev/null; do _n=$((_n + 1)); done
+    for c in "$CHAIN_WARP_SNO" "$CHAIN_WARP_SNI"; do $iptables -F "$c" 2>/dev/null; $iptables -X "$c" 2>/dev/null; done
+    WARP_SNI_ON=0
+}
+warp_sni_hook_top() {   # выше «ESTABLISHED → ACCEPT», как yt_rst_hook_top
+    [ "$WARP_SNI_ON" = 1 ] || return 0
+    $iptables -D FORWARD -p tcp --dport 443 -j "$CHAIN_WARP_SNI" 2>/dev/null
+    $iptables -I FORWARD 1 -p tcp --dport 443 -j "$CHAIN_WARP_SNI" 2>/dev/null
+}
+warp_sni_apply() {   # ифейсы раздачи
+    local d i rs c="$CHAIN_WARP_SNI"
+    [ -n "$ZAPRET_CAPS" ] || zapret_caps
+    if ! [ "$WARP_STRICT" -ge 1 ] 2>/dev/null || [ -z "$WARP_DOMAINS" ] || [ -z "$CONNTRACK_BIN" ] || ! zapret_cap str || ! zapret_cap cb; then
+        [ "$WARP_SNI_ON" = 1 ] && warp_sni_off
+        return 0
+    fi
+    rs=$(
+        echo "*filter"; echo ":$c - [0:0]"; echo ":$CHAIN_WARP_SNO - [0:0]"
+        echo "-A $c -m connmark --mark $WARP_MARK/$WARP_MARK -j RETURN"
+        echo "-A $c -o tun+ -j RETURN"; echo "-A $c -o lo -j RETURN"
+        for d in $WARP_DOMAINS; do
+            [ ${#d} -le 100 ] || continue
+            echo "-A $c -m connbytes --connbytes 1:6 --connbytes-mode packets --connbytes-dir original -m string --hex-string \"|00$(printf '%04x' ${#d})|$d\" --algo bm -j CONNMARK --set-xmark $WARP_SNI_BIT/$WARP_SNI_BIT"
+        done
+        echo "-A $c -m connmark ! --mark $WARP_SNI_BIT/$WARP_SNI_BIT -j RETURN"
+        # общий CDN — снять бит: в WARP не пойдёт, и RST ни к чему (у CloudFront адреса меняются без конца)
+        grep -E '^[0-9.]+/[0-9]+' "$MODULE_DIR/warp/cdn-ipv4.txt" | tr -d '\r' | while read -r i d; do echo "-A $c -d $i -j CONNMARK --set-xmark 0x0/$WARP_SNI_BIT"; done
+        # раздача — если она в WARP; телефон — приложения (root и система ходят мимо WARP и так)
+        for i in $1; do echo "-A $c -i $i -p tcp -m connmark --mark $WARP_SNI_BIT/$WARP_SNI_BIT -j REJECT --reject-with tcp-reset"; done
+        echo "-A $CHAIN_WARP_SNO -j $c"
+        [ "$WARP_PHONE" = 1 ] && echo "-A $CHAIN_WARP_SNO -p tcp -m owner --uid-owner 10000-4294967294 -m connmark --mark $WARP_SNI_BIT/$WARP_SNI_BIT -j REJECT --reject-with tcp-reset"
+        echo COMMIT
+    )
+    if ! printf '%s\n' "$rs" | ${iptables%% *}-restore -w 2 --noflush 2>/dev/null && ! printf '%s\n' "$rs" | ${iptables%% *}-restore --noflush 2>/dev/null; then
+        log "WARNING: WARP: правила «сайт по имени» не встали — новый адрес сайта из списка до 10 мин пойдёт напрямую"
+        warp_sni_off; return 0
+    fi
+    WARP_SNI_ON=1
+    warp_sni_hook_top
+    $iptables -C OUTPUT -p tcp --dport 443 -j "$CHAIN_WARP_SNO" 2>/dev/null || $iptables -I OUTPUT 1 -p tcp --dport 443 -j "$CHAIN_WARP_SNO" 2>/dev/null
+}
+warp_sni_learn() {
+    local a new=""
+    [ "$WARP_SNI_ON" = 1 ] || return 0
+    # conntrack — только когда правило RST сработало: таблица большая
+    { $iptables -L "$CHAIN_WARP_SNI" -nvx; $iptables -L "$CHAIN_WARP_SNO" -nvx; } 2>/dev/null | awk '/REJECT/ { n += $1 } END { exit !n }' || return 0
+    $iptables -Z "$CHAIN_WARP_SNI" 2>/dev/null; $iptables -Z "$CHAIN_WARP_SNO" 2>/dev/null
+    for a in $($CONNTRACK_BIN -L -p tcp --dport 443 --mark $WARP_SNI_BIT/$WARP_SNI_BIT 2>/dev/null | sed -n 's/^[^=]*src=[^ ]* dst=\([0-9.]*\) .*/\1/p' | sort -u); do
+        case " $WARP_DOM_LEARN " in *" $a "*) ;; *) new="$new $a" ;; esac
+    done
+    [ -n "$new" ] || return 0
+    WARP_DOM_LEARN=$(echo $WARP_DOM_LEARN $new | tr ' ' '\n' | tail -n 64 | tr '\n' ' ')
+    warp_domains_refresh
+    WARP_RT_SIG=""      # пересобрать сейчас же
+    log "WARP: у сайтов из списка новые адреса (узнаны по имени):$new — теперь через туннель"
 }
 
 warp_routes_off() {   # [force] — снять, даже если по флагу не стоят
@@ -1814,6 +1903,7 @@ warp_routes_off() {   # [force] — снять, даже если по флаг�
     $ip6tables -F "$CHAIN_WARP_V6" 2>/dev/null; $ip6tables -X "$CHAIN_WARP_V6" 2>/dev/null
     _n=0; while [ $_n -lt 8 ] && $ip6tables -D FORWARD -j "$CHAIN_WARP_V6F" 2>/dev/null; do _n=$((_n + 1)); done
     $ip6tables -F "$CHAIN_WARP_V6F" 2>/dev/null; $ip6tables -X "$CHAIN_WARP_V6F" 2>/dev/null
+    warp_sni_off
     if [ "$WARP_RT_ON" = "1" ]; then
         log "WARP: маршруты в туннель сняты"
         # соединения после сноса туннеля идут мимо со старым NAT и молча висят до
@@ -1841,6 +1931,9 @@ warp_routes_apply() {   # ифейсы раздачи
         echo "-A $CHAIN_WARP_OUT -m connmark --mark $WARP_MARK/$WARP_MARK -j MARK --set-xmark $WARP_MARK/$WARP_MARK"
         echo "-A $CHAIN_WARP_OUT -m connmark --mark $WARP_MARK/$WARP_MARK -j RETURN"
         echo "-A $CHAIN_WARP_OUT -o lo -j RETURN"
+        # хвост закрытого соединения: сокета уже нет (uid не узнать), а запись conntrack ядро 13T стирает, едва придёт встречный FIN, —
+        # повторные FIN шли оператору напрямую, мимо WARP (27.12). Без записи и без сокета такой пакет никому не нужен
+        echo "-A $CHAIN_WARP_OUT -p tcp ! --syn -m conntrack --ctstate NEW,INVALID -m owner ! --socket-exists -j DROP"
         # TCP напрямую мёртв (warp_td_check): DoH dnsproxy — root с группой DNSPROXY_GID, только TCP — через WARP.
         # uid 0 обязателен: usque (MASQUE) — uid 1000 с той же группой, его в туннель нельзя
         [ "$WARP_TD" = 1 ] && [ -n "$DNSPROXY_GID" ] && \
@@ -1955,6 +2048,7 @@ warp_routes_apply() {   # ифейсы раздачи
     [ $ru = 1 ] && what="$what кроме российских адресов,"
     [ "$WARP_TD" = 1 ] && what="$what DoH (TCP напрямую мёртв),"
     WARP_RT_ON=1
+    warp_sni_apply "$tif"
     log "WARP: в туннель —${what:- ничего,} $n4 сетей v4, v6 отбито: $n6; для:$([ "$WARP_PHONE" = 1 ] && echo ' телефона')${tif:+ раздачи [$tif]}"
     [ $ru = 1 ] && ru_load
     return 0
@@ -2051,6 +2145,7 @@ warp_routes_reconcile() {
     local now sig tif ru=0
     now=$(date +%s)
     ru_warp && ru=1
+    warp_sni_learn
     [ $((now - WARP_DOM_TS)) -ge $WARP_DOM_SECS ] && warp_domains_refresh
     if [ $((now - WARP_APP_TS)) -ge 30 ]; then WARP_APP_UIDS=$(warp_app_uids); WARP_ALL_X=$(warp_all_x); WARP_APP_TS=$now; fi
     tif="$LAST_TETHER_IFACES"

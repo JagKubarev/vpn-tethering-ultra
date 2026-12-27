@@ -486,6 +486,7 @@ setup_direct_rules() {
     # соединений не доходят; RST — первым
     stealth_hook_top
     yt_rst_hook_top
+    warp_sni_hook_top
 
     if [ -z "$tether_ifaces" ]; then
         apply_dns_mode direct ""
@@ -761,6 +762,7 @@ apply_state() {
         if [ $VPN_DOWN_COUNT -lt 3 ] && [ "$FORCE_UPDATE" -eq 0 ]; then
             log "VPN down transient (count=$VPN_DOWN_COUNT), держу правила"
             guard_apply hard $tether_ifaces
+            warp_vpn_lost
             return 0
         fi
         log "VPN действительно упал ($VPN_DOWN_COUNT промахов подряд)"
@@ -793,6 +795,7 @@ apply_state() {
     fi
 
     if ! $vpn_active; then
+        [ "$LAST_VPN_ACTIVE" = true ] && warp_vpn_lost
         if is_vpn_tether_enabled && [ "$KILL_SWITCH" = "1" ] && \
            [ "$KILL_SWITCH_STRICT" = "1" ] && [ -n "$tether_ifaces" ]; then
             if [ "$VPN_TETHER_MODE" != "blocked" ] || \
