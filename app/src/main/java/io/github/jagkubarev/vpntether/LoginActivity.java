@@ -54,7 +54,7 @@ public class LoginActivity extends Activity {
     private ProgressBar bar;
     private LinearLayout failBox;
     private TextView failText;
-    private boolean failed, leaving;
+    private boolean failed, leaving, clean, fresh;   // clean — остатки прошлого входа стёрты, fresh — история ещё с той страницей
     private String session;        // последняя сессия от страницы; до ввода кода из письма она не подтверждена
 
     @Override
@@ -130,7 +130,12 @@ public class LoginActivity extends Activity {
                 hook();
             }
             @Override public void onPageCommitVisible(WebView v, String url) { hook(); }
-            @Override public void onPageFinished(WebView v, String url) { hook(); }
+            @Override public void onPageFinished(WebView v, String url) {
+                if (leaving) return;
+                if (!clean) { clean = fresh = true; load(); return; }
+                if (fresh && ours(Uri.parse(url))) { fresh = false; v.clearHistory(); }   // «назад» — не на пустую страницу
+                hook();
+            }
             @Override public void onReceivedError(WebView v, WebResourceRequest req, WebResourceError e) {
                 // без скриптов с cdn. — белый экран (YOTA 23.12: адрес закрыт, через WARP открыт)
                 boolean cdn = ("cdn." + HOST).equals(req.getUrl().getHost()) && String.valueOf(req.getUrl().getPath()).endsWith(".js");
@@ -149,6 +154,12 @@ public class LoginActivity extends Activity {
         failed = false;
         failBox.setVisibility(View.GONE);
         web.setVisibility(View.VISIBLE);
+        if (!clean) {
+            // Незаконченный вход остаётся в localStorage: leave() стирает, но процесс могут убить раньше записи на диск (27.12, MT6580: через
+            // 2 мс). С ним страница вечно крутит «Загрузка…» (4 из 4). Поэтому стираем и до открытия — своей страницей с тем же origin, без сети
+            web.loadDataWithBaseURL("https://" + HOST + "/", "<script>localStorage.clear();sessionStorage.clear()</script>", "text/html", "utf-8", null);
+            return;
+        }
         web.loadUrl(new Uri.Builder().scheme("https").authority(HOST).path("/")
                 .appendQueryParameter("context", "oauth_webchannel_v1")
                 .appendQueryParameter("client_id", CLIENT)
