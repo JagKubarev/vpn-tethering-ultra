@@ -598,7 +598,7 @@ type statusError int
 func (e statusError) Error() string { return "HTTP " + strconv.Itoa(int(e)) }
 
 // open — поток к адресу. Ошибка statusError — сервер жив, но к адресу не соединился
-func (t *tunnel) open(ctx context.Context, dest string) (net.Conn, error) {
+func (t *tunnel) open(ctx context.Context, dest string, udp bool) (net.Conn, error) {
 	t.used.Store(time.Now().Unix())
 	stale := -1
 	var last error
@@ -611,7 +611,7 @@ func (t *tunnel) open(ctx context.Context, dest string) (net.Conn, error) {
 		if err != nil {
 			return nil, err
 		}
-		c, err := s.open(ctx, dest, pass)
+		c, err := s.open(ctx, dest, pass, udp)
 		if err == nil {
 			return c, nil
 		}
@@ -638,15 +638,25 @@ func (t *tunnel) open(ctx context.Context, dest string) (net.Conn, error) {
 	return nil, last
 }
 
-func (s *h2sess) open(ctx context.Context, dest, pass string) (net.Conn, error) {
+func (s *h2sess) open(ctx context.Context, dest, pass string, udp bool) (net.Conn, error) {
 	pr, pw := io.Pipe()
 	sc, cancel := context.WithCancel(context.Background())
 	fail := func(err error) (net.Conn, error) { cancel(); pr.Close(); pw.Close(); return nil, err }
-	req, err := http.NewRequestWithContext(sc, "CONNECT", "https://"+dest, pr)
+	to, url := dest, "https://"+dest
+	if udp {
+		ip, port, _ := net.SplitHostPort(dest)
+		to = net.JoinHostPort(s.node.host, strconv.Itoa(s.node.port))
+		url = "https://" + to + "/.well-known/masque/udp/" + ip + "/" + port + "/"
+	}
+	req, err := http.NewRequestWithContext(sc, "CONNECT", url, pr)
 	if err != nil {
 		return fail(err)
 	}
-	req.Host = dest
+	req.Host = to
+	if udp {
+		req.Header[":protocol"] = []string{"connect-udp"}
+		req.Header.Set("Capsule-Protocol", "?1")
+	}
 	req.Header.Set("Proxy-Authorization", "Bearer "+pass)
 	req.Header.Set("User-Agent", userAgent)
 	stop := context.AfterFunc(ctx, cancel) // тайм-аут — только на открытие, не на сам поток
@@ -761,7 +771,7 @@ func apiClient(res *resolver, tun *tunnel) *http.Client {
 				if err != nil {
 					return nil, err
 				}
-				raw, err := s.open(c, addr, p)
+				raw, err := s.open(c, addr, p, false)
 				if err != nil {
 					return nil, err
 				}

@@ -182,7 +182,7 @@ warp_down() {   # [причина] — пусто: молча
 # поднятый вместо Cloudflare, он шёл бы к серверу напрямую — ради чего цепочка и нужна
 # «Не менять сервер» (WARP_STICK): за какой держаться — основной (WARP_CONF), не выбран — тот, что поднимался последним
 # (ревью 25.11: без основного выключатель молча не действовал); пусто — пока ни один не поднимался, по порядку
-warp_mq_on() { { [ "$WARP_ENGINE" = masque ] || [ "$WARP_MQ_FB" = 1 ]; } && [ -n "$USQUE_BIN" ] && [ "$WARP_MQ_RU" != 1 ]; }
+warp_mq_on() { ! warp_fx_on && { [ "$WARP_ENGINE" = masque ] || [ "$WARP_MQ_FB" = 1 ]; } && [ -n "$USQUE_BIN" ] && [ "$WARP_MQ_RU" != 1 ]; }
 warp_conf_cf() {   # файл конфига — сервер Cloudflare?
     # или по ключу пира: он один на весь WARP, а адреса бывают и другие (17.12 конфиг юзера на 8.39.214.8:891 шёл
     # как свой сервер — без своего I1, Jc и перебора адресов)
@@ -210,8 +210,78 @@ warp_mq_ru_reset() {   # причина
     return 0
 }
 
+# ---- Свой сервер через Firefox VPN (WARP_VIA_FX, 27.12) ----
+# Запас на случай, когда WARP не работает вовсе; включает только человек. Основной туннель (warp0) — сам свой сервер
+# (WARP_CHAIN), а его UDP несёт отдельный vtfox: awg шлёт на 127.0.0.1:WARP_FX_PORT, vtfox — на сервер через
+# connect-udp. Разметка, запреты и проверки — те же, что у WARP; warp1 не нужен. Прокси Firefox VPN (lib/opera.sh) —
+# отдельный процесс, от этого не зависит; общие у них папка сессии и группа OPERA_FX_GID (обход и мимо AdGuard).
+# Замеры 27.12 на YOTA (measurements/2026-12-27-warp-leaks): Proton внутри Firefox — 18–22 Мбит/с, потерь 0 из 120
+WARP_FX_PORT=18081         # UDP: сюда шлёт awg
+WARP_FX_SOCKS=18082        # SOCKS5 этого vtfox: сам не используется, открыт — значит, готов
+WARP_FX_LOG=/data/local/tmp/vpn_tether_warp_fx.log
+WARP_FX_PID=""
+WARP_FX_TS=0
+WARP_FX_DEST=""            # сервер IPv4:порт
+WARP_FX_NOTE=""            # последняя неудача — в журнал один раз
+WARP_FX_HUP=0              # сменилась сеть — соединение с сервером Mozilla заново
+WARP_FX_HOLD_TS=0
+WARP_FX_HOLD=""            # ошибка, которой повтор не поможет: подпись входа и сети (opera_fx_sig)
+warp_fx_on() { [ "$WARP_VIA_FX" = 1 ] && [ -n "$WARP_CHAIN" ] && [ -n "$OPERA_FX_BIN" ] && [ -f "$WARP_DIR/$WARP_CHAIN.conf" ]; }
+warp_fx_pids() { _opera_pids "$OPERA_FX_BIN" "-socks 127.0.0.1:$WARP_FX_SOCKS "; }
+warp_fx_err() { sed -n 's/^[^ ]* \(ERROR\|NOCONN\|WARN\) //p' "$WARP_FX_LOG" 2>/dev/null | tail -n 1 | cut -c1-120; }
+warp_fx_down() {
+    _opera_kill $(warp_fx_pids)
+    [ "$WARP_FX_TS" != 0 ] && [ "$OPERA_STATE" = off ] && opera_exempt_down
+    WARP_FX_PID=""; WARP_FX_TS=0; WARP_FX_HUP=0
+}
+warp_fx_fail() {   # причина пауза_с
+    [ "$WARP_FX_NOTE" = "$1" ] || log "WARP: к своему серверу ($WARP_CHAIN) через Firefox VPN не выйти — $1; повтор через $2 с"
+    WARP_FX_NOTE="$1"
+    warp_fx_down
+    WARP_RETRY_TS=$(( $(date +%s) + $2 )); warp_set_state fail "Firefox VPN: $1"
+}
+warp_fx_ready() {   # 0 — vtfox подключён; 1 — ждём или не вышло. По шагу на круг: цикл демона не держим
+    local h p e
+    if [ -n "$WARP_FX_HOLD" ]; then
+        [ "$WARP_FX_HOLD" = "$(opera_fx_sig)" ] && [ "$(date +%s)" -lt "$WARP_FX_HOLD_TS" ] && return 1
+        WARP_FX_HOLD=""
+    fi
+    if [ "$WARP_FX_TS" = 0 ]; then
+        e=$(sed -n 's/^[[:space:]]*Endpoint[[:space:]]*=[[:space:]]*//p' "$WARP_DIR/$WARP_CHAIN.conf" | head -1 | tr -d ' \r')
+        h=${e%:*}; p=${e##*:}
+        case "$h" in *[!0-9.]*) h=$(ping -c 1 -W 2 "$h" 2>/dev/null | sed -n '1s/^PING [^(]*(\([0-9.]*\)).*/\1/p') ;; esac
+        _ip4_valid "$h" || { warp_fx_fail "адрес сервера не найден ($e)" 60; return 1; }
+        case "$p" in ''|*[!0-9]*) warp_fx_fail "нет порта в Endpoint" 60; return 1 ;; esac
+        warp_fx_down
+        opera_su_init; opera_exempt
+        opera_ca_build || log "WARNING: WARP: системные сертификаты не найдены"
+        WARP_FX_DEST="$h:$p"; : > "$WARP_FX_LOG"
+        opera_fx_exec "$WARP_FX_LOG" "run -root $OPERA_FX_DIR -socks 127.0.0.1:$WARP_FX_SOCKS -country $OPERA_FX_COUNTRY -udp 127.0.0.1:$WARP_FX_PORT=$WARP_FX_DEST -tz $(date +%z)"
+        WARP_FX_TS=$(date +%s)
+        warp_set_state off "Firefox VPN"   # в WebUI — «Подключается» (common.sh: WARP_FX_TS)
+        return 1
+    fi
+    WARP_FX_PID=$(warp_fx_pids | head -1)
+    if [ -n "$WARP_FX_PID" ]; then
+        _opera_listening "$WARP_FX_SOCKS" && return 0
+        [ $(( $(date +%s) - WARP_FX_TS )) -ge 70 ] && warp_fx_fail "не подключился за минуту" 60
+        return 1
+    fi
+    [ $(( $(date +%s) - WARP_FX_TS )) -lt 3 ] && return 1
+    e=$(sed -n 's/^[^ ]* ERROR //p' "$WARP_FX_LOG" 2>/dev/null | tail -n 1 | cut -c1-120)
+    case "$e" in
+        # упал или не нашёл сеть — первый раз сразу, дальше раз в минуту
+        ''|net:*) warp_fx_fail "${e:-завершился}" $([ -z "$WARP_FX_NOTE" ] && echo 5 || echo 60) ;;
+        *) WARP_FX_HOLD="$(opera_fx_sig)"; WARP_FX_HOLD_TS=$(( $(date +%s) + 1800 ))   # нужен человек: новый вход, другая сеть или 30 мин
+           warp_fx_fail "${e#*: }" 5 ;;
+    esac
+    return 1
+}
+
 warp_stick_name() {
     local n
+    # к своему серверу через Firefox VPN — только он, других не берём
+    warp_fx_on && { echo "$WARP_CHAIN"; return 0; }
     [ "$WARP_STICK" = 1 ] || return 1
     for n in "$WARP_CONF" "$WARP_LAST_UP"; do
         [ -n "$n" ] && [ "$n" != "$WARP_CHAIN" ] && [ -f "$WARP_DIR/$n.conf" ] && { echo "$n"; return 0; }
@@ -629,7 +699,9 @@ warp_start() {   # имя конфига
     # «ответил кто-то по дороге»); свой сервер так не скажет — ему любой ответ.
     # Cloudflare — и подбор адреса (warp_ep_step); свой сервер не трогаем.
     WARP_CF=0; WARP_EP0=""
-    warp_conf_cf "$f" && WARP_CF=1
+    if warp_fx_on; then ep1="127.0.0.1:$WARP_FX_PORT"   # адрес из конфига не берём: к нему напрямую — никогда
+    elif [ "$n" = "$WARP_CHAIN" ]; then warp_down; return 1   # настройку выключили посреди выбора — следующий проход возьмёт WARP
+    else warp_conf_cf "$f" && WARP_CF=1; fi
     if [ "$WARP_CF" = 1 ]; then
         # Endpoint WARP — адресом: awg резолвит имя сам, и без DNS «Configuration
         # parsing error» записывал исправный конфиг в «плохие» (27.10 09:52)
@@ -671,10 +743,12 @@ warp_start() {   # имя конфига
     $ip rule add oif $WARP_IF lookup $WARP_TABLE pref $WARP_PREF 2>/dev/null
     $ip -6 rule add oif $WARP_IF lookup $WARP_TABLE pref $WARP_PREF 2>/dev/null
     WARP_CUR="$n"; WARP_STATE=starting; WARP_TS=$(date +%s); WARP_CHECK_TS=0; WARP_FAILS=0; WARP_NETCHG=0; WARP_TG_TS=0; WARP_TG_D=0; WARP_BUSY_TS=0; WARP_BUSY_OVER=0
+    if warp_fx_on; then log "WARP: запускаю $n через Firefox VPN ($WARP_FX_DEST)"; else
     log "WARP: запускаю $n ($(sed -n 's/^[[:space:]]*Endpoint[[:space:]]*=[[:space:]]*//p' "$f" | head -1))$(
         if [ -n "$(warp_i1)" ]; then printf '%s' ", I1 $(warp_i1_note)${WARP_I1_RUN:+ (свежий)}"
         elif [ "$WARP_CF" = 1 ] && [ -n "$(warp_i1_name)" ]; then printf '%s' ", I1 как в конфиге: нет годного I1 «$(warp_i1_name)» (ни своего, ни готового)"; fi
         [ -n "$WARP_JC_FIX" ] && printf '%s' ", Jc $WARP_JC_FIX: до $WARP_PRE_NOW пакетов перед рукопожатием (меньше — ТСПУ может поймать)")"
+    fi
     WARP_HS=0; WARP_EP_TRIED=""; WARP_EP_SILENT=""; WARP_EP_Q=""; WARP_RU_EP=""; WARP_RU_TRY=0; WARP_EP_NOTR=0
     if [ "$WARP_CF" = 1 ]; then
         WARP_EP_Q=$(warp_ep_list | awk -v m="$([ "$WARP_PRE_NOW" -gt "$WARP_PRE_PKTS" ] && echo "$WARP_PRE_UP_EPS")" \
@@ -1115,6 +1189,13 @@ warp_reconcile() {
     # блок, а WARP ещё/уже не поднят: разметка всё равно стоит — иначе то, что идёт в WARP, ушло бы напрямую
     # (после загрузки до первого подъёма, при переподключении, без конфигов)
     [ "$WARP_BLK_LVL" -ge 1 ] 2>/dev/null && [ "$WARP_STATE" != up ] && warp_routes_reconcile
+    if [ "$WARP_FX_TS" != 0 ]; then
+        if [ -n "$why" ] || ! warp_fx_on; then warp_fx_down
+        else
+            opera_exempt   # AdGuard или выключенный Firefox VPN могли снять исключение
+            [ "$WARP_FX_HUP" = 1 ] && [ -n "$WARP_FX_PID" ] && { WARP_FX_HUP=0; kill -HUP "$WARP_FX_PID" 2>/dev/null; }
+        fi
+    fi
     if [ -n "$why" ]; then
         if [ "$WARP_STATE" != off ]; then warp_down "$why"; WARP_BAD=""; WARP_EP_FULL=0; WARP_RETRY_TS=0; fi
         warp_set_state off "$why"   # повторы отсекает WARP_PUB
@@ -1132,6 +1213,7 @@ warp_reconcile() {
                 fi
             fi
             [ -n "$WARP_ENSURE_PID" ] && return 0   # конфиги ещё создаются
+            if warp_fx_on; then warp_fx_ready || return 0; fi
             if ! n=$(warp_pick); then
                 if [ "$WARP_MQ_RU" = 1 ]; then
                     # AmneziaWG вместо MASQUE не поднялся ни один — российская площадка лучше, чем без WARP
@@ -1151,6 +1233,11 @@ warp_reconcile() {
                     [ "$WARP_NOTE" = "не поднялся" ] || log "WARP: MASQUE не поднялся — повтор каждую минуту"
                     warp_set_state fail "не поднялся"
                     WARP_BAD=""; WARP_RETRY_TS=$((now + 60))
+                    return 0
+                elif warp_fx_on; then
+                    [ "$WARP_NOTE" = "не поднялся" ] || log "WARP: $WARP_CHAIN через Firefox VPN не поднялся — повтор каждые 30 с"
+                    warp_set_state fail "не поднялся"
+                    WARP_BAD=""; WARP_RETRY_TS=$((now + 30))
                     return 0
                 elif n=$(warp_stick_name); then
                     # «Не менять сервер»: тот же через 30 с, не через 5 мин; в журнал — один раз
@@ -1237,7 +1324,8 @@ warp_reconcile() {
                     warp_ep_next
                     return 0
                 fi
-                WARP_LAST_UP="$WARP_CUR"   # за него держится «Не менять сервер», если основной не выбран
+                # через Firefox VPN — не WARP: иначе после выключения каскада держался бы за свой сервер, уже напрямую
+                warp_fx_on || WARP_LAST_UP="$WARP_CUR"   # за него держится «Не менять сервер», если основной не выбран
                 log "WARP: $WARP_CUR поднят за $(( $(date +%s) - WARP_TS )) с${WARP_COLO:+ (площадка $WARP_COLO)}"
                 if [ "$WARP_CUR" = "$WARP_MQ_NAME" ] && [ "$WARP_MQ_IDX" -gt 0 ]; then
                     case "$WARP_MQ_VIA" in
@@ -1250,13 +1338,18 @@ warp_reconcile() {
                 elif [ "$WARP_CF" = 1 ] && [ -n "$WARP_EP_CUR" ]; then
                     warp_ep_save "$WARP_EP_CUR"
                 fi
-                WARP_COLO_UP="$WARP_COLO"
+                WARP_COLO_UP="$WARP_COLO"; WARP_FX_NOTE=""
                 WARP_TS=$(date +%s); WARP_CHECK_TS=$WARP_TS; WARP_FAILS=0; warp_i1_alt_keep
                 warp_set_state up ""
                 warp_routes_reconcile
                 warp_tg6_reconcile
             else
                 WARP_FAILS=$((WARP_FAILS + 1))
+                if warp_fx_on && grep -i ' udp[: ]' "$WARP_FX_LOG" 2>/dev/null | tail -n 1 | grep -q ' NOCONN '; then
+                    # серверы Mozilla пускают UDP только на порты из своего списка (27.12: 80, 443, 3478, 8443, 50000, 51820)
+                    warp_down; warp_fx_fail "порт ${WARP_FX_DEST##*:} сервера у Firefox VPN закрыт — нужен UDP 443 или 51820" 300
+                    return 0
+                fi
                 # 3 проверки по 5 с + такты цикла ≈ 20 с (свежий поднимается за ~0,7 с)
                 if [ $WARP_FAILS -ge 3 ] && [ -n "$WARP_RU_EP" ]; then
                     # адрес после российского: хендшейк есть, трафика нет — конфиг
@@ -1291,6 +1384,9 @@ warp_reconcile() {
                 fi
             fi ;;
         up)
+            if warp_fx_on && ! kill -0 "$WARP_FX_PID" 2>/dev/null; then
+                n=$(warp_fx_err); warp_down "Firefox VPN завершился${n:+: $n}"; warp_set_state off ""; return 0
+            fi
             # процесс умер (или интерфейс снесли) — сразу на перезапуск, без проверок
             if { [ -n "$WARP_PID" ] && ! kill -0 "$WARP_PID" 2>/dev/null; } || [ ! -d /sys/class/net/$WARP_IF ]; then
                 n=$(tail -1 "$WARP_RUN.log" 2>/dev/null | cut -c1-120)
@@ -2633,7 +2729,8 @@ warp_block_rule() {   # pref
 warp_block_set() {   # 0 | 1 | 2
     local l="${1:-0}"
     # без своего сервера после WARP «только свой» = «не напрямую»: основной WARP и есть свой (напрямую) или Cloudflare
-    [ "$l" = 2 ] && [ -z "$WARP_CHAIN" ] && l=1
+    # (и через Firefox VPN: основной туннель — сам свой сервер)
+    [ "$l" = 2 ] && { [ -z "$WARP_CHAIN" ] || warp_fx_on; } && l=1
     [ "$l" = "$WARP_BLK_LVL" ] && return 0
     # нужный запрет, что уже стоит (от прошлого демона), не снимаем: между снять и поставить была бы щель
     if [ "$l" -ge 1 ]; then warp_block_rule $WARP_BLK_PREF; else $ip rule del fwmark $WARP_MARK/$WARP_MARK prohibit pref $WARP_BLK_PREF 2>/dev/null; fi
@@ -2938,7 +3035,7 @@ warp_chain_up() {
 # Из warp_reconcile, пока WARP поднят
 warp_chain_reconcile() {
     local now n o t
-    if [ -z "$WARP_CHAIN" ]; then
+    if [ -z "$WARP_CHAIN" ] || warp_fx_on; then
         [ "$WARP_CH_STATE" = off ] || warp_chain_down "выключено"
         # свой сервер выключили в настройках (reload уже снял цепочку и поставил off) — правила мимо него тоже
         [ -n "$WARP_CH_SKIP_ON" ] && warp_chain_skip_set -

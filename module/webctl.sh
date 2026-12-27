@@ -380,6 +380,7 @@ case "$1" in
             echo; echo "=== автосписок: домен|когда|сбросы/зависания/редиректы|кто"; sh "$MODDIR/webctl.sh" zauto-info 2>/dev/null
             echo; echo "=== nfqws (последние 50 строк)"; tail -n 50 /data/local/tmp/vpn_tether_nfqws.log 2>/dev/null
             echo; echo "=== vtfox (последние 60 строк)"; tail -n 60 /data/local/tmp/vpn_tether_op.log 2>/dev/null | sed 's#://[^ ]*@#://***@#'
+            echo; echo "=== vtfox к своему серверу (последние 40 строк)"; tail -n 40 /data/local/tmp/vpn_tether_warp_fx.log 2>/dev/null
             echo; echo "=== hev-socks5-tproxy (последние 20 строк)"; tail -n 20 /data/local/tmp/vpn_tether_ophev.log 2>/dev/null
             echo; echo "=== ip rule"; ip rule 2>/dev/null
             echo; echo "=== цепочки модуля (filter / nat / mangle)"

@@ -1217,6 +1217,11 @@ details.sect > summary:active { background: var(--input); }
       <div class="s" id="chainSub"></div></div>
     <label class="sw"><input type="checkbox" id="chainSw" aria-label="Каскад через свой сервер"><span></span></label>
   </div>
+  <div class="row" data-dep="WARP_ENABLE" id="viaFxRow">
+    <div class="txt"><div class="t">Через Firefox VPN вместо WARP</div>
+      <div class="s">Запасной путь, если WARP не работает совсем: телефон → Firefox VPN → свой сервер → сайт. Сам не включается и сам не выключается. Нужен вход в аккаунт Mozilla («Firefox VPN» ниже), а сервер должен принимать AmneziaWG на UDP 443 или 51820 — на другие порты Firefox VPN обычно не пускает. Расходует лимит Firefox VPN.</div></div>
+    <label class="sw"><input type="checkbox" data-key="WARP_VIA_FX"><span></span></label>
+  </div>
   <!-- 21.12: где тормозит каскад — webctl chain-seg, только по туннелям -->
   <div class="row col" id="chainSegRow">
     <div class="head">
@@ -2081,7 +2086,7 @@ const KEYS = ['VT_PAUSE','DNSPROXY_ENABLE','DNS_DIRECT','DNS_VPN','DNS_PHONE','D
   'STATUS_IN_DESCRIPTION','QUIC_BLOCK_APPS','QUIC_BLOCK_YT','QUIC_YT_FAKE','ZAPRET_ENABLE','ZAPRET2_STRATEGY','ZAPRET2_ARGS','ZAPRET2_FAKE_SNI','ZAPRET_MODE','ZAPRET_PHONE','ZAPRET_QUIC_BLOCK','ZAPRET_QUIC_FAKE','ZAPRET_EXCL_APPS',
   'ZAPRET_PER_NET','DNS_META_EU','DNS_META_ECS','DNS_META_UPSTREAMS','DNS_VIA_ZAPRET','YT_GGC_BLOCK','YT_DEAD_FAILFAST','YT_WSSIZE_RAMP','YT_RAMP_REQ','YT_RAMP_HOURS','YT_RACE','YT_QRACE','YT_RACE_TETHER','META_SWAP','YT_RETRY_MAX','ZAPRET_WATCHDOG','ZAPRET_AUTOPICK','ZAPRET_WATCHDOG_MIN',
   'TETHER_STEALTH','TETHER_TTL_STRICT','TETHER_TTL_FIX','ZAPRET_ALT','ZAPRET_ALT_MIN','ZAPRET_AUTO_FAIL',
-  'WARP_ENABLE','WARP_SPEED_HIST','WARP_CONF','WARP_I1','WARP_ENGINE','WARP_MASQUE_SNI','WARP_MASQUE_PORT','WARP_MASQUE_H2','WARP_CHAIN','WARP_CHAIN_SKIP','WARP_CHAIN_SKIP_TG','WARP_STRICT','WARP_STICK','WARP_GOOGLE','WARP_TELEGRAM','WARP_APPS','WARP_DOMAINS','WARP_PHONE','WARP_TETHER','WARP_ALL_PHONE','WARP_ALL_TETHER','WARP_ALL_RU','WARP_UP_MBIT','WARP_UP_CHAIN_MBIT','WARP_TCPDEAD','WARP_WL','WARP_ALL_EXCL','OPERA_ALL_PHONE','OPERA_ALL_TETHER','OPERA_ALL_RU','OPERA_ENABLE','OPERA_FX_COUNTRY','OPERA_DOMAINS','OPERA_TELEGRAM','OPERA_GOOGLE','OPERA_APPS','OPERA_PHONE','OPERA_TETHER'];   // = CONF_KEYS в service.sh
+  'WARP_ENABLE','WARP_SPEED_HIST','WARP_CONF','WARP_I1','WARP_ENGINE','WARP_MASQUE_SNI','WARP_MASQUE_PORT','WARP_MASQUE_H2','WARP_CHAIN','WARP_VIA_FX','WARP_CHAIN_SKIP','WARP_CHAIN_SKIP_TG','WARP_STRICT','WARP_STICK','WARP_GOOGLE','WARP_TELEGRAM','WARP_APPS','WARP_DOMAINS','WARP_PHONE','WARP_TETHER','WARP_ALL_PHONE','WARP_ALL_TETHER','WARP_ALL_RU','WARP_UP_MBIT','WARP_UP_CHAIN_MBIT','WARP_TCPDEAD','WARP_WL','WARP_ALL_EXCL','OPERA_ALL_PHONE','OPERA_ALL_TETHER','OPERA_ALL_RU','OPERA_ENABLE','OPERA_FX_COUNTRY','OPERA_DOMAINS','OPERA_TELEGRAM','OPERA_GOOGLE','OPERA_APPS','OPERA_PHONE','OPERA_TETHER'];   // = CONF_KEYS в service.sh
 // интервал в минутах человеческим языком: 15 -> «15 минут», 180 -> «3 часа»
 function fmtMin(v, def) {
   const m = +v || def;
@@ -2194,13 +2199,14 @@ const TG_PKGS = ['org.telegram.messenger', 'org.telegram.messenger.web', 'org.te
   'org.forkgram.messenger', 'it.octogram.android'];
 // свой сервер после WARP (WARP_CHAIN): путь — подписью; мимо него (WARP_CHAIN_SKIP) — только приложения телефона, не раздача
 function chainNotes() {
-  const ch = CUR.WARP_ENABLE === '1' ? CUR.WARP_CHAIN || '' : '', skip = appKeyList('WARP_CHAIN_SKIP');
+  // через Firefox VPN (WARP_VIA_FX) голого WARP нет — «мимо своего сервера» не действует
+  const fx = viaFx(), ch = CUR.WARP_ENABLE === '1' ? CUR.WARP_CHAIN || '' : '', skip = fx ? [] : appKeyList('WARP_CHAIN_SKIP');
   $('#warpUpChRow').hidden = !CUR.WARP_CHAIN;
-  const via = 'WARP → свой сервер ' + ch;
+  const via = (fx ? 'Firefox VPN' : 'WARP') + ' → свой сервер ' + ch;
   const ph = CUR.WARP_PHONE === '1', te = CUR.WARP_TETHER === '1';
   return {
     // группа Telegram: клиенты на телефоне в списке — телефон мимо, раздача (если идёт в WARP) — через свой сервер
-    grp: (k) => !ch ? '' : k === 'TELEGRAM' && CUR.WARP_CHAIN_SKIP_TG === '1' ? 'WARP, мимо своего сервера' + (te ? ' — и у раздачи' : '')
+    grp: (k) => !ch ? '' : k === 'TELEGRAM' && !fx && CUR.WARP_CHAIN_SKIP_TG === '1' ? 'WARP, мимо своего сервера' + (te ? ' — и у раздачи' : '')
       : via + (skip.length ? ' · кроме выбранных приложений телефона' : ''),
     // у приложений и сайтов строка узкая (рядом выбор выхода) — коротко
     app: (p) => !ch ? '' : skip.includes(p) ? 'мимо своего сервера' : 'через свой сервер',
@@ -2622,6 +2628,7 @@ function chainLast() {
   const names = OWN_NAMES || [];
   return names.includes(n) ? n : names.length === 1 ? names[0] : '';
 }
+const viaFx = () => CUR.WARP_VIA_FX === '1' && !!CUR.WARP_CHAIN;
 function renderOwn() {
   const warpOn = CUR.WARP_ENABLE === '1', ch = CUR.WARP_CHAIN || '';
   const ownActive = warpOn && !!ch, ownShow = warpOn && (!!ch || OWN_N > 0);
@@ -2632,13 +2639,14 @@ function renderOwn() {
   const failRule = $('#warpFailRule'), failSlot = $(ownActive ? '#ownSettings' : '#warpFailSlot');
   if (failRule.parentNode !== failSlot) failSlot.appendChild(failRule);
   $('#chainSw').checked = !!ch;
-  $('#chainSegRow').hidden = !ownActive;
+  $('#chainSegRow').hidden = !ownActive || viaFx();
+  $('#viaFxRow').classList.toggle('off', !ownActive);
   const last = chainLast();
-  $('#chainSub').textContent = ch ? 'WARP → ' + ch + ' → сайт. Выключить — то, что идёт в WARP, пойдёт обычным WARP; настройки ниже сохранятся.'
+  $('#chainSub').textContent = ch ? (viaFx() ? 'Firefox VPN → ' : 'WARP → ') + ch + ' → сайт. Выключить — то, что идёт в WARP, пойдёт обычным WARP; настройки ниже сохранятся.'
     : 'Выключен: всё, что идёт в WARP, — обычным WARP. ' + (last ? 'Включить — снова через ' + last + '.' : 'Включить — кнопкой «После WARP» у нужного сервера ниже.');
   // настройки каскада без каскада не действуют: серые, но видны (как data-dep)
-  $('#wcsRow').classList.toggle('off', !ownActive);
-  $('#wcsTgRow').classList.toggle('off', !ownActive || CUR.WARP_TELEGRAM !== '1');
+  $('#wcsRow').classList.toggle('off', !ownActive || viaFx());
+  $('#wcsTgRow').classList.toggle('off', !ownActive || viaFx() || CUR.WARP_TELEGRAM !== '1');
 }
 let CL_SUM = '';   // итог «Устройств в раздаче» (loadClients): «в сети: 2 · заблокировано: 1»
 let SC_SUM = '';   // подбор идёт — его ход в итоге свёрнутого «Подбора стратегии» (scRefresh)   // итог последней проверки сервисов через DNS модуля: «работают 7 из 8»
@@ -2681,7 +2689,7 @@ const SUMS = {
     ['запасной путь', 'без WARP — блок', 'только свой сервер'][+CUR.WARP_STRICT || 0]]),
   alltraffic: () => !isOn('WARP_ENABLE') ? 'нужен WARP' : sumJoin([isOn('WARP_TCPDEAD') ? 'TCP не работает — сам' : '',
     CUR.WARP_WL === '1' || CUR.WARP_WL === '2' ? 'белые списки — сам' : 'белые списки — подсказка']),
-  ownserver: () => (CUR.WARP_CHAIN ? 'каскад: WARP → ' + CUR.WARP_CHAIN : 'каскад выключен — обычный WARP'),
+  ownserver: () => (CUR.WARP_CHAIN ? 'каскад: ' + (viaFx() ? 'Firefox VPN' : 'WARP') + ' → ' + CUR.WARP_CHAIN : 'каскад выключен — обычный WARP'),
   warpc: () => !isOn('WARP_ENABLE') ? 'выключен' : CUR.WARP_ENGINE === 'masque'
     ? (isOn('WARP_MASQUE_H2') ? sumJoin(['MASQUE', 'HTTP/2 · TCP ' + (CUR.WARP_MASQUE_PORT || '4443'), 'имя по кругу'])
       : sumJoin(['MASQUE', 'QUIC ' + (CUR.WARP_MASQUE_PORT || '4443'), CUR.WARP_MASQUE_SNI || 'имя Cloudflare']))
@@ -3060,7 +3068,7 @@ async function waitAck(token, sec) {
 // ошибка сохранения — с названием настройки со страницы, а не с ключом конфига
 const KEY_TITLE = { WARP_TELEGRAM: 'Telegram через WARP', OPERA_TELEGRAM: 'Telegram через Firefox VPN', WARP_GOOGLE: 'Google через WARP',
   OPERA_GOOGLE: 'Google через Firefox VPN', WARP_DOMAINS: 'Сайты через WARP', OPERA_DOMAINS: 'Сайты через Firefox VPN',
-  WARP_APPS: 'Приложения через WARP', OPERA_APPS: 'Приложения через Firefox VPN', OPERA_FX_COUNTRY: 'Страна Firefox VPN', WARP_CHAIN_SKIP: 'Через WARP без своего сервера', WARP_CHAIN_SKIP_TG: 'Telegram мимо своего сервера',
+  WARP_APPS: 'Приложения через WARP', OPERA_APPS: 'Приложения через Firefox VPN', OPERA_FX_COUNTRY: 'Страна Firefox VPN', WARP_CHAIN_SKIP: 'Через WARP без своего сервера', WARP_CHAIN_SKIP_TG: 'Telegram мимо своего сервера', WARP_VIA_FX: 'Свой сервер через Firefox VPN',
   WARP_ENGINE: 'Как подключаться', WARP_MASQUE_SNI: 'Имя для MASQUE', WARP_MASQUE_PORT: 'Порт MASQUE', WARP_MASQUE_H2: 'MASQUE по TCP (HTTP/2)',
   WARP_UP_MBIT: 'Потолок отдачи через WARP', WARP_UP_CHAIN_MBIT: 'Потолок отдачи через свой сервер', WARP_ALL_PHONE: 'Весь трафик телефона через WARP', WARP_ALL_TETHER: 'Весь трафик раздачи через WARP', WARP_ALL_RU: 'Российские сайты напрямую (весь трафик через WARP)', WARP_TCPDEAD: 'Всё через WARP, если TCP напрямую не работает', WARP_WL: 'Белые списки оператора', WARP_ALL_EXCL: 'Мимо туннеля',
   OPERA_ALL_PHONE: 'Весь трафик телефона через Firefox VPN', OPERA_ALL_TETHER: 'Весь трафик раздачи через Firefox VPN', OPERA_ALL_RU: 'Российские сайты напрямую (весь трафик через Firefox VPN)' };
@@ -3111,7 +3119,7 @@ $('#revertBtn').addEventListener('click', () => {
 // сброс вкладки: её поля (data-key внутри) и то, что в ней рисуется списками и выбором приложений — к умолчаниям
 const TAB_KEYS_EXTRA = { net: ['DNS_DIRECT', 'DNS_UPSTREAMS', 'DNS_FALLBACKS', 'DNS_GEO_UPSTREAMS'],
   bypass: ['QUIC_BLOCK_APPS', 'ZAPRET2_FAKE_SNI', 'ZAPRET_EXCL_APPS', 'ZAPRET_WATCHDOG_MIN', 'ZAPRET_ALT_MIN'],
-  warp: ['WARP_ENGINE', 'WARP_MASQUE_H2', 'WARP_CONF', 'WARP_CHAIN', 'WARP_CHAIN_SKIP', 'WARP_ALL_EXCL', 'WARP_GOOGLE', 'WARP_TELEGRAM', 'WARP_APPS', 'WARP_DOMAINS', 'OPERA_DOMAINS', 'OPERA_TELEGRAM', 'OPERA_GOOGLE', 'OPERA_APPS'] };
+  warp: ['WARP_ENGINE', 'WARP_MASQUE_H2', 'WARP_CONF', 'WARP_CHAIN', 'WARP_VIA_FX', 'WARP_CHAIN_SKIP', 'WARP_ALL_EXCL', 'WARP_GOOGLE', 'WARP_TELEGRAM', 'WARP_APPS', 'WARP_DOMAINS', 'OPERA_DOMAINS', 'OPERA_TELEGRAM', 'OPERA_GOOGLE', 'OPERA_APPS'] };
 const TAB_NAMES = { net: 'DNS', bypass: 'Обход', warp: 'Выходы' };
 $$('[data-tabreset]').forEach((b) => b.addEventListener('click', () => {
   if (busy) { toast('Подождите — применяются настройки'); return; }
@@ -3277,6 +3285,7 @@ function warpState0(s) {
   const c = s.warp_conf ? ' · ' + (s.warp_conf === 'masque' ? 'MASQUE' + (s.warp_mq_via ? ' ' + s.warp_mq_via : '') : s.warp_conf) : '';
   switch (s.warp) {
     case 'up': {
+      if (s.warp_fx === '1') return { d: 'green', t: 'Работает' + c, s: 'Firefox VPN → свой сервер' };
       const k = s.warp_colo || '';
       let where = k ? 'Выход: ' + coloName(k) : '';
       // свой сервер после WARP (WARP_CHAIN): каскад коротко — площадка Cloudflare → страна своего сервера; адрес — в строке конфига
@@ -3293,11 +3302,13 @@ function warpState0(s) {
       if (s.warp_cf === '1' && COLO_RU.includes(k)) return { d: 'amber', t: 'Работает' + c, s: where + '. Через российские площадки Telegram и часть сайтов могут не открываться' };
       return { d: 'green', t: 'Работает' + c, s: where };
     }
-    case 'starting': return { d: 'amber', t: 'Подключается' + c, s: '' };
+    case 'starting': return { d: 'amber', t: 'Подключается' + c, s: s.warp_fx === '1' ? 'Firefox VPN → свой сервер' : '' };
     case 'fail': return s.warp_note === 'нет конфигов'
       ? { d: 'red', t: 'Нет конфигов', s: 'Создайте или импортируйте конфиг ниже' }
       : s.warp_note === 'amneziawg-go не запустился'
       ? { d: 'red', t: 'AmneziaWG не запустился', s: 'Повтор через минуту. Если так постоянно — отправьте логи (вкладка «Сервис»)' }
+      : s.warp_fx === '1' && !/^(нет сети|белые списки)$/.test(s.warp_note || '')
+      ? { d: 'red', t: 'Свой сервер через Firefox VPN не поднялся', s: (s.warp_note || '').replace(/^Firefox VPN: /, '') + '. Повтор сам. Вернуться на WARP — «Выходы» → «Свой сервер»' }
       : s.warp_note === 'нет сети'
       ? { d: '', t: 'Ждёт сеть', s: 'Мимо туннеля тоже нет ответа — тот же конфиг через 30 секунд' }
       // белые списки оператора (warp_nonet_note, WARP_WL_RETRY): конфиги не виноваты — раньше тут было «создайте новый»
@@ -3548,13 +3559,14 @@ async function loadWarp() {
     if (n !== chain) return '';
     if (ST.warp_chain === 'up') return ' · после WARP, выход ' + esc(ST.warp_chain_ip || '?') + (ST.warp_chain_loc ? ' (' + esc(ST.warp_chain_loc) + ')' : '');
     if (ST.warp_chain === 'fail') return ' · после WARP: ' + esc(ST.warp_chain_note || 'не поднялся') + (ST.warp_block === '2' ? ' — пока заблокировано' : ' — пока всё через WARP');
+    if (viaFx()) return n === run ? '' : ' · через Firefox VPN: ждёт';
     return ' · после WARP: ждёт WARP';
   };
   const configRow = ([n, ep, src, dt, cf]) =>
     // кнопки — под текстом: на телефоне три в ряд с текстом не помещаются
     '<div class="row col"><div class="head" style="gap:8px"><span class="dot ' + (n === run || (n === chain && ST.warp_chain === 'up') ? 'green' : '') + '"></span>' +
     '<div class="txt"><div class="t">' + esc(n) + (n === main && n !== chain ? '<span class="badge">основной</span>' : '') +
-    (n === chain ? '<span class="badge">после WARP</span>' : '') + '</div>' +
+    (n === chain ? '<span class="badge">' + (viaFx() ? 'через Firefox VPN' : 'после WARP') + '</span>' : '') + '</div>' +
     '<div class="s">' + esc(ep) + ' · ' + (src === 'gen' ? 'создан' : 'импорт') + ' ' + esc(dt) + (n === run ? ' · в работе' : '') + chainTxt(n) + '</div>' +
     // блок статистики — пустым, текст ниже: счётчики меняются каждый раз, и сравнение html перерисовывало бы список
     (n === run ? '<div class="s" id="warpRunStats" style="white-space:pre-line;margin-top:6px"></div>' : '') + '</div></div>' +
@@ -3587,6 +3599,7 @@ async function chainSet(n) {
   const a = await ctl('apply');
   toast(!isOk(a) ? 'Сохранено, применится после перезагрузки (' + errText(a, 'модуль не ответил') + ')'
     : !n ? 'Каскад выключен: ' + was + ' больше не после WARP, дальше — обычный WARP'
+    : viaFx() ? n + ' — через Firefox VPN. Поднимется за несколько секунд'
     : n + ' — после WARP: к нему через Cloudflare, напрямую ни пакета. Поднимется за несколько секунд');
   loadWarp();
 }

@@ -1,5 +1,5 @@
 vtfox — свой код VPN Tethering Ultra (GPL-3.0, см. LICENSE модуля).
 Порядок обмена с Mozilla и серверами — из fxpool-proxy (MIT, см. vtfox.LICENSE). Go и golang.org/x — golang.LICENSE.
 Исходник и сборка — в репозитории: tools/vtfox/, tools/vtfox/build.sh (Go 1.26, статически).
-sha256 vtfox-arm64 52396972fd2e09c61621006cc059b98f54d09d2d38c8dc8de26e246ae4238fb4
-sha256 vtfox-arm   c274167b8032c34129474c38ffb332855c048541078c4be6bd6c99b1bb730c46
+sha256 vtfox-arm64 b393493e6f3d0e6c7a43c147321a068b488e67e49406b948f24a24ef781d1dbb
+sha256 vtfox-arm   a0cd277cd55f9600b99af19f3c66ff3fa212ce039afc898f0ccce9fe1761a588

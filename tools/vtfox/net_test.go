@@ -60,7 +60,7 @@ func TestBusySessionStepsAside(t *testing.T) {
 		if tun.live() != a {
 			t.Fatalf("соединение отошло уже при %d потоках", i)
 		}
-		c, err := a.open(context.Background(), "192.0.2.1:443", "x")
+		c, err := a.open(context.Background(), "192.0.2.1:443", "x", false)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -89,7 +89,7 @@ func TestBusySessionStepsAside(t *testing.T) {
 func TestHalfClosedStreamEnds(t *testing.T) {
 	halfIdle = 100 * time.Millisecond
 	s := testSess(t)
-	up, err := s.open(context.Background(), "192.0.2.1:443", "x")
+	up, err := s.open(context.Background(), "192.0.2.1:443", "x", false)
 	if err != nil {
 		t.Fatal(err)
 	}

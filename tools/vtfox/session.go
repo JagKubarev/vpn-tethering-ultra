@@ -99,10 +99,12 @@ func parseSession(b []byte) (session, error) {
 }
 
 func writeFile(path string, b []byte) error {
-	if err := os.WriteFile(path+".tmp", b, 0o600); err != nil {
+	// имя временного — своё: папка общая у прокси и у «своего сервера через Firefox VPN», пропуск они продлевают разом
+	tmp := fmt.Sprintf("%s.%d.tmp", path, os.Getpid())
+	if err := os.WriteFile(tmp, b, 0o600); err != nil {
 		return err
 	}
-	return os.Rename(path+".tmp", path)
+	return os.Rename(tmp, path)
 }
 
 // tokens держит пропуск к серверам VPN (ProxyPass) и сам его продлевает

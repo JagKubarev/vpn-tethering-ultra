@@ -192,11 +192,14 @@ update_status() {
         echo "opera_err=$OPERA_ERR"
         echo "opera_ips=$OPERA_NETS"
         echo "opera_skip=${OPERA_DOM_SKIP:-0}"
-        echo "warp=$([ "$WARP_ENABLE" = 1 ] && echo "$WARP_STATE" || echo disabled)"
+        # «к своему серверу через Firefox VPN»: пока подключается сам Firefox VPN, туннеля ещё нет, но это не «выключен»
+        echo "warp=$(if [ "$WARP_ENABLE" != 1 ]; then echo disabled
+            elif [ "$WARP_STATE" = off ] && [ "$WARP_FX_TS" != 0 ]; then echo starting; else echo "$WARP_STATE"; fi)"
         echo "warp_conf=$WARP_CUR"
         echo "warp_note=$WARP_NOTE"
         echo "warp_colo=$WARP_COLO_UP"
         echo "warp_cf=$WARP_CF"
+        echo "warp_fx=$(warp_fx_on && echo 1 || echo 0)"
         echo "warp_mq=$([ -n "$USQUE_BIN" ] && echo 1 || echo 0)"
         echo "warp_mq_via=$([ "$WARP_CUR" = masque ] && echo "$WARP_MQ_VIA")"
         echo "warp_chain=$([ -n "$WARP_CHAIN" ] && echo "$WARP_CH_STATE" || echo off)"

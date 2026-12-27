@@ -29,13 +29,14 @@ func logf(f string, a ...any) { fmt.Printf(time.Now().Format("15:04:05 ")+f+"\n"
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Println("vtfox run|import|countries -root ПАПКА [-socks 127.0.0.1:18080] [-country DE]")
+		fmt.Println("vtfox run|import|countries -root ПАПКА [-socks 127.0.0.1:18080] [-country DE] [-udp 127.0.0.1:18081=IP:порт]")
 		os.Exit(2)
 	}
 	fs := flag.NewFlagSet(os.Args[1], flag.ExitOnError)
 	root := fs.String("root", "", "папка сессии (0700)")
 	socks := fs.String("socks", "127.0.0.1:18080", "адрес SOCKS5")
 	country := fs.String("country", "DE", "страна выхода")
+	udp := fs.String("udp", "", "UDP на один адрес: 127.0.0.1:порт=IPv4:порт")
 	fs.DurationVar(&refreshAhead, "ahead", refreshAhead, "за сколько до конца продлевать пропуск")
 	zone := fs.String("tz", "", "пояс для журнала, как у date +%z: Go на Android его не знает")
 	_ = fs.Parse(os.Args[2:])
@@ -50,7 +51,7 @@ func main() {
 	case "import":
 		os.Exit(cmdImport(*root))
 	case "run":
-		os.Exit(cmdRun(*root, *socks, strings.ToUpper(*country)))
+		os.Exit(cmdRun(*root, *socks, strings.ToUpper(*country), *udp))
 	case "countries":
 		res := newResolver()
 		t := &tunnel{res: res, tok: &tokens{}}
@@ -100,7 +101,7 @@ func cmdImport(root string) int {
 	return 0
 }
 
-func cmdRun(root, socks, country string) int {
+func cmdRun(root, socks, country, udp string) int {
 	debug.SetGCPercent(50) // память телефона дороже процессора
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
 	defer cancel()
@@ -140,6 +141,17 @@ func cmdRun(root, socks, country string) int {
 	tun.used.Store(time.Now().Unix())
 	if _, err = tun.get(sc); err != nil {
 		return fatal(err)
+	}
+	if udp != "" {
+		local, dest, err := parseUDP(udp)
+		if err != nil {
+			return fatal(err)
+		}
+		pc, err := net.ListenPacket("udp4", local)
+		if err != nil {
+			return fatal(err)
+		}
+		go udpServe(ctx, pc, dest, func(c context.Context) (io.ReadWriteCloser, error) { return tun.open(c, dest, true) })
 	}
 	// порт открываем последним: демон по нему судит, что прокси готов
 	l, err := net.Listen("tcp4", socks)
@@ -231,7 +243,7 @@ func serve(ctx context.Context, tun *tunnel, c net.Conn) {
 	}
 	dest := net.JoinHostPort(host, strconv.Itoa(int(binary.BigEndian.Uint16(p))))
 	oc, cancel := context.WithTimeout(ctx, 12*time.Second)
-	up, err := tun.open(oc, dest)
+	up, err := tun.open(oc, dest, false)
 	cancel()
 	if err != nil {
 		var se statusError

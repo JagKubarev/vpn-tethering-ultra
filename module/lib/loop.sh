@@ -89,6 +89,7 @@ handle_change() {
         # «трёх промахов» (warp_reconcile). «Плохие» конфиги, пул и пауза
         # прошлой сети к этой не относятся
         WARP_CHECK_TS=0; WARP_NETCHG=1; WARP_BAD=""; WARP_EP_FULL=0; WARP_RETRY_TS=0
+        WARP_FX_HUP=1
         OPERA_NETCHG=1   # и Firefox VPN: его сервер на новой сети может быть закрыт (lib/opera.sh)
         # MASQUE на запасном варианте (UDP 443 и др.) — вердикт прошлой сети: здесь снова с выбранного порта. 04.12: запасной
         # держался до «Применить» или перезапуска демона, и на YOTA MASQUE ездил по UDP 443 (днём там полка 2,5 Мбит/с)
@@ -258,7 +259,7 @@ reload_config() {
     _conf_grp_sig s_wp0 $CONF_GRP_WARP
     _conf_grp_sig s_wr0 $CONF_GRP_WARPR
     local s_wm0="$WARP_MASQUE_SNI|$WARP_MASQUE_H2|$WARP_MASQUE_PORT"
-    local s_pause0="$VT_PAUSE" s_tgw0="$WARP_ENABLE$WARP_TELEGRAM" s_api0="$OPERA_FX_COUNTRY" s_wc0="$WARP_CHAIN" s_wcs0="$WARP_CHAIN_SKIP|$WARP_CHAIN_SKIP_TG" s_wk0="$WARP_STRICT|$WARP_STICK" s_up0="$WARP_UP_MBIT|$WARP_UP_CHAIN_MBIT" s_td0="$WARP_TCPDEAD|$WARP_WL"
+    local s_pause0="$VT_PAUSE" s_tgw0="$WARP_ENABLE$WARP_TELEGRAM" s_api0="$OPERA_FX_COUNTRY" s_wc0="$WARP_CHAIN" s_fx0="$(warp_fx_on && echo "$WARP_CHAIN|$OPERA_FX_COUNTRY")" s_fx1 s_wcs0="$WARP_CHAIN_SKIP|$WARP_CHAIN_SKIP_TG" s_wk0="$WARP_STRICT|$WARP_STICK" s_up0="$WARP_UP_MBIT|$WARP_UP_CHAIN_MBIT" s_td0="$WARP_TCPDEAD|$WARP_WL"
     conf_restore_defaults
     USER_CONF_NOTE=""
     load_user_conf
@@ -282,6 +283,10 @@ reload_config() {
     [ "$s_api0" != "$OPERA_FX_COUNTRY" ] && [ "$OPERA_STATE" != "off" ] && { log "$OPERA_TAG: сменилась страна, перезапускаю"; opera_down quiet; }
     _conf_grp_sig s_wp1 $CONF_GRP_WARP
     { [ "$WARP_ENGINE" = masque ] || [ "$WARP_MQ_FB" = 1 ]; } && [ "$s_wm0" != "$WARP_MASQUE_SNI|$WARP_MASQUE_H2|$WARP_MASQUE_PORT" ] && s_wp1="$s_wp1|masque"
+    # свой сервер через Firefox VPN (WARP_VIA_FX) включён, выключен, сменён сервер или страна — туннель заново
+    s_fx1="$(warp_fx_on && echo "$WARP_CHAIN|$OPERA_FX_COUNTRY")"
+    [ "$s_fx0" != "$s_fx1" ] && { s_wp1="$s_wp1|fx"; warp_fx_down; }
+    WARP_FX_HOLD=""   # «Применить» — человек просит попробовать снова
     _conf_grp_sig s_wr1 $CONF_GRP_WARPR
     RELOAD_NEED_REBUILD=0
     [ "$s_dns0" != "$s_dns1" ] && { what="$what DNS"; RELOAD_NEED_REBUILD=1; }
@@ -438,6 +443,7 @@ cleanup_on_exit() {
     restore_hw_offload
     block_down
     warp_down "выход"
+    warp_fx_down
     opera_down quiet
     ru_off
     adg_apps_sync off

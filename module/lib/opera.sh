@@ -152,6 +152,13 @@ opera_fx_fail() {   # что случилось
             OPERA_FX_HOLD="$(opera_fx_sig)|$(( $(date +%s) + 1800 ))" ;;
     esac
 }
+opera_fx_exec() {   # журнал аргументы — vtfox в фоне, в своей группе
+    if [ "$OPERA_SU_G" = "1" ]; then
+        setsid $SUG_CMD "$OPERA_FX_GID" -c "SSL_CERT_FILE=$OPERA_CA exec $OPERA_FX_BIN $2" </dev/null >> "$1" 2>&1 &
+    else
+        SSL_CERT_FILE="$OPERA_CA" setsid $OPERA_FX_BIN $2 </dev/null >> "$1" 2>&1 &
+    fi
+}
 opera_fx_start() {
     local args
     OPERA_FX_HOLD=""
@@ -159,11 +166,7 @@ opera_fx_start() {
     mkdir -p "$OPERA_FX_DIR" 2>/dev/null; chmod 700 "$OPERA_FX_DIR" 2>/dev/null
     args="run -root $OPERA_FX_DIR -socks 127.0.0.1:$OPERA_PORT -country $OPERA_FX_COUNTRY -tz $(date +%z)"
     : > "$OPERA_LOG"
-    if [ "$OPERA_SU_G" = "1" ]; then
-        setsid $SUG_CMD "$OPERA_FX_GID" -c "SSL_CERT_FILE=$OPERA_CA exec $OPERA_FX_BIN $args" </dev/null >> "$OPERA_LOG" 2>&1 &
-    else
-        SSL_CERT_FILE="$OPERA_CA" setsid $OPERA_FX_BIN $args </dev/null >> "$OPERA_LOG" 2>&1 &
-    fi
+    opera_fx_exec "$OPERA_LOG" "$args"
     OPERA_START_TS=$(date +%s)
     OPERA_STATE="starting"
     OPERA_ENDPOINT=""; OPERA_COLO=""; OPERA_LOC=""; OPERA_WHERE_N=0; OPERA_ERR=""
@@ -171,13 +174,15 @@ opera_fx_start() {
     phone_status_refresh
 }
 
+opera_su_init() {   # OPERA_SU_G — запуск со своей группой
+    [ -z "$OPERA_SU_G" ] || return 0
+    OPERA_SU_G=0
+    [ -n "$SUG_CMD" ] && $SUG_CMD "$OPERA_FX_GID" -c true >/dev/null 2>&1 && OPERA_SU_G=1
+    [ "$OPERA_SU_G" = "1" ] || log "WARNING: $OPERA_TAG: нет ни su -g, ни bin/vtgid — vtfox без своей группы, HTTPS-фильтр AdGuard ему помешает"
+}
 opera_start() {
     _opera_kill $(opera_proxy_pids)
-    if [ -z "$OPERA_SU_G" ]; then
-        OPERA_SU_G=0
-        [ -n "$SUG_CMD" ] && $SUG_CMD "$OPERA_FX_GID" -c true >/dev/null 2>&1 && OPERA_SU_G=1
-        [ "$OPERA_SU_G" = "1" ] || log "WARNING: $OPERA_TAG: нет ни su -g, ни bin/vtgid — vtfox без своей группы, HTTPS-фильтр AdGuard ему помешает"
-    fi
+    opera_su_init
     opera_exempt
     opera_ca_build || log "WARNING: $OPERA_TAG: системные сертификаты не найдены"
     opera_fx_start
@@ -581,7 +586,7 @@ opera_down() {   # [quiet | nonet — тихо и с адресами сайто
 
 opera_log_trim() {
     local f s
-    for f in "$OPERA_LOG" "$OPERA_HEV_LOG"; do
+    for f in "$OPERA_LOG" "$OPERA_HEV_LOG" "$WARP_FX_LOG"; do
         s=$(wc -c < "$f" 2>/dev/null) || continue
         [ "${s:-0}" -gt 262144 ] || continue
         tail -n 1000 "$f" > "$f.tmp" && cat "$f.tmp" > "$f"
