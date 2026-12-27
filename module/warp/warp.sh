@@ -190,6 +190,8 @@ gen_one() {
     id=$(printf '%s' "$r" | jstr id); tok=$(printf '%s' "$r" | jstr token)
     [ -n "$id" ] && [ -n "$tok" ] || { echo "регистрация: $(printf '%s' "$r" | head -c 120)"; return 1; }
     r=$(api PATCH "reg/$id" "$tok" '{"warp_enabled":true}')
+    # ответ потерялся (27.12 NX1, Wi-Fi: 1 из 12) — аккаунт уже есть, ещё раз тот же запрос через прежний адрес: сервер один
+    [ -n "$r" ] || { API_H=$API_H2; r=$(api PATCH "reg/$id" "$tok" '{"warp_enabled":true}'); }
     ppub=$(printf '%s' "$r" | jstr public_key)
     addr=$(printf '%s' "$r" | grep -o '"addresses":{[^}]*}' | head -1)
     v4=$(printf '%s' "$addr" | jstr v4); v6=$(printf '%s' "$addr" | jstr v6)
