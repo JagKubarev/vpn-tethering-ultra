@@ -20,5 +20,6 @@ run() { s=$1
  P=""; for h in $HS; do ( r=""; for j in 1 2 3 4; do u=$h; RS=''; [ $h = закрыт ] && { u=ya.ru; RS='--resolve ya.ru:443:77.111.247.19'; }; t=$($C -sk $RS --http1.1 -m 4 --interface $W -o /dev/null -w '%{time_appconnect}' https://$u/ 2>/dev/null); case "$t" in 0.000000|'') r="$r -";; *) r="$r $(echo $t | cut -c1-4)";; esac; done; echo "$r" > $D/r_$h ) & P="$P $!"; done; wait $P
  tot=0; l=""; for h in $HS; do o=$(tr ' ' '\n' < $D/r_$h | grep -c '^[0-9]'); tot=$((tot+o)); l="$l $h=$o"; done
  echo "$s: $tot/$(( $(echo $HS | wc -w) * 4 )) |$l"; [ "$V" = 1 ] && for h in $HS; do echo "   $h:$(cat $D/r_$h)"; done
+ head -c 12000 /dev/zero | tr '\0' a > $D/up; P=""; rm -f $D/u_*; for h in discord.com/api/v9/auth/login x.com/ www.linkedin.com/ www.reddit.com/ cloudflare-dns.com/dns-query; do for j in 1 2; do ( $C -sk --http1.1 -m 7 --interface $W -H 'Expect:' -H 'Content-Type: application/octet-stream' --data-binary @$D/up -o /dev/null -w '%{http_code} ' https://$h > $D/u_$(echo $h | tr / _).$j ) & P="$P $!"; done; done; wait $P; echo "   отдача 12 КБ: $(cat $D/u_* | tr ' ' '\n' | grep -c '^[2-5]')/10 $(for f in $D/u_*; do grep -q '^000' $f && basename $f; done | tr '\n' ' ')"
  kill $NP; NP=""; sleep 0.5; }
 for s in "$@"; do sc && { echo "СТОП: подбор"; break; }; run $s; done
