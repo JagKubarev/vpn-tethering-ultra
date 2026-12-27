@@ -4648,7 +4648,6 @@ function renderLinks() {
 }
 // свежие ссылки с GitHub (webctl links: «ключ=адрес», проверенные); нет сети — остаются вшитые
 async function loadLinks() {
-  renderLinks();
   const r = await ctlBg('links');
   (r.out || '').split('\n').forEach((l) => {
     const m = /^(tg|chat|4pda|gh)=(https:\/\/(t\.me|4pda\.to|github\.com)\/\S+)$/.exec(l.trim());
@@ -4735,6 +4734,7 @@ $('#metaBtn').addEventListener('click', async () => {
 });
 
 // ---------------------------------------------------------------- старт
+renderLinks();   // вшитые — сразу: раньше ждали первых ответов модуля, и при медленном ответе под «Автор и помощь» было пусто
 (async () => {
   // сбой одной загрузки не должен оставить страницу без опроса статуса
   await Promise.all([loadStatus(), loadConf(), loadZ(), loadZ2net()].map((p) => p.catch((e) => console.error(e))));
