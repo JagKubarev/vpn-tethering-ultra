@@ -210,6 +210,12 @@ guard_apply() {
     return 0
 }
 
+# kill-switch оставлен на перезапуск (или убитым демоном), а cleanup_all_rules снял запрет IPv6 раздачи — вернуть его до первой пересборки
+guard_left_v6() {
+    $iptables -C FORWARD -j "$CHAIN_GUARD" 2>/dev/null || return 0
+    $ip6tables -C FORWARD -j DROP 2>/dev/null || $ip6tables -I FORWARD -j DROP 2>/dev/null
+}
+
 # IPv6 DROP раздачи на месте; пропал — вернуть (VPN и blocked)
 guard_v6_check() {
     $ip6tables -C FORWARD -j DROP 2>/dev/null && return 0
@@ -462,6 +468,8 @@ setup_direct_rules() {
     local tether_ifaces="$*"
     log "Setup DIRECT mode for: [$tether_ifaces]"
 
+    # shellcheck disable=SC2086
+    [ -n "$tether_ifaces" ] && dns_hold_on $tether_ifaces     # снимет apply_dns_mode, как встанет dnsproxy
     cleanup_all_rules
     clear_rules_file
 
@@ -490,6 +498,7 @@ setup_direct_rules() {
     apply_advanced_speed_tweaks
     
     apply_dns_mode direct "$(direct_dns_servers)" $tether_ifaces
+    dns_hold_off        # dnsproxy не поднялся — обычный DNS, как и раньше
     
     CURRENT_MSS=0
     MSS_METHOD="none"
@@ -663,6 +672,7 @@ $ip link set dev "$TUN_NAME" mtu "$tun_mtu" 2>/dev/null && \
 
     local vpn_dns=$(get_vpn_dns)
     apply_dns_mode vpn "$vpn_dns" $tether_ifaces
+    dns_hold_off        # мог остаться от перезапуска (cleanup_on_exit)
 
     # IPv6 уже заблокирован в начале функции, здесь только подтверждаем хук
     $ip6tables -C FORWARD -j DROP 2>/dev/null || $ip6tables -I FORWARD -j DROP 2>/dev/null

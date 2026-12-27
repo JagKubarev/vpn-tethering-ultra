@@ -1693,6 +1693,7 @@ zapret_reconcile() {
     if [ "$args" != "$ZAPRET_ARGS_RUN" ] || ! zapret_alive; then
         [ "$ZAPRET_STATE" = "on" ] && [ "$args" = "$ZAPRET_ARGS_RUN" ] && \
             log "WARNING: zapret: nfqws умер, перезапускаю"
+        vpn_early   # запуск nfqws2 и правил — секунды: VPN мог подняться за это время (loop.sh)
         if ! zapret_start "$args"; then
             zapret_rules_off
             ZAPRET_STATE="fail"
@@ -1732,7 +1733,9 @@ zapret_reconcile() {
         fi
     fi
     if [ "$ZAPRET_STATE" != "on" ] || [ "$excl" != "$ZAPRET_EXCL_RUN" ] || [ "$_hooks_bad" = 1 ]; then
+        vpn_early
         zapret_rules_on "$excl"
+        vpn_early
         if [ "$ZAPRET_STATE" != "on" ]; then
             log "zapret: включён (режим $ZAPRET_MODE, телефон: $ZAPRET_PHONE, QUIC раздачи: $(if zapret_cap cb && [ "$ZAPRET_QUIC_FAKE" = 1 ]; then echo "через nfqws2"; elif [ "$ZAPRET_QUIC_BLOCK" = 1 ]; then echo закрыт; else echo открыт; fi); в исключениях (VPN-клиенты и «мимо обхода»): ${excl:-нет}$([ "$DNS_VIA_ZAPRET" = 1 ] && echo "; DoH через обход: $(zapret_doh_targets | cut -d'|' -f1,2 | tr ',|' '\n\n' | grep -c .) серверов, порты $(zapret_doh_targets | cut -d'|' -f3)"))"
         elif [ "$excl" != "$ZAPRET_EXCL_RUN" ]; then

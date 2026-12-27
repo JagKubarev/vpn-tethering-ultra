@@ -14,6 +14,27 @@ cleanup_dns_redirect() {
     $ip6tables -t nat -X "$CHAIN_DNS6" 2>/dev/null
 }
 
+# Пересборка «напрямую» со своим DNS: правила и kill-switch уже сняты, а перенаправление на dnsproxy ещё не встало — запрос
+# клиента уходил оператору открытым текстом (27.12, 13T с Incy: один на 8.8.4.4 через ~0,03 с после kill-switch). До него
+# DNS раздачи закрыт — и к телефону, и форвард: mangle PREROUTING раньше их обоих. Остальной трафик не ждёт
+dns_hold_on() {   # интерфейсы раздачи
+    local i p
+    [ "$DNS_DIRECT" = doh ] && [ -n "$DNSPROXY_BIN" ] || return 0
+    dns_hold_off
+    $iptables -t mangle -N "$CHAIN_DNS_HOLD" 2>/dev/null
+    for i in "$@"; do
+        for p in udp tcp; do $iptables -t mangle -A "$CHAIN_DNS_HOLD" -i "$i" -p $p --dport 53 -j DROP 2>/dev/null; done
+    done
+    $iptables -t mangle -I PREROUTING 1 -j "$CHAIN_DNS_HOLD" 2>/dev/null
+}
+dns_hold_off() {
+    local _n=0
+    while [ $_n -lt 8 ] && $iptables -t mangle -D PREROUTING -j "$CHAIN_DNS_HOLD" 2>/dev/null; do _n=$((_n + 1)); done
+    $iptables -t mangle -F "$CHAIN_DNS_HOLD" 2>/dev/null
+    $iptables -t mangle -X "$CHAIN_DNS_HOLD" 2>/dev/null
+    return 0
+}
+
 # Старые DNS-потоки раздачи из conntrack — после смены правил DNS. NAT
 # решается на первом пакете потока: запрос, пришедший до новых правил (в
 # окне между flush_conntrack и установкой — 25.10 при выключении VPN, или
@@ -686,6 +707,7 @@ apply_dns_mode() {
         # (= DNS оператора). Не прошла — setup_dns_redirect ниже его заменит.
         if dnsproxy_start "$mode-$want" $ups; then
             dns_redirect_to_proxy $ifaces
+            dns_hold_off        # до проверки апстрима: она бывает долгой
             DNS_STATE="dnsproxy $want"
             DNS_STATE_MODE="$mode"
             DNS_STATE_IFACES="$ifaces"

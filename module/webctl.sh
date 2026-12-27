@@ -448,6 +448,8 @@ case "$1" in
             n=0; while [ $n -lt 8 ] && $t -w 2 -t nat -D OUTPUT -j VPN_PHONE_DNS 2>/dev/null; do n=$((n + 1)); done
         done
         for k in 2978 2981; do /system/bin/ip rule del pref $k 2>/dev/null; done
+        # закрытый DNS раздачи — тоже; kill-switch не снимаем, как и после убитого демона: раздача без сети, но не мимо VPN
+        /system/bin/iptables -w 2 -t mangle -D PREROUTING -j VPN_TETHER_DNSHOLD 2>/dev/null
         echo "ERR демон не запустился — смотрите журнал"; exit 1
         ;;
     update)     # есть ли версия новее: update.json из main (тот же, что у менеджера модулей) раз в 6 ч, иначе прежний ответ.

@@ -762,6 +762,10 @@
 # - WARP: не поднялся ни один конфиг AmneziaWG — на этой сети сам берёт MASQUE (warp_mq_fb_ok; кроме WARP_STICK и своего сервера)
 # - WebUI: «Волна» и карточка «Google не отвечает» гаснут, если после метки сторожа HTTPS к Google ответил
 # - WebUI: Firefox VPN при старте — «Подключается», а не «Сайты не направлены», пока правила не встали
+# - VPN выключился, раздача снова напрямую: DNS клиентов закрыт, пока не встало перенаправление на dnsproxy (dns_hold_on)
+# - Перезапуск модуля при включённом VPN: kill-switch раздачи остаётся закрытым, пока новый демон не поставит свой
+# - VPN, поднявшийся в первом круге после запуска (~25 с), замечается между долгими шагами, а не в следующем круге (vpn_early)
+# - Гонки раздаче при переходе в VPN: сначала останавливаются программы (yt_race_t_cut), правила — следом
 # ============================================================================
 # ============================================================================
 
@@ -1678,6 +1682,7 @@ BLOCK_FILE="/data/adb/vpn_tether_blocked"   # "MAC|имя" — пережива�
 BLOCK_STAMP="-"        # stat файла при последнем применении («-» — ещё не применяли)
 BLOCK_TICK=0
 CHAIN_GUARD_IN="VPN_TETHER_GUARD_IN"
+CHAIN_DNS_HOLD="VPN_TETHER_DNSHOLD"   # mangle PREROUTING: DNS раздачи закрыт, пока «напрямую» не встал свой DNS (dns_hold_on)
 
 VPN_DOWN_COUNT=0
 WATCHDOG_TICK=0
@@ -2176,6 +2181,7 @@ if restart_flag_fresh && $iptables -t nat -C OUTPUT -j "$CHAIN_PHONE_DNS" 2>/dev
 else
     phone_dns_rules_off
 fi
+restart_flag_fresh || dns_hold_off     # DNS раздачи, закрытый на перезапуск, откроет setup_direct_rules или setup_vpn_rules
 rm -f "$WARP_RESTART_FLAG"  # блок, оставленный старым демоном на перезапуск, уже заменён своим
 rm -f "$DNSPROXY_PID_FILE" /data/local/tmp/vpn_tether_probe.* /data/local/tmp/vpn_tether_alt.*
 # /data/local/tmp переживает перезагрузку, а tun после неё часто с тем же
@@ -2192,6 +2198,7 @@ apply_network_profile "$CURRENT_NET_PROFILE"
 DNS_ROUTE_CHANGED_TS=$(date +%s)
 
 cleanup_all_rules
+guard_left_v6
 clear_rules_file
 quic_block_down            # хвосты от убитого демона
 zapret_rules_off

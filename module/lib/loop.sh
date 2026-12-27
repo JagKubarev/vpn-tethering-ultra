@@ -409,8 +409,18 @@ handle_usr1() {
 }
 
 cleanup_on_exit() {
+    local keep=""
     log "Exiting, cleaning up..."
+    # перезапуск (webctl restart): до правил нового демона ~10 с. Раздача через VPN или под запретом — kill-switch остаётся
+    # закрытым (27.12, 13T: без него клиент 9 с ходил напрямую при включённом VPN), раздача напрямую — закрыт её DNS, иначе он
+    # уходил бы оператору. Снимет новый демон: setup_direct_rules, setup_vpn_rules
+    if restart_flag_fresh; then
+        # shellcheck disable=SC2086
+        if [ "$GUARD_STATE" != none ]; then keep=1; guard_apply hard $LAST_TETHER_IFACES
+        elif [ -n "$LAST_TETHER_IFACES" ]; then keep=1; dns_hold_on $LAST_TETHER_IFACES; fi
+    fi
     cleanup_all_rules
+    guard_left_v6
     # перезапуск (webctl restart): перенаправление DNS телефона на dnsproxy не снимаем — новый демон его подхватит.
     # Пока dnsproxy нет (~10 с), запросы получают отказ, а не уходят оператору: 26.11 на 13T за перезапуск DNS
     # телефона 12–14 с ходил к YOTA (Android кэширует настоящие адреса закрытых и гео-имён на их TTL)
@@ -424,7 +434,7 @@ cleanup_on_exit() {
     dnsproxy_stop
     dnsproxy_exempt_down   # dnsproxy_stop его больше не снимает (группа — и у WARP)
     dnsproxy_port_guard_down
-    guard_down
+    [ -n "$keep" ] || { dns_hold_off; guard_down; }
     restore_hw_offload
     block_down
     warp_down "выход"
@@ -440,6 +450,37 @@ cleanup_on_exit() {
     # Без exit trap возвращался в while true: цикл жил дальше и через 2с
     # заново ставил правила, которые только что снесли.
     exit 0
+}
+
+# VPN поднялся посреди круга. После старта первый круг идёт ~25 с (запуск обхода, WARP, Firefox VPN), и до следующего
+# handle_change раздача ходила напрямую при включённом VPN (27.12, 13T: 10 с). Зовётся между долгими шагами: туннель с адресом
+# есть, а правила ещё «напрямую» — сразу закрыть раздачу и вернуть 0: круг начнётся заново, правила VPN поставит handle_change.
+# VPN_TETHER_MODE=retry: туннель успел пропасть — apply_state пересоберёт «напрямую» и снимет запрет. Каждый туннель
+# (ifindex) — один раз: root-tun без таблицы netd apply_state за VPN не считает, и круг начинался бы заново без конца
+VPN_EARLY=0
+VPN_EARLY_IDX=""
+vpn_early() {
+    local d t i
+    [ "$VPN_EARLY" = 1 ] && return 0
+    [ "$LAST_VPN_ACTIVE" = false ] && [ -n "$LAST_TETHER_IFACES" ] && is_vpn_tether_enabled || return 1
+    for d in /sys/class/net/tun[0-9]* /sys/class/net/wg* /sys/class/net/awg* /sys/class/net/vpn*; do
+        [ -r "$d/ifindex" ] || continue
+        t="${d##*/}"; i=""
+        read -r i < "$d/ifindex"
+        case " $VPN_EARLY_IDX " in *" $i "*) continue ;; esac
+        # строки netd ещё нет — туннель только поднимается, посмотрим на следующем шаге
+        grep -q " $t\$" /data/misc/net/rt_tables 2>/dev/null || continue
+        $ip addr show "$t" 2>/dev/null | grep -q "inet " || continue
+        VPN_EARLY_IDX="$VPN_EARLY_IDX $i"
+        log "VPN поднялся посреди круга ($t) — закрываю раздачу до его правил"
+        # shellcheck disable=SC2086
+        guard_apply hard $LAST_TETHER_IFACES
+        VPN_TETHER_MODE="retry"
+        LAST_HANDLE_TS=0
+        VPN_EARLY=1
+        return 0
+    done
+    return 1
 }
 
 monitor_loop() {
@@ -468,6 +509,7 @@ monitor_loop() {
                 wait $! 2>/dev/null
             fi
         fi
+        VPN_EARLY=0
         handle_change || log "ERROR: handle_change failed, continuing anyway"
         # отдельно от handle_change: тот рано выходит, когда хотспот выключен
         phone_dns_reconcile
@@ -477,8 +519,10 @@ monitor_loop() {
             rm -f "$DNS_FLUSH_FILE"
         fi
         dns_health
+        vpn_early && continue
         dns_geo_check
         dns_geo_map_check
+        vpn_early && continue
         [ $((_loop_count % 15)) -eq 9 ] && dns_geo_auto_check
         [ $((_loop_count % 15)) -eq 0 ] && quic_block_apply
         [ $((_loop_count % 15)) -eq 7 ] && meta_eu_watchdog
@@ -493,26 +537,34 @@ monitor_loop() {
             bpf_offload_detach $LAST_TETHER_IFACES $LAST_WAN_IFACE
         fi
         block_reconcile
+        vpn_early && continue
         zapret_whitelist_check
         # до zapret_reconcile и warp_reconcile: пауза обхода и правила WARP — в этом же круге
         warp_td_check
         zapret_reconcile
+        vpn_early && continue
         # каждый круг (~2 с): раз в 2 круга к порогу YT_DEAD_AFTER добавлялось
         # до ~4 с ожидания плеера на каждом мёртвом узле
         yt_dead_scan
         yt_race_sync
+        vpn_early && continue
         yt_qrace_sync
+        vpn_early && continue
         yt_race_t_sync
+        vpn_early && continue
         meta_swap_sync
         # до сторожа и проверки сайтов: сервис закрыт по IP — им не время
         [ $((_loop_count % 5)) -eq 2 ] && ipwave_tick "$(date +%s)"
         [ $((_loop_count % 5)) -eq 4 ] && yt_oc_tick
         zapret_watchdog
         zapret_sites_check
+        vpn_early && continue
         warp_reconcile
+        vpn_early && continue
         warp_shape_sync # потолок отдачи — на туннель, что поднят сейчас
         warp_tg_silent  # AWG: молчащие соединения Telegram (Cloudflare принял за любой адрес)
         opera_reconcile
+        vpn_early && continue
         ru_reconcile    # «российские сайты напрямую»: цепочка сетей больше не нужна — снять
         adg_apps_sync   # приложения WARP/Firefox VPN и «мимо обхода» — мимо AdGuard
         wan_exit_retry  # выход и Google для WebUI: первая проверка после смены сети не удалась — ещё раз

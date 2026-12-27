@@ -939,6 +939,9 @@ yt_race_t_off() {
 yt_race_t_cut() {
     [ "$YT_RACE_T_LIVE" = 1 ] || return 0
     YT_RACE_T_LIVE=0
+    # сначала программы, и сразу -9: _opera_kill ждёт 0,3 с, и до правил открытые соединения успевали слать дальше (27.12)
+    # shellcheck disable=SC2046
+    kill -9 $(_opera_pids "$VTRACE_BIN" "") $(_opera_pids "$VTQRACE_BIN" "") 2>/dev/null
     yt_race_t_off
     [ "$YT_RACE_STATE" = on ] && yt_race_off
     [ "$YT_QRACE_STATE" = on ] && yt_qrace_off
