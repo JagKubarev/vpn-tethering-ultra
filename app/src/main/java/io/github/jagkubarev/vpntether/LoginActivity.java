@@ -9,6 +9,7 @@ import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Base64;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -182,7 +183,11 @@ public class LoginActivity extends Activity {
         failBox.setVisibility(View.VISIBLE);
     }
 
-    /** Слушаем страницу и отвечаем на её вопросы, как это делает браузер. Повторный вызов безвреден. */
+    /**
+     * Слушаем страницу и отвечаем на её вопросы, как это делает браузер. Повторный вызов безвреден.
+     * Код из письма (или 2FA) принят, а доступ странице не выдан («Что-то пошло не так», 27.12: MT6580 и NX1) — сессия уже подтверждена, а тот доступ
+     * нам не нужен: забираем её. Кроме отказов 138, 160, 170: там страница сама ведёт дальше (код, 2FA).
+     */
     private void hook() {
         if (failed) return;
         web.evaluateJavascript("(function(n){if(window.__vt||location.host!=='" + HOST + "')return;window.__vt=1;"
@@ -195,7 +200,14 @@ public class LoginActivity extends Activity {
                 + "{id:d.id,message:{command:m.command,messageId:m.messageId,data:r}})}))},0);"
                 + "if(m.command==='fxaccounts:login')vtlogin.login(n,String(a.uid),String(a.sessionToken),!!a.verified);"
                 + "if(m.command==='fxaccounts:oauth_login')vtlogin.verified(n);"
-                + "}catch(x){}})})('" + nonce + "')", null);
+                + "}catch(x){}});"
+                + "var f=window.fetch,ok=false;window.fetch=function(u){var s=String(u&&u.url||u),p=f.apply(this,arguments);"
+                + "var no=function(c,e){vtlogin.refused(n,c,e);if(ok&&[138,160,170].indexOf(e)<0)vtlogin.verified(n);};"
+                + "if(/\\/session\\/verify(_code|\\/totp|\\/recoveryCode)$/.test(s))p.then(function(r){if(r.ok)return r.clone().json().then("
+                + "function(j){if(j.success!==false)ok=true;});}).catch(function(){});"
+                + "if(/\\/oauth\\/authorization$/.test(s))p.then(function(r){if(!r.ok)r.clone().json().then("
+                + "function(j){no(r.status,j.errno|0);},function(){no(r.status,0);});},function(){no(0,0);});"
+                + "return p;};})('" + nonce + "')", null);
     }
 
     private final class Channel {
@@ -206,6 +218,12 @@ public class LoginActivity extends Activity {
                 session = "{\"uid\":\"" + uid + "\",\"session_token\":\"" + token + "\"}";
                 if (ok) done();
             });
+        }
+
+        /** Только в logcat: чем именно ответили на запрос доступа (0 — сеть); обрыв от закрытия окна не в счёт. */
+        @JavascriptInterface
+        public void refused(String n, int http, int errno) {
+            if (nonce.equals(n)) runOnUiThread(() -> { if (!leaving) Log.w(MainActivity.TAG, "вход: доступ странице не выдан, HTTP " + http + ", errno " + errno); });
         }
 
         /** Код из письма или 2FA введён — Mozilla выдала доступ к VPN, сессия подтверждена. */
