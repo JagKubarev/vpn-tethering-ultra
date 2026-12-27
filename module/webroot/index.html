@@ -1440,15 +1440,16 @@ details.sect > summary:active { background: var(--input); }
 <details class="sect" data-fold="opera">
 <summary><div class="sx"><h2>Firefox VPN</h2><div class="sv" data-sv="opera"></div></div></summary>
 <div class="card">
-  <div class="row col" data-dep="OPERA_ENABLE">
+  <!-- без data-dep: войти можно заранее, не включая Firefox VPN (вход нужен и «своему серверу через Firefox VPN») -->
+  <div class="row col">
     <div class="txt"><div class="t">Аккаунт Mozilla</div>
       <div class="s">Бесплатный VPN браузера Firefox, нужен аккаунт.</div>
       <div class="s" id="fxSess">Проверяю…</div></div>
-    <div style="margin-top:10px;display:flex;gap:10px"><button class="btn small" id="fxWeb" hidden>Войти</button><button class="btn small" id="fxImp">Войти файлом</button><button class="btn small" id="fxOut" hidden>Выйти</button></div>
+    <div style="margin-top:10px;display:flex;gap:10px"><button class="btn small" id="fxWeb">Войти</button><button class="btn small" id="fxImp">Войти файлом</button><button class="btn small" id="fxOut" hidden>Выйти</button></div>
     <!-- без accept: выбор файлов Android делает .json серым, содержимое проверяет fxImport -->
     <input type="file" id="fxFile" style="display:none">
   </div>
-  <details data-dep="OPERA_ENABLE">
+  <details>
     <summary>Вход файлом с компьютера</summary>
     <div class="row col" style="border-top:0;padding-top:0">
       <div class="txt"><div class="s">Файл нужен, если приложения VPN Tether нет: в нём вход прямо с телефона.<br><br>1. На компьютере войдите в аккаунт Mozilla в Firefox и один раз включите там VPN.<br>2. Откройте about:support → «Папка профиля» → «Открыть папку».<br>3. Перенесите на телефон файл signedInUser.json и выберите его здесь.<br><br>В файле — ключ от вашего аккаунта: никому не отправляйте и удалите копию с телефона после входа. Модуль берёт из него только сессию, без почты. Выйдете из аккаунта в Firefox на компьютере — вход пропадёт и здесь.</div></div>
@@ -2471,7 +2472,7 @@ function renderDeps() {
   // «Для раздачи» в выбранных сервисах WARP и Firefox VPN: подпись по состоянию (была всегда «Выключено — …», 21.12)
   $('#warpTetherSub').textContent = CUR.WARP_TETHER === '1' ? 'То же — у устройств раздачи.' : 'Раздача ходит без WARP: обход и DNS как обычно.';
   $('#operaTetherSub').textContent = CUR.OPERA_TETHER === '1' ? 'То же — у устройств раздачи.' : 'Раздача ходит без этого выхода: обход и DNS как обычно.';
-  if (FX_SESS === null && CUR.OPERA_ENABLE === '1') fxStatus();
+  if (FX_SESS === null) fxStatus();
   if ($('#dnsVpnSub')) $('#dnsVpnSub').textContent = DNS_VPN_SUB[CUR.DNS_VPN] || 'DNS для устройств раздачи, когда VPN включён.';
   $$('.seg[data-key]').forEach((g) => g.querySelectorAll('button').forEach((b) => {
     const on = b.dataset.v === CUR[g.dataset.key]; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
@@ -3371,6 +3372,15 @@ function fxQuota(t) {
     (+m[3] ? ', сброс ' + new Date(+m[3] * 1000).toLocaleDateString('ru', { day: 'numeric', month: 'long' }) : '') + '.';
 }
 const FX_WEB = HAS_KSU && typeof ksu.fxLogin === 'function';   // окно входа есть только в приложении VPN Tether
+// нет окна входа: страница открыта в менеджере root или в приложении до 1.1.0 — мост у них одинаковый, судим по установленному
+function fxNoWeb() {
+  let v = 0;
+  try { v = +(JSON.parse(ksu.getPackagesInfo('["io.github.jagkubarev.vpntether"]'))[0] || {}).versionCode || 0; } catch (e) { /* не узнать — как «нет приложения» */ }
+  if (v >= 2) { toast('Вход — в приложении VPN Tether: откройте модуль в нём'); return; }
+  if (confirm((v ? 'Обновите приложение VPN Tether: вход в аккаунт Mozilla есть с версии 1.1.0.'
+    : 'Здесь страница входа Mozilla не откроется: нужно приложение VPN Tether 1.1.0 или новее. Установите его, дайте ему root и войдите там.') +
+    ' Открыть страницу загрузки? Нужен файл VPN_Tether_….apk.')) openLink('https://github.com/JagKubarev/vpn-tethering-ultra/releases/latest');
+}
 // окно входа закрылось с сессией; то же — при запуске страницы, если её пересоздали посреди входа
 function fxLoginDone() { const t = FX_WEB && ksu.fxLoginTake(); if (t) fxImport(t, true); }
 // «Сравнить страны» (webctl fx-cmp): скорость через каждую страну, фоном; выбирает человек — сама страна не меняется,
@@ -3434,7 +3444,7 @@ async function fxStatus() {
   FX_SESS = /^OK yes/.test(r.out || '') ? 'yes' : 'no';
   const qt = FX_SESS === 'yes' ? fxQuota((r.out || '').trim().replace(/^OK yes ?/, '')) : '';
   $('#operaQuota').textContent = qt; $('#operaQuota').hidden = !qt;   // и на плитке с выключателем
-  $('#fxSess').textContent = FX_SESS === 'yes' ? 'Вход выполнен. ' + (qt || 'Не подключается — посмотрите причину на плитке вверху.') : FX_WEB ? 'Входа нет. Нажмите «Войти»: откроется страница Mozilla.' : 'Входа нет. Войти прямо с телефона можно в приложении VPN Tether, здесь — только файлом из Firefox на компьютере.';
+  $('#fxSess').textContent = FX_SESS === 'yes' ? 'Вход выполнен. ' + (qt || (CUR.OPERA_ENABLE === '1' ? 'Не подключается — посмотрите причину на плитке вверху.' : 'Firefox VPN можно включить.')) : FX_WEB ? 'Входа нет. Нажмите «Войти»: откроется страница Mozilla.' : 'Входа нет. Войти прямо с телефона можно в приложении VPN Tether 1.1.0 и новее, здесь — только файлом из Firefox на компьютере.';
   $('#fxOut').hidden = FX_SESS !== 'yes';
 }
 // из файла на телефон модуля уходят только uid и сессия: почта и ключи синхронизации остаются в файле
@@ -3734,8 +3744,7 @@ $('#warpSaveAll').addEventListener('click', async () => {
     toast(m ? 'Сохранено конфигов: ' + m[2] + ' — Загрузки/' + m[1] : errText(r, 'Не получилось'));
   } finally { b.disabled = false; }
 });
-$('#fxWeb').hidden = !FX_WEB;
-$('#fxWeb').addEventListener('click', () => ksu.fxLogin());
+$('#fxWeb').addEventListener('click', () => { if (FX_WEB) ksu.fxLogin(); else fxNoWeb(); });
 fxLoginDone();
 $('#fxImp').addEventListener('click', () => $('#fxFile').click());
 $('#fxFile').addEventListener('change', async (e) => {
