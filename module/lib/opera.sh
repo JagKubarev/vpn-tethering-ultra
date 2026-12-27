@@ -115,8 +115,8 @@ opera_ca_build() {
         done
         [ "$n" -gt 0 ] && break
     done
-    # корня ISRG Root X2 (Let's Encrypt) в Android 8 нет
-    cat "$MODULE_DIR/warp/isrg-root-x2.pem" >> "$OPERA_CA.tmp" 2>/dev/null
+    # в Android 8 нет корней ISRG Root X2 (Let's Encrypt) и GlobalSign Root E46 (серверы Firefox VPN, 27.12)
+    cat "$MODULE_DIR/warp/isrg-root-x2.pem" "$MODULE_DIR/warp/globalsign-root-e46.pem" >> "$OPERA_CA.tmp" 2>/dev/null
     mv -f "$OPERA_CA.tmp" "$OPERA_CA"
     [ "$n" -gt 0 ]
 }
