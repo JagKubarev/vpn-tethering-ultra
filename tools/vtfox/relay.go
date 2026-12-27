@@ -14,11 +14,13 @@ import (
 // udpRelay — ретранслятор UDP для страны выхода WARP (lib/warp.sh, warp_ct_*). QUIC-соединение usque открывается через
 // Firefox VPN (via — vtfox run -udp), а после SIGUSR1 те же пакеты уходят на dest сами, от своего адреса: Cloudflare
 // принимает смену адреса и держит страну, где соединение открыто. Переезд один: ещё одну смену порта соединение не пережило (28.12, 13T).
+// fake уходит первой с нового сокета: для ТСПУ это новый поток, и без подделки он гибнет там же, где MASQUE без неё.
 // Ни ключей, ни содержимого ретранслятор не видит.
 type udpRelay struct {
 	in     *net.UDPConn
 	via    *net.UDPConn
 	dest   netip.AddrPort
+	fake   []byte
 	direct atomic.Pointer[net.UDPConn] // nil — ещё через Firefox VPN
 	peer   atomic.Pointer[netip.AddrPort]
 }
@@ -61,6 +63,11 @@ func (r *udpRelay) goDirect() error {
 	bigBuf(c)
 	if rc, err := c.SyscallConn(); err == nil {
 		_ = rc.Control(noFragment)
+	}
+	if len(r.fake) > 0 {
+		if _, err := c.WriteToUDPAddrPort(r.fake, r.dest); err != nil {
+			logf("WARN relay fake: %v", err)
+		}
 	}
 	go r.back(c, true)
 	r.direct.Store(c)
@@ -115,7 +122,7 @@ func (r *udpRelay) serve() {
 	}
 }
 
-func cmdRelay(spec, dest string) int {
+func cmdRelay(spec, dest, fake string) int {
 	local, via, err := parseUDP(spec)
 	if err == nil {
 		_, _, err = parseUDP(local + "=" + dest)
@@ -130,6 +137,11 @@ func cmdRelay(spec, dest string) int {
 	if err != nil {
 		logf("ERROR relay: %v", err)
 		return 1
+	}
+	if fake != "" {
+		if r.fake, err = os.ReadFile(fake); err != nil {
+			logf("WARN relay fake: %v", err)
+		}
 	}
 	go r.serve()
 	logf("RELAY %s", local)

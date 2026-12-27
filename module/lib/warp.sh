@@ -311,6 +311,7 @@ warp_ct_pids() { _opera_pids "$WARP_MQ_DIR/vtfox" "relay "; }
 WARP_CT_PID=""             # ретранслятор
 warp_ct_fail() {   # причина — снять и попробовать ещё, а после WARP_CT_TRIES подряд — обычный WARP
     WARP_CT_N=$((WARP_CT_N + 1)); WARP_CT_NOTE="$1"
+    [ "$WARP_CT_STEP" = 2 ] && warp_mq_fake_next   # замолчал после перехода — следующее имя в подделке
     if [ -n "$WARP_FX_HOLD" ] || [ "$WARP_CT_N" -ge "$WARP_CT_TRIES" ]; then
         log "WARNING: WARP: страну $WARP_COUNTRY получить не вышло — $1; поднимаю обычный WARP"
         WARP_CT_SKIP=$(( $(date +%s) + WARP_MQ_BACK ))
@@ -324,13 +325,17 @@ warp_ct_fail() {   # причина — снять и попробовать е�
     warp_down; WARP_RETRY_TS=0; warp_set_state off ""
 }
 warp_ct_relay() {   # порт сервера — ретранслятор от uid 1000, как usque: мимо AdGuard и с подделкой перед QUIC
-    local i=0
+    local i=0 f fk=""
     if ! cmp -s "$OPERA_FX_BIN" "$WARP_MQ_DIR/vtfox"; then
         cp -f "$OPERA_FX_BIN" "$WARP_MQ_DIR/vtfox.new" && chmod 755 "$WARP_MQ_DIR/vtfox.new" &&
             mv -f "$WARP_MQ_DIR/vtfox.new" "$WARP_MQ_DIR/vtfox" || return 1
     fi
     : > "$WARP_MQ_DIR/relay.log"; chown $WARP_MQ_UID:$WARP_MQ_UID "$WARP_MQ_DIR/relay.log"
-    $WARP_MQ_SU -c "exec $WARP_MQ_DIR/vtfox relay -udp 127.0.0.1:$WARP_CT_PORT=127.0.0.1:$WARP_FX_PORT -to $WARP_FX_DEST -tz $(date +%z) >> $WARP_MQ_DIR/relay.log 2>&1" \
+    # Переход на свою сеть для ТСПУ — новый поток с середины QUIC, nfqws2 перед ним ничего не шлёт. 28.12 YOTA, адрес, где без
+    # подделки жив только 1701: без неё перешло 0 из 12, с ней 12 из 12. Имя — то же, что у MASQUE (warp_mq_fake_next); uid 1000 в /data/adb не читает — копия
+    f=$(warp_mq_fake_file)
+    [ -n "$f" ] && cp -f "$f" "$WARP_MQ_DIR/fake.bin" 2>/dev/null && chmod 644 "$WARP_MQ_DIR/fake.bin" && fk="-fake $WARP_MQ_DIR/fake.bin"
+    $WARP_MQ_SU -c "exec $WARP_MQ_DIR/vtfox relay -udp 127.0.0.1:$WARP_CT_PORT=127.0.0.1:$WARP_FX_PORT -to $WARP_FX_DEST $fk -tz $(date +%z) >> $WARP_MQ_DIR/relay.log 2>&1" \
         < /dev/null > /dev/null 2>&1 &
     while [ $i -lt 30 ]; do
         grep -q ' RELAY ' "$WARP_MQ_DIR/relay.log" 2>/dev/null && { WARP_CT_PID=$(warp_ct_pids | head -1); [ -n "$WARP_CT_PID" ] && return 0; }
@@ -958,13 +963,20 @@ warp_mq_next() {
     return 1
 }
 
+warp_mq_fake_file() {   # файл подделки с выбранным именем; выбора нет — первая
+    local cur f
+    cur=$(head -n 1 "$ZAPRET_MQ_FAKE_FILE" 2>/dev/null)
+    for f in $ZAPRET_MQ_FAKES; do [ "${f%%:*}" = "$cur" ] && break; f=""; done
+    [ -n "$f" ] || f=${ZAPRET_MQ_FAKES%% *}
+    f=${f#*:}; echo "$ZAPRET2_DIR/blobs/${f%%:*}"
+}
 # Подделка перед QUIC MASQUE (lib/zapret.sh, ZAPRET_MQ_FAKES): неудачный подъём — следующее имя по кругу, порт — как
 # раньше, следующий; с каким поднялся — то и остаётся (файл в /data/adb, и после перезапуска). 20.12 YOTA без подделки
 # пропускал только 1701; запасные имена — на случай, если начнут резать и подделку с www.google.com
 warp_mq_fake_next() {
     local cur n=0 f first="" next=""
     case "$WARP_MQ_VIA" in UDP*) ;; TCP*) warp_mq_h2sni_next; return 0 ;; *) return 0 ;; esac
-    [ "$ZAPRET_STATE" = on ] && zapret_cap cb || return 0
+    [ "$WARP_CT_STEP" = 2 ] || { [ "$ZAPRET_STATE" = on ] && zapret_cap cb; } || return 0
     cur=$(head -n 1 "$ZAPRET_MQ_FAKE_FILE" 2>/dev/null)
     for f in $ZAPRET_MQ_FAKES; do
         [ -z "$first" ] && first="$f"

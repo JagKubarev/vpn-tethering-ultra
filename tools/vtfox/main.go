@@ -30,7 +30,7 @@ func logf(f string, a ...any) { fmt.Printf(time.Now().Format("15:04:05 ")+f+"\n"
 func main() {
 	if len(os.Args) < 2 {
 		fmt.Println("vtfox run|import|countries -root ПАПКА [-socks 127.0.0.1:18080] [-country DE] [-udp 127.0.0.1:18081=IP:порт]")
-		fmt.Println("vtfox relay -udp 127.0.0.1:порт=127.0.0.1:порт -to IP:порт")
+		fmt.Println("vtfox relay -udp 127.0.0.1:порт=127.0.0.1:порт -to IP:порт [-fake файл]")
 		os.Exit(2)
 	}
 	fs := flag.NewFlagSet(os.Args[1], flag.ExitOnError)
@@ -39,6 +39,7 @@ func main() {
 	country := fs.String("country", "DE", "страна выхода")
 	udp := fs.String("udp", "", "UDP на один адрес: 127.0.0.1:порт=IPv4:порт")
 	to := fs.String("to", "", "relay: адрес прямого пути, IPv4:порт")
+	fake := fs.String("fake", "", "relay: пакет перед первым прямым")
 	fs.DurationVar(&refreshAhead, "ahead", refreshAhead, "за сколько до конца продлевать пропуск")
 	zone := fs.String("tz", "", "пояс для журнала, как у date +%z: Go на Android его не знает")
 	_ = fs.Parse(os.Args[2:])
@@ -46,7 +47,7 @@ func main() {
 		time.Local = t.Location()
 	}
 	if os.Args[1] == "relay" {
-		os.Exit(cmdRelay(*udp, *to))
+		os.Exit(cmdRelay(*udp, *to, *fake))
 	}
 	if *root == "" {
 		fmt.Println("ERROR usage: нужен -root")

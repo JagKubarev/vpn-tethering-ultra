@@ -2,6 +2,7 @@ package main
 
 import (
 	"net"
+	"strings"
 	"testing"
 	"time"
 )
@@ -55,8 +56,14 @@ func TestRelayMovesToDirect(t *testing.T) {
 	if s := ask(other, 0x40); s != "" {
 		t.Fatalf("чужой порт с коротким заголовком прошёл: %q", s)
 	}
+	r.fake = []byte("FAKE")
 	if err := r.goDirect(); err != nil {
 		t.Fatal(err)
+	}
+	b := make([]byte, 2000) // подделка — первой с нового сокета; эхо возвращает её usque
+	_ = usque.SetReadDeadline(time.Now().Add(500 * time.Millisecond))
+	if n, _ := usque.Read(b); !strings.HasPrefix(string(b[:n]), "cf ") || !strings.HasSuffix(string(b[:n]), " FAKE") {
+		t.Fatalf("подделка перед переносом: %q", b[:n])
 	}
 	a := ask(usque, 0x40)
 	if len(a) < 3 || a[:3] != "cf " {
