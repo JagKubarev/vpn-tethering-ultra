@@ -282,6 +282,7 @@ pre.log { margin: 0; padding: 12px 14px; background: var(--input); font: 12px/1.
 details.kvbox { margin: 14px -16px -16px; border-top: 1px solid var(--line); }
 details.kvbox > summary { padding: 12px 16px; min-height: 46px; font-size: 14px; color: var(--muted); }
 details.kvbox .kv { border-top: 0; margin: 0; padding: 0 16px 16px; }
+.card > details > .kv { border-top: 0; margin: 0; padding: 0 16px 16px; }
 details.res { margin-top: 12px; border-top: 1px solid var(--line); }
 details.res > summary { padding: 12px 0 0; min-height: 36px; font-size: 14px; color: var(--muted); }
 details.res .kv { border-top: 0; margin-top: 10px; padding-top: 0; }
@@ -290,13 +291,16 @@ details > summary::after { border-color: currentColor; }
 /* Вся шапка остаётся кнопкой в обоих состояниях. */
 details.sect { margin-top: 18px; }
 details.sect + details.sect { margin-top: 8px; }
+/* подпись группы разделов на вкладке */
+.grp { margin: 22px 4px 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.grp + details.sect { margin-top: 8px; }
 /* открытый раздел заголовком — к верху экрана (как отступ страницы сверху; с гирляндой — под неё) */
 details.sect { scroll-margin-top: calc(env(safe-area-inset-top) + 12px); }
 .xmas details.sect { scroll-margin-top: calc(env(safe-area-inset-top) + 26px); }
 details.sect > summary { padding: 12px 16px; min-height: 56px; gap: 8px; background: var(--card); border-radius: 16px; color: var(--text); }
 details.sect > summary .sx { min-width: 0; flex: 1 1 auto; }
 details.sect > summary h2 { margin: 0; font-size: 16px; }
-details.sect > summary .sv { font-size: 13px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+details.sect > summary .sv { font-size: 13px; color: var(--muted); margin-top: 2px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 details.sect > summary .sv:empty { display: none; }
 details.sect > summary::after { width: 9px; height: 9px; color: var(--accent); transition: none; }
 details.sect[open] > summary { border-radius: 16px 16px 0 0; }
@@ -325,20 +329,20 @@ details.sect > summary:active { background: var(--input); }
 #statusCard { background: var(--route-soft); border-radius: 22px; transition: background-color .4s; }
 #statusCard .kv { border-top-color: var(--line); border-top-color: color-mix(in srgb, var(--route) 25%, transparent); }
 .hero-title { font-size: 22px; font-weight: 650; letter-spacing: -.01em; line-height: 1.2; }
-.path { display: grid; grid-template-columns: auto 1fr auto 1fr auto 1fr auto; align-items: start; margin: 18px 0 4px; }
+.path { display: grid; grid-template-columns: auto minmax(8px, 1fr) auto minmax(8px, 1fr) auto minmax(8px, 1fr) auto; align-items: start; margin: 18px 0 4px; }
 .path:empty { display: none; }
-.node { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 64px; text-align: center; }
+.node { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 54px; max-width: 88px; text-align: center; }
 .node .ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--card); color: var(--text); border: 2px solid var(--route); }
 .node.out .ic { background: var(--route); color: var(--card); }
 .node.dim .ic { border-color: var(--field); color: var(--muted); }
 .node svg { width: 22px; height: 22px; }
-.node .nm { font-size: 12px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.node .nm { font-size: 12px; font-weight: 600; line-height: 1.2; max-width: 100%; overflow-wrap: break-word; }   /* не anywhere: «Телефо-н» при крупном шрифте */
 .node .cp { font-size: 11px; color: var(--muted); line-height: 1.2; overflow-wrap: anywhere; }
 .link { height: 3px; border-radius: 2px; background: var(--route); margin-top: 21px; }
 .link.cut { background: repeating-linear-gradient(90deg, var(--route) 0 6px, transparent 6px 11px); }
 .link.dim { background: var(--field); }
 .seg { display: flex; background: var(--input); border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 2px; }
-.seg button { flex: 1; min-width: 0; appearance: none; border: 0; background: transparent; border-radius: 9px; min-height: 38px; padding: 0 8px; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seg button { flex: 1 1 auto; min-width: 0; appearance: none; border: 0; background: transparent; border-radius: 9px; min-height: 38px; padding: 0 5px; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .seg button.on { background: var(--card); color: var(--text); font-weight: 650; box-shadow: 0 0 0 1px var(--line); }
 .seg button:disabled { opacity: .45; cursor: default; }
 .sph { margin-top: 10px; }
@@ -348,7 +352,7 @@ details.sect > summary:active { background: var(--input); }
 .sph .lg i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
 .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .seg.mode { margin-top: 16px; }
-.seg.mode button { min-height: 44px; font-weight: 600; }
+.seg.mode button { flex: 1; min-height: 44px; font-weight: 600; }
 .seg.mode button.on { background: var(--route); color: var(--card); box-shadow: none; }
 #health .hi { color: var(--text); }
 .exitline { display: flex; align-items: center; gap: 12px; margin-top: 10px; background: var(--card); border-radius: 16px; padding: 12px 14px 12px 16px; }
@@ -400,9 +404,6 @@ details.sect > summary:active { background: var(--input); }
 .links .lic svg, .links .go { width: 18px; height: 18px; }
 .links .go { color: var(--muted); flex: none; }
 .foot { text-align: center; color: var(--muted); font-size: 12.5px; margin: 24px 0 0; }
-@media (max-width: 360px) {
-  .node { width: 54px; }
-}
 @media (prefers-reduced-motion: reduce) { #statusCard { transition: none; } }
 .mt8 { margin-top: 8px; }
 /* устройства в раздаче: «всего» и «скорость» колонками — числа меняются раз в 3 с, текст не прыгает */
@@ -566,7 +567,7 @@ details.sect > summary:active { background: var(--input); }
   </div>
   <div class="row">
     <div class="txt"><div class="t">Зашифрованный DNS</div>
-      <div class="s">Оператор не подменит ответы, сервисы с блокировкой по стране откроются.</div></div>
+      <div class="s">Оператор не подменит ответы. С гео-DoH откроются и сервисы, закрытые для России.</div></div>
     <label class="sw"><input type="checkbox" data-key="DNSPROXY_ENABLE"><span></span></label>
   </div>
   <div class="row">
@@ -770,7 +771,7 @@ details.sect > summary:active { background: var(--input); }
     <div id="scApiResult" class="s mt8" style="white-space:pre-line" aria-live="polite"></div>
   </details>
   <div id="scProg" class="mt8" style="font-size:14px"></div>
-  <div class="seg" id="scView" role="radiogroup" aria-label="Таблица подбора" style="display:none;margin-top:10px"><button data-v="run" role="radio">Этот подбор</button><button data-v="hist" role="radio">Последние 5</button><button data-v="off" role="radio">Скрыть</button></div>
+  <div class="seg" id="scView" role="radiogroup" aria-label="Таблица подбора" style="display:none;margin-top:10px"><button data-v="run" role="radio">Текущий</button><button data-v="hist" role="radio">Последние 5</button><button data-v="off" role="radio">Скрыть</button></div>
   <div id="scRes" class="mt8"></div>
   </div>
   <div class="row" data-dep="ZAPRET_ENABLE">
@@ -835,6 +836,24 @@ details.sect > summary:active { background: var(--input); }
 </div>
 </details>
 
+<details class="sect" data-fold="zphone">
+<summary><div class="sx"><h2>Для кого обход</h2><div class="sv" data-sv="zphone"></div></div></summary>
+<div class="card">
+  <div class="row" data-dep="ZAPRET_ENABLE">
+    <div class="txt"><div class="t">Телефон</div>
+      <div class="s">Приложения телефона, чей трафик идёт мимо VPN. Выключено — обход только для раздачи.</div></div>
+    <label class="sw"><input type="checkbox" data-key="ZAPRET_PHONE"><span></span></label>
+  </div>
+  <div class="row col" data-dep="ZAPRET_PHONE">
+    <div class="txt"><div class="t">Приложения мимо обхода</div>
+      <div class="s">Приложения телефона без обхода, например банки. Если приложение фильтрует AdGuard, исключите его и там.</div></div>
+    <div class="chips" id="zexChips"></div>
+    <div class="mt8"><button class="btn small" id="zexAdd">Добавить приложение</button></div>
+  </div>
+</div>
+</details>
+
+<div class="grp">Отдельные сервисы</div>
 <details class="sect" data-fold="yt">
 <summary><div class="sx"><h2>YouTube</h2><div class="sv" data-sv="yt"></div></div></summary>
 <div class="card">
@@ -856,18 +875,13 @@ details.sect > summary:active { background: var(--input); }
       <div class="s">Видео грузится с серверов Google, а не с кэшей оператора. Не включайте, если оператор отдаёт видео только с кэшей.</div></div>
     <label class="sw"><input type="checkbox" data-key="YT_GGC_BLOCK"><span></span></label>
   </div>
-</div>
-</details>
-
-<details class="sect" data-fold="tricks">
-<summary><div class="sx"><h2>Приёмы модуля</h2><div class="sv" data-sv="tricks"></div></div></summary>
-<div class="card">
+  <div class="row subh" data-dep="YT_DEAD_FAILFAST">Если видеосервер молчит</div>
   <div class="row col" data-dep="YT_DEAD_FAILFAST">
-    <div class="txt"><div class="t">Молчащие видеосерверы YouTube</div>
+    <div class="txt"><div class="t">Молчащие видеосерверы</div>
       <div class="s">Сервер дважды принял соединение и замолчал — дальше модуль идёт к нему так:</div></div>
     <select id="ytTcp" aria-label="Приём для молчащих видеосерверов">
       <option value="off">Как обычно, без приёма</option><option value="ramp">Малое окно</option>
-      <option value="req">Малое окно на каждом запросе</option><option value="race">Гонка соединений</option>
+      <option value="req">Окно на каждом запросе</option><option value="race">Гонка соединений</option>
     </select>
     <div class="s" id="ytTcpSub" style="margin-top:8px"></div>
     <input type="checkbox" data-key="YT_WSSIZE_RAMP" hidden><input type="checkbox" data-key="YT_RAMP_REQ" hidden><input type="checkbox" data-key="YT_RACE" hidden>
@@ -886,26 +900,53 @@ details.sect > summary:active { background: var(--input); }
     <label class="sw"><input type="checkbox" data-key="YT_QRACE"><span></span></label>
   </div>
   <div class="row" data-dep="YT_DEAD_FAILFAST" data-dep2="YT_WSSIZE_RAMP">
-    <div class="txt"><div class="t">Гонки для раздачи (проба)</div>
+    <div class="txt"><div class="t">Гонки для раздачи</div>
       <div class="s">Гонки, включённые выше, — и устройствам в раздаче, когда она идёт напрямую. Без этого у раздачи малое окно. В гонку пойдут и загрузки Play на этих устройствах. Через VPN не действует. Нужен включённый обход для телефона.</div></div>
     <label class="sw"><input type="checkbox" data-key="YT_RACE_TETHER"><span></span></label>
-  </div>
-  <div class="row" data-dep="ZAPRET_ENABLE" data-dep2="ZAPRET_PHONE">
-    <div class="txt"><div class="t">Подмена портов в волну (проба)</div>
-      <div class="s">YOTA временами на ~5 минут не пускает новые соединения к Instagram, Facebook и WhatsApp. Модуль держит запас соединений и в такие минуты отдаёт их порты приложениям. Первые 10–30 секунд волны не спасает. Только телефон на мобильном интернете без VPN; пока горит экран, открыто до 200 лишних соединений (~20 МБ в час).</div></div>
-    <label class="sw"><input type="checkbox" data-key="META_SWAP"><span></span></label>
   </div>
   <details style="margin-top:8px"><summary>Что выбрать</summary>
     <div class="kv">
       <span class="k">Всё и так работает</span><span class="v"><span>Ничего не меняйте. Приёмы действуют только на серверы, которые замолчали.</span></span>
-      <span class="k">Видео и шортсы не стартуют или замирают</span><span class="v"><span>«Малое окно на каждом запросе» и «Гонка QUIC» — так и стоит по умолчанию. Запросы теряются реже всего.</span></span>
+      <span class="k">Видео и шортсы не стартуют или замирают</span><span class="v"><span>«Окно на каждом запросе» и «Гонка QUIC» — так и стоит по умолчанию. Запросы теряются реже всего.</span></span>
       <span class="k">Смотрите в 1440p и 4K, не хватает скорости</span><span class="v"><span>«Гонка соединений»: скорость полная, но часть запросов теряется. С малым окном — около 8 Мбит/с на соединение.</span></span>
-      <span class="k">Оператор не пропускает QUIC</span><span class="v"><span>«Гонка QUIC» не поможет, всё решает выбор вверху раздела.</span></span>
-      <span class="k">Мало трафика</span><span class="v"><span>Малое окно лишнего не тратит. Гонки и подмена портов — тратят.</span></span>
-      <span class="k">Instagram и WhatsApp замолкают на несколько минут</span><span class="v"><span>«Подмена портов в волну». Проверена на YOTA.</span></span>
+      <span class="k">Оператор не пропускает QUIC</span><span class="v"><span>«Гонка QUIC» не поможет, всё решает выбор в «Молчащие видеосерверы».</span></span>
+      <span class="k">Мало трафика</span><span class="v"><span>Малое окно лишнего не тратит. Гонки — тратят.</span></span>
       <span class="k">Как сравнить</span><span class="v"><span>Меняйте что-то одно, закройте YouTube и посмотрите минут десять в той же сети.</span></span>
     </div>
   </details>
+</div>
+</details>
+
+<details class="sect" data-fold="meta">
+<summary><div class="sx"><h2>Instagram, Facebook и WhatsApp</h2><div class="sv" data-sv="meta"></div></div></summary>
+<div class="card">
+  <div class="row" data-dep="DNSPROXY_ENABLE">
+    <div class="txt"><div class="t">Европейские адреса</div>
+      <div class="s">Instagram, Facebook, Threads и WhatsApp открываются через обход, без VPN. Нужен «Зашифрованный DNS».</div></div>
+    <label class="sw"><input type="checkbox" data-key="DNS_META_EU"><span></span></label>
+  </div>
+  <div class="row" data-dep="ZAPRET_ENABLE" data-dep2="ZAPRET_PHONE">
+    <div class="txt"><div class="t">Подмена портов при сбоях</div>
+      <div class="s">Некоторые операторы временами на несколько минут не пускают новые соединения к Instagram, Facebook и WhatsApp. Модуль держит запас соединений и в такие минуты отдаёт их порты приложениям. Первые 10–30 секунд сбоя не спасает. Только телефон на мобильном интернете без VPN; пока горит экран, открыто до 200 лишних соединений (~20 МБ в час).</div></div>
+    <label class="sw"><input type="checkbox" data-key="META_SWAP"><span></span></label>
+  </div>
+  <div class="row col" data-dep="DNS_META_EU">
+    <div class="txt"><div class="t">Регион запроса (ECS)</div>
+      <div class="s">IPv4-адрес для EDNS Client Subnet (/24). По умолчанию — Амстердам.</div></div>
+    <input type="text" data-key="DNS_META_ECS" inputmode="decimal" autocapitalize="off" autocorrect="off" spellcheck="false">
+  </div>
+  <div class="row col" data-dep="DNS_META_EU">
+    <div class="txt"><div class="t">Сервер DNS</div>
+      <div class="s">Сервер с поддержкой ECS (Google — да, Cloudflare — нет).</div></div>
+    <input type="text" data-key="DNS_META_UPSTREAMS" autocapitalize="off" autocorrect="off" spellcheck="false">
+  </div>
+  <div class="row col">
+    <div class="head">
+      <div class="txt"><div class="t">Проверить адреса</div><div class="s">Адреса Instagram, Facebook и WhatsApp с европейским ECS. Рабочие обычно на 57.144.</div></div>
+      <button class="btn small" id="metaBtn">Проверить</button>
+    </div>
+    <div id="metaRes" style="font-size:14px"></div>
+  </div>
 </div>
 </details>
 
@@ -927,23 +968,6 @@ details.sect > summary:active { background: var(--input); }
       <div class="s">Идут по HTTPS, где работает обход. Помогает, если оператор режет QUIC.</div></div>
     <div class="chips" id="quicChips"></div>
     <div class="mt8"><button class="btn small" id="quicAdd">Добавить приложение</button></div>
-  </div>
-</div>
-</details>
-
-<details class="sect" data-fold="zphone">
-<summary><div class="sx"><h2>Для кого обход</h2><div class="sv" data-sv="zphone"></div></div></summary>
-<div class="card">
-  <div class="row" data-dep="ZAPRET_ENABLE">
-    <div class="txt"><div class="t">Телефон</div>
-      <div class="s">Приложения телефона, чей трафик идёт мимо VPN. Выключено — обход только для раздачи.</div></div>
-    <label class="sw"><input type="checkbox" data-key="ZAPRET_PHONE"><span></span></label>
-  </div>
-  <div class="row col" data-dep="ZAPRET_PHONE">
-    <div class="txt"><div class="t">Приложения мимо обхода</div>
-      <div class="s">Приложения телефона без обхода, например банки. Если приложение фильтрует AdGuard, исключите его и там.</div></div>
-    <div class="chips" id="zexChips"></div>
-    <div class="mt8"><button class="btn small" id="zexAdd">Добавить приложение</button></div>
   </div>
 </div>
 </details>
@@ -1073,7 +1097,7 @@ details.sect > summary:active { background: var(--input); }
 </details>
 
 <details class="sect" data-fold="dnswho">
-<summary><div class="sx"><h2>Для кого</h2><div class="sv" data-sv="dnswho"></div></div></summary>
+<summary><div class="sx"><h2>Для кого DNS</h2><div class="sv" data-sv="dnswho"></div></div></summary>
 <div class="card">
   <div class="row" data-dep="DNSPROXY_ENABLE">
     <div class="txt"><div class="t">Для самого телефона</div>
@@ -1094,34 +1118,6 @@ details.sect > summary:active { background: var(--input); }
       <option value="doh">DoH через туннель (Google, Cloudflare)</option>
       <option value="geo">DoH для ИИ, как без VPN</option>
     </select>
-  </div>
-</div>
-</details>
-
-<details class="sect" data-fold="meta">
-<summary><div class="sx"><h2>Instagram, Facebook и WhatsApp</h2><div class="sv" data-sv="meta"></div></div></summary>
-<div class="card">
-  <div class="row" data-dep="DNSPROXY_ENABLE">
-    <div class="txt"><div class="t">Европейские адреса</div>
-      <div class="s">Instagram, Facebook, Threads и WhatsApp открываются через обход, без VPN.</div></div>
-    <label class="sw"><input type="checkbox" data-key="DNS_META_EU"><span></span></label>
-  </div>
-  <div class="row col" data-dep="DNS_META_EU">
-    <div class="txt"><div class="t">Регион запроса (ECS)</div>
-      <div class="s">IPv4-адрес для EDNS Client Subnet (/24). По умолчанию — Амстердам.</div></div>
-    <input type="text" data-key="DNS_META_ECS" inputmode="decimal" autocapitalize="off" autocorrect="off" spellcheck="false">
-  </div>
-  <div class="row col" data-dep="DNS_META_EU">
-    <div class="txt"><div class="t">Сервер DNS</div>
-      <div class="s">Сервер с поддержкой ECS (Google — да, Cloudflare — нет).</div></div>
-    <input type="text" data-key="DNS_META_UPSTREAMS" autocapitalize="off" autocorrect="off" spellcheck="false">
-  </div>
-  <div class="row col">
-    <div class="head">
-      <div class="txt"><div class="t">Проверить адреса</div><div class="s">Адреса Instagram, Facebook и WhatsApp с европейским ECS. Рабочие обычно на 57.144.</div></div>
-      <button class="btn small" id="metaBtn">Проверить</button>
-    </div>
-    <div id="metaRes" style="font-size:14px"></div>
   </div>
 </div>
 </details>
@@ -1182,7 +1178,17 @@ details.sect > summary:active { background: var(--input); }
     </div>
   </div>
 </div>
-<div class="hint">WARP — бесплатный туннель Cloudflare. Второй выход — Firefox VPN, нужен аккаунт Mozilla. Работают, когда VPN на телефоне выключен: для того, что не открывает обход. «Весь трафик» — как VPN: все приложения телефона или всё с раздачи, а не только выбранное ниже; у Firefox VPN — только TCP (QUIC отбивается, звонки — напрямую). Включены оба — главнее WARP. «Российские сайты напрямую» — при «весь трафик» сайты на российских адресах идут мимо туннеля: быстрее и со своим адресом. Выключено — в туннель идёт всё, и они увидят зарубежный адрес: банки и Госуслуги тогда — в «Мимо туннеля».</div>
+<div class="hint">Выходы — для того, что не открывает обход. Работают, когда VPN на телефоне выключен. WARP — бесплатный туннель Cloudflare, Firefox VPN — запасной, нужен аккаунт Mozilla.</div>
+<div class="card" style="margin-top:10px">
+  <details><summary>Как это работает</summary>
+    <div class="kv">
+      <span class="k">«Весь трафик»</span><span class="v"><span>Как VPN: все приложения телефона или всё с раздачи, а не только выбранное ниже.</span></span>
+      <span class="k">Включены оба выхода</span><span class="v"><span>Главнее WARP.</span></span>
+      <span class="k">Чего не умеет Firefox VPN</span><span class="v"><span>Идёт только TCP: QUIC отбивается, звонки — напрямую.</span></span>
+      <span class="k">«Российские сайты напрямую»</span><span class="v"><span>При «весь трафик» сайты на российских адресах идут мимо туннеля: быстрее и со своим адресом. Выключено — они увидят зарубежный адрес: банки и Госуслуги тогда добавьте в «Мимо туннеля».</span></span>
+    </div>
+  </details>
+</div>
 <div class="card" id="waxRow" hidden>
   <div class="row col">
     <div class="txt"><div class="t">Мимо туннеля</div>
@@ -1192,6 +1198,7 @@ details.sect > summary:active { background: var(--input); }
   </div>
 </div>
 
+<div class="grp">Что пускать через выходы</div>
 <details class="sect" data-fold="routes">
 <summary><div class="sx"><h2>Что куда идёт</h2><div class="sv" data-sv="routes"></div></div></summary>
 <div class="card" id="routeGroups"></div>
@@ -1208,97 +1215,13 @@ details.sect > summary:active { background: var(--input); }
 <div class="hint">Всё, чего нет здесь, идёт как выбрано на Главной: через VPN телефона или напрямую с обходом.</div>
 </details>
 
-<details class="sect" data-fold="ownserver" id="ownServer" hidden>
-<summary><div class="sx"><h2>Свой сервер</h2><div class="sv" data-sv="ownserver"></div></div></summary>
-<div class="card" id="ownSettings">
-  <!-- 03.12: каскад выключается и включается здесь, сразу, без «Применить»; раздел виден, пока есть свои серверы -->
-  <div class="row" id="chainRow">
-    <div class="txt"><div class="t">Каскад через свой сервер</div>
-      <div class="s" id="chainSub"></div></div>
-    <label class="sw"><input type="checkbox" id="chainSw" aria-label="Каскад через свой сервер"><span></span></label>
-  </div>
-  <div class="row" data-dep="WARP_ENABLE" id="viaFxRow">
-    <div class="txt"><div class="t">Через Firefox VPN вместо WARP</div>
-      <div class="s">Запасной путь, если WARP не работает совсем: телефон → Firefox VPN → свой сервер → сайт. Сам не включается и сам не выключается. Нужен вход в аккаунт Mozilla («Firefox VPN» ниже), а сервер должен принимать AmneziaWG на UDP 443 или 51820 — на другие порты Firefox VPN обычно не пускает. Расходует лимит Firefox VPN.</div></div>
-    <label class="sw"><input type="checkbox" data-key="WARP_VIA_FX"><span></span></label>
-  </div>
-  <!-- 21.12: где тормозит каскад — webctl chain-seg, только по туннелям -->
-  <div class="row col" id="chainSegRow">
-    <div class="head">
-      <div class="txt"><div class="t">Замер по участкам</div>
-        <div class="s">Пинг и скорость отдельно через WARP и через свой сервер — видно, кто тормозит. Около 15 с и 16 МБ трафика.</div></div>
-      <button class="btn small" id="chainSegBtn">Замерить</button>
-    </div>
-    <div class="kv" id="chainSegOut" style="display:none"></div>
-  </div>
-  <div id="activeOwnConfigs"></div>
-  <div class="row col" data-dep="WARP_ENABLE" id="wcsRow">
-    <div class="txt"><div class="t">Через WARP без своего сервера</div>
-      <div class="s">Только приложения телефона. Выберите, чей трафик внутри WARP пропустит последний узел цепочки.</div></div>
-    <div class="chips" id="wcsChips"></div>
-    <div class="s mt8" id="wcsNote" hidden></div>
-    <div class="mt8"><button class="btn small" id="wcsAdd">Выбрать приложения</button></div>
-  </div>
-  <div class="row" data-dep="WARP_ENABLE" data-dep2="WARP_TELEGRAM" id="wcsTgRow">
-    <div class="txt"><div class="t">Сети Telegram без своего сервера</div>
-      <div class="s">Сети Telegram — в обычный WARP, и у раздачи: в браузере на ноутбуке и в клиентах там. Быстрее и короче путь. Запасные узлы Telegram (не его сети) у приложений телефона — как выбрано выше.</div></div>
-    <label class="sw"><input type="checkbox" data-key="WARP_CHAIN_SKIP_TG"><span></span></label>
-  </div>
-  <div class="row col" data-dep="WARP_ENABLE" id="warpFailRule">
-    <div class="txt"><div class="t">Если выход не работает</div>
-      <div class="s">Что делать с тем, что идёт в WARP, когда свой сервер или сам WARP не отвечает. Блок — приложение увидит «нет сети», а не пойдёт через оператора.</div></div>
-    <select data-key="WARP_STRICT">
-      <option value="0">Запасной путь: свой сервер → WARP → напрямую</option>
-      <option value="1">Не напрямую: WARP упал — блок</option>
-      <option value="2">Только свой сервер: он не отвечает — блок</option>
-    </select>
-  </div>
-</div>
-</details>
-
-<details class="sect" data-fold="alltraffic">
-<summary><div class="sx"><h2>Если напрямую не работает</h2><div class="sv" data-sv="alltraffic"></div></div></summary>
-<div class="card">
-  <div class="row" data-dep="WARP_ENABLE">
-    <div class="txt"><div class="t">Всё через WARP, если TCP напрямую не работает</div>
-      <div class="s">Бывает, что сеть режет любой TCP (сайты, DoH, Firefox VPN), а WARP по UDP жив. Тогда модуль сам пустит весь трафик телефона и раздачи и DoH через WARP, обход и Firefox VPN поставит на паузу. Напрямую снова отвечает или сменилась сеть — всё как в настройках.</div></div>
-    <label class="sw"><input type="checkbox" data-key="WARP_TCPDEAD"><span></span></label>
-  </div>
-  <div class="row col" data-dep="WARP_ENABLE">
-    <div class="txt"><div class="t">Белые списки оператора</div>
-      <div class="s">Как в больнице: напрямую открываются только разрешённые российские сайты, а WARP по UDP проходит. Модуль пустит весь трафик телефона и раздачи и DoH через WARP, обход и Firefox VPN поставит на паузу. Российские сайты тоже пойдут через WARP — банки и Госуслуги добавьте в «Мимо туннеля».</div></div>
-    <select data-key="WARP_WL">
-      <option value="0">Не включать сам — только подсказка на главной</option>
-      <option value="1">Включать сам, снимать, когда списки уберут</option>
-      <option value="2">Включать сам и держать до смены сети</option>
-    </select>
-  </div>
-</div>
-</details>
-
-<!-- 21.12: история скорости (демон раз в час качает 1 МБ, webctl speed-hist) -->
-<details class="sect" data-fold="speedhist" id="speedHist">
-<summary><div class="sx"><h2>Скорость WARP по часам</h2><div class="sv" data-sv="speedhist"></div></div></summary>
-<div class="card">
-  <div class="row" data-dep="WARP_ENABLE">
-    <div class="txt"><div class="t">Замерять раз в час</div>
-      <div class="s">1 МБ через WARP и через свой сервер — около 24–48 МБ трафика в сутки. Видно, в какие часы оператор режет скорость.</div></div>
-    <label class="sw"><input type="checkbox" data-key="WARP_SPEED_HIST" aria-label="Замерять скорость WARP раз в час"><span></span></label>
-  </div>
-  <div class="row col">
-    <div class="seg" id="sphSeg" role="radiogroup" aria-label="За какой срок"><button data-d="1" role="radio" class="on" aria-checked="true">Сутки</button><button data-d="7" role="radio" aria-checked="false">Неделя</button></div>
-    <div id="sphChart" class="sph"></div>
-    <div class="s" id="sphNote"></div>
-  </div>
-</div>
-</details>
-
+<div class="grp">Настройка выходов</div>
 <details class="sect" data-fold="warp">
-<summary><div class="sx"><h2>WARP: выбранные сервисы</h2><div class="sv" data-sv="warp"></div></div></summary>
+<summary><div class="sx"><h2>WARP: для кого</h2><div class="sv" data-sv="warp"></div></div></summary>
 <div class="card">
   <div class="row" data-dep="WARP_ENABLE">
     <div class="txt"><div class="t">Для самого телефона</div>
-      <div class="s">Сервисы и сайты из «Что куда идёт» — через WARP у приложений телефона. Остальное — как обычно.</div></div>
+      <div class="s">Выбранное в «Что куда идёт» и «Отдельные сайты» — через WARP у приложений телефона. Остальное — как обычно.</div></div>
     <label class="sw"><input type="checkbox" data-key="WARP_PHONE" aria-label="Выбранные сервисы через WARP — телефону"><span></span></label>
   </div>
   <div class="row" data-dep="WARP_ENABLE">
@@ -1437,6 +1360,54 @@ details.sect > summary:active { background: var(--input); }
 </div>
 </details>
 
+<details class="sect" data-fold="ownserver" id="ownServer" hidden>
+<summary><div class="sx"><h2>Свой сервер</h2><div class="sv" data-sv="ownserver"></div></div></summary>
+<div class="card" id="ownSettings">
+  <!-- 03.12: каскад выключается и включается здесь, сразу, без «Применить»; раздел виден, пока есть свои серверы -->
+  <div class="row" id="chainRow">
+    <div class="txt"><div class="t">Каскад через свой сервер</div>
+      <div class="s" id="chainSub"></div></div>
+    <label class="sw"><input type="checkbox" id="chainSw" aria-label="Каскад через свой сервер"><span></span></label>
+  </div>
+  <div class="row" data-dep="WARP_ENABLE" id="viaFxRow">
+    <div class="txt"><div class="t">Через Firefox VPN вместо WARP</div>
+      <div class="s">Запасной путь, если WARP не работает совсем: телефон → Firefox VPN → свой сервер → сайт. Сам не включается и сам не выключается. Нужен вход в аккаунт Mozilla («Firefox VPN» ниже), а сервер должен принимать AmneziaWG на UDP 443 или 51820 — на другие порты Firefox VPN обычно не пускает. Расходует лимит Firefox VPN.</div></div>
+    <label class="sw"><input type="checkbox" data-key="WARP_VIA_FX"><span></span></label>
+  </div>
+  <!-- 21.12: где тормозит каскад — webctl chain-seg, только по туннелям -->
+  <div class="row col" id="chainSegRow">
+    <div class="head">
+      <div class="txt"><div class="t">Замер по участкам</div>
+        <div class="s">Пинг и скорость отдельно через WARP и через свой сервер — видно, кто тормозит. Около 15 с и 16 МБ трафика.</div></div>
+      <button class="btn small" id="chainSegBtn">Замерить</button>
+    </div>
+    <div class="kv" id="chainSegOut" style="display:none"></div>
+  </div>
+  <div id="activeOwnConfigs"></div>
+  <div class="row col" data-dep="WARP_ENABLE" id="wcsRow">
+    <div class="txt"><div class="t">Через WARP без своего сервера</div>
+      <div class="s">Только приложения телефона. Выберите, чей трафик внутри WARP пропустит последний узел цепочки.</div></div>
+    <div class="chips" id="wcsChips"></div>
+    <div class="s mt8" id="wcsNote" hidden></div>
+    <div class="mt8"><button class="btn small" id="wcsAdd">Выбрать приложения</button></div>
+  </div>
+  <div class="row" data-dep="WARP_ENABLE" data-dep2="WARP_TELEGRAM" id="wcsTgRow">
+    <div class="txt"><div class="t">Сети Telegram без своего сервера</div>
+      <div class="s">Сети Telegram — в обычный WARP, и у раздачи: в браузере на ноутбуке и в клиентах там. Быстрее и короче путь. Запасные узлы Telegram (не его сети) у приложений телефона — как выбрано выше.</div></div>
+    <label class="sw"><input type="checkbox" data-key="WARP_CHAIN_SKIP_TG"><span></span></label>
+  </div>
+  <div class="row col" data-dep="WARP_ENABLE" id="warpFailRule">
+    <div class="txt"><div class="t">Если выход не работает</div>
+      <div class="s">Что делать с тем, что идёт в WARP, когда свой сервер или сам WARP не отвечает. Блок — приложение увидит «нет сети», а не пойдёт через оператора.</div></div>
+    <select data-key="WARP_STRICT">
+      <option value="0">Запасной путь: свой сервер → WARP → напрямую</option>
+      <option value="1">Не напрямую: WARP упал — блок</option>
+      <option value="2">Только свой сервер: он не отвечает — блок</option>
+    </select>
+  </div>
+</div>
+</details>
+
 <details class="sect" data-fold="opera">
 <summary><div class="sx"><h2>Firefox VPN</h2><div class="sv" data-sv="opera"></div></div></summary>
 <div class="card">
@@ -1462,10 +1433,10 @@ details.sect > summary:active { background: var(--input); }
     <div class="mt8"><button class="btn small" id="fxCmpBtn">Сравнить страны</button></div>
     <div id="fxCmp"></div>
   </div>
-  <div class="row subh" data-dep="OPERA_ENABLE">Выбранные сервисы</div>
+  <div class="row subh" data-dep="OPERA_ENABLE">Для кого</div>
   <div class="row" data-dep="OPERA_ENABLE">
     <div class="txt"><div class="t">Для самого телефона</div>
-      <div class="s">Сервисы и сайты из «Что куда идёт» — через этот выход у приложений телефона. Остальное — как обычно.</div></div>
+      <div class="s">Выбранное в «Что куда идёт» и «Отдельные сайты» — через этот выход у приложений телефона. Остальное — как обычно.</div></div>
     <label class="sw"><input type="checkbox" data-key="OPERA_PHONE" aria-label="Выбранные сервисы через Firefox VPN — телефону"><span></span></label>
   </div>
   <div class="row" data-dep="OPERA_ENABLE">
@@ -1474,6 +1445,44 @@ details.sect > summary:active { background: var(--input); }
     <label class="sw"><input type="checkbox" data-key="OPERA_TETHER" aria-label="Выбранные сервисы через Firefox VPN — раздаче"><span></span></label>
   </div>
   <div class="row"><div class="txt"><div class="s">Только TCP и IPv4, звонков нет. Firefox VPN пускает порты 80, 443, 8080 и 8443; на остальных выбранным сайтам и приложениям — отказ, чтобы не ушли с адреса оператора. Mozilla и Fastly видят, куда вы ходите.</div></div></div>
+</div>
+</details>
+
+<div class="grp">Запас и замеры</div>
+<details class="sect" data-fold="alltraffic">
+<summary><div class="sx"><h2>Если напрямую не работает</h2><div class="sv" data-sv="alltraffic"></div></div></summary>
+<div class="card">
+  <div class="row" data-dep="WARP_ENABLE">
+    <div class="txt"><div class="t">Всё через WARP, если TCP напрямую не работает</div>
+      <div class="s">Бывает, что сеть режет любой TCP (сайты, DoH, Firefox VPN), а WARP по UDP жив. Тогда модуль сам пустит весь трафик телефона и раздачи и DoH через WARP, обход и Firefox VPN поставит на паузу. Напрямую снова отвечает или сменилась сеть — всё как в настройках.</div></div>
+    <label class="sw"><input type="checkbox" data-key="WARP_TCPDEAD"><span></span></label>
+  </div>
+  <div class="row col" data-dep="WARP_ENABLE">
+    <div class="txt"><div class="t">Белые списки оператора</div>
+      <div class="s">Как в больнице: напрямую открываются только разрешённые российские сайты, а WARP по UDP проходит. Модуль пустит весь трафик телефона и раздачи и DoH через WARP, обход и Firefox VPN поставит на паузу. Российские сайты тоже пойдут через WARP — банки и Госуслуги добавьте в «Мимо туннеля».</div></div>
+    <select data-key="WARP_WL">
+      <option value="0">Не включать сам — только подсказка на главной</option>
+      <option value="1">Включать сам, снимать, когда списки уберут</option>
+      <option value="2">Включать сам и держать до смены сети</option>
+    </select>
+  </div>
+</div>
+</details>
+
+<!-- 21.12: история скорости (демон раз в час качает 1 МБ, webctl speed-hist) -->
+<details class="sect" data-fold="speedhist" id="speedHist">
+<summary><div class="sx"><h2>Скорость WARP по часам</h2><div class="sv" data-sv="speedhist"></div></div></summary>
+<div class="card">
+  <div class="row" data-dep="WARP_ENABLE">
+    <div class="txt"><div class="t">Замерять раз в час</div>
+      <div class="s">1 МБ через WARP и через свой сервер — около 24–48 МБ трафика в сутки. Видно, в какие часы оператор режет скорость.</div></div>
+    <label class="sw"><input type="checkbox" data-key="WARP_SPEED_HIST" aria-label="Замерять скорость WARP раз в час"><span></span></label>
+  </div>
+  <div class="row col">
+    <div class="seg" id="sphSeg" role="radiogroup" aria-label="За какой срок"><button data-d="1" role="radio" class="on" aria-checked="true">Сутки</button><button data-d="7" role="radio" aria-checked="false">Неделя</button></div>
+    <div id="sphChart" class="sph"></div>
+    <div class="s" id="sphNote"></div>
+  </div>
 </div>
 </details>
 
@@ -1529,6 +1538,34 @@ details.sect > summary:active { background: var(--input); }
 </div>
 </details>
 
+<details class="sect" data-fold="tlog">
+<summary><div class="sx"><h2>Журналы</h2><div class="sv" data-sv="tlog"></div></div></summary>
+<div class="card">
+  <div class="row wrap">
+    <div class="txt"><div class="t">Отправить логи</div>
+      <div class="s" id="logSendRes">Журналы и настройки одним файлом в «Загрузки» и в «Поделиться». Адреса телефона, внешний и своего сервера заменены метками; имена сетей Wi-Fi остаются.</div></div>
+    <button class="btn small" id="logSend">Отправить</button>
+  </div>
+  <details id="zevBox">
+    <summary>Журнал автопроверки и подбора</summary>
+    <pre class="log" id="zev" style="max-height:200px;border:1px solid var(--line);border-radius:10px;margin-top:8px"></pre>
+  </details>
+  <details id="logBox">
+    <summary>Журнал модуля</summary>
+    <div class="row btn-row fill" style="border-top:0;padding-top:0">
+      <button class="btn small" id="logRefresh">Обновить</button>
+      <button class="btn small" id="logCopy">Скопировать</button>
+      <button class="btn small" id="logPrev">Прошлый запуск</button>
+    </div>
+    <div class="row btn-row fill" style="border-top:0;padding-top:0">
+      <input type="search" id="logQ" placeholder="Поиск в журнале" aria-label="Поиск в журнале">
+      <button class="btn small" id="logWarn" aria-pressed="false">Только проблемы</button>
+    </div>
+    <pre class="log" id="log"></pre>
+  </details>
+</div>
+</details>
+
 <details class="sect" data-fold="tmod">
 <summary><div class="sx"><h2>Модуль</h2><div class="sv" data-sv="tmod"></div></div></summary>
 <div class="card">
@@ -1579,34 +1616,6 @@ details.sect > summary:active { background: var(--input); }
       <div class="s">Вернёт умолчания после «Применить». Свой список сайтов, конфиги WARP и стратегии сетей не трогаются.</div></div>
     <button class="btn small bad" id="resetAll">Сбросить</button>
   </div>
-</div>
-</details>
-
-<details class="sect" data-fold="tlog">
-<summary><div class="sx"><h2>Журналы</h2><div class="sv" data-sv="tlog"></div></div></summary>
-<div class="card">
-  <div class="row wrap">
-    <div class="txt"><div class="t">Отправить логи</div>
-      <div class="s" id="logSendRes">Журналы и настройки одним файлом в «Загрузки» и в «Поделиться». Адреса телефона, внешний и своего сервера заменены метками; имена сетей Wi-Fi остаются.</div></div>
-    <button class="btn small" id="logSend">Отправить</button>
-  </div>
-  <details id="zevBox">
-    <summary>Журнал автопроверки и подбора</summary>
-    <pre class="log" id="zev" style="max-height:200px;border:1px solid var(--line);border-radius:10px;margin-top:8px"></pre>
-  </details>
-  <details id="logBox">
-    <summary>Журнал модуля</summary>
-    <div class="row btn-row fill" style="border-top:0;padding-top:0">
-      <button class="btn small" id="logRefresh">Обновить</button>
-      <button class="btn small" id="logCopy">Скопировать</button>
-      <button class="btn small" id="logPrev">Прошлый запуск</button>
-    </div>
-    <div class="row btn-row fill" style="border-top:0;padding-top:0">
-      <input type="search" id="logQ" placeholder="Поиск в журнале" aria-label="Поиск в журнале">
-      <button class="btn small" id="logWarn" aria-pressed="false">Только проблемы</button>
-    </div>
-    <pre class="log" id="log"></pre>
-  </details>
 </div>
 </details>
 
@@ -1769,7 +1778,7 @@ const PIC = {
   net: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>'
 };
 const pnode = (cls, ic, nm, cp) => '<div class="node ' + cls + '"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
-  PIC[ic] + '</svg></div><div class="nm">' + esc(nm) + '</div><div class="cp">' + esc(cp || '') + '</div></div>';
+  PIC[ic] + '</svg></div><div class="nm">' + esc(nm) + '</div><div class="cp">' + esc(cp || '').replace(/_/g, '_<wbr>') + '</div></div>';
 let CLIENTS_N = -1;   // устройств в раздаче (loadClients), -1 — ещё не знаем
 // волна: по сторожу или по проверке после смены сети (свежей, до 30 мин), только мобильная сеть
 // итог «что молчит у Google» (yt_google_probe: «время https quic http ya dns»), свежий — 30 мин; '-' — нечем проверить,
@@ -1800,7 +1809,7 @@ function renderTop(s, names, exTxt, exOld) {
   document.body.dataset.route = !run ? 'off' : wave ? 'wave' : !names ? 'off' : vpn ? 'vpn' : s.mode === 'blocked' ? 'blocked' : 'direct';
   // путь трафика: устройства -> телефон -> VPN или оператор -> интернет
   const ex = (s.exit || '').split('|');
-  const dev = CLIENTS_N > 0 ? CLIENTS_N + ' устр.' : 'Устройства';
+  const dev = CLIENTS_N > 0 ? CLIENTS_N + ' устр.' : 'Клиенты';
   $('#path').innerHTML = !run || !names ? '' :
     pnode('', 'devs', dev, names) + '<div class="link"></div>' +
     pnode('', 'phone', 'Телефон', s.zapret === 'on' && !vpn ? 'с обходом' : '') +
@@ -1996,7 +2005,7 @@ function renderStatus(s) {
     const g = ex[4] === 'warp' || ex[4] === 'opera' ? 'идёт через ' + (ex[4] === 'warp' ? 'WARP' : 'Firefox VPN') + ', не проверяю'
       : ex[4] && ex[4] !== '000' ? 'работает' : ex[5] && ex[5] !== '000' ? 'HTTPS молчит, HTTP отвечает' : 'не отвечает';
     const age = Math.round((Date.now() / 1000 - +ex[0]) / 60);
-    exTxt = (ex[2] || 'адрес не узнан') + (ex[3] ? ' (' + ex[3] + ')' : '') + ' · Google: ' + g + (age > 1 ? ' · ' + age + ' мин назад' : '');
+    exTxt = (ex[2] || 'адрес не узнан') + (ex[3] ? ' (' + ex[3] + ')' : '') + ' · Google: ' + g + (age > 1 ? ' · ' + (age < 60 ? age + ' мин' : Math.round(age / 60) + ' ч') + ' назад' : '');
     exCls = g === 'работает' ? 'green' : /^идёт/.test(g) ? '' : 'amber';
   }
   // после нажатия «Переподключить сеть» — пока не пришла свежая проверка, старое не показываем
@@ -2508,7 +2517,7 @@ function renderDeps() {
   $('#wcsNote').hidden = !wcsIdle.length;
   $('#wcsNote').textContent = !wcsIdle.length ? '' : wcsIdle.map(label).join(', ') + (CUR.WARP_PHONE === '1'
     ? ' — не в WARP целиком: мимо своего сервера пойдёт только то, что идёт в WARP по группам и сайтам.'
-    : ' — в WARP не идёт (в «WARP: выбранные сервисы» выключено «Для самого телефона»), здесь не действует.');
+    : ' — в WARP не идёт (в «WARP: для кого» выключено «Для самого телефона»), здесь не действует.');
   // главный выключатель — на Главной и в шапке своей вкладки (у WARP и Firefox VPN — только во вкладке)
   // шапка вкладки: точка и подпись по состоянию главного выключателя
   $$('[data-mdot]').forEach((d) => { d.className = 'dot big' + (CUR[d.dataset.mdot] === '1' ? ' green' : ''); });
@@ -2536,7 +2545,7 @@ function renderDeps() {
 
 const MASTER_SUB = {
   ZAPRET_ENABLE: 'Открывает YouTube, Discord и другие заблокированные сайты без VPN.',
-  DNSPROXY_ENABLE: 'Оператор не подменит ответы, сервисы с блокировкой по стране откроются.' };
+  get DNSPROXY_ENABLE() { return 'Оператор не подменит ответы' + (CUR.DNS_GEO_MODE === 'off' ? '.' : ', а закрытые для России сервисы откроются.'); } };
 // QUIC: три положения на две настройки. Телефон: подделка — только вместе с закрытием (как в демоне);
 // раздача: подделка главнее закрытия, закрытие — запасное, если ядро подделку не умеет (по умолчанию оба 1)
 const QUIC_SEG = {
@@ -2576,7 +2585,7 @@ const YT_TCP_SUB = {
 const ytTcpMode = () => CUR.YT_WSSIZE_RAMP !== '1' ? 'off' : CUR.YT_RACE === '1' ? 'race' : CUR.YT_RAMP_REQ === '1' ? 'req' : 'ramp';
 function renderYtTcp() {
   const m = ytTcpMode(); $('#ytTcp').value = m;
-  $('#ytTcpSub').textContent = (CUR.YT_DEAD_FAILFAST === '1' ? '' : 'Не действует: выключен «Повтор зависших видеосоединений» в разделе YouTube. ') + YT_TCP_SUB[m];
+  $('#ytTcpSub').textContent = (CUR.YT_DEAD_FAILFAST === '1' ? '' : 'Не действует: выключен «Повтор зависших видеосоединений» выше. ') + YT_TCP_SUB[m];
 }
 $('#ytTcp').addEventListener('change', (e) => {
   const m = e.target.value;
@@ -2664,11 +2673,10 @@ const SUMS = {
     const n = $('#zlist').value.split(/\s+/).filter(Boolean).length;
     return sumJoin([CUR.ZAPRET_MODE === 'all' ? 'все сайты' : 'из списков и автосписка', n ? 'свои: ' + n : '', isOn('ZAPRET_ALT') ? 'отдельные стратегии' : '']);
   },
-  yt: () => sumJoin([isOn('YT_DEAD_FAILFAST') ? 'повтор зависших' : '', isOn('YT_GGC_BLOCK') ? 'без кэшей оператора' : '']) || 'всё выключено',
-  tricks: () => {
-    const y = isOn('YT_DEAD_FAILFAST') && isOn('YT_WSSIZE_RAMP');
-    return sumJoin([y ? { ramp: 'малое окно', req: 'окно на каждом запросе', race: 'гонка соединений' }[ytTcpMode()] : '', y && isOn('YT_QRACE') ? 'гонка QUIC' : '',
-      y && isOn('YT_RACE_TETHER') && (isOn('YT_RACE') || isOn('YT_QRACE')) ? 'и раздаче' : '', isOn('META_SWAP') ? 'подмена портов Meta' : '']) || 'всё выключено';
+  yt: () => {
+    const d = isOn('YT_DEAD_FAILFAST'), y = d && isOn('YT_WSSIZE_RAMP');
+    return sumJoin([d ? 'повтор зависших' : '', y ? { ramp: 'малое окно', req: 'окно на каждом запросе', race: 'гонка соединений' }[ytTcpMode()] : '', y && isOn('YT_QRACE') ? 'гонка QUIC' : '',
+      y && isOn('YT_RACE_TETHER') && (isOn('YT_RACE') || isOn('YT_QRACE')) ? 'и раздаче' : '', isOn('YT_GGC_BLOCK') ? 'без кэшей оператора' : '']) || 'всё выключено';
   },
   quic: () => sumJoin(['YouTube: ' + QUIC_SUM[quicMode(QUIC_SEG.quicYt)], 'раздача: ' + QUIC_SUM[quicMode(QUIC_SEG.quicTeth)],
     nWords('QUIC_BLOCK_APPS') ? 'приложений без QUIC: ' + nWords('QUIC_BLOCK_APPS') : '']),
@@ -2678,7 +2686,7 @@ const SUMS = {
     sumJoin([dnsName(upList()[0] || '—'), upList().length > upN() ? 'запасных: ' + (upList().length - upN()) : '']),
   geo: () => CUR.DNS_GEO_MODE === 'off' ? 'не спрашиваются' : geoList().length ? sumJoin(['первый: ' + dnsName(geoList()[0]), 'всего ' + geoList().length]) : 'пусто',
   dnswho: () => sumJoin([isOn('DNS_PHONE') ? 'телефон' : '', CUR.DNS_DIRECT !== 'plain' ? 'раздача напрямую' : '', 'при VPN: ' + optText('DNS_VPN')]),
-  meta: () => sumJoin([isOn('DNS_META_EU') ? 'европейские адреса' : '']) || 'выключено',
+  meta: () => sumJoin([isOn('DNS_META_EU') ? 'европейские адреса' : '', isOn('META_SWAP') ? 'подмена портов' : '']) || 'выключено',
   dnsadv: () => 'DoH через VPN, начальный DNS, интервалы проверки',
   routes: () => sumJoin(['Telegram → ' + routeSum('TELEGRAM'), 'Google → ' + routeSum('GOOGLE')]),
   rsites: () => { const n = nWords('WARP_DOMAINS') + nWords('OPERA_DOMAINS'); return n ? 'сайтов: ' + n : 'нет'; },
