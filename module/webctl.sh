@@ -46,6 +46,7 @@
 #   webctl.sh warp-reconnect          тот же конфиг заново (новая сессия Cloudflare)
 #   webctl.sh warp-mq-reset           новый аккаунт MASQUE: старый удалить, демон создаст новый при подъёме
 #   webctl.sh fx-status|fx-import UID СЕССИЯ|fx-logout   вход Mozilla для Firefox VPN
+#   webctl.sh fx-cmp|fx-cmp-st        «Сравнить страны» Firefox VPN: скорость по странам, в фоне, и ход замера
 #                                     конфиги WARP (AmneziaWG) — см. warp/warp.sh
 # ============================================================================
 
@@ -54,6 +55,7 @@ MODDIR="${0%/*}"
 PATH="$PATH:$MODDIR/bin"; export PATH   # curl: нет системного — свой из модуля
 
 FX_DIR=/data/adb/vpn_tether_fx   # OPERA_FX_DIR в lib/opera.sh
+FX_CMP_DIR=/data/adb/vpn_tether_fxcmp   # на время «Сравнить страны» (fx-cmp)
 CONF="${VPN_TETHER_CONF:-/data/adb/vpn_tether.conf}"   # переменная — только для тестов
 STATUS_FILE="$MODDIR/status"
 FLAG_FILE="$MODDIR/vpn_tether_enabled"
@@ -104,6 +106,12 @@ daemon_pid() {
         # запущен руками по относительному пути: «service.sh» из каталога модуля
         *service.sh*) [ "$(ls -l "/proc/$pid/cwd" 2>/dev/null | awk '{print $NF}')" = "$MODDIR" ] && echo "$pid" ;;
     esac
+}
+
+# файл с номером переживает перезагрузку, а номер — нет: сверяем и команду
+fx_cmp_busy() {
+    local p; p=$(cat /data/local/tmp/vpn_tether_fxcmp.txt.pid 2>/dev/null)
+    [ -n "$p" ] && tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null | grep -q 'fx-cmp'
 }
 
 # идёт подбор / сторож / проверка сайтов (scan.sh): их curl от root попал бы
@@ -1537,6 +1545,66 @@ case "$1" in
     fx-status)
         # квота — строка от vtfox: «unlimited» или «лимит остаток срок_сброса»; нет — Mozilla ещё не спрашивали
         [ -s "$FX_DIR/session.json" ] && echo "OK yes $(head -n 1 "$FX_DIR/quota" 2>/dev/null)" || echo "OK no" ;;
+    fx-cmp)
+        # «Сравнить страны» (WebUI): скорость через каждую страну Firefox VPN. Свои процессы vtfox на своих портах и в своей папке —
+        # рабочий туннель не трогаем. Не по задержке: 27.12 у МТС Япония отвечала дольше Германии, а качала втрое быстрее. Два круга
+        # по всем странам: скорость плавает минутами, подряд замеренные два раза одной страны ничего бы не сказали.
+        # До 4 МБ и 5 с на замер — не больше ~56 МБ на всё. Строки: W страна|место (Cloudflare loc) / E страна|причина / V страна|кбит/с
+        F=/data/local/tmp/vpn_tether_fxcmp.txt; D="$FX_CMP_DIR"; CC="REC DE US JP AU ZA AR"
+        fx_cmp_busy && { echo "ERR сравнение уже идёт"; exit 1; }
+        [ -s "$FX_DIR/session.json" ] || { echo "ERR нет входа в аккаунт Mozilla"; exit 1; }
+        CA=/data/local/tmp/vpn_tether_op_ca.pem   # OPERA_CA в lib/opera.sh
+        [ -s "$CA" ] && [ -s "$FX_DIR/servers.json" ] || { echo "ERR сначала включите Firefox VPN и дождитесь подключения"; exit 1; }
+        case "$(uname -m)" in aarch64|arm64) a=arm64 ;; *) a=arm ;; esac
+        B="$MODDIR/bin/vtfox-$a"; VG="$MODDIR/bin/vtgid-$a"; G=3991   # OPERA_FX_GID: через обход, как рабочий туннель
+        [ -x "$B" ] || { echo "ERR нет bin/vtfox — переустановите модуль"; exit 1; }
+        if su 0 -g $G -c true 2>/dev/null; then asg() { exec su 0 -g $G -c "$1"; }
+        elif [ -x "$VG" ] && "$VG" $G -c true 2>/dev/null; then asg() { exec "$VG" $G -c "$1"; }
+        else asg() { exec sh -c "$1"; }; fi
+        fx_end() {   # в папке копия сессии — убрать при любом исходе
+            for p in $(grep -l "vpn_tether_fxcmp/" /proc/[0-9]*/cmdline 2>/dev/null); do p="${p#/proc/}"; kill "${p%/cmdline}" 2>/dev/null; done
+            rm -rf "$D"
+        }
+        echo $$ > "$F.pid"; : > "$F"
+        trap 'fx_end; rm -f "$F.pid"' EXIT
+        trap 'exit 1' INT TERM HUP
+        fx_end
+        n=18101
+        for c in $CC; do
+            mkdir -p "$D/$c"; chmod 700 "$D" "$D/$c"
+            cp "$FX_DIR/session.json" "$FX_DIR/servers.json" "$D/$c/"; cp "$FX_DIR/pass.jwt" "$D/$c/" 2>/dev/null
+            ( asg "SSL_CERT_FILE=$CA exec $B run -root $D/$c -socks 127.0.0.1:$n -country $c -tz $(date +%z)" ) < /dev/null > "$D/$c/log" 2>&1 &
+            n=$((n + 1))
+        done
+        fx_get() { curl -s --socks5-hostname "127.0.0.1:$1" -m "$2" "$3" 2>/dev/null; }
+        ok=""; n=18101
+        for c in $CC; do
+            i=0; while [ $i -lt 40 ] && ! grep -qE 'READY|ERROR' "$D/$c/log" 2>/dev/null; do sleep 0.5; i=$((i + 1)); done
+            if grep -q READY "$D/$c/log" 2>/dev/null; then
+                ok="$ok $c:$n"
+                echo "W $c|$(fx_get $n 6 https://www.cloudflare.com/cdn-cgi/trace | sed -n 's/^loc=\([A-Z]*\).*/\1/p')" >> "$F"
+            else echo "E $c|не подключилась" >> "$F"; fi
+            n=$((n + 1))
+        done
+        for r in 1 2; do
+            for c in $ok; do
+                set -- $(curl -s --socks5-hostname "127.0.0.1:${c#*:}" -m 5 -o /dev/null -w '%{size_download} %{time_starttransfer} %{time_total}' "https://speed.cloudflare.com/__down?bytes=4000000" 2>/dev/null)
+                # секунды с дробью -> мс (awk на старых Android нет); скорость — без ожидания первого байта
+                ms=0; for t in "$3" "-$2"; do
+                    x="${t#-}"; f="${x#*[.,]}000"; f="${f%"${f#???}"}"; x="${x%%[.,]*}"
+                    case "$x$f" in *[!0-9]*) continue ;; esac
+                    f=$(( ${x:-0} * 1000 + 1$f - 1000 )); [ "$t" = "$3" ] && ms=$((ms + f)) || ms=$((ms - f))
+                done
+                sz="${1%%[.,]*}"; case "$sz" in ''|*[!0-9]*) sz=0 ;; esac
+                [ "$ms" -gt 0 ] && v=$((sz * 8 / ms)) || v=0
+                echo "V ${c%:*}|$v" >> "$F"
+            done
+        done
+        cat "$F" ;;
+    fx-cmp-st)   # «A run» — замер ещё идёт (в том числе с прошлого открытия страницы), «A done» — нет
+        F=/data/local/tmp/vpn_tether_fxcmp.txt
+        if fx_cmp_busy; then echo "A run"; else echo "A done"; fi
+        cat "$F" 2>/dev/null ;;
     fx-import|fx-logout)
         if [ "$1" = fx-import ]; then
             # пишет сам vtfox: формат и проверка в одном месте; ключ — через stdin, в журнал не попадает
@@ -1546,6 +1614,7 @@ case "$1" in
             r=$(printf '{"uid":"%s","session_token":"%s"}' "$2" "$3" | "$b" import -root "$FX_DIR")
             [ "$r" = "OK" ] || { echo "${r:-ERR vtfox не запустился}"; exit 1; }
         else
+            rm -rf "$FX_CMP_DIR"   # копия сессии от замера, прерванного выключением
             rm -f "$FX_DIR/session.json" "$FX_DIR/pass.jwt" "$FX_DIR/quota" || { echo "ERR не удалось удалить"; exit 1; }
         fi
         # живой клиент держит прежний аккаунт: снять, демон запустит заново

@@ -302,9 +302,9 @@ details.sect > summary::after { width: 9px; height: 9px; color: var(--accent); t
 details.sect[open] > summary { border-radius: 16px 16px 0 0; }
 details.sect[open] > summary + .card { border-top-left-radius: 0; border-top-right-radius: 0; }
 details.sect > summary:active { background: var(--input); }
-#aiAll .row.item { padding-left: 0; padding-right: 0; }
-#aiAll .t { display: flex; align-items: center; gap: 8px; }
-#aiAll .best { font-size: 12px; color: var(--green); font-weight: 600; }
+#fxCmp .row.item, #aiAll .row.item { padding-left: 0; padding-right: 0; }
+#fxCmp .t, #aiAll .t { display: flex; align-items: center; gap: 8px; }
+#fxCmp .best, #aiAll .best { font-size: 12px; color: var(--green); font-weight: 600; }
 /* строка сервера раскрывается: что с каждым сервисом */
 #aiAll .aiTog { cursor: pointer; }
 #aiAll .aiTog .t::after { content: ""; flex: none; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: translateY(-3px) rotate(45deg); }
@@ -1451,8 +1451,10 @@ details.sect > summary:active { background: var(--input); }
   </details>
   <div class="row col" data-dep="OPERA_ENABLE">
     <div class="txt"><div class="t">Страна</div>
-      <div class="s">«Рекомендуемая» — ближайший сервер, страна может меняться. Сервер молчит — модуль сам возьмёт соседний, при любом выборе.</div></div>
+      <div class="s">«Рекомендуемая» — сервер выбирает сеть, страна может меняться, и он не всегда быстрый. Сервер молчит — модуль сам возьмёт соседний, при любом выборе.</div></div>
     <select data-key="OPERA_FX_COUNTRY" aria-label="Страна Firefox VPN"><option value="REC">Рекомендуемая</option><option value="DE">Германия</option><option value="US">США</option><option value="JP">Япония</option><option value="AU">Австралия</option><option value="ZA">ЮАР</option><option value="AR">Аргентина</option></select>
+    <div class="mt8"><button class="btn small" id="fxCmpBtn">Сравнить страны</button></div>
+    <div id="fxCmp"></div>
   </div>
   <div class="row subh" data-dep="OPERA_ENABLE">Выбранные сервисы</div>
   <div class="row" data-dep="OPERA_ENABLE">
@@ -3360,6 +3362,61 @@ function fxQuota(t) {
 const FX_WEB = HAS_KSU && typeof ksu.fxLogin === 'function';   // окно входа есть только в приложении VPN Tether
 // окно входа закрылось с сессией; то же — при запуске страницы, если её пересоздали посреди входа
 function fxLoginDone() { const t = FX_WEB && ksu.fxLoginTake(); if (t) fxImport(t, true); }
+// «Сравнить страны» (webctl fx-cmp): скорость через каждую страну, фоном; выбирает человек — сама страна не меняется,
+// иначе у сайтов слетал бы вход, а скорость плавает минутами (27.12: Германия у МТС за 10 минут 3,4 -> 1,1 Мбит/с)
+let fxCmpBusy = false, FX_CMP = null;
+function fxCmpParse(out) {
+  const o = { done: false, c: {} }, at = (k) => o.c[k] || (o.c[k] = { v: [], loc: '', err: '' });
+  (out || '').split('\n').forEach((l) => {
+    if (l === 'A done') { o.done = true; return; }
+    const m = /^([WEV]) ([A-Z]+)\|(.*)$/.exec(l); if (!m) return;
+    if (m[1] === 'W') at(m[2]).loc = m[3]; else if (m[1] === 'E') at(m[2]).err = m[3]; else at(m[2]).v.push(+m[3] || 0);
+  });
+  return o;
+}
+function drawFxCmp(run) {
+  if (!FX_CMP) return;
+  const opts = Array.from($('select[data-key="OPERA_FX_COUNTRY"]').options);
+  const rows = opts.map((o) => { const r = FX_CMP.c[o.value] || { v: [], loc: '', err: '' }; return { k: o.value, n: o.text, r, a: r.v.length ? r.v.reduce((x, y) => x + y, 0) / r.v.length : -1 }; });
+  const best = Math.max(0, ...rows.map((x) => x.a)), mb = (k) => (k / 1000).toLocaleString('ru', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  if (!run) rows.sort((x, y) => y.a - x.a);
+  $('#fxCmp').innerHTML = rows.map((x) => {
+    let cn = ''; if (x.k === 'REC' && x.r.loc) { cn = x.r.loc; try { if (REGION_RU) cn = REGION_RU.of(cn) || cn; } catch (e) { /* кодом */ } }
+    const lo = Math.min(...x.r.v), hi = Math.max(...x.r.v);
+    const sub = x.r.err || (x.a === 0 ? 'не качает' : x.a > 0 ? mb(x.a) + ' Мбит/с' + (x.r.v.length > 1 && hi > lo * 1.5 ? ' (от ' + mb(lo) + ' до ' + mb(hi) + ')' : '') : run ? 'ждёт' : 'не проверена');
+    return '<div class="row item"><div class="txt"><div class="t">' + esc(x.n) + (!run && x.a > 0 && x.a === best ? '<span class="best">быстрее всех</span>' : '') + '</div><div class="s">' +
+      esc(sub + (cn ? ' · ' + cn : '')) + '</div></div>' + (run || x.a <= 0 ? '' : (CUR.OPERA_FX_COUNTRY || '') === x.k ? '<span class="s">выбрана</span>' :
+      '<button class="btn small" data-fxc="' + x.k + '">Выбрать</button>') + '</div>';
+  }).join('');
+}
+$('#fxCmp').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-fxc]'); if (!b) return;
+  setCur('OPERA_FX_COUNTRY', b.dataset.fxc); drawFxCmp(false); toast('Запишется после «Применить»');
+});
+$('select[data-key="OPERA_FX_COUNTRY"]').addEventListener('change', () => { if (!fxCmpBusy) setTimeout(() => drawFxCmp(false), 0); });
+$('#fxCmpBtn').addEventListener('click', async () => {
+  if (fxCmpBusy) return;
+  const b = $('#fxCmpBtn'); fxCmpBusy = true; b.disabled = true; b.textContent = 'Меряю, до 2 минут…';
+  FX_CMP = fxCmpParse(''); drawFxCmp(true);
+  try {
+    let fin = null, attach = false;
+    ctlBg('fx-cmp').then((r) => { fin = r; });
+    for (let n = 0; n < 400; n++) {
+      await new Promise((r) => setTimeout(r, HAS_KSU ? 1500 : 300));
+      if (fin && !attach) {
+        if (!/^ERR сравнение уже идёт/m.test(fin.out)) break;
+        attach = true;   // замер с прошлого открытия страницы: показать его
+      }
+      const st = fxCmpParse((await ctl('fx-cmp-st')).out);
+      if (!fin || attach) { FX_CMP = st; drawFxCmp(true); }
+      if (attach && st.done) break;
+    }
+    if (!attach && fin) {
+      FX_CMP = fxCmpParse(fin.out);
+      if (/^ERR /m.test(fin.out)) { FX_CMP = null; $('#fxCmp').innerHTML = ''; toast(errText(fin, 'Не получилось сравнить')); }
+    }
+  } finally { fxCmpBusy = false; b.disabled = false; b.textContent = 'Сравнить ещё раз'; drawFxCmp(false); }
+});
 async function fxStatus() {
   FX_SESS = FX_SESS || ''; FX_TS = Date.now();
   const r = await ctl('fx-status');
@@ -4694,6 +4751,12 @@ function mockExec(cmd) {
   if (/^zlist-set /.test(a)) {
     M.zlist = a.slice(10).replace(/^'|'$/g, '').split(/\s+/).filter(Boolean).join('\n');
     return { errno: 0, out: 'OK ' + (M.zlist ? M.zlist.split('\n').length : 0) };
+  }
+  if (a === 'fx-cmp' || a === 'fx-cmp-st') {
+    const L = ['W REC|ZA', 'W DE|DE', 'W US|US', 'W JP|JP', 'W AU|AU', 'W ZA|ZA', 'E AR|не подключилась', 'V REC|600', 'V DE|3400', 'V US|1000', 'V JP|3300', 'V AU|800', 'V ZA|500',
+      'V REC|650', 'V DE|1100', 'V US|1100', 'V JP|2400', 'V AU|900', 'V ZA|0'];
+    if (a === 'fx-cmp') return { errno: 0, out: L.join('\n') };
+    M.fxc = (M.fxc || 0) + 4; return { errno: 0, out: (M.fxc < L.length ? 'A run\n' : 'A done\n') + L.slice(0, M.fxc).join('\n') };
   }
   if (a === 'fx-status') return { errno: 0, out: 'OK ' + (M.fx ? 'yes ' + (M.fxq || 'unlimited') : 'no') };
   if (/^fx-(import|logout)/.test(a)) { M.fx = /import/.test(a); return { errno: 0, out: 'OK' }; }
