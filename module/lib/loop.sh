@@ -89,7 +89,7 @@ handle_change() {
         # «трёх промахов» (warp_reconcile). «Плохие» конфиги, пул и пауза
         # прошлой сети к этой не относятся
         WARP_CHECK_TS=0; WARP_NETCHG=1; WARP_BAD=""; WARP_EP_FULL=0; WARP_RETRY_TS=0
-        WARP_FX_HUP=1
+        WARP_FX_HUP=1; [ -n "$WARP_CT_HELD" ] || warp_ct_reset
         OPERA_NETCHG=1   # и Firefox VPN: его сервер на новой сети может быть закрыт (lib/opera.sh)
         # MASQUE на запасном варианте (UDP 443 и др.) — вердикт прошлой сети: здесь снова с выбранного порта. 04.12: запасной
         # держался до «Применить» или перезапуска демона, и на YOTA MASQUE ездил по UDP 443 (днём там полка 2,5 Мбит/с)
@@ -232,7 +232,7 @@ CONF_GRP_DNS="DNSPROXY_ENABLE DNS_DIRECT DNS_VPN DNS_PHONE DNS_UPSTREAMS DNS_FAL
 CONF_GRP_KS="KILL_SWITCH KILL_SWITCH_STRICT"
 CONF_GRP_QUIC="QUIC_BLOCK_APPS QUIC_BLOCK_YT QUIC_YT_FAKE"
 CONF_GRP_STEALTH="TETHER_STEALTH TETHER_TTL_STRICT TETHER_TTL_FIX"
-CONF_GRP_WARP="WARP_ENABLE WARP_CONF WARP_I1 WARP_ENGINE"
+CONF_GRP_WARP="WARP_ENABLE WARP_CONF WARP_I1 WARP_ENGINE WARP_COUNTRY"
 # имя и HTTP/2 MASQUE — в подписи WARP только при WARP_ENGINE=masque (reload_config): AmneziaWG они не касаются
 CONF_GRP_OPERA="OPERA_ENABLE OPERA_DOMAINS OPERA_TELEGRAM OPERA_GOOGLE OPERA_APPS OPERA_PHONE OPERA_TETHER OPERA_ALL_PHONE OPERA_ALL_TETHER OPERA_ALL_RU WARP_ALL_EXCL"
 CONF_GRP_WARPR="WARP_GOOGLE WARP_TELEGRAM WARP_APPS WARP_DOMAINS WARP_PHONE WARP_TETHER WARP_ALL_PHONE WARP_ALL_TETHER WARP_ALL_RU WARP_ALL_EXCL"
@@ -286,7 +286,7 @@ reload_config() {
     # свой сервер через Firefox VPN (WARP_VIA_FX) включён, выключен, сменён сервер или страна — туннель заново
     s_fx1="$(warp_fx_on && echo "$WARP_CHAIN|$OPERA_FX_COUNTRY")"
     [ "$s_fx0" != "$s_fx1" ] && { s_wp1="$s_wp1|fx"; warp_fx_down; }
-    WARP_FX_HOLD=""   # «Применить» — человек просит попробовать снова
+    warp_ct_reset; WARP_FX_HOLD=""   # «Применить» — человек просит попробовать снова
     _conf_grp_sig s_wr1 $CONF_GRP_WARPR
     RELOAD_NEED_REBUILD=0
     [ "$s_dns0" != "$s_dns1" ] && { what="$what DNS"; RELOAD_NEED_REBUILD=1; }
@@ -353,6 +353,7 @@ reload_config() {
     if [ "$s_wp0" != "$s_wp1" ]; then
         # WARP: снять, сторож поднимет заново с новым конфигом (~2с)
         warp_down "настройки"
+        [ -n "$s_fx1" ] || warp_fx_down   # подключался ради прежней страны WARP
         WARP_BAD=""; WARP_EP_FULL=0; WARP_RETRY_TS=0; WARP_ENSURE_DONE=0; WARP_MQ_IDX=0; WARP_MQ_RU=0; WARP_MQ_FB=0
         warp_set_state off ""
     fi

@@ -147,6 +147,7 @@ warp_kill_strays() {
     for p in $(pidof usque 2>/dev/null); do
         case "$(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null)" in "$WARP_MQ_DIR/usque "*) kill "$p" 2>/dev/null ;; esac
     done
+    [ -n "$OPERA_FX_BIN" ] && for p in $(warp_ct_pids); do kill "$p" 2>/dev/null; done
 }
 
 warp_down() {   # [причина] — пусто: молча
@@ -176,6 +177,7 @@ warp_down() {   # [причина] — пусто: молча
     rm -f "$WARP_SOCK_DIR/$WARP_IF.sock" "$WARP_DIR/.run.wg"
     [ -n "$1" ] && [ "$WARP_STATE" != off ] && log "WARP: туннель снят ($1)"
     WARP_PID=""; WARP_CUR=""; WARP_STATE=off; WARP_FAILS=0; WARP_NONET=0; WARP_COLO_UP=""
+    WARP_CT_STEP=0; WARP_CT_LOC=""; WARP_CT_PID=""
 }
 
 # Конфиги по порядку: выбранный в WARP_CONF первым, дальше по имени. Свой сервер после WARP (WARP_CHAIN) — не WARP:
@@ -235,28 +237,36 @@ warp_fx_down() {
     WARP_FX_PID=""; WARP_FX_TS=0; WARP_FX_HUP=0
 }
 warp_fx_fail() {   # причина пауза_с
+    warp_ct_on && { warp_ct_fail "Firefox VPN: $1"; return 0; }
     [ "$WARP_FX_NOTE" = "$1" ] || log "WARP: к своему серверу ($WARP_CHAIN) через Firefox VPN не выйти — $1; повтор через $2 с"
     WARP_FX_NOTE="$1"
     warp_fx_down
     WARP_RETRY_TS=$(( $(date +%s) + $2 )); warp_set_state fail "Firefox VPN: $1"
 }
 warp_fx_ready() {   # 0 — vtfox подключён; 1 — ждём или не вышло. По шагу на круг: цикл демона не держим
-    local h p e
+    local h p e c="$OPERA_FX_COUNTRY"
     if [ -n "$WARP_FX_HOLD" ]; then
         [ "$WARP_FX_HOLD" = "$(opera_fx_sig)" ] && [ "$(date +%s)" -lt "$WARP_FX_HOLD_TS" ] && return 1
         WARP_FX_HOLD=""
     fi
     if [ "$WARP_FX_TS" = 0 ]; then
+        if warp_ct_on; then
+            # из портов MASQUE Firefox VPN пускает 443 и 8443; 443 на YOTA днём — полка, поэтому он последней попыткой
+            h=$(sed -n 's/.*"endpoint_v4"[[:space:]]*:[[:space:]]*"\([0-9.]*\)".*/\1/p' "$WARP_MQ_CONF" | head -1); p=8443; c="$WARP_COUNTRY"
+            [ "$WARP_CT_N" = 2 ] && p=443
+            _ip4_valid "$h" || { warp_ct_fail "в аккаунте MASQUE нет адреса"; return 1; }
+        else
         e=$(sed -n 's/^[[:space:]]*Endpoint[[:space:]]*=[[:space:]]*//p' "$WARP_DIR/$WARP_CHAIN.conf" | head -1 | tr -d ' \r')
         h=${e%:*}; p=${e##*:}
         case "$h" in *[!0-9.]*) h=$(ping -c 1 -W 2 "$h" 2>/dev/null | sed -n '1s/^PING [^(]*(\([0-9.]*\)).*/\1/p') ;; esac
         _ip4_valid "$h" || { warp_fx_fail "адрес сервера не найден ($e)" 60; return 1; }
         case "$p" in ''|*[!0-9]*) warp_fx_fail "нет порта в Endpoint" 60; return 1 ;; esac
+        fi
         warp_fx_down
         opera_su_init; opera_exempt
         opera_ca_build || log "WARNING: WARP: системные сертификаты не найдены"
         WARP_FX_DEST="$h:$p"; : > "$WARP_FX_LOG"
-        opera_fx_exec "$WARP_FX_LOG" "run -root $OPERA_FX_DIR -socks 127.0.0.1:$WARP_FX_SOCKS -country $OPERA_FX_COUNTRY -udp 127.0.0.1:$WARP_FX_PORT=$WARP_FX_DEST -tz $(date +%z)"
+        opera_fx_exec "$WARP_FX_LOG" "run -root $OPERA_FX_DIR -socks 127.0.0.1:$WARP_FX_SOCKS -country $c -udp 127.0.0.1:$WARP_FX_PORT=$WARP_FX_DEST -tz $(date +%z)"
         WARP_FX_TS=$(date +%s)
         warp_set_state off "Firefox VPN"   # в WebUI — «Подключается» (common.sh: WARP_FX_TS)
         return 1
@@ -276,6 +286,69 @@ warp_fx_ready() {   # 0 — vtfox подключён; 1 — ждём или не
            warp_fx_fail "${e#*: }" 5 ;;
     esac
     return 1
+}
+
+# ---- Страна выхода WARP (WARP_COUNTRY, 28.12) ----
+# Cloudflare закрепляет страну выхода за QUIC-соединением и при смене адреса клиента её не меняет. MASQUE открывается через
+# Firefox VPN (vtfox run -udp), потом его пакеты идут от телефона сами (vtfox relay между usque и сетью, SIGUSR1), и Firefox
+# VPN больше не нужен. Стенд 28.12 на YOTA (measurements/2026-12-28-warp-country): 31 из 36 переносов, 18 мин без обрыва,
+# Германия 17–22 Мбит/с — как напрямую. Не вышло за WARP_CT_TRIES попыток — обычный WARP, снова через WARP_MQ_BACK, когда
+# туннель простаивает. usque сам переподключился — это новое соединение и прежняя страна (RU): открываем заново
+WARP_CT_PORT=18083         # UDP: сюда шлёт usque
+WARP_CT_TRIES=3
+WARP_CT_STEP=0             # 1 — открываем через Firefox VPN, 2 — перенесли, проверяем, 3 — работает; 0 — без страны
+WARP_CT_LOC=""             # страна, которую дал Cloudflare
+WARP_CT_N=0                # неудач подряд
+WARP_CT_SKIP=0             # до этого времени — обычный WARP
+WARP_CT_NOTE=""            # почему страны нет — для WebUI
+WARP_CT_HELD=""            # отказ, который повтор не лечит (вход, страна): отметка входа в Mozilla на тот момент
+WARP_LOC=""                # страна по последней проверке (warp_probe)
+warp_ct_want() { [ -n "$WARP_COUNTRY" ] && [ "$WARP_ENGINE" = masque ] && [ "$WARP_MASQUE_H2" != 1 ] && [ -n "$USQUE_BIN" ] && [ -n "$OPERA_FX_BIN" ] && ! warp_fx_on; }
+warp_ct_on() { warp_ct_want && warp_mq_on && [ "$(date +%s)" -ge "$WARP_CT_SKIP" ]; }
+warp_ct_reset() { WARP_CT_N=0; WARP_CT_SKIP=0; WARP_CT_NOTE=""; WARP_CT_HELD=""; }
+warp_ct_ses() { echo "s$(stat -c %Y_%i "$OPERA_FX_DIR/session.json" 2>/dev/null)"; }
+warp_ct_pids() { _opera_pids "$WARP_MQ_DIR/vtfox" "relay "; }
+WARP_CT_PID=""             # ретранслятор
+warp_ct_fail() {   # причина — снять и попробовать ещё, а после WARP_CT_TRIES подряд — обычный WARP
+    WARP_CT_N=$((WARP_CT_N + 1)); WARP_CT_NOTE="$1"
+    if [ -n "$WARP_FX_HOLD" ] || [ "$WARP_CT_N" -ge "$WARP_CT_TRIES" ]; then
+        log "WARNING: WARP: страну $WARP_COUNTRY получить не вышло — $1; поднимаю обычный WARP"
+        WARP_CT_SKIP=$(( $(date +%s) + WARP_MQ_BACK ))
+        # дело во входе в Mozilla — повтор не поможет: до нового входа, настроек или кнопки «Переподключить»
+        [ -n "$WARP_FX_HOLD" ] && { WARP_CT_SKIP=2147483000; WARP_CT_HELD=$(warp_ct_ses); }
+        WARP_FX_HOLD=""; WARP_CT_N=0
+    else
+        log "WARP: страна $WARP_COUNTRY — $1; попытка $((WARP_CT_N + 1)) из $WARP_CT_TRIES"
+    fi
+    warp_fx_down
+    warp_down; WARP_RETRY_TS=0; warp_set_state off ""
+}
+warp_ct_relay() {   # порт сервера — ретранслятор от uid 1000, как usque: мимо AdGuard и с подделкой перед QUIC
+    local i=0
+    if ! cmp -s "$OPERA_FX_BIN" "$WARP_MQ_DIR/vtfox"; then
+        cp -f "$OPERA_FX_BIN" "$WARP_MQ_DIR/vtfox.new" && chmod 755 "$WARP_MQ_DIR/vtfox.new" &&
+            mv -f "$WARP_MQ_DIR/vtfox.new" "$WARP_MQ_DIR/vtfox" || return 1
+    fi
+    : > "$WARP_MQ_DIR/relay.log"; chown $WARP_MQ_UID:$WARP_MQ_UID "$WARP_MQ_DIR/relay.log"
+    $WARP_MQ_SU -c "exec $WARP_MQ_DIR/vtfox relay -udp 127.0.0.1:$WARP_CT_PORT=127.0.0.1:$WARP_FX_PORT -to $WARP_FX_DEST -tz $(date +%z) >> $WARP_MQ_DIR/relay.log 2>&1" \
+        < /dev/null > /dev/null 2>&1 &
+    while [ $i -lt 30 ]; do
+        grep -q ' RELAY ' "$WARP_MQ_DIR/relay.log" 2>/dev/null && { WARP_CT_PID=$(warp_ct_pids | head -1); [ -n "$WARP_CT_PID" ] && return 0; }
+        sleep 0.1; i=$((i + 1))
+    done
+    return 1
+}
+warp_ct_probed() {   # проверка ответила: 0 — страна на месте, дальше как обычно; 1 — шаг сделан или неудача
+    case "$WARP_CT_STEP" in
+        1)  [ -n "$WARP_LOC" ] || { warp_ct_fail "Cloudflare не назвал страну"; return 1; }
+            WARP_CT_LOC="$WARP_LOC"; WARP_CT_STEP=2; WARP_FAILS=0
+            kill -USR1 "$WARP_CT_PID" 2>/dev/null
+            return 1 ;;
+        2)  [ "$WARP_LOC" = "$WARP_CT_LOC" ] || { warp_ct_fail "после перехода на свою сеть выход ${WARP_LOC:-?} вместо $WARP_CT_LOC"; return 1; }
+            warp_fx_down; WARP_CT_STEP=3; WARP_CT_NOTE=""
+            log "WARP: страна выхода $WARP_CT_LOC, дальше без Firefox VPN" ;;
+    esac
+    return 0
 }
 
 warp_stick_name() {
@@ -925,7 +998,7 @@ warp_mq_fail() {   # то же, но туннель уже начали подн
 }
 
 warp_mq_start() {
-    local a4 a6 sni="$WARP_MASQUE_SNI" i=0 h2="" how v port addr
+    local a4 a6 sni="$WARP_MASQUE_SNI" i=0 h2="" how v port addr ct=0
     # su и аккаунт — до warp_down: зовут из off/fail или после warp_down (warp_reconnect), туннеля нет; повтор раз
     # в 10 с, пока создаётся аккаунт, иначе при блоке (WARP_STRICT) каждый раз закрывал сокеты приложений (ревью 28.11)
     warp_mq_su || { warp_mq_hold "MASQUE: нет su $WARP_MQ_UID" $WARP_RETRY_SECS "не запустить от uid $WARP_MQ_UID (su $WARP_MQ_UID не работает)"; return 1; }
@@ -935,6 +1008,11 @@ warp_mq_start() {
         1) warp_mq_hold "создаю аккаунт MASQUE" 10; return 1 ;;
         *) warp_mq_hold "аккаунт MASQUE не создался" $WARP_RETRY_SECS; return 1 ;;
     esac
+    # страна выхода: сначала Firefox VPN (warp_fx_ready из warp_reconcile), туннель — следующим проходом
+    if warp_ct_on; then
+        [ -n "$WARP_FX_PID" ] || { warp_set_state off ""; return 1; }
+        ct=1
+    fi
     warp_down
     [ -e /dev/net/tun ] || { mkdir -p /dev/net && ln -s /dev/tun /dev/net/tun; } 2>/dev/null
     warp_mq_prep || { warp_mq_fail "MASQUE: нет каталога" 60 "не подготовить $WARP_MQ_DIR"; return 1; }
@@ -952,9 +1030,14 @@ warp_mq_start() {
         h*) h2=" --http2"; sni=$(warp_mq_h2sni); [ "$sni" = cf ] && sni=""; how="HTTP/2 по TCP $port"; WARP_MQ_VIA="TCP $port" ;;
         *)  how="HTTP/3 по UDP $port"; WARP_MQ_VIA="UDP $port" ;;
     esac
+    if [ "$ct" = 1 ]; then
+        h2=""; sni="$WARP_MASQUE_SNI"; WARP_MQ_IDX=0; WARP_MQ_VIA="UDP ${WARP_FX_DEST##*:}"; how="HTTP/3 по $WARP_MQ_VIA, страна $WARP_COUNTRY"
+        warp_ct_relay || { warp_ct_fail "ретранслятор не запустился ($(tail -1 "$WARP_MQ_DIR/relay.log" 2>/dev/null | cut -c1-120))"; return 1; }
+        addr=127.0.0.1; port=$WARP_CT_PORT
+    fi
     # копия аккаунта для usque; запасной адрес — вместо адресов из аккаунта (и QUIC, и HTTP/2)
     if [ -n "$addr" ]; then
-        how="$how, запасной адрес $addr"; WARP_MQ_VIA="$WARP_MQ_VIA, $addr"
+        [ "$ct" = 1 ] || { how="$how, запасной адрес $addr"; WARP_MQ_VIA="$WARP_MQ_VIA, $addr"; }
         (umask 077; sed -e "s/\"endpoint_v4\":[[:space:]]*\"[^\"]*\"/\"endpoint_v4\": \"$addr\"/" \
             -e "s/\"endpoint_h2_v4\":[[:space:]]*\"[^\"]*\"/\"endpoint_h2_v4\": \"$addr\"/" "$WARP_MQ_CONF" > "$WARP_MQ_DIR/config.json")
     else
@@ -979,6 +1062,7 @@ warp_mq_start() {
     # Cloudflare — проверка строгая (warp=on); хендшейка awg нет — сразу к проверке трафиком, адреса не перебираем
     WARP_CUR="$WARP_MQ_NAME"; WARP_STATE=starting; WARP_TS=$(date +%s); WARP_CHECK_TS=0; WARP_FAILS=0; WARP_NETCHG=0; WARP_TG_TS=0; WARP_TG_D=0; WARP_BUSY_TS=0; WARP_BUSY_OVER=0
     WARP_CF=1; WARP_EP0=""; WARP_HS=1; WARP_EP_TRIED=""; WARP_EP_SILENT=""; WARP_EP_Q=""; WARP_EP_CUR=""; WARP_RU_EP=""; WARP_RU_TRY=0
+    WARP_CT_STEP=$ct
     log "WARP: запускаю MASQUE (usque, $how, имя ${sni:-как у Cloudflare})$([ "$WARP_MQ_IDX" -gt 0 ] && echo " — запасной вариант $((WARP_MQ_IDX + 1)) из $(warp_mq_seq | wc -w)")"
     return 0
 }
@@ -1031,6 +1115,7 @@ warp_probe() {
     rc=$?
     WARP_PROBE_NOTE="1.1.1.1 rc=$rc, ответ ${#out} Б"
     WARP_COLO=$(echo "$out" | sed -n 's/^colo=\([A-Z]*\).*/\1/p' | head -1)
+    WARP_LOC=$(echo "$out" | sed -n 's/^loc=\([A-Z]*\).*/\1/p' | head -1)
     if [ "$WARP_CF" = 1 ]; then
         case "$out" in *warp=on*|*warp=plus*) return 0 ;; esac
     else
@@ -1156,6 +1241,7 @@ warp_reconnect() {
     # MASQUE вместо AmneziaWG: «Подключить» у основного конфига — вернуться к AmneziaWG
     [ "$WARP_MQ_FB" = 1 ] && { WARP_BAD=""; warp_mq_ru_reset "кнопка в WebUI"; return 0; }
     log "WARP: $n — переподключаю (кнопка в WebUI)"
+    warp_ct_reset
     warp_down "переподключение"
     warp_set_state off ""
     net_identity_reconcile
@@ -1190,7 +1276,7 @@ warp_reconcile() {
     # (после загрузки до первого подъёма, при переподключении, без конфигов)
     [ "$WARP_BLK_LVL" -ge 1 ] 2>/dev/null && [ "$WARP_STATE" != up ] && warp_routes_reconcile
     if [ "$WARP_FX_TS" != 0 ]; then
-        if [ -n "$why" ] || ! warp_fx_on; then warp_fx_down
+        if [ -n "$why" ] || { ! warp_fx_on && ! warp_ct_on; }; then warp_fx_down
         else
             opera_exempt   # AdGuard или выключенный Firefox VPN могли снять исключение
             [ "$WARP_FX_HUP" = 1 ] && [ -n "$WARP_FX_PID" ] && { WARP_FX_HUP=0; kill -HUP "$WARP_FX_PID" 2>/dev/null; }
@@ -1213,7 +1299,8 @@ warp_reconcile() {
                 fi
             fi
             [ -n "$WARP_ENSURE_PID" ] && return 0   # конфиги ещё создаются
-            if warp_fx_on; then warp_fx_ready || return 0; fi
+            # аккаунта MASQUE ещё нет — сначала он (warp_mq_start), потом страна
+            if warp_fx_on || { warp_ct_on && [ -s "$WARP_MQ_CONF" ]; }; then warp_fx_ready || return 0; fi
             if ! n=$(warp_pick); then
                 if [ "$WARP_MQ_RU" = 1 ]; then
                     # AmneziaWG вместо MASQUE не поднялся ни один — российская площадка лучше, чем без WARP
@@ -1306,6 +1393,7 @@ warp_reconcile() {
                     warp_mark_bad "$WARP_CUR"; warp_down; warp_set_state off ""
                 fi
             elif warp_probe; then
+                warp_ct_probed || return 0
                 if [ "$WARP_CUR" = "$WARP_MQ_NAME" ] && [ "$WARP_MQ_RU" = 0 ] && warp_colo_ru; then
                     # MASQUE на российской площадке — на этой сети AmneziaWG (WARP_MQ_RU); конфигов нет — остаёмся
                     WARP_MQ_RU=1
@@ -1345,6 +1433,12 @@ warp_reconcile() {
                 warp_tg6_reconcile
             else
                 WARP_FAILS=$((WARP_FAILS + 1))
+                if [ "$WARP_CT_STEP" -gt 0 ]; then
+                    if [ $WARP_FAILS -ge 3 ]; then
+                        warp_ct_fail "$([ "$WARP_CT_STEP" = 1 ] && echo "MASQUE через Firefox VPN не открылся" || echo "после перехода на свою сеть туннель молчит")"
+                    fi
+                    return 0
+                fi
                 if warp_fx_on && grep -i ' udp[: ]' "$WARP_FX_LOG" 2>/dev/null | tail -n 1 | grep -q ' NOCONN '; then
                     # серверы Mozilla пускают UDP только на порты из своего списка (27.12: 80, 443, 3478, 8443, 50000, 51820)
                     warp_down; warp_fx_fail "порт ${WARP_FX_DEST##*:} сервера у Firefox VPN закрыт — нужен UDP 443 или 51820" 300
@@ -1387,6 +1481,9 @@ warp_reconcile() {
             if warp_fx_on && ! kill -0 "$WARP_FX_PID" 2>/dev/null; then
                 n=$(warp_fx_err); warp_down "Firefox VPN завершился${n:+: $n}"; warp_set_state off ""; return 0
             fi
+            if [ "$WARP_CT_STEP" = 3 ] && ! kill -0 "$WARP_CT_PID" 2>/dev/null; then
+                warp_ct_fail "ретранслятор завершился"; return 0
+            fi
             # процесс умер (или интерфейс снесли) — сразу на перезапуск, без проверок
             if { [ -n "$WARP_PID" ] && ! kill -0 "$WARP_PID" 2>/dev/null; } || [ ! -d /sys/class/net/$WARP_IF ]; then
                 n=$(tail -1 "$WARP_RUN.log" 2>/dev/null | cut -c1-120)
@@ -1407,6 +1504,7 @@ warp_reconcile() {
             [ $((now - WARP_CHECK_TS)) -lt $WARP_CHECK_SECS ] && return 0
             WARP_CHECK_TS=$now
             rx0=$(cat /sys/class/net/$WARP_IF/statistics/rx_bytes 2>/dev/null)
+            WARP_LOC=""
             if { warp_probe && WARP_BUSY_TS=0 && WARP_BUSY_OVER=0; } || warp_rx_busy "$rx0"; then
                 if [ $WARP_FAILS -gt 0 ] || [ "$WARP_NONET" = 1 ]; then
                     log "WARP: $WARP_CUR снова отвечает"
@@ -1416,6 +1514,20 @@ warp_reconcile() {
                 fi
                 WARP_FAILS=0; WARP_NETCHG=0; WARP_NONET=0
                 WARP_MQ_SAME=0
+                [ -n "$WARP_CT_HELD" ] && [ "$WARP_CT_HELD" != "$(warp_ct_ses)" ] && WARP_CT_SKIP=0
+                if [ "$WARP_CT_STEP" = 3 ]; then
+                    if [ -n "$WARP_LOC" ] && [ "$WARP_LOC" != "$WARP_CT_LOC" ]; then
+                        warp_ct_fail "туннель переподключился, выход $WARP_LOC вместо $WARP_CT_LOC"
+                        return 0
+                    fi
+                    [ $((now - WARP_TS)) -ge 600 ] && WARP_CT_N=0
+                elif warp_ct_want && [ "$now" -ge "$WARP_CT_SKIP" ] && [ -n "$WARP_MQ_RX" ] && [ -n "$rx0" ] && \
+                     [ $((rx0 - WARP_MQ_RX)) -lt 65536 ]; then
+                    log "WARP: туннель простаивает — пробую снова получить страну $WARP_COUNTRY"
+                    WARP_MQ_RX=""; WARP_MQ_IDX=0; WARP_MQ_RU=0; warp_ct_reset
+                    warp_down "нужна страна $WARP_COUNTRY"; warp_set_state off ""
+                    return 0
+                fi
                 warp_hist_tick "$now"
                 warp_cap_tick "$now" "$rx0" || return 0
                 # MASQUE на запасном варианте давно (WARP_MQ_BACK) и туннель простаивает (за проверку меньше 64 КБ) —
@@ -1502,6 +1614,11 @@ warp_reconcile() {
                 # после сбоя — проверять чаще: 3 подряд ≈ полминуты
                 WARP_CHECK_TS=$((now - WARP_CHECK_SECS + 10))
                 log "WARP: $WARP_CUR не отвечает ($WARP_FAILS/3)"
+                if [ "$WARP_CT_STEP" = 3 ]; then
+                    # заново через Firefox VPN; сменить порт на ходу нельзя — второй переезд соединение не переживает
+                    [ $WARP_FAILS -ge 3 ] && warp_ct_fail "туннель не отвечает"
+                    return 0
+                fi
                 # MASQUE: сначала то же самое заново (новое соединение QUIC, новый порт телефона), потом — следующий вариант
                 if [ $WARP_FAILS -ge 3 ] && [ "$WARP_CUR" = "$WARP_MQ_NAME" ] && [ "$WARP_MQ_SAME" = 0 ]; then
                     WARP_MQ_SAME=1; WARP_MQ_RX=""

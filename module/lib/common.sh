@@ -200,6 +200,8 @@ update_status() {
         echo "warp_colo=$WARP_COLO_UP"
         echo "warp_cf=$WARP_CF"
         echo "warp_fx=$(warp_fx_on && echo 1 || echo 0)"
+        echo "warp_loc=$WARP_CT_LOC"
+        echo "warp_ct_note=$(warp_ct_want && [ "$WARP_CT_STEP" = 0 ] && echo "$WARP_CT_NOTE")"
         echo "warp_mq=$([ -n "$USQUE_BIN" ] && echo 1 || echo 0)"
         echo "warp_mq_via=$([ "$WARP_CUR" = masque ] && echo "$WARP_MQ_VIA")"
         echo "warp_chain=$([ -n "$WARP_CHAIN" ] && echo "$WARP_CH_STATE" || echo off)"

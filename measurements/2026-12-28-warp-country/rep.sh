@@ -1,0 +1,2 @@
+cd /data/local/tmp/vtmig; end=$(( $(date +%s) + 420 ))
+while :; do for x in "DE 443" "JP 443" "AU 443" "ZA 8443" "AR 443" "DE 8443" "JP 8443" "REC 8443" "US 443"; do set -- $x; [ $(date +%s) -lt $end ] || { echo КОНЕЦ; exit; }; r=$(PORT=$2 timeout 45 sh mr.sh $1 1 </dev/null 2>&1); case "$r" in *после*) echo "$r" ;; *) echo "$1 :$2 НЕ ОТКРЫЛСЯ до переноса" ;; esac; sh stop.sh >/dev/null; done; done

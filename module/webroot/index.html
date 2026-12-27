@@ -1282,6 +1282,11 @@ details.sect > summary:active { background: var(--input); }
       <option value="8095">8095</option>
     </select>
   </div>
+  <div class="row col" data-dep="WARP_ENABLE" id="warpCtRow" hidden>
+    <div class="txt"><div class="t">Страна выхода</div>
+      <div class="s">Какую страну увидят сайты. Подключение открывается через Firefox VPN и сразу переходит на вашу сеть, дальше трафик идёт в Cloudflare напрямую. Нужен вход в аккаунт Mozilla (раздел «Firefox VPN»), сам Firefox VPN включать не надо. Далёкая страна — больше задержка. Не получится — поднимется обычный WARP.</div></div>
+    <select data-key="WARP_COUNTRY" aria-label="Страна выхода WARP"><option value="">Как даст Cloudflare</option><option value="REC">Рекомендуемая</option><option value="DE">Германия</option><option value="US">США</option><option value="JP">Япония</option><option value="AU">Австралия</option><option value="ZA">ЮАР</option><option value="AR">Аргентина</option></select>
+  </div>
   <div class="row col" data-dep="WARP_ENABLE" id="warpUpRow">
     <div class="txt"><div class="t">Не давать большой отправке забить канал</div>
       <div class="s">Пока с ноутбука или телефона уходит большой файл, сайты через WARP почти не открываются. С потолком отдача делится между всеми поровну, и остальное работает как обычно, а сам файл уходит медленнее. Ставьте чуть ниже своей скорости отдачи: выше неё не поможет. Нужна поддержка в ядре, на старых телефонах её может не быть.</div></div>
@@ -2102,7 +2107,7 @@ const KEYS = ['VT_PAUSE','DNSPROXY_ENABLE','DNS_DIRECT','DNS_VPN','DNS_PHONE','D
   'STATUS_IN_DESCRIPTION','QUIC_BLOCK_APPS','QUIC_BLOCK_YT','QUIC_YT_FAKE','ZAPRET_ENABLE','ZAPRET2_STRATEGY','ZAPRET2_ARGS','ZAPRET2_FAKE_SNI','ZAPRET_MODE','ZAPRET_PHONE','ZAPRET_QUIC_BLOCK','ZAPRET_QUIC_FAKE','ZAPRET_EXCL_APPS',
   'ZAPRET_PER_NET','DNS_META_EU','DNS_META_ECS','DNS_META_UPSTREAMS','DNS_VIA_ZAPRET','YT_GGC_BLOCK','YT_DEAD_FAILFAST','YT_WSSIZE_RAMP','YT_RAMP_REQ','YT_RAMP_HOURS','YT_RACE','YT_QRACE','YT_RACE_TETHER','META_SWAP','YT_RETRY_MAX','ZAPRET_WATCHDOG','ZAPRET_AUTOPICK','ZAPRET_WATCHDOG_MIN',
   'TETHER_STEALTH','TETHER_TTL_STRICT','TETHER_TTL_FIX','ZAPRET_ALT','ZAPRET_ALT_MIN','ZAPRET_AUTO_FAIL',
-  'WARP_ENABLE','WARP_SPEED_HIST','WARP_CONF','WARP_I1','WARP_ENGINE','WARP_MASQUE_SNI','WARP_MASQUE_PORT','WARP_MASQUE_H2','WARP_CHAIN','WARP_VIA_FX','WARP_CHAIN_SKIP','WARP_CHAIN_SKIP_TG','WARP_STRICT','WARP_STICK','WARP_GOOGLE','WARP_TELEGRAM','WARP_APPS','WARP_DOMAINS','WARP_PHONE','WARP_TETHER','WARP_ALL_PHONE','WARP_ALL_TETHER','WARP_ALL_RU','WARP_UP_MBIT','WARP_UP_CHAIN_MBIT','WARP_TCPDEAD','WARP_WL','WARP_ALL_EXCL','OPERA_ALL_PHONE','OPERA_ALL_TETHER','OPERA_ALL_RU','OPERA_ENABLE','OPERA_FX_COUNTRY','OPERA_DOMAINS','OPERA_TELEGRAM','OPERA_GOOGLE','OPERA_APPS','OPERA_PHONE','OPERA_TETHER'];   // = CONF_KEYS в service.sh
+  'WARP_ENABLE','WARP_SPEED_HIST','WARP_CONF','WARP_I1','WARP_ENGINE','WARP_COUNTRY','WARP_MASQUE_SNI','WARP_MASQUE_PORT','WARP_MASQUE_H2','WARP_CHAIN','WARP_VIA_FX','WARP_CHAIN_SKIP','WARP_CHAIN_SKIP_TG','WARP_STRICT','WARP_STICK','WARP_GOOGLE','WARP_TELEGRAM','WARP_APPS','WARP_DOMAINS','WARP_PHONE','WARP_TETHER','WARP_ALL_PHONE','WARP_ALL_TETHER','WARP_ALL_RU','WARP_UP_MBIT','WARP_UP_CHAIN_MBIT','WARP_TCPDEAD','WARP_WL','WARP_ALL_EXCL','OPERA_ALL_PHONE','OPERA_ALL_TETHER','OPERA_ALL_RU','OPERA_ENABLE','OPERA_FX_COUNTRY','OPERA_DOMAINS','OPERA_TELEGRAM','OPERA_GOOGLE','OPERA_APPS','OPERA_PHONE','OPERA_TETHER'];   // = CONF_KEYS в service.sh
 // интервал в минутах человеческим языком: 15 -> «15 минут», 180 -> «3 часа»
 function fmtMin(v, def) {
   const m = +v || def;
@@ -2514,6 +2519,8 @@ function renderDeps() {
   const mq = CUR.WARP_ENGINE === 'masque';
   // по TCP (HTTP/2) имя своё, по кругу (WARP_MQ_H2SNIS) — «Имя для MASQUE» там не действует
   $('#warpMqSniRow').hidden = !mq || CUR.WARP_MASQUE_H2 === '1'; $('#warpMqPortRow').hidden = !mq; $('#warpI1Row').hidden = mq;
+  // страна выхода — только MASQUE по QUIC, и без каскада через Firefox VPN: там WARP не поднимается
+  $('#warpCtRow').hidden = !mq || CUR.WARP_MASQUE_H2 === '1' || viaFx();
   const importBox = $('#configImport'), importSlot = $(mq ? '#ownConfigs' : '#awgImportSlot');
   if (importBox.parentNode !== importSlot) importSlot.appendChild(importBox);
   $('#warpStickRow').hidden = mq; $('#warpCfg').hidden = mq;
@@ -2710,7 +2717,7 @@ const SUMS = {
   ownserver: () => (CUR.WARP_CHAIN ? 'каскад: ' + (viaFx() ? 'Firefox VPN' : 'WARP') + ' → ' + CUR.WARP_CHAIN : 'каскад выключен — обычный WARP'),
   warpc: () => !isOn('WARP_ENABLE') ? 'выключен' : CUR.WARP_ENGINE === 'masque'
     ? (isOn('WARP_MASQUE_H2') ? sumJoin(['MASQUE', 'HTTP/2 · TCP ' + (CUR.WARP_MASQUE_PORT || '4443'), 'имя по кругу'])
-      : sumJoin(['MASQUE', 'QUIC ' + (CUR.WARP_MASQUE_PORT || '4443'), CUR.WARP_MASQUE_SNI || 'имя Cloudflare']))
+      : sumJoin(['MASQUE', 'QUIC ' + (CUR.WARP_MASQUE_PORT || '4443'), CUR.WARP_MASQUE_SNI || 'имя Cloudflare', CUR.WARP_COUNTRY ? 'страна: ' + optText('WARP_COUNTRY') : '']))
     : sumJoin(['AmneziaWG', 'профиль: ' + optText('WARP_I1').replace(/ \(.*\)$/, '').replace(/^Как /, 'как '), isOn('WARP_STICK') ? 'не менять сервер' : '']),
   opera: () => !isOn('OPERA_ENABLE') ? 'выключено' : sumJoin([optText('OPERA_FX_COUNTRY'),
     isOn('OPERA_ALL_PHONE') ? 'весь TCP телефона' : isOn('OPERA_PHONE') ? 'телефон' : '', isOn('OPERA_ALL_TETHER') ? 'весь TCP раздачи' : isOn('OPERA_TETHER') ? 'раздача' : '',
@@ -3087,7 +3094,7 @@ async function waitAck(token, sec) {
 const KEY_TITLE = { WARP_TELEGRAM: 'Telegram через WARP', OPERA_TELEGRAM: 'Telegram через Firefox VPN', WARP_GOOGLE: 'Google через WARP',
   OPERA_GOOGLE: 'Google через Firefox VPN', WARP_DOMAINS: 'Сайты через WARP', OPERA_DOMAINS: 'Сайты через Firefox VPN',
   WARP_APPS: 'Приложения через WARP', OPERA_APPS: 'Приложения через Firefox VPN', OPERA_FX_COUNTRY: 'Страна Firefox VPN', WARP_CHAIN_SKIP: 'Через WARP без своего сервера', WARP_CHAIN_SKIP_TG: 'Telegram мимо своего сервера', WARP_VIA_FX: 'Свой сервер через Firefox VPN',
-  WARP_ENGINE: 'Как подключаться', WARP_MASQUE_SNI: 'Имя для MASQUE', WARP_MASQUE_PORT: 'Порт MASQUE', WARP_MASQUE_H2: 'MASQUE по TCP (HTTP/2)',
+  WARP_ENGINE: 'Как подключаться', WARP_COUNTRY: 'Страна выхода WARP', WARP_MASQUE_SNI: 'Имя для MASQUE', WARP_MASQUE_PORT: 'Порт MASQUE', WARP_MASQUE_H2: 'MASQUE по TCP (HTTP/2)',
   WARP_UP_MBIT: 'Потолок отдачи через WARP', WARP_UP_CHAIN_MBIT: 'Потолок отдачи через свой сервер', WARP_ALL_PHONE: 'Весь трафик телефона через WARP', WARP_ALL_TETHER: 'Весь трафик раздачи через WARP', WARP_ALL_RU: 'Российские сайты напрямую (весь трафик через WARP)', WARP_TCPDEAD: 'Всё через WARP, если TCP напрямую не работает', WARP_WL: 'Белые списки оператора', WARP_ALL_EXCL: 'Мимо туннеля',
   OPERA_ALL_PHONE: 'Весь трафик телефона через Firefox VPN', OPERA_ALL_TETHER: 'Весь трафик раздачи через Firefox VPN', OPERA_ALL_RU: 'Российские сайты напрямую (весь трафик через Firefox VPN)' };
 // стратегия nfqws2 из статуса: «имя» или «имя+» (свои приёмы TCP)
@@ -3137,7 +3144,7 @@ $('#revertBtn').addEventListener('click', () => {
 // сброс вкладки: её поля (data-key внутри) и то, что в ней рисуется списками и выбором приложений — к умолчаниям
 const TAB_KEYS_EXTRA = { net: ['DNS_DIRECT', 'DNS_UPSTREAMS', 'DNS_FALLBACKS', 'DNS_GEO_UPSTREAMS'],
   bypass: ['QUIC_BLOCK_APPS', 'ZAPRET2_FAKE_SNI', 'ZAPRET_EXCL_APPS', 'ZAPRET_WATCHDOG_MIN', 'ZAPRET_ALT_MIN'],
-  warp: ['WARP_ENGINE', 'WARP_MASQUE_H2', 'WARP_CONF', 'WARP_CHAIN', 'WARP_VIA_FX', 'WARP_CHAIN_SKIP', 'WARP_ALL_EXCL', 'WARP_GOOGLE', 'WARP_TELEGRAM', 'WARP_APPS', 'WARP_DOMAINS', 'OPERA_DOMAINS', 'OPERA_TELEGRAM', 'OPERA_GOOGLE', 'OPERA_APPS'] };
+  warp: ['WARP_ENGINE', 'WARP_COUNTRY', 'WARP_MASQUE_H2', 'WARP_CONF', 'WARP_CHAIN', 'WARP_VIA_FX', 'WARP_CHAIN_SKIP', 'WARP_ALL_EXCL', 'WARP_GOOGLE', 'WARP_TELEGRAM', 'WARP_APPS', 'WARP_DOMAINS', 'OPERA_DOMAINS', 'OPERA_TELEGRAM', 'OPERA_GOOGLE', 'OPERA_APPS'] };
 const TAB_NAMES = { net: 'DNS', bypass: 'Обход', warp: 'Выходы' };
 $$('[data-tabreset]').forEach((b) => b.addEventListener('click', () => {
   if (busy) { toast('Подождите — применяются настройки'); return; }
@@ -3317,6 +3324,8 @@ function warpState0(s) {
         where += (where ? '. ' : '') + (s.warp_block === '2' ? 'Свой сервер после WARP не поднялся — то, что идёт в WARP, заблокировано'
           : 'Свой сервер после WARP не поднялся — выход через WARP');
       }
+      // страну выбрали, а её нет (warp_ct_fail): туннель работает, но выход обычный
+      if (s.warp_ct_note) return { d: 'amber', t: 'Работает' + c, s: where + '. Выбранная страна не получилась: ' + s.warp_ct_note + (/^Firefox VPN: (?!net|не подключился|завершился)/.test(s.warp_ct_note) ? '. Проверьте вход в аккаунт Mozilla или выберите другую страну' : '. Модуль попробует ещё раз сам') };
       if (s.warp_cf === '1' && COLO_RU.includes(k)) return { d: 'amber', t: 'Работает' + c, s: where + '. Через российские площадки Telegram и часть сайтов могут не открываться' };
       return { d: 'green', t: 'Работает' + c, s: where };
     }
