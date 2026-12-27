@@ -170,7 +170,12 @@ h2 { font-size: 17px; font-weight: 650; letter-spacing: -.005em; color: var(--te
 .sw { position: relative; width: 46px; height: 28px; flex: none; }
 /* на паузе модуля выключатели обхода, DNS, WARP и Firefox VPN — серые: их значение сохранено, но не действует */
 .sw.pz { opacity: .4; pointer-events: none; }
-#pauseCard.on .t { color: var(--amber); }
+/* пауза модуля — на карточке Главной: кнопка в строке «Подробнее», на паузе — «Снять паузу» под состоянием */
+.kvwrap { position: relative; }
+#pauseBtn { position: absolute; top: 6px; right: 49px; min-height: 36px; background: transparent; border-color: transparent; color: var(--muted); }
+#pauseBtn svg { width: 11px; height: 11px; margin-right: 6px; vertical-align: -1px; }
+#pauseBtn[hidden], #unpauseBtn[hidden] { display: none; }
+#unpauseBtn { background: var(--amber); border-color: var(--amber); color: var(--card); }
 .sw input { opacity: 0; position: absolute; top: -8px; right: -6px; bottom: -8px; left: -6px; inset: -8px -6px; width: calc(100% + 12px); height: calc(100% + 16px); margin: 0; z-index: 1; cursor: pointer; }
 .sw span { position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0; background: var(--field); border-radius: 14px; transition: background .15s; }
 .sw input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -549,10 +554,15 @@ details.sect > summary:active { background: var(--input); }
   <div class="seg mode" id="modeSeg" role="radiogroup" aria-label="Режим раздачи"><button data-m="vpn" role="radio" disabled>Через VPN</button><button data-m="direct" role="radio" disabled>Напрямую</button></div>
   <button id="toggleBtn" hidden disabled>Переключить</button>
   <div class="health" id="health"></div>
+  <button class="btn wide" id="unpauseBtn" hidden>Снять паузу</button>
+  <!-- кнопка поверх строки «Подробнее», а не внутри summary: иначе нажатие раскрывало бы её -->
+  <div class="kvwrap">
   <details class="kvbox" id="kvBox">
     <summary>Подробнее</summary>
     <div class="kv" id="kv"></div>
   </details>
+  <button class="btn small" id="pauseBtn" aria-label="Пауза модуля" hidden><svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="1.5" y="1" width="3" height="10" rx="1"/><rect x="7.5" y="1" width="3" height="10" rx="1"/></svg>Пауза</button>
+  </div>
 </div>
 <div class="exitline" id="exitLine"></div>
 <div class="wavebox" id="waveBox"></div>
@@ -594,11 +604,6 @@ details.sect > summary:active { background: var(--input); }
     <div class="txt"><div class="t">Пауза раздачи без VPN</div>
       <div class="s">Без VPN раздача ждёт его, а не переходит на «напрямую».</div></div>
     <label class="sw"><input type="checkbox" data-key="KILL_SWITCH_STRICT"><span></span></label>
-  </div>
-  <div class="row" id="pauseCard">
-    <div class="txt"><div class="t">Пауза модуля</div>
-      <div class="s" id="pauseSub"></div></div>
-    <label class="sw"><input type="checkbox" id="pauseSw" aria-label="Пауза модуля"><span></span></label>
   </div>
 </div>
 </details>
@@ -1853,6 +1858,7 @@ function warpMqOpt() {
 }
 function renderStatus(s) {
   ST = s;
+  renderPause();
   warpMqOpt();
   renderFakeSni();
   renderWinHint();
@@ -2032,7 +2038,7 @@ function renderHealth(s, w, confBad) {
     if (hint) hints.push('<span class="hint' + (d === 'red' ? ' red' : '') + '">' + esc(hint) + '</span>');
   };
   // пауза модуля (VT_PAUSE): обход, DNS, WARP и Firefox VPN выключены — их точек нет, вместо них одна жёлтая
-  if (s.pause === '1') add('Пауза модуля', 'amber', 'Обход, DoH, WARP и Firefox VPN выключены, их настройки сохранены; DNS раздачи — обычный. Снять — «Основное» → «Пауза модуля».');
+  if (s.pause === '1') add('Пауза модуля', 'amber', 'Обход, DoH, WARP и Firefox VPN выключены, их настройки сохранены; DNS раздачи — обычный.');
   if (s.zapret === 'on') add('Обход', 'green');
   else if (s.zapret === 'fail') add('Обход', 'red', 'Обход не запустился, повтор через минуту. Не поможет — отправьте логи (вкладка «Сервис»).');
   else if (s.zapret === 'nokernel') add('Обход', 'red', 'Ядро телефона не поддерживает обход.');
@@ -2472,6 +2478,11 @@ function renderFakeSni() {
 // а их выключатели в форме остаются как есть — сняли паузу, всё как было
 const PAUSE_KEYS = ['ZAPRET_ENABLE', 'DNSPROXY_ENABLE', 'WARP_ENABLE', 'OPERA_ENABLE'];
 const paused = () => CUR.VT_PAUSE === '1';
+// кнопки паузы — только когда демон отвечает: без него ставить и снимать некому
+function renderPause() {
+  const run = ST.daemon === '1';
+  $('#pauseBtn').hidden = !run || paused(); $('#unpauseBtn').hidden = !run || !paused();
+}
 const depVal = (k) => paused() && PAUSE_KEYS.includes(k) ? '0' : CUR[k];
 function renderDeps() {
   renderRoutes();
@@ -2489,10 +2500,8 @@ function renderDeps() {
   // data-depoff — настройка, которая главнее: включена — эта не действует (гасим)
   // data-dep2 — вторая нужная настройка (обе включены — строка действует)
   $$('[data-dep]').forEach((row) => { row.classList.toggle('off', depVal(row.dataset.dep) !== '1' || (!!row.dataset.dep2 && depVal(row.dataset.dep2) !== '1') || (!!row.dataset.depoff && CUR[row.dataset.depoff] === '1')); });
-  // пауза модуля: выключатель и серые выключатели обхода, DNS, WARP и Firefox VPN (значения не трогаем)
-  $('#pauseSw').checked = paused(); $('#pauseCard').classList.toggle('on', paused());
-  $('#pauseSub').textContent = paused() ? 'Включена: обход, DoH, WARP, Firefox VPN и QUIC приложений выключены, их настройки сохранены. Снимите — всё вернётся как было.'
-    : 'Выключает обход, DoH, WARP и Firefox VPN — для своего обходчика (ByeDPI и т. п.) или проверки, не мешает ли модуль. Остаются kill-switch, скрытие раздачи и обычный DNS раздачи (без VPN — 1.1.1.1).';
+  // пауза модуля: кнопка на Главной и серые выключатели обхода, DNS, WARP и Firefox VPN (значения не трогаем)
+  renderPause();
   PAUSE_KEYS.forEach((k) => $$('[data-key="' + k + '"]').forEach((el) => { const l = el.closest('label.sw'); if (l) l.classList.toggle('pz', paused()); }));
   renderFakeSni();
   renderOwn();
@@ -3624,19 +3633,22 @@ async function chainSet(n) {
 // пауза — сразу, без «Применить»: в файл и демону, как каскад; неприменённые правки формы не трогает
 // пока прошлое нажатие не применено — новое не принимаем: set/unset вперемешку оставили бы в файле не то (ревью 14.12)
 let pauseBusy = false;
-$('#pauseSw').addEventListener('change', async (e) => {
-  const on = e.target.checked;
-  if (busy || pauseBusy) { toast('Подождите — применяются настройки'); e.target.checked = !on; return; }
-  pauseBusy = true;
+async function setPause(on) {
+  if (busy || pauseBusy) { toast('Подождите — применяются настройки'); return; }
+  if (on && !confirm('Поставить модуль на паузу?\n\nВыключатся обход, зашифрованный DNS, WARP и Firefox VPN. Их настройки сохранятся. Раздача продолжит работать, остаются защита от утечек и скрытие раздачи.' +
+    '\n\nНужно для своего обходчика (ByeDPI и т. п.) или проверки, не мешает ли модуль.')) return;
+  pauseBusy = true; $('#pauseBtn').disabled = $('#unpauseBtn').disabled = true;
   try {
     const r = await ctl(on ? 'set VT_PAUSE ' + q('1') : 'unset VT_PAUSE');
-    if (!isOk(r)) { toast(errText(r, 'Не получилось')); e.target.checked = !on; return; }
+    if (!isOk(r)) { toast(errText(r, 'Не получилось')); return; }
     if (on) { USR.VT_PAUSE = '1'; setCur('VT_PAUSE', '1'); } else { delete USR.VT_PAUSE; setCur('VT_PAUSE', saved('VT_PAUSE') || ''); }
     const a = await ctl('apply');
     toast(!isOk(a) ? 'Сохранено, применится после перезагрузки (' + errText(a, 'модуль не ответил') + ')'
       : on ? 'Пауза: обход, DNS, WARP и Firefox VPN выключаются — несколько секунд' : 'Пауза снята: всё включается как было — несколько секунд');
-  } finally { pauseBusy = false; }
-});
+  } finally { pauseBusy = false; $('#pauseBtn').disabled = $('#unpauseBtn').disabled = false; }
+}
+$('#pauseBtn').addEventListener('click', () => setPause(true));
+$('#unpauseBtn').addEventListener('click', () => setPause(false));
 $('#chainSw').addEventListener('change', (e) => {
   if (!e.target.checked) { chainSet(''); return; }
   const n = chainLast();
