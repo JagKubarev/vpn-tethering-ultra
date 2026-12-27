@@ -936,12 +936,12 @@ zapret2_args() {
     # (подделка vt_tls с md5 + multidisorder midsld) — 0/6 и 0/6, этот — 6/6 и 6/6 (0,28 и 0,52 с); так же открывали
     # общий профиль vt_soft_crck (с synack и без) и fakedsplit с плохим seq/ack; hostfakesplit, seqovl, подделки с
     # tcp_ts или tcp_seq — 0
-    # 12.12: приём заменён на ядро vt_soft_crck_v6 (v6c — и у MASQUE ниже). Прежний встаёт на долгом соединении, а
+    # 12.12: приём заменён на ядро vt_soft_crck_v6 (и у MASQUE ниже). Прежний встаёт на долгом соединении, а
     # dnsproxy держит одно: стенд (4 запроса по одному соединению, паузы 10 с) — посреди соединения запрос висит 40 с:
     # dns.google 2 из 24, cloudflare-dns.com 4 из 16, dns.zapret.moe 3 из 12; у ядра v6 — ни разу (24/24, 16/16,
     # dns.zapret.moe 13/16 — 3 не соединились в общий сбой сети 23:20; без приёмов он 0/16). Отсюда, видимо, и
     # «отваливается Google DNS» (Kubarev 12.12)
-    local dt dn di dpp dx dd v6c="--payload=tls_client_hello --lua-desync=fake:blob=vt_v6_stun:repeats=2:tcp_ts=-10000 --lua-desync=fake:blob=vt_v6_max:repeats=2:tcp_ts=-10000 --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1"
+    local dt dn di dpp dx dd
     base="$base --blob=vt_v6_max:@$B/tls_clienthello_max_ru.bin --blob=vt_v6_stun:@$B/stun.bin"
     # DoH, HTTP/2 MASQUE и регистрация WARP — два приёма по очереди (circular, как в vt_soft_crck_v6_long): сервер промолчал — следующее соединение
     # к нему другим. Один порядок подделок всем сетям не годится: строгий домашний Wi-Fi пускает, только если первой идёт TLS (26.12:
@@ -951,7 +951,11 @@ zapret2_args() {
     local vd="--lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1" v6r
     case "$base" in *zapret-auto.lua*) ;; *) base="$base --lua-init=@$L/zapret-auto.lua" ;; esac
     rot="--in-range=-s34228 --out-range=-s34228 --payload=all --lua-desync=circular:key=vtsvc:failure_detector=vt_alt_failure:fails=1:time=300:retrans=2:reset --in-range=x --out-range=-s34228 --payload=tls_client_hello"
-    v6r="$rot $vs:strategy=1 $vm:strategy=1 $vd:strategy=1 $vm:strategy=2 $vs:strategy=2 $vd:strategy=2"
+    # Первым 27.12 вместо «STUN, TLS» — приём 1 из vt_soft_crck_v6_long: подделка длины, STUN (метка и плохой seq), нарезка. 13 служебных
+    # адресов: Дом.ру 77 из 78 с первого раза против 27 из 52, YOTA и МТС — все; долгие соединения (паузы 10 с, 6 КБ отправки) 360 из 360.
+    # Копию с плохим seq не убирать: без неё Дом.ру держит предел 4 КБ на соединение, и DoH глохнет на третьем запросе (2026-12-27-universal-hello)
+    local vl="--lua-desync=vt_long_hello:blob=vt_v6_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2" vt="--lua-desync=fake:blob=vt_v6_stun:tcp_ts=-10000" vq="--lua-desync=fake:blob=vt_v6_stun:tcp_seq=-10000"
+    v6r="$rot $vl:strategy=1 $vt:strategy=1 $vq:strategy=1 $vd:strategy=1 $vm:strategy=2 $vs:strategy=2 $vd:strategy=2"
     if [ "$DNS_VIA_ZAPRET" = "1" ]; then
         dt=$(zapret_doh_targets)
         dn=${dt%%"|"*}; dt=${dt#*"|"}; di=${dt%%"|"*}; dt=${dt#*"|"}; dpp=${dt%%"|"*}; dx=${dt#*"|"}
@@ -977,12 +981,12 @@ zapret2_args() {
     # (вместе с другими подделками не работает — отдельным профилем). Отправить так можно ~4 КБ за соединение: регистрации хватает.
     # Не прошло — следующая попытка (warp_mq_register) с TLS первым
     _z2p "--filter-tcp=443 --filter-l7=tls --hostlist-domains=api.cloudflareclient.com,api.devices.cloudflare.com $rot --lua-desync=vt_long_hello:blob=vt_v6_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2:strategy=1 $vm:strategy=2 $vs:strategy=2 $vd:strategy=2"
-    # Firefox VPN (vtfox, OPERA_FX_GID): серверы *.fastly-masque.net:2499 и API Mozilla — тем же ядром v6. 23.12 YOTA: в волну
+    # Firefox VPN (vtfox, OPERA_FX_GID): серверы *.fastly-masque.net:2499 и API Mozilla — теми же двумя приёмами. 23.12 YOTA: в волну
     # вся Fastly молчит после ClientHello, без приёма 0 из 24, с ним 24 из 24; порт 2499 общие профили не берут. По именам,
     # а не списком сайтов: в режиме list незнакомое имя шло бы голым, пока его не заметит автосписок. Всегда, как MASQUE
-    _z2p "--filter-tcp=$ZAPRET_FX_PORTS --filter-l7=tls --hostlist-domains=$ZAPRET_FX_NAMES $v6c"
+    _z2p "--filter-tcp=$ZAPRET_FX_PORTS --filter-l7=tls --hostlist-domains=$ZAPRET_FX_NAMES $v6r"
     # vtfox рвёт имя сервера между TLS-записями (24.12), по имени такое соединение не узнать — серверы ещё и по адресам
-    _z2p "--filter-tcp=2499 --filter-l7=tls --ipset-ip=$ZAPRET_FX_NET $v6c"
+    _z2p "--filter-tcp=2499 --filter-l7=tls --ipset-ip=$ZAPRET_FX_NET $v6r"
     # QUIC MASQUE (usque) — одна подделка Initial с www.google.com перед первым пакетом. 20.12 YOTA: на 8095, 4443, 443,
     # 8443, 500, 4500 рукопожатие QUIC проходит, а после запроса туннеля сервер замолкает — 0 из 13 на всех адресах и
     # именах, жив только 1701. Стенд (второй usque, отдельный аккаунт): с подделкой 8095 6/6 (×1, ×3, ×8), 4443 и 500
