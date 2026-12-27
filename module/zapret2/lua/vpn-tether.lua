@@ -218,11 +218,21 @@ end
 -- отбрасывает (measurements/2026-12-26-strict-wifi), и браузер, который шлёт все запросы в одно соединение, ждёт до тайм-аута. Клиент
 -- дважды повторил пакет, пересекающий эту границу, — сброс клиенту: запрос уйдёт в новое соединение. С первого повтора нельзя: где адрес
 -- открыт, он бывает и от обычной потери в эфире, и доходит. Очередь должна видеть пакеты с данными и после connbytes. Ставить с --payload=all до circular
+-- То же после простоя (27.12): ТСПУ забывает поток — запрос после паузы 20 с прошёл 4 из 4, после 40 и 80 с — 2 из 8. Пауза от 25 с
+-- между пакетами с данными, и первый после неё повторён дважды — сброс: 12 из 12 против 7 из 12, худший 1,2 с. Только первый: потери
+-- дальше — уже обычные, соединение паузу пережило
 function vt_long_reset(ctx, desync)
 	local st = desync.dis.tcp and desync.outgoing and desync.track and desync.track.lua_state
 	if not st or not st.vt_long then return end
 	local n, pos = #desync.dis.payload, pos_get(desync, 's') - 1
-	if n == 0 or pos > st.vt_long or pos + n <= st.vt_long or not is_retransmission(desync) then return end
+	if n == 0 then return end
+	if not is_retransmission(desync) then
+		local now = os.time()
+		if now - (st.vt_long_t or now) >= 25 then st.vt_long_i = pos; st.vt_long_n = 0 end
+		st.vt_long_t = now
+		return
+	end
+	if pos ~= st.vt_long_i and (pos > st.vt_long or pos + n <= st.vt_long) then return end
 	st.vt_long_n = (st.vt_long_n or 0) + 1
 	if st.vt_long_n < 2 then return end
 	local dis = deepcopy(desync.dis)
