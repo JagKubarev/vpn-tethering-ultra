@@ -4,7 +4,7 @@
     <string name="wait_root">Запрашиваю root…</string>
     <string name="close">Закрыть</string>
     <string name="login_title">Вход в Mozilla · %1$s</string>
-    <string name="login_fail">Страница Mozilla не открылась: %1$s\n\nПопробуйте ещё раз. Не помогает — включите WARP в «Выходах»: вход пойдёт через него.</string>
+    <string name="login_fail">Страница Mozilla не открылась: %1$s\n\nПопробуйте ещё раз. Не помогает — включите WARP в «Выходах» и добавьте VPN Tether в его приложения: вход пойдёт через него.</string>
     <string name="login_mail_only">Войдите по почте: Google и Apple не пускают через встроенное окно</string>
     <string name="retry">Повторить</string>
     <string name="no_root">Нет root-доступа.\n\nРазрешите приложению «VPN Tether» root:\n• KernelSU / APatch — в списке «Суперпользователь» менеджера (сами они не спрашивают);\n• Magisk — нажмите «Разрешить» в окне запроса.\n\nЗатем нажмите «Повторить».</string>
