@@ -701,16 +701,31 @@ warp_mq_prep() {
     return 0
 }
 
+# Регистрация через новый адрес API, как в warp.sh (27.12 YOTA: без обхода новый 6/6, прежний 0/6). В usque адрес зашит, поэтому копия
+# с новым; сам bin/usque не меняется. Он на 2 знака длиннее — они ложатся на «x5» следующей строки (текст ошибки «x509: …»), а длина
+# адреса поправлена в шести местах кода (44 -> 46 и 45 -> 47). Короче версию API нельзя: v0a44 отвечает в старом формате, v0w99 — внутри
+# «result», usque не разбирает оба. Смещения — для usque v4.2.1: другой файл — не та сумма, код 1, идём прежним адресом
+warp_mq_newapi() {
+    local f="$WARP_MQ_DIR/usque.reg" o
+    if sed 's#https://api\.cloudflareclient\.com/v0a4471/reg\(/\{0,1\}\)x5#https://api.devices.cloudflare.com/v0a4471/reg\1#g' "$WARP_MQ_DIR/usque" > "$f" 2>/dev/null; then
+        printf '\305' | dd of="$f" bs=1 seek=4308520 conv=notrunc 2>/dev/null
+        for o in 4310616 4312428 4314520 4316120 4317548; do printf '\342' | dd of="$f" bs=1 seek=$o conv=notrunc 2>/dev/null; done
+        case "$(md5sum < "$f" 2>/dev/null)" in c32dd09d0ce705d8ae1798a1a987052d*) chmod 755 "$f" && return 0 ;; esac
+    fi
+    rm -f "$f"
+    return 1
+}
+
 # Аккаунт Cloudflare для MASQUE: нет — usque register в фоне (до ~15 с), от uid 1000, мимо AdGuard.
 # 0 — есть, 1 — создаётся, 2 — не создался (журнал — здесь)
 warp_mq_register() {
-    local now e
+    local now e b=usque
     [ -s "$WARP_MQ_CONF" ] && return 0
     now=$(date +%s)
     if grep -q '"private_key"' "$WARP_MQ_DIR/new.json" 2>/dev/null; then
         mkdir -p "$WARP_DIR"
         (umask 077; cp -f "$WARP_MQ_DIR/new.json" "$WARP_MQ_CONF.tmp") && mv -f "$WARP_MQ_CONF.tmp" "$WARP_MQ_CONF" || return 2
-        rm -f "$WARP_MQ_DIR/new.json"; WARP_MQ_REG_TS=0; WARP_MQ_REG_N=0
+        rm -f "$WARP_MQ_DIR/new.json" "$WARP_MQ_DIR/usque.reg"; WARP_MQ_REG_TS=0; WARP_MQ_REG_N=0
         log "WARP: MASQUE — аккаунт Cloudflare создан"
         return 0
     fi
@@ -719,15 +734,17 @@ warp_mq_register() {
         e=$(grep -v '^[[:space:]]*$' "$WARP_MQ_DIR/reg.log" 2>/dev/null | tail -1 | cut -c1-160)
         log "WARP: MASQUE — аккаунт не создался (${e:-нет ответа за минуту})"
         WARP_MQ_REG_TS=0
-        # первый отказ — сразу ещё раз: обход уже сменил приём (circular, zapret2_args); потом — пауза WARP_RETRY_SECS
-        WARP_MQ_REG_N=$((WARP_MQ_REG_N + 1)); [ "$WARP_MQ_REG_N" = 1 ] && return 1
+        # сначала новый адрес API, потом прежний, и он же ещё раз: обход уже сменил приём (circular, zapret2_args); потом —
+        # пауза WARP_RETRY_SECS
+        WARP_MQ_REG_N=$((WARP_MQ_REG_N + 1)); [ "$WARP_MQ_REG_N" -lt 3 ] && return 1
         WARP_MQ_REG_N=0
         return 2
     fi
     warp_mq_prep || return 2
     rm -f "$WARP_MQ_DIR/new.json" "$WARP_MQ_DIR/reg.log"
-    log "WARP: MASQUE — аккаунта нет, создаю (usque register)"
-    $WARP_MQ_SU -c "cd $WARP_MQ_DIR && exec ./usque register -a -n vpn-tether -c $WARP_MQ_DIR/new.json > $WARP_MQ_DIR/reg.log 2>&1" \
+    if [ "$WARP_MQ_REG_N" = 0 ] && warp_mq_newapi; then b=usque.reg; else rm -f "$WARP_MQ_DIR/usque.reg"; fi
+    log "WARP: MASQUE — аккаунта нет, создаю (usque register, $([ $b = usque ] && echo api.cloudflareclient.com || echo api.devices.cloudflare.com))"
+    $WARP_MQ_SU -c "cd $WARP_MQ_DIR && exec ./$b register -a -n vpn-tether -c $WARP_MQ_DIR/new.json > $WARP_MQ_DIR/reg.log 2>&1" \
         < /dev/null > /dev/null 2>&1 &
     WARP_MQ_REG_TS=$now
     return 1
