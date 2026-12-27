@@ -1,0 +1,2 @@
+cd /data/local/tmp/vtmf; end=$(( $(date +%s) + $1 )); n=1
+while [ $(date +%s) -lt $end ]; do for x in "DE 8443 0" "DE 8443 1" "US 8443 1" "US 8443 0" "- 8443 direct" "- 443 direct" "- 4443 direct" "- 1701 direct" "JP 8443 0" "JP 8443 1" "US 443 1" "US 443 0" "DE 8443 1" "DE 8443 0"; do set -- $x; [ $(date +%s) -lt $end ] || break; n=$((n%8+1)); sh f.sh $1 $2 $n $3 </dev/null 2>&1; done; done; echo КОНЕЦ

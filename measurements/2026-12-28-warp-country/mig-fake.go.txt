@@ -1,0 +1,96 @@
+// mig: 127.0.0.1:L (QUIC-клиент) <-> A (через Firefox VPN) либо, после SIGUSR1, B (напрямую). SIGUSR2 — обратно на A.
+package main
+
+import (
+	"fmt"
+	"net"
+	"os"
+	"os/signal"
+	"strconv"
+	"sync/atomic"
+	"syscall"
+	"time"
+)
+
+func dial(a string, df bool) *net.UDPConn {
+	ua, _ := net.ResolveUDPAddr("udp4", a)
+	c, err := net.DialUDP("udp4", nil, ua)
+	if err != nil {
+		fmt.Println("ERR", err)
+		os.Exit(1)
+	}
+	if df {
+		rc, _ := c.SyscallConn()
+		rc.Control(func(fd uintptr) { syscall.SetsockoptInt(int(fd), syscall.IPPROTO_IP, syscall.IP_MTU_DISCOVER, 2) })
+	}
+	return c
+}
+
+func main() {
+	la, _ := net.ResolveUDPAddr("udp4", os.Args[1])
+	in, err := net.ListenUDP("udp4", la)
+	if err != nil {
+		fmt.Println("ERR", err)
+		os.Exit(1)
+	}
+	up := [2]*net.UDPConn{dial(os.Args[2], false), dial(os.Args[3], true)}
+	var cur atomic.Int32
+	var peer atomic.Pointer[net.UDPAddr]
+	var tx, rx, werr [2]atomic.Int64
+	for i := range up {
+		go func() {
+			b := make([]byte, 65535)
+			for {
+				n, err := up[i].Read(b)
+				if err != nil {
+					time.Sleep(5 * time.Millisecond)
+					continue
+				}
+				rx[i].Add(1)
+				if p := peer.Load(); p != nil {
+					in.WriteToUDP(b[:n], p)
+				}
+			}
+		}()
+	}
+	go func() {
+		b := make([]byte, 65535)
+		for {
+			n, p, err := in.ReadFromUDP(b)
+			if err != nil {
+				continue
+			}
+			peer.Store(p)
+			i := cur.Load()
+			if _, err := up[i].Write(b[:n]); err != nil {
+				werr[i].Add(1)
+			} else {
+				tx[i].Add(1)
+			}
+		}
+	}()
+	s := make(chan os.Signal, 4)
+	signal.Notify(s, syscall.SIGUSR1, syscall.SIGUSR2)
+	for {
+		select {
+		case g := <-s:
+			if g == syscall.SIGUSR1 {
+				// подделка — с того же сокета, перед первым пакетом после переноса
+				if len(os.Args) > 4 && os.Args[4] != "-" {
+					f, err := os.ReadFile(os.Args[4])
+					n, _ := strconv.Atoi(os.Args[5])
+					for i := 0; i < n && err == nil; i++ {
+						_, err = up[1].Write(f)
+					}
+					fmt.Println("FAKE", len(f), n, err)
+				}
+				cur.Store(1)
+			} else {
+				cur.Store(0)
+			}
+			fmt.Println(time.Now().Format("15:04:05"), "путь", cur.Load())
+		case <-time.After(5 * time.Second):
+		}
+		fmt.Printf("%s path=%d fox tx/rx/err %d/%d/%d direct %d/%d/%d\n", time.Now().Format("15:04:05"), cur.Load(), tx[0].Load(), rx[0].Load(), werr[0].Load(), tx[1].Load(), rx[1].Load(), werr[1].Load())
+	}
+}
