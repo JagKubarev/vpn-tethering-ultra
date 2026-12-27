@@ -101,6 +101,7 @@ WARP_MQ_PORTS="4443 443 8443 500 1701 4500 8095"   # все проверены 2
 # на 198.2–254 и 199.2–254; адреса WARP AmneziaWG (162.159.192–195, 188.114.96–99), 1.1.1.1 — не MASQUE
 WARP_MQ_ALT_Q="162.159.199.1 162.159.199.2"
 WARP_MQ_ALT_H="162.159.199.2"
+WARP_MQ_FB=0                         # 1 — выбран AmneziaWG, но не поднялся ни один конфиг: на этой сети MASQUE (warp_mq_fb_ok)
 WARP_MQ_IDX=0                        # номер варианта в warp_mq_seq; 0 — выбранный в настройках
 # 19.12 YOTA ночью: UDP-порты MASQUE жили 4–47 мин и замолкали, новый порт поднимался за 3 с — похоже, режут сам поток, а
 # не порт. Перебор за 2 ч спустил MASQUE с 8095 до HTTP/2 по TCP 443 (8-й вариант), и там он остался до утра. Теперь:
@@ -181,12 +182,31 @@ warp_down() {   # [причина] — пусто: молча
 # поднятый вместо Cloudflare, он шёл бы к серверу напрямую — ради чего цепочка и нужна
 # «Не менять сервер» (WARP_STICK): за какой держаться — основной (WARP_CONF), не выбран — тот, что поднимался последним
 # (ревью 25.11: без основного выключатель молча не действовал); пусто — пока ни один не поднимался, по порядку
-warp_mq_on() { [ "$WARP_ENGINE" = masque ] && [ -n "$USQUE_BIN" ] && [ "$WARP_MQ_RU" != 1 ]; }
-# Другая сеть — вердикт WARP_MQ_RU прошлой не в счёт: снова MASQUE (loop.sh handle_change, zapret.sh net_identity_reconcile)
+warp_mq_on() { { [ "$WARP_ENGINE" = masque ] || [ "$WARP_MQ_FB" = 1 ]; } && [ -n "$USQUE_BIN" ] && [ "$WARP_MQ_RU" != 1 ]; }
+warp_conf_cf() {   # файл конфига — сервер Cloudflare?
+    # или по ключу пира: он один на весь WARP, а адреса бывают и другие (17.12 конфиг юзера на 8.39.214.8:891 шёл
+    # как свой сервер — без своего I1, Jc и перебора адресов)
+    grep -qE '^[[:space:]]*Endpoint[[:space:]]*=[[:space:]]*(engage\.cloudflareclient\.com|162\.159\.|188\.114\.)' "$1" && return 0
+    sed -n 's/^[[:space:]]*PublicKey[[:space:]]*=[[:space:]]*//p' "$1" | tr -d ' \r' | grep -qxF "$WARP_CF_PUB"
+}
+# Не поднялся ни один конфиг AmneziaWG — можно ли взять MASQUE: не при «Не менять сервер» и не вместо своего сервера
+# (выбран не Cloudflare; не выбран никакой — хотя бы один конфиг Cloudflare есть)
+warp_mq_fb_ok() {
+    local n
+    [ "$WARP_ENGINE" = awg ] && [ "$WARP_MQ_FB" = 0 ] && [ -n "$USQUE_BIN" ] && [ "$WARP_STICK" != 1 ] || return 1
+    if [ -n "$WARP_CONF" ] && [ "$WARP_CONF" != "$WARP_CHAIN" ] && [ -f "$WARP_DIR/$WARP_CONF.conf" ]; then
+        warp_conf_cf "$WARP_DIR/$WARP_CONF.conf"; return $?
+    fi
+    for n in $(warp_conf_names); do warp_conf_cf "$WARP_DIR/$n.conf" && return 0; done
+    return 1
+}
+# Другая сеть — вердикт WARP_MQ_RU прошлой не в счёт: снова MASQUE, а после WARP_MQ_FB — AmneziaWG (loop.sh handle_change, zapret.sh net_identity_reconcile)
 warp_mq_ru_reset() {   # причина
+    local to=MASQUE
     [ "$WARP_MQ_RU" != 0 ] || return 0
-    WARP_MQ_RU=0
-    [ "$WARP_STATE" != off ] && { warp_down "$1 — снова MASQUE"; warp_set_state off ""; }
+    [ "$WARP_MQ_FB" = 1 ] && to=AmneziaWG
+    WARP_MQ_RU=0; WARP_MQ_FB=0
+    [ "$WARP_STATE" != off ] && { warp_down "$1 — снова $to"; warp_set_state off ""; }
     return 0
 }
 
@@ -577,7 +597,12 @@ warp_colo_ru() { case "$WARP_RU_COLOS" in *" $WARP_COLO "*) return 0 ;; esac; re
 
 warp_start() {   # имя конфига
     local n="$1" f="$WARP_DIR/$1.conf" a mtu i=0 rc ep1=""
-    if [ "$n" = "$WARP_MQ_NAME" ] && warp_mq_on; then warp_mq_start; return $?; fi
+    if [ "$n" = "$WARP_MQ_NAME" ]; then
+        # сеть сменилась между выбором и запуском (net_identity_reconcile снял WARP_MQ_FB) — файла masque.conf нет: конфиг
+        # AmneziaWG выберет следующий проход
+        warp_mq_on || return 1
+        warp_mq_start; return $?
+    fi
     warp_down
     # старые прошивки (8.1): /dev/tun вместо /dev/net/tun
     [ -e /dev/net/tun ] || { mkdir -p /dev/net && ln -s /dev/tun /dev/net/tun; } 2>/dev/null
@@ -604,10 +629,7 @@ warp_start() {   # имя конфига
     # «ответил кто-то по дороге»); свой сервер так не скажет — ему любой ответ.
     # Cloudflare — и подбор адреса (warp_ep_step); свой сервер не трогаем.
     WARP_CF=0; WARP_EP0=""
-    # или по ключу пира: он один на весь WARP, а адреса бывают и другие (17.12 конфиг юзера на 8.39.214.8:891 шёл
-    # как свой сервер — без своего I1, Jc и перебора адресов)
-    grep -qE '^[[:space:]]*Endpoint[[:space:]]*=[[:space:]]*(engage\.cloudflareclient\.com|162\.159\.|188\.114\.)' "$f" && WARP_CF=1
-    sed -n 's/^[[:space:]]*PublicKey[[:space:]]*=[[:space:]]*//p' "$f" | tr -d ' \r' | grep -qxF "$WARP_CF_PUB" && WARP_CF=1
+    warp_conf_cf "$f" && WARP_CF=1
     if [ "$WARP_CF" = 1 ]; then
         # Endpoint WARP — адресом: awg резолвит имя сам, и без DNS «Configuration
         # parsing error» записывал исправный конфиг в «плохие» (27.10 09:52)
@@ -752,6 +774,8 @@ warp_mq_register() {
 
 warp_mq_hold() {   # заметка пауза_с [строка журнала] — туннеля ещё нет, снимать нечего
     [ -n "$3" ] && log "WARP: MASQUE — $3"
+    # MASQUE вместо AmneziaWG (WARP_MQ_FB) не завёлся — после паузы снова AmneziaWG, а не MASQUE по кругу
+    [ "$WARP_MQ_FB" = 1 ] && [ "$1" != "создаю аккаунт MASQUE" ] && { WARP_MQ_FB=0; WARP_MQ_RU=0; WARP_BAD=""; }
     WARP_RETRY_TS=$(( $(date +%s) + $2 )); warp_set_state fail "$1"
     return 1
 }
@@ -1055,6 +1079,8 @@ warp_reconnect() {
     local n="$WARP_CUR"
     case "$WARP_STATE" in up|starting) ;; *) return 0 ;; esac
     [ -n "$n" ] || return 0
+    # MASQUE вместо AmneziaWG: «Подключить» у основного конфига — вернуться к AmneziaWG
+    [ "$WARP_MQ_FB" = 1 ] && { WARP_BAD=""; warp_mq_ru_reset "кнопка в WebUI"; return 0; }
     log "WARP: $n — переподключаю (кнопка в WebUI)"
     warp_down "переподключение"
     warp_set_state off ""
@@ -1115,6 +1141,10 @@ warp_reconcile() {
                 elif [ -z "$(warp_conf_names)" ]; then
                     [ "$WARP_NOTE" = "нет конфигов" ] || log "WARP: нет конфигов — создайте или импортируйте в WebUI"
                     warp_set_state fail "нет конфигов"
+                elif [ "$WARP_MQ_FB" = 1 ]; then
+                    log "WARP: и MASQUE не поднялся — через $((WARP_RETRY_SECS / 60)) мин снова AmneziaWG"
+                    WARP_MQ_FB=0; WARP_MQ_RU=0
+                    warp_set_state fail "не поднялся"
                 elif warp_mq_on; then
                     # MASQUE — один: не ждать 5 мин, как после круга конфигов; в журнал — один раз. Раньше «Не менять
                     # сервер»: та ветка писала бы имя конфига AmneziaWG (ревью 28.11)
@@ -1127,6 +1157,11 @@ warp_reconcile() {
                     [ "$WARP_NOTE" = "не поднялся" ] || log "WARP: $n не поднялся — «Не менять сервер»: пробую его же каждые 30 с"
                     warp_set_state fail "не поднялся"
                     WARP_BAD=""; WARP_EP_FULL=0; WARP_RETRY_TS=$((now + 30))
+                    return 0
+                elif warp_mq_fb_ok; then
+                    # до другой сети, смены настроек WARP или перезапуска; WARP_MQ_RU=2: российская площадка тут лучше, чем без WARP
+                    log "WARP: ни один конфиг AmneziaWG не поднялся — на этой сети пробую MASQUE"
+                    WARP_MQ_FB=1; WARP_MQ_RU=2; WARP_MQ_IDX=0; WARP_BAD=""; WARP_EP_FULL=0
                     return 0
                 else
                     log "WARP: ни один конфиг не поднялся — повтор через $((WARP_RETRY_SECS / 60)) мин"

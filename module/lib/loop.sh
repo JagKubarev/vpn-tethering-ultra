@@ -281,7 +281,7 @@ reload_config() {
     # страна — аргумент vtfox: новая заработает только с новым запуском
     [ "$s_api0" != "$OPERA_FX_COUNTRY" ] && [ "$OPERA_STATE" != "off" ] && { log "$OPERA_TAG: сменилась страна, перезапускаю"; opera_down quiet; }
     _conf_grp_sig s_wp1 $CONF_GRP_WARP
-    [ "$WARP_ENGINE" = masque ] && [ "$s_wm0" != "$WARP_MASQUE_SNI|$WARP_MASQUE_H2|$WARP_MASQUE_PORT" ] && s_wp1="$s_wp1|masque"
+    { [ "$WARP_ENGINE" = masque ] || [ "$WARP_MQ_FB" = 1 ]; } && [ "$s_wm0" != "$WARP_MASQUE_SNI|$WARP_MASQUE_H2|$WARP_MASQUE_PORT" ] && s_wp1="$s_wp1|masque"
     _conf_grp_sig s_wr1 $CONF_GRP_WARPR
     RELOAD_NEED_REBUILD=0
     [ "$s_dns0" != "$s_dns1" ] && { what="$what DNS"; RELOAD_NEED_REBUILD=1; }
@@ -348,7 +348,7 @@ reload_config() {
     if [ "$s_wp0" != "$s_wp1" ]; then
         # WARP: снять, сторож поднимет заново с новым конфигом (~2с)
         warp_down "настройки"
-        WARP_BAD=""; WARP_EP_FULL=0; WARP_RETRY_TS=0; WARP_ENSURE_DONE=0; WARP_MQ_IDX=0; WARP_MQ_RU=0
+        WARP_BAD=""; WARP_EP_FULL=0; WARP_RETRY_TS=0; WARP_ENSURE_DONE=0; WARP_MQ_IDX=0; WARP_MQ_RU=0; WARP_MQ_FB=0
         warp_set_state off ""
     fi
     if [ "$s_wc0" != "$WARP_CHAIN" ]; then

@@ -1311,7 +1311,7 @@ details.sect > summary:active { background: var(--input); }
 <div class="card">
   <div class="row col" data-dep="WARP_ENABLE" id="warpEngRow">
     <div class="txt"><div class="t">Как подключаться</div>
-      <div class="s">AmneziaWG — конфиги ниже. MASQUE — как приложение 1.1.1.1, свой аккаунт модуль создаёт сам: по QUIC (HTTP/3) часто быстрее и с меньшей задержкой; по TCP (HTTP/2) — если оператор режет UDP к Cloudflare, задержка обычно больше. Если один медленный или не подключается — попробуйте другой. Свой сервер после WARP работает с любым.</div></div>
+      <div class="s">AmneziaWG — конфиги ниже. MASQUE — как приложение 1.1.1.1, свой аккаунт модуль создаёт сам: по QUIC (HTTP/3) часто быстрее и с меньшей задержкой; по TCP (HTTP/2) — если оператор режет UDP к Cloudflare, задержка обычно больше. Если один медленный или не подключается — попробуйте другой. Не поднялся ни один конфиг AmneziaWG — на 64-битном телефоне модуль сам пробует MASQUE (кроме «Не менять сервер» и своего сервера). Свой сервер после WARP работает с любым.</div></div>
     <!-- два ключа в одном списке: WARP_ENGINE и WARP_MASQUE_H2 (renderForm, warpEngSel ниже) -->
     <select id="warpEngSel" aria-label="Как подключаться">
       <option value="awg">AmneziaWG (WireGuard · UDP)</option>
@@ -3566,10 +3566,12 @@ async function onConfigClick(e) {
     // сразу, без «Применить»: в файл и демону (как удаление основного ниже)
     const n = b.dataset.wmain;
     if (busy) { toast('Подождите — применяются настройки'); return; }
+    // он и так основной, а работает MASQUE вместо AmneziaWG (WARP_MQ_FB): настройка та же, «Применить» его не вернёт — просим демон
+    const back = saved('WARP_CONF') === n && ST.warp_conf === 'masque' && saved('WARP_ENGINE') !== 'masque';
     const r = await ctl('set WARP_CONF ' + q(n));
     if (!isOk(r)) { toast(errText(r, 'Не получилось')); return; }
     USR.WARP_CONF = n; setCur('WARP_CONF', n);
-    const a = await ctl('apply');
+    const a = back ? await ctlBg('warp-reconnect') : await ctl('apply');
     toast(isOk(a) ? 'Подключаю ' + n + ' — несколько секунд' : 'Сохранено, применится после перезагрузки (' + errText(a, 'модуль не ответил') + ')');
     loadWarp();
     return;
