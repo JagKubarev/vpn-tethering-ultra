@@ -78,9 +78,10 @@ WARP_CF_PUB='bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo='   # ключ серв
 WARP_TG_SECS=300         # Telegram DC2/DC4 через туннель — проверка раз в 5 мин (warp_tg_dead)
 WARP_TG_TS=0             # последняя такая проверка (0 — на первой проверке сессии)
 WARP_X4_F=0              # IPv4 наружу через туннель (warp_exit4): промахов подряд
-WARP_X4_TS=0             # когда из-за этого переподключали — не чаще раза в WARP_X4_GAP
-WARP_X4_GAP=1800
-WARP_X4_NOTED=0          # «туннель не трогаю» уже в журнале
+WARP_X4_TS=0             # когда из-за этого переподключали (0 — ещё нет: можно сразу)
+WARP_X4_RETRY=120        # не помогло — повтор через 2 мин, дальше пауза растёт вдвое (до 30 мин), как у своего сервера
+WARP_X4_WAIT=120
+WARP_X4_NOTED=0          # «повторю» уже в журнале
 WARP_TG_D=0              # последняя проверка: 1 — DC2/DC4 молчат, DC1 отвечает (в журнал — только смена)
 WARP_SU_G=""             # su -g работает (проверка — мимо прокси AdGuard)
 # MASQUE (WARP_ENGINE=masque, 28.11): usque вместо amneziawg-go, интерфейс тот же warp0 — маршруты, группы, свой сервер
@@ -1168,8 +1169,10 @@ warp_exit4() {
     done
     return 1
 }
-# После удачного trace. Два промаха подряд — переподключить тот же вариант, но не чаще раза в WARP_X4_GAP: переподключение
-# рвёт всё, что идёт через WARP (урок 13.12 с Telegram). 1 — туннель снят, круг закончить
+# После удачного trace. Два промаха подряд — переподключить тот же вариант: первый раз сразу, дальше с растущей паузой, пока не
+# заработает. Новая сессия — лотерея при тех же стране и площадке (29.12, DE/MUC: одна умерла через ~10 с, следующая жива), и раз в
+# 30 мин оставляло без Telegram надолго; а подряд нельзя — переподключение рвёт всё, что идёт через WARP (урок 13.12 с Telegram).
+# Паузу сбрасывает не первый успех, а 10 мин работы сессии. 1 — туннель снят, круг закончить
 warp_exit4_tick() {   # now
     # белые списки оператора: живой туннель не рвём — новый может не подняться
     [ "$WARP_CF" = 1 ] && [ -n "$WARP_LOC" ] && [ "$ZAPRET_WL" != 1 ] || return 0
@@ -1178,6 +1181,7 @@ warp_exit4_tick() {   # now
     if warp_exit4; then
         [ "$WARP_X4_NOTED" = 1 ] && log "WARP: IPv4 через туннель снова открывается"
         WARP_X4_F=0; WARP_X4_NOTED=0
+        [ $(($1 - WARP_TS)) -ge 600 ] && { WARP_X4_TS=0; WARP_X4_WAIT=$WARP_X4_RETRY; }
         return 0
     fi
     WARP_X4_F=$((WARP_X4_F + 1))
@@ -1185,12 +1189,15 @@ warp_exit4_tick() {   # now
         WARP_CHECK_TS=$(( $(date +%s) - WARP_CHECK_SECS + 10 ))   # второй раз — через 10 с
         return 0
     fi
-    if [ "$WARP_X4_TS" -gt 0 ] && [ $(($1 - WARP_X4_TS)) -lt "$WARP_X4_GAP" ]; then
-        [ "$WARP_X4_NOTED" = 1 ] || log "WARNING: WARP: $WARP_CUR — Cloudflare отвечает, а IPv4 дальше него не открывается и после переподключения — туннель не трогаю"
-        WARP_X4_NOTED=1
-        return 0
+    if [ "$WARP_X4_TS" -gt 0 ]; then
+        if [ $(($1 - WARP_X4_TS)) -lt "$WARP_X4_WAIT" ]; then
+            [ "$WARP_X4_NOTED" = 1 ] || log "WARNING: WARP: $WARP_CUR — Cloudflare отвечает, а IPv4 дальше него не открывается и после переподключения — повторю через $((WARP_X4_WAIT / 60)) мин после прошлого"
+            WARP_X4_NOTED=1
+            return 0
+        fi
+        WARP_X4_WAIT=$((WARP_X4_WAIT * 2)); [ "$WARP_X4_WAIT" -gt 1800 ] && WARP_X4_WAIT=1800
     fi
-    WARP_X4_TS=$1; WARP_X4_F=0
+    WARP_X4_TS=$1; WARP_X4_F=0; WARP_X4_NOTED=0
     warp_down "Cloudflare отвечает, а IPv4 дальше него не открывается — переподключаю"; warp_set_state off ""
     return 1
 }
