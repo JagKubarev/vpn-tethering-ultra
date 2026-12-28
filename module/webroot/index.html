@@ -1177,6 +1177,9 @@ details.sect > summary:active { background: var(--input); }
       <div class="tl"><span>Страна</span><select id="warpCtSel" data-key="WARP_COUNTRY" aria-label="Страна выхода WARP"><option value="">Любая</option><option value="REC">Рекомендуемая</option><option value="DE">Германия</option><option value="US">США</option><option value="JP">Япония</option><option value="AU">Австралия</option><option value="ZA">ЮАР</option><option value="AR">Аргентина</option><option value="HK">Гонконг</option><optgroup label="Ещё страны"><option value="AT">Австрия</option><option value="BE">Бельгия</option><option value="BG">Болгария</option><option value="BR">Бразилия</option><option value="GB">Великобритания</option><option value="GH">Гана</option><option value="DK">Дания</option><option value="IE">Ирландия</option><option value="ES">Испания</option><option value="IT">Италия</option><option value="CA">Канада</option><option value="CO">Колумбия</option><option value="MX">Мексика</option><option value="NL">Нидерланды</option><option value="NZ">Новая Зеландия</option><option value="NO">Норвегия</option><option value="PE">Перу</option><option value="PT">Португалия</option><option value="SG">Сингапур</option><option value="TH">Таиланд</option><option value="PH">Филиппины</option><option value="FI">Финляндия</option><option value="FR">Франция</option><option value="CL">Чили</option><option value="SE">Швеция</option><option value="KR">Южная Корея</option></optgroup></select></div>
       <div class="s" id="warpCtSub"></div>
       <div class="ctbtn"><button class="btn small" id="warpCtMq" hidden>Включить MASQUE</button><button class="btn small" id="warpCtFx" data-fxlogin hidden>Войти в Mozilla</button></div>
+      <!-- два ключа в одном списке: WARP_ENGINE и WARP_MASQUE_H2 (renderForm, warpEngSel ниже) -->
+      <div class="tl"><span>Протокол</span><select id="warpEngSel" aria-label="Протокол WARP"><option value="awg">AmneziaWG</option><option value="masque">MASQUE по QUIC</option><option value="masque_h2">MASQUE по TCP</option></select></div>
+      <div class="s" id="warpEngSub"></div>
     </div>
     <div class="tall" data-dep="WARP_ENABLE">
       <div class="tl"><span>Весь трафик телефона</span><label class="sw"><input type="checkbox" data-key="WARP_ALL_PHONE" aria-label="Весь трафик телефона через WARP"><span></span></label></div>
@@ -1260,16 +1263,6 @@ details.sect > summary:active { background: var(--input); }
 <details class="sect" data-fold="warpc">
 <summary><div class="sx"><h2>WARP: подключение</h2><div class="sv" data-sv="warpc"></div></div></summary>
 <div class="card">
-  <div class="row col" data-dep="WARP_ENABLE" id="warpEngRow">
-    <div class="txt"><div class="t">Как подключаться</div>
-      <div class="s">AmneziaWG — конфиги ниже. MASQUE — как приложение 1.1.1.1, свой аккаунт модуль создаёт сам: по QUIC (HTTP/3) часто быстрее и с меньшей задержкой; по TCP (HTTP/2) — если оператор режет UDP к Cloudflare, задержка обычно больше. Если один медленный или не подключается — попробуйте другой. Не поднялся ни один конфиг AmneziaWG — на 64-битном телефоне модуль сам пробует MASQUE (кроме «Не менять сервер» и своего сервера). Свой сервер после WARP работает с любым.</div></div>
-    <!-- два ключа в одном списке: WARP_ENGINE и WARP_MASQUE_H2 (renderForm, warpEngSel ниже) -->
-    <select id="warpEngSel" aria-label="Как подключаться">
-      <option value="awg">AmneziaWG (WireGuard · UDP)</option>
-      <option value="masque">MASQUE (HTTP/3 · QUIC)</option>
-      <option value="masque_h2">MASQUE (HTTP/2 · TCP)</option>
-    </select>
-  </div>
   <div class="row col" data-dep="WARP_ENABLE" id="warpMqSniRow" hidden>
     <div class="txt"><div class="t">Имя для MASQUE</div>
       <div class="s">Имя сайта в первом пакете подключения: по нему оператор может узнать туннель. Не подключается — попробуйте другое; пусто — имя Cloudflare. По HTTP/2 — всегда имя Cloudflare.</div></div>
@@ -1869,9 +1862,12 @@ function optSet(o, text, off) {
 // usque только на arm64: на armv7 модуль берёт AmneziaWG — пункт выключен, с пояснением (статус warp_mq)
 function warpMqOpt() {
   const no = ST.warp_mq === '0';
-  [['masque', 'MASQUE (HTTP/3 · QUIC)'], ['masque_h2', 'MASQUE (HTTP/2 · TCP)']].forEach(([v, t]) => {
-    optSet($('#warpEngSel option[value=' + v + ']'), t + (no ? ' — только arm64' : ''), no);
+  [['masque', 'MASQUE по QUIC'], ['masque_h2', 'MASQUE по TCP']].forEach(([v, t]) => {
+    optSet($('#warpEngSel option[value=' + v + ']'), t + (no ? ' (arm64)' : ''), no);
   });
+  const t = CUR.WARP_ENGINE !== 'masque' || no ? 'Конфиги — ниже. ' + (no ? 'MASQUE есть только на 64-битных телефонах.' : 'Медленно или не подключается — попробуйте MASQUE.')
+    : CUR.WARP_MASQUE_H2 === '1' ? 'Если оператор режет UDP к Cloudflare. Задержка обычно больше.' : 'Как приложение 1.1.1.1, конфиг не нужен. Часто быстрее, задержка меньше.';
+  if ($('#warpEngSub').textContent !== t) $('#warpEngSub').textContent = t;
 }
 function renderStatus(s) {
   ST = s;
@@ -2963,7 +2959,7 @@ $('#xmasSw').addEventListener('change', (e) => {
 xmasApply();
 
 $('#directDoh').addEventListener('change', (e) => setCur('DNS_DIRECT', e.target.checked ? 'doh' : 'plain'));
-// «Как подключаться»: AWG / MASQUE по QUIC / по TCP — в конфиге WARP_ENGINE и WARP_MASQUE_H2, как раньше
+// «Протокол» на карточке WARP: AWG / MASQUE по QUIC / по TCP — в конфиге WARP_ENGINE и WARP_MASQUE_H2, как раньше
 $('#warpEngSel').addEventListener('change', (e) => {
   const v = e.target.value;
   CUR.WARP_MASQUE_H2 = v === 'masque_h2' ? '1' : '0';
@@ -3106,7 +3102,7 @@ async function waitAck(token, sec) {
 const KEY_TITLE = { WARP_TELEGRAM: 'Telegram через WARP', OPERA_TELEGRAM: 'Telegram через Firefox VPN', WARP_GOOGLE: 'Google через WARP',
   OPERA_GOOGLE: 'Google через Firefox VPN', WARP_DOMAINS: 'Сайты через WARP', OPERA_DOMAINS: 'Сайты через Firefox VPN',
   WARP_APPS: 'Приложения через WARP', OPERA_APPS: 'Приложения через Firefox VPN', OPERA_FX_COUNTRY: 'Страна Firefox VPN', OPERA_FX_QUIC: 'Протокол Firefox VPN', WARP_CHAIN_SKIP: 'Через WARP без своего сервера', WARP_CHAIN_SKIP_TG: 'Telegram мимо своего сервера', WARP_VIA_FX: 'Свой сервер через Firefox VPN',
-  WARP_ENGINE: 'Как подключаться', WARP_COUNTRY: 'Страна выхода WARP', WARP_MASQUE_SNI: 'Имя для MASQUE', WARP_MASQUE_PORT: 'Порт MASQUE', WARP_MASQUE_H2: 'MASQUE по TCP (HTTP/2)',
+  WARP_ENGINE: 'Протокол WARP', WARP_COUNTRY: 'Страна выхода WARP', WARP_MASQUE_SNI: 'Имя для MASQUE', WARP_MASQUE_PORT: 'Порт MASQUE', WARP_MASQUE_H2: 'MASQUE по TCP (HTTP/2)',
   WARP_UP_MBIT: 'Потолок отдачи через WARP', WARP_UP_CHAIN_MBIT: 'Потолок отдачи через свой сервер', WARP_ALL_PHONE: 'Весь трафик телефона через WARP', WARP_ALL_TETHER: 'Весь трафик раздачи через WARP', WARP_ALL_RU: 'Российские сайты напрямую (весь трафик через WARP)', WARP_TCPDEAD: 'Всё через WARP, если TCP напрямую не работает', WARP_WL: 'Белые списки оператора', WARP_ALL_EXCL: 'Мимо туннеля',
   OPERA_ALL_PHONE: 'Весь трафик телефона через Firefox VPN', OPERA_ALL_TETHER: 'Весь трафик раздачи через Firefox VPN', OPERA_ALL_RU: 'Российские сайты напрямую (весь трафик через Firefox VPN)' };
 // стратегия nfqws2 из статуса: «имя» или «имя+» (свои приёмы TCP)
@@ -3325,13 +3321,13 @@ function warpState0(s) {
       if (s.warp_fx === '1') return { d: 'green', t: 'Работает' + c, s: 'Firefox VPN → свой сервер' };
       const k = s.warp_colo || '';
       let where = k ? 'Выход: ' + coloName(k) : '';
+      // Cloudflare выдаёт адрес страны клиента, а не площадки: выход в Хельсинки, а для сайтов — Россия (28.12)
+      if (s.warp_cf === '1' && s.warp_geo && s.warp_geo !== (COLO[k] || [])[1]) where += (where ? ', для сайтов — ' : 'Для сайтов — ') + cName(s.warp_geo);
       // свой сервер после WARP (WARP_CHAIN): каскад коротко — площадка Cloudflare → страна своего сервера; адрес — в строке конфига
       if (s.warp_chain === 'up') {
         let cc = s.warp_chain_loc || '';
         try { if (cc && REGION_RU) cc = REGION_RU.of(cc) || cc; } catch (e) { /* кодом */ }
-        // карточка узкая: площадка — городом без страны (Франкфурт (FRA))
-        const city = (COLO[k] || [])[0];
-        where = 'Через ' + (k ? (city ? city + ' (' + k + ')' : k) : 'Cloudflare') + ' → свой сервер' + (cc ? ', ' + cc : '');
+        where = 'Через ' + (k ? coloName(k) : 'Cloudflare') + ' → свой сервер' + (cc ? ', ' + cc : '');
       } else if (s.warp_chain === 'fail') {
         where += (where ? '. ' : '') + (s.warp_block === '2' ? 'Свой сервер после WARP не поднялся — то, что идёт в WARP, заблокировано'
           : 'Свой сервер после WARP не поднялся — выход через WARP');
@@ -3358,12 +3354,12 @@ function warpState0(s) {
       : s.warp_note === 'создаю аккаунт MASQUE'
       ? { d: 'amber', t: 'Подключается', s: 'Создаю аккаунт Cloudflare для MASQUE — до минуты' }
       : s.warp_note === 'аккаунт MASQUE не создался'
-      ? { d: 'red', t: 'MASQUE: аккаунт не создался', s: 'Регистрация у Cloudflare не прошла — причина в журнале. Повтор через 5 минут. Если так постоянно — отправьте логи (вкладка «Сервис») или выберите AmneziaWG в «Как подключаться»' }
+      ? { d: 'red', t: 'MASQUE: аккаунт не создался', s: 'Регистрация у Cloudflare не прошла — причина в журнале. Повтор через 5 минут. Если так постоянно — отправьте логи (вкладка «Сервис») или выберите протокол AmneziaWG' }
       : /^MASQUE: /.test(s.warp_note || '')
       ? { d: 'red', t: 'MASQUE не запустился', s: 'Причина: ' + s.warp_note.slice(8) + '. Повтор сам. Если так постоянно — отправьте логи (вкладка «Сервис»)' }
       // круг портов MASQUE пройден (warp_mq_next); «белые списки» и прочие пометки — не сюда
       : s.warp_note === 'не поднялся' && CUR.WARP_ENGINE === 'masque' && CUR.WARP_STICK !== '1'
-      ? { d: 'red', t: 'MASQUE не поднялся', s: 'Cloudflare не ответил ни на одном порту. Модуль повторит сам. Если так постоянно — попробуйте «MASQUE по TCP (HTTP/2)» или AmneziaWG в «Как подключаться»' }
+      ? { d: 'red', t: 'MASQUE не поднялся', s: 'Cloudflare не ответил ни на одном порту. Модуль повторит сам. Если так постоянно — попробуйте протокол «MASQUE по TCP» или AmneziaWG' }
       : CUR.WARP_STICK === '1'
       ? { d: 'red', t: 'Не поднялся' + c, s: '«Не менять сервер»: пробую его же каждые 30 секунд' }
       : { d: 'red', t: 'Ни один конфиг не поднялся', s: 'Повтор через 5 минут. Если так постоянно — создайте новый или импортируйте конфиг с другим Endpoint' };
@@ -3438,7 +3434,7 @@ function renderCountry() {
   if (no) t = 'Выбор страны есть только на телефонах arm64: ему нужен MASQUE.';
   else if (viaFx()) t = 'Сейчас не действует: свой сервер идёт через Firefox VPN вместо WARP.';
   else if (need || (login && v)) t = (v ? 'Чтобы страна заработала, нужно: ' : 'Страну можно выбрать, для этого нужно: ') +
-    [need ? (mq ? 'MASQUE по HTTP/3 вместо HTTP/2' : 'MASQUE вместо AmneziaWG') : '', FX_SESS === 'yes' ? '' : 'вход в аккаунт Mozilla'].filter(Boolean).join(' и ') +
+    [need ? (mq ? 'MASQUE по QUIC вместо TCP' : 'MASQUE вместо AmneziaWG') : '', FX_SESS === 'yes' ? '' : 'вход в аккаунт Mozilla'].filter(Boolean).join(' и ') +
     '. Сам Firefox VPN включать не надо.';
   else if (!v) t = 'Страну выбирает Cloudflare, обычно ближайшую к вам.';
   else if (other) t = 'Выбрано: ' + optText('WARP_COUNTRY') + ', а вышло: ' + cName(loc) + '. Сервер Mozilla в выбранной стране, видимо, не ответил — попробуйте другую.';
@@ -3447,7 +3443,7 @@ function renderCountry() {
     (CUR.WARP_CHAIN ? 'Сайты увидят страну вашего сервера, а выбранную — только то, что идёт мимо него.' : 'Гео-DNS для сайтов через WARP обычно не нужен.');
   $('#warpCtSel').disabled = no || viaFx();
   $('#warpCtSub').textContent = t; $('#warpCtSub').classList.toggle('warn', other || (!!v && (need || login)));
-  $('#warpCtMq').hidden = !need; $('#warpCtMq').textContent = mq ? 'Перейти на HTTP/3' : 'Включить MASQUE';
+  $('#warpCtMq').hidden = !need; $('#warpCtMq').textContent = mq ? 'Перейти на QUIC' : 'Включить MASQUE';
   $('#warpCtFx').hidden = !login;
   const fo = ST.opera === 'on' && ST.opera_country === CUR.OPERA_FX_COUNTRY && cOther('OPERA_FX_COUNTRY', ST.opera_loc), fl = FX_SESS === 'no';
   $('#operaCtSub').textContent = fl ? 'Нужен вход в аккаунт Mozilla, бесплатный.'

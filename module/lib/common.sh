@@ -199,6 +199,7 @@ update_status() {
         echo "warp_conf=$WARP_CUR"
         echo "warp_note=$WARP_NOTE"
         echo "warp_colo=$WARP_COLO_UP"
+        echo "warp_geo=$WARP_LOC_UP"
         echo "warp_cf=$WARP_CF"
         echo "warp_fx=$(warp_fx_on && echo 1 || echo 0)"
         echo "warp_loc=$WARP_CT_LOC"

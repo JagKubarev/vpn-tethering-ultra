@@ -51,6 +51,7 @@ WARP_EP_T0=0             # когда подан (мс от загрузки)
 WARP_HS=0                # хендшейк на WARP_EP_CUR был
 WARP_NETCHG=0            # сменилась сеть (loop.sh), туннель на ней ещё не проверен
 WARP_COLO=""             # площадка Cloudflare из последней проверки (colo= в trace)
+WARP_LOC_UP=""           # страна, которую видят сайты (loc= в trace): часто не та, где площадка — в status (warp_geo)
 WARP_COLO_UP=""          # площадка работающего туннеля — в status (warp_colo)
 # Российские площадки Cloudflare: с российского адреса там режут часть
 # адресов — Telegram по IPv4 и др. (форум Cloudflare, 02 и 04.2026: DME, KJA,
@@ -176,7 +177,7 @@ warp_down() {   # [причина] — пусто: молча
     warp_kill_strays
     rm -f "$WARP_SOCK_DIR/$WARP_IF.sock" "$WARP_DIR/.run.wg"
     [ -n "$1" ] && [ "$WARP_STATE" != off ] && log "WARP: туннель снят ($1)"
-    WARP_PID=""; WARP_CUR=""; WARP_STATE=off; WARP_FAILS=0; WARP_NONET=0; WARP_COLO_UP=""
+    WARP_PID=""; WARP_CUR=""; WARP_STATE=off; WARP_FAILS=0; WARP_NONET=0; WARP_COLO_UP=""; WARP_LOC_UP=""
     WARP_CT_STEP=0; WARP_CT_LOC=""; WARP_CT_PID=""
 }
 
@@ -1438,7 +1439,7 @@ warp_reconcile() {
                 elif [ "$WARP_CF" = 1 ] && [ -n "$WARP_EP_CUR" ]; then
                     warp_ep_save "$WARP_EP_CUR"
                 fi
-                WARP_COLO_UP="$WARP_COLO"; WARP_FX_NOTE=""
+                WARP_COLO_UP="$WARP_COLO"; WARP_LOC_UP="$WARP_LOC"; WARP_FX_NOTE=""
                 WARP_TS=$(date +%s); WARP_CHECK_TS=$WARP_TS; WARP_FAILS=0; warp_i1_alt_keep
                 warp_set_state up ""
                 warp_routes_reconcile
@@ -1554,6 +1555,7 @@ warp_reconcile() {
                 WARP_MQ_RX="$rx0"
                 # Cloudflare перевёл на другую площадку (роуминг, маршруты) — в лог
                 # и в статус; на российскую посреди работы — только предупредить
+                [ -n "$WARP_LOC" ] && [ "$WARP_LOC" != "$WARP_LOC_UP" ] && { WARP_LOC_UP="$WARP_LOC"; phone_status_refresh; }
                 if [ -n "$WARP_COLO" ] && [ "$WARP_COLO" != "$WARP_COLO_UP" ]; then
                     log "WARP: площадка сменилась: ${WARP_COLO_UP:-?} -> $WARP_COLO"
                     # MASQUE сам переподключился на российскую (06.12 13:24: YOTA -> DOM.ru, usque --always-reconnect —
