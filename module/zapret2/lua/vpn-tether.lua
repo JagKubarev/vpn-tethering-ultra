@@ -266,7 +266,8 @@ function vt_synack(ctx, desync)
 	end
 	return synack(ctx, desync)
 end
--- провал — как у vt_alt_failure, но следующий приём выбирает сам; HTTP (без vt_h) — по кругу
+-- провал — как у vt_alt_failure, но следующий приём выбирает сам. Срыв HTTP приём не меняет: для HTTP они
+-- одинаковы, а счёт у сайта общий — два срыва HTTP уводили его TLS на третий приём (предел отправки 4 КБ) без срока
 function vt_hint_failure(desync, crec)
 	if not vt_alt_failure(desync, crec) then return false end
 	local hrec = automate_host_record(desync)
@@ -279,6 +280,7 @@ function vt_hint_failure(desync, crec)
 		return true
 	end
 	vt_nosa[a] = nil
+	if desync.track and desync.track.l7proto == "http" then return false end
 	if not crec.vt_h or not cur or not ct then return true end
 	local last, tried, nx = vt_hint_state(desync).last, hrec.vt_tried or {}
 	tried[cur] = true
