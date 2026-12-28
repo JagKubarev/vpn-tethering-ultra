@@ -1,0 +1,79 @@
+== mq.mild
+apteka.ru              warp=on 4.4 5.9
+max.ru                 warp=on 4.3 5.8
+onetrust               warp=on 4.3 5.7
+mail.ru                warp=on 5.8 14.0
+Фmax-Chrome            warp=on 13.4 9.6
+example.com            warp=on 4.6 13.2
+Фteamspeak             warp=on 3.3 8.5
+www.cloudflare.com     warp=on 3.1 4.8
+www.kinopoisk.ru       warp=on 3.0 4.8
+www.sberbank.ru        warp=on 7.7 10.7
+www.apple.com          warp=on 7.1 9.9
+www.speedtest.net      НЕТ 
+cdnjs.cloudflare.com   warp=on 1.8 4.0
+avito.ru               warp=on 1.8 3.3
+www.gosuslugi.ru       warp=on 1.6 4.5
+lenta.ru               warp=on 5.3 7.2
+2gis.ru                warp=on 5.2 7.2
+onetrust               warp=on 3.3 12.4
+только-HTTP            warp=on 6.0 4.7
+vk.ru                  warp=on 6.1 4.6
+dzen.ru                warp=on 4.4 9.3
+www.wildberries.ru     warp=on 4.2 5.4
+hh.ru                  warp=on 3.8 4.4
+ozon.ru                warp=on 2.1 8.9
+www.microsoft.com      warp=on 9.8 10.7
+ya.ru                  warp=on 9.3 8.5
+только-нарезка         НЕТ 
+STUN-без-TLS           warp=on 1.2 3.2
+Фsferum                warp=on 0.2 2.8
+github.com             warp=on 1.0 2.5
+www.tbank.ru           warp=on 2.5 3.2
+Ф4pda                  warp=on 2.4 3.2
+www.iana.org           warp=on 2.5 3.1
+habr.com               warp=on 6.2 10.4
+onetrust               warp=on 6.2 8.8
+КОНЕЦ                   
+== mv
+П2-onetrust+STUN       warp=on 7.2 6.3
+П1-HTTP+onetrust       warp=on 7.4 6.3
+П3-длина               warp=on 7.0 4.6
+П2-ya+STUN             warp=on 8.4 10.5
+П2-mail+STUN           warp=on 7.7 10.5
+П2-ozon+STUN           warp=on 7.7 10.2
+П2-onetrust+STUN       warp=on 8.2 7.6
+П1-HTTP+onetrust       warp=on 8.0 7.4
+П3-длина               warp=on 0.0 0.0
+КОНЕЦ                   
+== lv
+рабочий-443            20:23:28 1.8 2.3
+рабочий-4443           20:23:40 2.1 2.1
+рабочий-443            20:23:53 1.9 2.0
+рабочий-4443           20:24:06 1.5 2.2
+рабочий-443            20:24:18 2.1 2.3
+рабочий-4443           20:24:31 2.1 2.1
+КОНЕЦ                   
+== ins.txt
+рабочий-443            20:29:05 11.1 8.2
+рабочий-4443           20:29:19 1.0 1.8
+рабочий-443            20:29:29 3.9 8.6
+рабочий-4443           20:29:37 9.7 11.2
+== lpm
+мягкий                 готов 
+20:31:12               AS31133 
+рабочий-443            20:30:01 8.1
+рабочий-4443           20:30:09 6.1
+рабочий-8443           20:30:15 9.6
+рабочий-500            20:30:22 9.8
+рабочий-1701           20:30:29 9.5
+рабочий-4500           20:30:36 8.4
+рабочий-8095           20:30:43 8.5
+== lps
+рабочий-443            20:31:19 8.7
+рабочий-4443           20:31:26 13.2
+рабочий-8443           20:31:32 9.7
+рабочий-500            20:31:39 8.8
+рабочий-1701           20:31:54 11.7
+рабочий-4500           20:32:01 8.8
+рабочий-8095           20:32:07 8.9

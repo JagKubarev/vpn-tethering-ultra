@@ -1,0 +1,14 @@
+# tun.sh МЕТКА — MASQUE (14 вариантов), Firefox VPN (TCP и QUIC), AWG — свои экземпляры, по очереди
+cd /data/local/tmp/ck; M=/data/adb/modules/vpn-to-hotspot-usb; O=/data/local/tmp/ck/r.$1; mkdir -p $O; V=$M/bin/vtgid-arm64; U=/data/local/tmp/ck/uq; CA=/data/local/tmp/vpn_tether_op_ca.pem; FX=/data/adb/vpn_tether_fx; : > $O/tun
+mkdir -p $U; cp /data/local/tmp/usque/config.json $U/; cp /data/local/tmp/vpn_tether_mq/usque $U/uqbin; chown -R 1000:1000 $U; chmod 700 $U; chmod 755 $U/uqbin
+end() { [ -n "$P" ] && kill $P; for p in $(grep -l '/tmp/ck/' /proc/[0-9]*/cmdline 2>/dev/null); do p=${p#/proc/}; p=${p%/cmdline}; [ $p = $$ ] || [ $p = $PPID ] || case "$(tr '\0' ' ' < /proc/$p/cmdline)" in *uqbin*|*"/ck/fx"*) kill $p;; esac; done; rm -rf $U /data/local/tmp/ck/fx; } 2>/dev/null; trap end EXIT; trap 'exit 1' INT TERM HUP
+sx() { curl -s --socks5-hostname 127.0.0.1:$1 -m $2 "$3"; }
+tst() { t=""; i=0; while [ $i -lt 12 ]; do t=$(sx $1 4 https://www.cloudflare.com/cdn-cgi/trace | grep -E '^(colo|loc|warp)=' | tr '\n' ' '); [ -n "$t" ] && break; sleep 0.7; i=$((i+1)); done; [ -n "$t" ] || { echo "НЕТ"; return; }
+ d=$(curl -s --socks5-hostname 127.0.0.1:$1 -m 6 -o /dev/null -w '%{size_download} %{speed_download}' https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.js); u=$(curl -s --socks5-hostname 127.0.0.1:$1 -m 8 --http1.1 -H 'Expect:' -X POST --data-binary @up60 -o /dev/null -w '%{http_code}/%{size_upload}' https://www.cloudflare.com/x); echo "ок попытка $((i+1)) $t| загрузка ${d%% *} Б, $(( ${d##* } / 125 )) кбит/с | отправка $u"; }
+H2=$(head -1 /data/adb/vpn_tether_mq_h2sni 2>/dev/null); [ -n "$H2" ] || H2=$(sed -n 's/^WARP_MQ_H2SNIS="\([^ "]*\).*/\1/p' $M/lib/warp.sh)
+s=28500; for v in q4443 q443 q8443 q500 q1701 q4500 q8095 h443 h4443 h8443 h500 h1701 h4500 h8095; do s=$((s+1)); case $v in q*) a="-s apteka.ru";; *) a="--http2$([ -n "$H2" ] && [ "$H2" != cf ] && echo " -s $H2")";; esac
+ $V 3999 1000 3003,3005,3999 -c "cd $U; exec $U/uqbin socks -c $U/config.json -b 127.0.0.1 -p $s -P ${v#?} $a" >$O/uq.$v 2>&1 </dev/null & P=$!; sleep 1; echo "MASQUE $v $(tst $s)" >> $O/tun; [ $v = q4443 ] || [ $v = h443 ] && { sleep 30; echo "MASQUE $v через 30 с тишины $(tst $s)" >> $O/tun; }; kill $P 2>/dev/null; wait $P 2>/dev/null; P=""; done
+n=28601; w=""; for m in tcp quic; do D=/data/local/tmp/ck/fx/$m; mkdir -p $D; chmod 700 /data/local/tmp/ck/fx $D; cp $FX/session.json $FX/servers.json $D/; cp $FX/pass.jwt $D/ 2>/dev/null; q=""; [ $m = quic ] && q=" -quic"
+ ( exec $V 3991 -c "SSL_CERT_FILE=$CA exec $M/bin/vtfox-arm64 run -root $D -socks 127.0.0.1:$n -country DE$q -tz $(date +%z) -fake $M/zapret2/blobs/quic_initial_www_google_com.bin" ) </dev/null > $O/fx.$m 2>&1 & 
+ ( sleep 2; a=$(tst $n); sleep 30; b=$(tst $n); echo "Firefox $m $(grep -c QUIC $O/fx.$m) QUIC-строк; $a" >> $O/tun; echo "Firefox $m через 30 с $b" >> $O/tun ) & w="$w $!"; n=$((n+1)); done; wait $w
+end; echo "$(date +%T) конец 2" >> $O/head

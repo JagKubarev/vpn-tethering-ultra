@@ -975,7 +975,8 @@ zapret2_args() {
     # Прежний приём DoH (нулевая подделка с ack −66000 и разрез midsld) TLS проводит, но туннель потом встаёт (5 из 11)
     local mqp
     mqp=$(zapret_mq_ports)
-    [ -n "$mqp" ] && _z2p "--filter-tcp=$mqp --filter-l7=tls --hostlist-domains=cloudflareclient.com $v6r"
+    # По адресам серверов, а не по имени, и с 443: по HTTP/2 туннель представляется чужим именем (WARP_MQ_H2SNIS), по имени его не узнать (28.12)
+    _z2p "--filter-tcp=443${mqp:+,$mqp} --filter-l7=tls --ipset-ip=$ZAPRET_MQ_NET $v6r"
     # Регистрация WARP (usque register): API Cloudflare — подделкой длины приветствия (vt_long_hello). 26.12 домашний Wi-Fi,
     # где фильтр обманывается, только если поток начинается с TLS (v6 начинает со STUN): без приёмов, с v6 и с прежним приёмом
     # warp.sh не открывалось ни разу, с этим 6 из 6; YOTA 12 из 12 (measurements/2026-12-26-strict-wifi)
@@ -1259,10 +1260,10 @@ zapret_rules_on() {
         # адреса, порты), остальное nfqws пропускает как есть. Кроме порта 80: от этой группы идёт
         # проверка белых списков (zapret_http_ok, «мимо обхода»), а у nfqws2 порт 80 — в hardcorp74
         # shellcheck disable=SC2086
-        # 20.12: HTTP/2 MASQUE (usque: uid 1000, группа dnsproxy) к его адресам теперь с чужим именем (www.apple.com,
-        # lib/warp.sh WARP_MQ_H2SNIS) — без обхода проходит (4/4), а обход ломал его на 443 (0/3). До правила DoH ниже:
-        # оно берёт весь TCP этой группы. Сеть — и адреса из аккаунта, и запасной 162.159.199.2
-        [ "$t" = "$iptables" ] && [ -n "$DNSPROXY_GID" ] && [ -n "$WARP_MQ_UID" ] && zapret_cap own && \
+        # HTTP/2 MASQUE (usque: uid 1000, группа dnsproxy) — мимо обхода только без connbytes: в очередь шёл бы весь туннель. 20.12 мимо
+        # шёл везде — прежний приём ломал его на 443 (0/3). 28.12 YOTA, мягкий выход: мимо — 2,1 Мбит/с на всех 7 портах, через приём
+        # «HTTP, потом TLS» 7–8 (measurements/2026-12-28-yota-module). До правила DoH ниже: оно берёт весь TCP этой группы
+        [ "$t" = "$iptables" ] && ! zapret_cap cb && [ -n "$DNSPROXY_GID" ] && [ -n "$WARP_MQ_UID" ] && zapret_cap own && \
             $t -t mangle -A "$CHAIN_ZAPRET" -p tcp -d "$ZAPRET_MQ_NET" -m owner --uid-owner "$WARP_MQ_UID" \
                 --gid-owner "$DNSPROXY_GID" -j RETURN 2>/dev/null
         # его пустые ACK без connbytes — мимо (zapret_ack_skip; общее правило ниже, после стоек малого окна, сюда не успевает)
