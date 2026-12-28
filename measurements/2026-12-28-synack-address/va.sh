@@ -1,0 +1,2 @@
+cd /data/local/tmp/un; chmod 644 vsa.lua; i=0; while [ -d w ] && [ $i -lt 20 ]; do sleep 1; i=$((i+1)); done; : > tg; for h in www.google.com www.youtube.com i.ytimg.com m.youtube.com; do echo "nm $h 142.251.152.119" >> tg; done; for h in fonts.googleapis.com yt3.ggpht.com; do echo "nm $h 142.251.151.119" >> tg; done; echo "nm youtubei.googleapis.com 172.217.112.4" >> tg; echo "nm discord.com cf" >> tg
+rm -f va.o; sh unv.sh lva /data/local/tmp/un/va.o 5; cat va.o; cat trg.log; cut -d" " -f2 trg.mon | uniq -c

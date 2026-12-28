@@ -1,0 +1,1 @@
+cd /data/local/tmp/un; i=0; while [ -d w ] && [ $i -lt 20 ]; do sleep 1; i=$((i+1)); done; : > tg; for a in 142.251.152.119 142.251.151.119 172.217.112.4; do for h in www.google.com www.youtube.com; do echo "nm $h#$a $a" >> tg; done; done; rm -f sa.o; sh un2.sh lsa /data/local/tmp/un/sa.o 5; cat sa.o; echo; cat trg.log; cut -d" " -f2 trg.mon | uniq -c

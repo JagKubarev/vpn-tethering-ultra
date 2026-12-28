@@ -1,0 +1,1 @@
+cd /data/local/tmp/un; i=0; while [ -d w ] && [ $i -lt 25 ]; do sleep 1; i=$((i+1)); done; : > tg; for a in $(cat gip); do echo "nm www.youtube.com $a" >> tg; done; rm -f $1; sh un4.sh lmap /data/local/tmp/un/$1 2; sed "s/^/$1 /" $1

@@ -191,6 +191,105 @@ function vt_alt_failure(desync, crec)
 	return standard_failure_detector(desync, crec) and crec.vt_n == hrec.nstrategy
 end
 
+-- vt_hint (vt_soft_crck_v6_long): память о том, какой приём выручил. ТСПУ YOTA после пачки соединений на ~5 мин закрывает весь Cloudflare
+-- (28.12, оба вида выхода), открывает его только третий приём — и каждый сайт доходил до него сам, с третьего раза. Теперь:
+--   сайт сорвался — сначала приём, который последним выручил другой сайт, потом непробованные по порядку (vt_hint_failure);
+--   один приём выручил два сайта одной сети (IPv4 /12: 104.16.0.0/12 — основной Cloudflare; IPv6 /32) — остальные в ней начинают с него;
+--   всё это на 5 мин, потом снова с первого: у третьего предел отправки 4 КБ, оставлять на нём открытые сайты нельзя.
+-- В штраф с первого раза 17 сайтов из 28 против 1 (measurements/2026-12-28-cf-penalty)
+-- Ставить перед circular, с его key, in/out-range и payload=all; circular — с failure_detector=vt_hint_failure и fails=1
+local VT_HINT_TTL = 300
+local vt_hint_st = {}   -- key -> {last={n,t}, net={сеть={n,t,c,h}}}: приём, срок, сколько сайтов, какие
+local function vt_hint_state(desync)
+	local k = desync.arg.key or ""
+	if not vt_hint_st[k] then vt_hint_st[k] = {net = {}} end
+	return vt_hint_st[k]
+end
+local function vt_hint_net(desync)
+	local d, a = desync.dis
+	if d.ip then
+		a = desync.outgoing and d.ip.ip_dst or d.ip.ip_src
+		return string.sub(a, 1, 1)..string.char(bitand(string.byte(a, 2), 0xF0))
+	elseif d.ip6 then
+		a = desync.outgoing and d.ip6.ip6_dst or d.ip6.ip6_src
+		return string.sub(a, 1, 4)
+	end
+	return ""
+end
+function vt_hint(ctx, desync)
+	if not desync.dis.tcp or not desync.track or #desync.dis.payload == 0 then return end
+	local crec, now, st = automate_conn_record(desync), os.time(), vt_hint_state(desync)
+	if desync.outgoing then
+		if crec.vt_h or desync.l7payload ~= "tls_client_hello" then return end
+		local hrec, host = automate_host_record(desync)
+		if not hrec then return end
+		crec.vt_h = true
+		if hrec.vt_exp and now >= hrec.vt_exp then hrec.nstrategy = nil; hrec.vt_exp = nil; hrec.vt_tried = nil end
+		local net = vt_hint_net(desync)
+		local e = st.net[net]
+		if e and now >= e.t then st.net[net] = nil; e = nil end
+		-- vt_exp — у сайта уже свой приём, vt_tried — перебирает сейчас
+		if e and e.c >= 2 and not hrec.vt_exp and not hrec.vt_tried and (hrec.nstrategy or 1) == 1 then
+			hrec.nstrategy = e.n; hrec.vt_exp = e.t
+			DLOG("vt_hint: "..host.." starts from "..e.n)
+		end
+		crec.vt_n = hrec.nstrategy or 1
+	elseif crec.vt_h and not crec.vt_ok then   -- первые данные от сервера: приём сработал
+		crec.vt_ok = true
+		local hrec, host = automate_host_record(desync)
+		if not hrec or not hrec.vt_tried or crec.vt_n ~= hrec.nstrategy then return end
+		hrec.vt_tried = nil
+		hrec.vt_exp = now + VT_HINT_TTL   -- и у первого приёма: иначе сеть снова увела бы сайт на приём, который его не открыл
+		if crec.vt_n == 1 then return end
+		st.last = {n = crec.vt_n, t = now + VT_HINT_TTL}
+		local net = vt_hint_net(desync)
+		local e = st.net[net]
+		if not e or now >= e.t or e.n ~= crec.vt_n then e = {n = crec.vt_n, c = 0, h = {}}; st.net[net] = e end
+		if not e.h[host] then e.h[host] = true; e.c = e.c + 1 end
+		e.t = now + VT_HINT_TTL
+		DLOG("vt_hint: "..host.." opened by "..crec.vt_n..", sites in net "..e.c)
+	end
+end
+-- vt_synack: synack (поддельный SYN-ACK), который выключается по адресу. 28.12 YOTA: на 142.251.152.119 он ломал почти каждое соединение
+-- (0 из 30, без него 10 из 10; ТСПУ на пути, не сервер), на 22 других адресах Google не мешал. Соединение с ним сорвалось — к этому адресу
+-- 5 мин без него, приём сайта тот же; сорвалось и без него — снова с ним. На стенде больной адрес 16 из 20 против 1 из 20
+-- (measurements/2026-12-28-synack-address). Срывы видит vt_hint_failure; без него — обычный synack
+local vt_nosa = {}   -- адрес -> до какого времени без synack
+local function vt_ip(desync)
+	local d = desync.dis
+	return d.ip and (desync.outgoing and d.ip.ip_dst or d.ip.ip_src) or d.ip6 and (desync.outgoing and d.ip6.ip6_dst or d.ip6.ip6_src) or ""
+end
+function vt_synack(ctx, desync)
+	if desync.dis.tcp and bitand(desync.dis.tcp.th_flags, TH_SYN + TH_ACK) == TH_SYN then
+		if os.time() < (vt_nosa[vt_ip(desync)] or 0) then return end
+		if desync.track and desync.track.lua_state then desync.track.lua_state.vt_sa = true end
+	end
+	return synack(ctx, desync)
+end
+-- провал — как у vt_alt_failure, но следующий приём выбирает сам; HTTP (без vt_h) — по кругу
+function vt_hint_failure(desync, crec)
+	if not vt_alt_failure(desync, crec) then return false end
+	local hrec = automate_host_record(desync)
+	local cur, ct = hrec.nstrategy, hrec.ctstrategy
+	local ts, a = desync.track and desync.track.lua_state, vt_ip(desync)
+	if ts and ts.vt_sa and cur then
+		vt_nosa[a] = os.time() + VT_HINT_TTL
+		DLOG("vt_synack: off for this address")
+		hrec.nstrategy = cur - 1   -- circular прибавит единицу: приём тот же
+		return true
+	end
+	vt_nosa[a] = nil
+	if not crec.vt_h or not cur or not ct then return true end
+	local last, tried, nx = vt_hint_state(desync).last, hrec.vt_tried or {}
+	tried[cur] = true
+	if last and last.n <= ct and os.time() < last.t and not tried[last.n] then nx = last.n end
+	for i = 1, ct do if not nx and not tried[i] then nx = i end end
+	if not nx then tried = {[cur] = true}; nx = cur % ct + 1 end   -- перепробованы все — заново
+	hrec.vt_tried = tried
+	hrec.nstrategy = nx - 1   -- circular прибавит единицу
+	return true
+end
+
 -- vt_long_hello: ТСПУ YOTA пропускает данные, пока приветствие TLS не полное, и решает на пакете, которым оно закончилось (25.12). Перед
 -- настоящим ClientHello — его копия с заголовком «запись и приветствие на len байт»: фильтр ждёт дальше, сервер подделку отбрасывает
 -- (fooling — tcp_ts и др.) и отвечает на настоящее. Так открывается и то, что оператор закрыл по IP: волна Википедии — 80 из 80 против 0 из 16.

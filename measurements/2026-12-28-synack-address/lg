@@ -1,0 +1,4 @@
+без|--payload=known
+gfake|--payload=tls_client_hello --lua-desync=fake:blob=gg:tcp_ts=-10000:repeats=2 --lua-desync=multidisorder:pos=1,midsld
+gfake2|--payload=tls_client_hello --lua-desync=fake:blob=gg:tcp_seq=-10000:repeats=2 --lua-desync=multidisorder:pos=1,midsld
+split|--payload=tls_client_hello --lua-desync=multisplit:pos=midsld

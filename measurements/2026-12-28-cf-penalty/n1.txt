@@ -1,0 +1,35 @@
+# 21:33:36 AS31133 PJSC MegaFon
+П1 nm bbc.com 301 0.144194 0.303903 0
+П2 nm bbc.com 301 0.127185 0.289521 0
+П3 nm bbc.com 301 0.132885 0.300567 0
+П1 nm discord.com#CF 000 0.000000 0.000000 0
+П2 nm discord.com#CF 000 0.000000 0.000000 0
+без nm discord.com#CF 000 0.000000 0.000000 0
+П3 nm discord.com#CF 200 0.118809 0.212566 0
+П1 nm x.com#CF 000 0.000000 0.000000 0
+П3 nm x.com#CF 200 0.095487 0.240859 0
+без nm x.com#CF 000 0.000000 0.000000 0
+П2 nm x.com#CF 000 0.000000 0.000000 0
+П1 nm openai.com#CF 000 0.000000 0.000000 0
+П3 nm openai.com#CF 200 0.099627 0.243050 0
+без nm openai.com#CF 000 0.000000 0.000000 0
+П2 nm openai.com#CF 000 0.000000 0.000000 0
+без nm bbc.com 000 0.000000 0.000000 0
+# 21:34:06 AS31205 PJSC MegaFon
+без nm bbc.com 000 0.319257 0.000000 0
+П2 nm bbc.com 301 0.327056 0.506325 0
+П1 nm x.com#CF 200 0.268226 0.591904 0
+П3 nm x.com#CF 200 0.247728 0.565000 0
+П2 nm x.com#CF 200 0.245874 0.555231 0
+П3 nm discord.com#CF 200 0.255441 0.592134 0
+П1 nm discord.com#CF 200 0.256387 0.599475 0
+П2 nm discord.com#CF 200 0.255934 0.606095 0
+П3 nm openai.com#CF 200 0.257183 0.527116 0
+без nm openai.com#CF 200 0.299781 0.531151 0
+П2 nm openai.com#CF 200 0.252600 0.524238 0
+П1 nm openai.com#CF 200 0.262145 0.528115 0
+П3 nm bbc.com 301 0.338003 0.538087 0
+П1 nm bbc.com 301 0.342446 0.547320 0
+без nm discord.com#CF 000 0.000000 0.000000 0
+без nm x.com#CF 000 0.000000 0.000000 0
+# КОНЕЦ

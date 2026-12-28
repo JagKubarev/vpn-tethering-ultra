@@ -1,0 +1,4 @@
+# rep2.sh N — весь набор (YouTube открыто, неудачные приёмы, имена) на свежем мягком выходе, N раз
+cd /data/local/tmp/un; M=/data/adb/modules/vpn-to-hotspot-usb; V=$M/bin/vtgid-arm64; while pgrep -f "rep.s[h]" >/dev/null; do sleep 1; done; t=0; : > rep2.log
+while [ $t -lt $1 ]; do t=$((t+1)); k=0; while [ $k -lt 8 ]; do k=$((k+1)); e=$($V 3998 -c "curl -s -m 6 'http://ip-api.com/line/?fields=as'" </dev/null); [ $k -gt 1 ] || [ $t = 1 ] || e=""; case "$e" in *AS31205*) [ -f used ] && rm -f used || break;; esac; sh $M/webctl.sh net-renew >/dev/null 2>&1; sleep 25; rm -f used; done
+echo "== набор $t $(date +%T)" >> rep2.log; WT=12 sh trg3.sh "yt gfake names"; cat trg.log >> rep2.log; cut -d" " -f2 trg.mon | uniq -c >> rep2.log; mkdir -p s$t; cp wave.* bad.* trg.mon trg.log s$t/ 2>/dev/null; touch used; done; echo ВСЁ >> rep2.log

@@ -1,0 +1,4 @@
+X=142.251.152.119; M=/data/adb/modules/vpn-to-hotspot-usb; V=$M/bin/vtgid-arm64; W=$(sed -n "s/^wan=//p" $M/status); cd /data/local/tmp/un
+echo "-- iptables"; for t in filter nat mangle raw; do iptables -w 5 -t $t -S | grep "142\.251\.15" | sed "s/^/$t /"; done; ip rule | head -40 | grep -v "uidrange" ; ip route get $X
+echo "-- nfqws"; for p in $(pidof nfqws2-arm64); do tr '\0' '\n' < /proc/$p/cmdline > cl.$p; echo $p $(grep qnum cl.$p); grep -n "$X" cl.$p | cut -c1-200; done; grep -rl "$X" /data/local/tmp/vpn_tether_* /data/adb/vpn_tether* 2>/dev/null
+tcpdump -i $W -nn "host $X" > cap.txt 2>/dev/null & T=$!; sleep 1; $V 3999 -c "curl -s -k -o /dev/null -m 5 --local-port 46001 --resolve www.youtube.com:443:$X -w '%{http_code} %{time_total}\n' https://www.youtube.com/generate_204" </dev/null; sleep 1; kill $T; echo "-- пакеты"; cat cap.txt
