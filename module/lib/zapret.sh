@@ -863,6 +863,7 @@ ZAPRET_FX_PORTS="443,2499"   # Firefox VPN: API и серверы
 ZAPRET_FX_NAMES="fastly-masque.net,vpn.mozilla.org,accounts.firefox.com,firefox.settings.services.mozilla.com"
 ZAPRET_FX_NET="23.235.42.0/24"   # серверы Firefox VPN, все в одной /24 Fastly
 ZAPRET_MQ_NET="162.159.198.0/23"   # адреса QUIC MASQUE: 198.1, .2, 199.1, .2 (WARP_MQ_ALT_Q)
+ZAPRET_MQ_BIT=0x00200000          # connmark: сервер MASQUE по HTTP/2 уже ответил (ядра без connbytes); в метке ПАКЕТА этот бит — WARP_SKIP_MARK
 # подделки перед QUIC MASQUE по очереди отката (warp_mq_fake_next): блоб:файл:имя («|» в ${x%%|*} mksh понимает как «или»); выбранный — в ZAPRET_MQ_FAKE_FILE
 ZAPRET_MQ_FAKES="vt_mq_q0:quic_initial_www_google_com.bin:www.google.com vt_mq_q1:quic_initial_ya_ru.bin:ya.ru vt_mq_q2:quic_initial_ozon_ru.bin:ozon.ru"
 ZAPRET_MQ_FAKE_FILE="/data/adb/vpn_tether_mq_fake"
@@ -1262,12 +1263,15 @@ zapret_rules_on() {
         # адреса, порты), остальное nfqws пропускает как есть. Кроме порта 80: от этой группы идёт
         # проверка белых списков (zapret_http_ok, «мимо обхода»), а у nfqws2 порт 80 — в hardcorp74
         # shellcheck disable=SC2086
-        # HTTP/2 MASQUE (usque: uid 1000, группа dnsproxy) — мимо обхода только без connbytes: в очередь шёл бы весь туннель. 20.12 мимо
-        # шёл везде — прежний приём ломал его на 443 (0/3). 28.12 YOTA, мягкий выход: мимо — 2,1 Мбит/с на всех 7 портах, через приём
-        # «HTTP, потом TLS» 7–8 (measurements/2026-12-28-yota-module). До правила DoH ниже: оно берёт весь TCP этой группы
+        # HTTP/2 MASQUE (usque: uid 1000, группа dnsproxy) без connbytes: в очередь шёл бы весь туннель, поэтому через обход — только до
+        # первого ответа сервера с данными (ServerHello; метку соединению ставит правило в VPN_ZAPRET_IN ниже), дальше мимо. До 29.12 такие
+        # ядра шли мимо целиком: на мягком выходе YOTA это 1–2 Мбит/с против 7–24 через обход (measurements/2026-12-29-masque-h2).
+        # Ядро не умеет метку соединения — мимо, как было. До правила DoH ниже: оно берёт весь TCP этой группы
         [ "$t" = "$iptables" ] && ! zapret_cap cb && [ -n "$DNSPROXY_GID" ] && [ -n "$WARP_MQ_UID" ] && zapret_cap own && \
-            $t -t mangle -A "$CHAIN_ZAPRET" -p tcp -d "$ZAPRET_MQ_NET" -m owner --uid-owner "$WARP_MQ_UID" \
-                --gid-owner "$DNSPROXY_GID" -j RETURN 2>/dev/null
+            { $t -t mangle -A "$CHAIN_ZAPRET" -p tcp -d "$ZAPRET_MQ_NET" -m owner --uid-owner "$WARP_MQ_UID" \
+                --gid-owner "$DNSPROXY_GID" -m connmark --mark "$ZAPRET_MQ_BIT/$ZAPRET_MQ_BIT" -j RETURN 2>/dev/null || \
+              $t -t mangle -A "$CHAIN_ZAPRET" -p tcp -d "$ZAPRET_MQ_NET" -m owner --uid-owner "$WARP_MQ_UID" \
+                --gid-owner "$DNSPROXY_GID" -j RETURN 2>/dev/null; }
         # его пустые ACK без connbytes — мимо (zapret_ack_skip; общее правило ниже, после стоек малого окна, сюда не успевает)
         [ "$DNS_VIA_ZAPRET" = "1" ] && [ -n "$DNSPROXY_GID" ] && zapret_cap own && \
             zapret_ack_skip "$t" -m owner --gid-owner "$DNSPROXY_GID"
@@ -1325,6 +1329,12 @@ zapret_rules_on() {
         $t -t mangle -A "$CHAIN_ZAPRET_IN" -i warp+ -j RETURN 2>/dev/null
         $t -t mangle -A "$CHAIN_ZAPRET_IN" -i lo -j RETURN 2>/dev/null
         $t -t mangle -A "$CHAIN_ZAPRET_IN" -s "$lan" -j RETURN 2>/dev/null
+        # без connbytes: сервер MASQUE ответил данными — дальше туннель мимо очереди (правило с ZAPRET_MQ_BIT выше); не встало — мимо весь
+        [ "$t" = "$iptables" ] && ! zapret_cap cb && [ -n "$DNSPROXY_GID" ] && [ -n "$WARP_MQ_UID" ] && zapret_cap own && \
+            { $t -t mangle -A "$CHAIN_ZAPRET_IN" -p tcp -s "$ZAPRET_MQ_NET" -m length --length 100:65535 \
+                -j CONNMARK --set-xmark "$ZAPRET_MQ_BIT/$ZAPRET_MQ_BIT" 2>/dev/null || \
+              $t -t mangle -I "$CHAIN_ZAPRET" 1 -p tcp -d "$ZAPRET_MQ_NET" -m owner --uid-owner "$WARP_MQ_UID" \
+                --gid-owner "$DNSPROXY_GID" -j RETURN 2>/dev/null; }
         # Википедия — все пакеты с данными, а не первые 40: vt_long_reset ждёт повтор пакета за 4005-м байтом, а на странице
         # одни ACK съедают 40 раньше. Пустые ACK (до 52 Б) — мимо, исходящих данных мало. При любой стратегии: смена стратегии
         # на ходу правила не пересобирает (zapret_reconcile)

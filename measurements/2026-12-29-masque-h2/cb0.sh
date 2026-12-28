@@ -1,0 +1,10 @@
+M=/data/adb/modules/vpn-to-hotspot-usb; T=/data/local/tmp/h2; F=$M/lib/zapret.sh; B=/data/adb/vtbk-1228h/mqh2; cd $T; mkdir -p $B; cp -p $F $B/
+fin() { trap '' EXIT; cat $T/z.new > $F; echo "$(date +%T) обычный режим: $(sh $M/webctl.sh restart)"; for p in $(pidof uqb); do kill $p; done; i=0; while [ $i -lt 70 ]; do sleep 1; grep -q '^warp_chain=up' $M/status && grep -q '^zapret=on' $M/status && break; i=$((i+1)); done; echo "$(date +%T) $(grep -E '^(zapret|warp|warp_chain|opera)=' $M/status | tr '\n' ' ') $(cat /data/local/tmp/vpn_tether_zcaps | tr '\n' ' ')"; rm -rf u; echo ГОТОВО; }
+trap fin EXIT; trap 'exit 1' INT TERM HUP
+i=0; while [ -n "$(pgrep -f 'zapret/[s]can.sh')" ] && [ $i -lt 25 ]; do sleep 1; i=$((i+1)); done
+cat z.cb0 > $F; echo "$(date +%T) без connbytes: $(sh $M/webctl.sh restart)"; sleep 4; i=0; while [ $i -lt 30 ]; do iptables -t mangle -S VPN_ZAPRET_IN 2>/dev/null | grep -q 162.159.198 && break; sleep 1; i=$((i+1)); done; sleep 3; cat /data/local/tmp/vpn_tether_zcaps | tr '\n' ' '; echo
+c() { iptables -t mangle -vnxL VPN_ZAPRET | grep -E '162.159.198|GID match 3999' | sed 's/  */ /g'; iptables -t mangle -vnxL VPN_ZAPRET_IN | grep 162.159.198 | sed 's/  */ /g'; }; iptables -t mangle -S | grep -c connbytes
+mkdir -p u; cp /data/local/tmp/usque/config.json u/; cp /data/local/tmp/vpn_tether_mq/usque u/uqb; chown -R 1000:1000 u; chmod 755 u u/uqb; H=$(sed -n 's/^WARP_MQ_H2SNIS="\([^ "]*\).*/\1/p' $M/lib/warp.sh)
+s=28810; for p in 443 4443 8443 443; do s=$((s+1)); $M/bin/vtgid-arm64 3999 1000 3003,3005,3999 -c "exec $T/u/uqb socks -c $T/u/config.json -b 127.0.0.1 -p $s -P $p --http2 -s $H" > uq 2>&1 < /dev/null & 
+ t=""; i=0; while [ $i -lt 7 ] && [ -z "$t" ]; do sleep 0.7; t=$(curl -s --socks5-hostname 127.0.0.1:$s -m 2 https://www.cloudflare.com/cdn-cgi/trace | grep colo=); i=$((i+1)); done
+ echo "$p ${t:-НЕТ} $i $(curl -s --socks5-hostname 127.0.0.1:$s -m 7 -o /dev/null -w '%{size_download} %{speed_download}' https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.js) сброс $(grep -c 'reset by' uq)"; for q in $(pidof uqb); do kill $q; done; done; c
