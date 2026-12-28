@@ -1,0 +1,12 @@
+П1|--lua-desync=fake:blob=b_http:tcp_ts=-10000 --lua-desync=fake:blob=b_http:tcp_seq=-10000 --lua-desync=fake:blob=tls_max:tls_mod=sni=www.onetrust.com:tcp_ts=-10000 --lua-desync=fake:blob=tls_max:tls_mod=sni=www.onetrust.com:tcp_seq=-10000 --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1
+П2|--lua-desync=fake:blob=tls_max:tls_mod=sni=www.onetrust.com:tcp_ts=-10000 --lua-desync=fake:blob=tls_max:tls_mod=sni=www.onetrust.com:tcp_seq=-10000 --lua-desync=fake:blob=stun_fake:tcp_ts=-10000 --lua-desync=fake:blob=stun_fake:tcp_seq=-10000 --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1
+П3-4000|--lua-desync=vt_long_hello:blob=tls_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld
+П3-1500|--lua-desync=vt_long_hello:blob=tls_max:len=1500:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld
+П3-свой|--lua-desync=vt_long_hello:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld
+SSH-первым|--lua-desync=fake:blob=0x5353482d322e302d4f70656e5353485f31302e327031205562756e74752d327562756e7475332e380d0a:tcp_ts=-10000 --lua-desync=fake:blob=0x5353482d322e302d4f70656e5353485f31302e327031205562756e74752d327562756e7475332e380d0a:tcp_seq=-10000 --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1
+SSH+П3|--lua-desync=fake:blob=0x5353482d322e302d4f70656e5353485f31302e327031205562756e74752d327562756e7475332e380d0a:tcp_ts=-10000 --lua-desync=fake:blob=0x5353482d322e302d4f70656e5353485f31302e327031205562756e74752d327562756e7475332e380d0a:tcp_seq=-10000 --lua-desync=vt_long_hello:blob=tls_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld
+STUN|--lua-desync=fake:blob=stun_fake:tcp_ts=-10000 --lua-desync=fake:blob=stun_fake:tcp_seq=-10000 --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1
+HTTP|--lua-desync=fake:blob=b_http:tcp_ts=-10000 --lua-desync=fake:blob=b_http:tcp_seq=-10000 --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1
+ya|--lua-desync=fake:blob=tls_max:tls_mod=sni=ya.ru:tcp_ts=-10000 --lua-desync=fake:blob=tls_max:tls_mod=sni=ya.ru:tcp_seq=-10000 --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1
+hfs-ya|--lua-desync=hostfakesplit:host=ya.ru:tcp_ts=-10000:tcp_md5
+нарезка|--lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1

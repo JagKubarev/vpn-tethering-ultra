@@ -1,0 +1,20 @@
+dns.bezmezhau.com             8/8   477 мс нет: || 8/8   510 мс нет:
+dns.webshiftvpn.ru            8/8   514 мс нет: || 8/8   506 мс нет:
+dns.wlrus.cfd                 5/8   440 мс капча нет:Gemini,Notion,DeepL || 5/8   509 мс капча нет:Gemini,Notion,DeepL
+geohide.ru                    0/8     - мс капча нет:ChatGPT,Gemini,Claude,Grok,Spotify,Notion,JetBrai,DeepL || 4/8   525 мс нет:ChatGPT,Gemini,Spotify,DeepL
+dns.malw.link                 0/8     - мс нет:ChatGPT,Gemini,Claude,Grok,Spotify,Notion,JetBrai,DeepL || 0/8     - мс нет:ChatGPT,Gemini,Claude,Grok,Spotify,Notion,JetBrai,DeepL
+5u35p8m9i7.cloudflare-gatewa  0/8     - мс нет:ChatGPT,Gemini,Claude,Grok,Spotify,Notion,JetBrai,DeepL || 0/8     - мс нет:ChatGPT,Gemini,Claude,Grok,Spotify,Notion,JetBrai,DeepL
+dns.nullsproxy.com            0/8     - мс нет:ChatGPT,Gemini,Claude,Grok,Spotify,Notion,JetBrai,DeepL || 0/8     - мс нет:ChatGPT,Gemini,Claude,Grok,Spotify,Notion,JetBrai,DeepL
+dns.keyoneday.ru              0/8     - мс нет:ChatGPT,Gemini,Claude,Grok,Spotify,Notion,JetBrai,DeepL || 0/8     - мс нет:ChatGPT,Gemini,Claude,Grok,Spotify,Notion,JetBrai,DeepL
+dns.comss.one                 0/8     - мс нет:ChatGPT,Gemini,Claude,Grok,Spotify,Notion,JetBrai,DeepL || 0/8     - мс нет:ChatGPT,Gemini,Claude,Grok,Spotify,Notion,JetBrai,DeepL
+xbox-dns.ru                   0/8     - мс нет:ChatGPT,Gemini,Claude,Grok,Spotify,Notion,JetBrai,DeepL || 0/8     - мс нет:ChatGPT,Gemini,Claude,Grok,Spotify,Notion,JetBrai,DeepL
+dns.nextdns.io                0/8     - мс нет:ChatGPT,Gemini,Claude,Grok,Spotify,Notion,JetBrai,DeepL || 0/8     - мс нет:ChatGPT,Gemini,Claude,Grok,Spotify,Notion,JetBrai,DeepL
+sync.bezmezhau.com            7/8   578 мс нет:Gemini || 7/8   839 мс нет:Gemini
+d.webshiftvpn.ru              8/8   495 мс нет: || 8/8   682 мс нет:
+dns.magicdns.ru               7/8   573 мс нет:Spotify || 0/8     - мс нет:ChatGPT,Gemini,Claude,Grok,Spotify,Notion,JetBrai,DeepL
+doh.fuckingspeedtest.com      5/8  1206 мс нет:ChatGPT,Grok,JetBrai || 2/8  1407 мс нет:ChatGPT,Gemini,Claude,Spotify,Notion,DeepL
+free.pereval.top              5/8   696 мс нет:Spotify,Notion,JetBrai || 5/8   707 мс нет:Spotify,Notion,JetBrai
+dns.geodema.love              6/8   435 мс нет:Gemini,JetBrai || 6/8   515 мс нет:Gemini,JetBrai
+dns.dagami.ru                 5/8  3866 мс капча нет:Gemini,Notion,JetBrai || 3/8  2640 мс капча нет:Gemini,Claude,Notion,JetBrai,DeepL
+dns.semqka.xyz                4/8   409 мс нет:Spotify,Notion,JetBrai,DeepL || 4/8   450 мс нет:Spotify,Notion,JetBrai,DeepL
+cf.dns-ai.ru                  4/8   441 мс капча нет:Gemini,Spotify,Notion,JetBrai || 4/8   475 мс капча нет:Gemini,Spotify,Notion,JetBrai

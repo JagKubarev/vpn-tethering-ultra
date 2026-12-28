@@ -1,0 +1,16 @@
+0 dns.zapret.moe=188.114.97.1
+1 dns.magicdns.ru=217.144.190.216
+2 doh.fuckingspeedtest.com=147.45.157.50
+П3-4000        3/3 tcp3 200 | 3/3 tcp3 200 | 3/3 tcp3 200
+П2             3/3 tcp3 200 | 0/3 tcp0  | 0/3 tcp0 
+П1             3/3 tcp3 200 | 0/3 tcp0  | 0/3 tcp0 
+без            0/3 tcp0  | 0/3 tcp0  | 0/3 tcp0 
+П3-1500        3/3 tcp3 200 | 2/3 tcp2 200 | 3/3 tcp3 200
+П3-свой        3/3 tcp3 200 | 2/3 tcp2 200 | 3/3 tcp3 200
+SSH-первым     0/3 tcp0  | 0/3 tcp0  | 0/3 tcp0 
+HTTP           3/3 tcp3 200 | 0/3 tcp0  | 0/3 tcp0 
+SSH+П3         0/3 tcp3  | 0/3 tcp0  | 0/3 tcp0 
+STUN           0/3 tcp0  | 0/3 tcp0  | 0/3 tcp0 
+ya             3/3 tcp3 200 | 0/3 tcp0  | 0/3 tcp0 
+hfs-ya         3/3 tcp3 200 | 0/3 tcp0  | 0/3 tcp0 
+нарезка        0/3 tcp0  | 0/3 tcp0  | 0/3 tcp0 

@@ -904,7 +904,8 @@ DNS_FALLBACKS="https://cloudflare-dns.com/dns-query https://dns.quad9.net/dns-qu
 # keyoneday (прокси 2.58.127.63 молчит) — убраны. По порядку — 8 из 8 и быстрые: sync.bezmezhau (~0,6 с), WebShift (~0,55 с),
 # MagicDNS dns.magicdns.ru (7/8, ожил), fuckingspeedtest (8/8, но ~1,3 с); free.pereval.top — DoH «Перевала» (5/8, адреса
 # не-ИИ настоящие); semqka упал до 4/8 (Notion, DeepL — настоящие адреса) — в конец
-DNS_GEO_UPSTREAMS="https://sync.bezmezhau.com/dns-query https://d.webshiftvpn.ru/dns-query https://dns.magicdns.ru/dns-query https://doh.fuckingspeedtest.com/dns-query https://free.pereval.top/dns-query https://dns.geodema.love/dns-query https://dns.dagami.ru/dns-query https://dns.semqka.xyz/dns-query https://dns.zapret.moe/dns-query https://cf.dns-ai.ru/dns-query"
+# 28.12 dns.bezmezhau.com — 8/8 на обоих выходах YOTA, но раньше пропадал (08.11, 12.11) — ближе к концу
+DNS_GEO_UPSTREAMS="https://sync.bezmezhau.com/dns-query https://d.webshiftvpn.ru/dns-query https://dns.magicdns.ru/dns-query https://doh.fuckingspeedtest.com/dns-query https://free.pereval.top/dns-query https://dns.geodema.love/dns-query https://dns.dagami.ru/dns-query https://dns.semqka.xyz/dns-query https://dns.bezmezhau.com/dns-query https://dns.zapret.moe/dns-query https://cf.dns-ai.ru/dns-query"
 # Свои имена для гео-DoH (домены через пробел, с поддоменами) — к списку модуля dns/geo.txt
 DNS_GEO_DOMAINS=""
 # Молчат все гео-DoH — сервисам гео-списка адреса не давать (1), а не настоящие адреса через основной (0). Им

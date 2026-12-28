@@ -960,7 +960,9 @@ zapret2_args() {
     if [ "$DNS_VIA_ZAPRET" = "1" ]; then
         dt=$(zapret_doh_targets)
         dn=${dt%%"|"*}; dt=${dt#*"|"}; di=${dt%%"|"*}; dt=${dt#*"|"}; dpp=${dt%%"|"*}; dx=${dt#*"|"}
-        dd="$v6r"
+        # Третьим — «длина + разрез»: 28.12 на строгом выходе YOTA dns.magicdns.ru и doh.fuckingspeedtest.com закрыты по IP, и открывает только он.
+        # dnsproxy: с двумя приёмами 0, с третьим — после 2 отказов 43 из 43 (measurements/2026-12-28-doh-two-exits). vt_long_reset — предел 4 КБ отправки
+        dd="--out-range=-s34228 --payload=all --lua-desync=vt_long_reset $v6r $vl:strategy=3 --lua-desync=multisplit:pos=midsld:strategy=3"
         [ -n "$dx" ] && _z2p "--filter-tcp=$dpp --hostlist-domains=$dx"
         [ -n "$dn" ] && _z2p "--filter-tcp=$dpp --filter-l7=tls $ex --hostlist-domains=$dn $dd"
         # серверы по адресу — «как есть»: SNI в ClientHello нет, прятать нечего, а приёмы только тормозят. 23.12 YOTA:

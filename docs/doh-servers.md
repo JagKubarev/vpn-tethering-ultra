@@ -40,6 +40,7 @@ https://8.8.8.8/dns-query https://8.8.4.4/dns-query`.
 | `https://free.pereval.top/dns-query` | DoH «Перевала» (адрес — на `pereval.top`); **21.12 5/8 DE** (144.31.159.147), Spotify, Notion, JetBrains — нет; YouTube, googleapis, GitHub — настоящие адреса |
 | `https://dns.geodema.love/dns-query` | 21.12 6/8 GB (2.27.169.10); Gemini и JetBrains — настоящие адреса |
 | `https://dns.dagami.ru/dns-query` | 21.12 5/8 US (91.218.247.249), Claude не отвечает, Notion — нет; через обход DoH 0/8 → `ZAPRET_DOH_ASIS` |
+| `https://dns.bezmezhau.com/dns-query` | 08.11 и 12.11 не отвечал, 21.12 5–6/8; **28.12 8/8 NL на обоих выходах YOTA** (143.20.64.55, 31.58.216.201), ~0,5 с — в списке |
 | `https://dns.semqka.xyz/dns-query` | 18.11 8/8; **21.12 4/8 NL** (2.27.106.187): Notion, DeepL — настоящие адреса; x.com и discord.com — своим прокси |
 | `https://dns.zapret.moe/dns-query` | тот же сервер, что fuckingspeedtest; 21.12 8/8; YOTA резала по имени, через обход DoH — только нулевой подделкой |
 | `https://cf.dns-ai.ru/dns-query` | вход DNS-AI через Cloudflare; 21.12 4/8 (Gemini, Spotify без прокси, Notion, JetBrains — нет) |
@@ -60,7 +61,6 @@ https://8.8.8.8/dns-query https://8.8.4.4/dns-query`.
 | `us.geohide.ru` | — | напрямую режут; прокси 192.255.159.241 / 37.221.93.128 молчат (08.11, 20.11) |
 | `dns.comss.one` (и `router.comss.one`) | был в запасных до 18.11 | настоящие адреса (ChatGPT 8.47.69.0, Gemini — Google; 21.12 так же); 08.11 TCP 4–6 с и RST |
 | `dns.malw.link`, malw через `*.cloudflare-gateway.com` | — | только HTTP/2; прокси 179.254.166.x / 62.133.62.97 / 48.102.233.174 с YOTA молчат |
-| `dns.bezmezhau.com` | — | 08.11 и 12.11 не отвечал; **21.12 ожил 5–6/8 NL** (143.20.64.55; ChatGPT, Spotify — прокси 31.58.216.201 молчит) |
 | `dns.dns-ai.ru`, `dns-ai.ru` | — | только HTTP/2; сборщик чужих прокси; 20.11 прокси 48.102.233.174 молчит |
 | `dns.astracat.ru`, `dns.astracat.network` | — | 30.10–09.11 мертвы / SERVFAIL; 20.11 прокси 48.102.233.174 молчит |
 | `dns.mafioznik.xyz` | — | SERVFAIL / не отвечает (30.10–20.11) |
@@ -73,6 +73,8 @@ https://8.8.8.8/dns-query https://8.8.4.4/dns-query`.
 
 ## 4. Подводные камни
 
+- **Закрыты по IP на строгом выходе YOTA (AS31133, 28.12):** `dns.magicdns.ru`, `doh.fuckingspeedtest.com` — открывает только третий приём (подделка длины);
+  fuckingspeedtest и открытый отвечает 504 на 10 запросов из 24 (перегружен). Каталог двух выходов — `measurements/2026-12-28-doh-two-exits`.
 - **Свои прокси не только для ИИ.** quic.best (not-a-dns, w.), bezmezhau и `dns.magicdns.ru` отдают свой прокси на `www.googleapis.com`;
   MagicDNS — на `api.github.com` (403); keyoneday — на весь `www.google.com`; tamaev — на YouTube и GitHub;
   semqka — на x.com и discord.com. Поэтому гео-DoH получает только имена гео-списка (`dns/geo.txt`), а запасные
