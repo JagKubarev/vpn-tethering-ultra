@@ -259,7 +259,7 @@ reload_config() {
     _conf_grp_sig s_wp0 $CONF_GRP_WARP
     _conf_grp_sig s_wr0 $CONF_GRP_WARPR
     local s_wm0="$WARP_MASQUE_SNI|$WARP_MASQUE_H2|$WARP_MASQUE_PORT"
-    local s_pause0="$VT_PAUSE" s_tgw0="$WARP_ENABLE$WARP_TELEGRAM" s_api0="$OPERA_FX_COUNTRY" s_wc0="$WARP_CHAIN" s_fx0="$(warp_fx_on && echo "$WARP_CHAIN|$OPERA_FX_COUNTRY")" s_fx1 s_wcs0="$WARP_CHAIN_SKIP|$WARP_CHAIN_SKIP_TG" s_wk0="$WARP_STRICT|$WARP_STICK" s_up0="$WARP_UP_MBIT|$WARP_UP_CHAIN_MBIT" s_td0="$WARP_TCPDEAD|$WARP_WL"
+    local s_pause0="$VT_PAUSE" s_tgw0="$WARP_ENABLE$WARP_TELEGRAM" s_api0="$OPERA_FX_COUNTRY|$OPERA_FX_QUIC" s_wc0="$WARP_CHAIN" s_fx0="$(warp_fx_on && echo "$WARP_CHAIN|$OPERA_FX_COUNTRY|$OPERA_FX_QUIC")" s_fx1 s_wcs0="$WARP_CHAIN_SKIP|$WARP_CHAIN_SKIP_TG" s_wk0="$WARP_STRICT|$WARP_STICK" s_up0="$WARP_UP_MBIT|$WARP_UP_CHAIN_MBIT" s_td0="$WARP_TCPDEAD|$WARP_WL"
     conf_restore_defaults
     USER_CONF_NOTE=""
     load_user_conf
@@ -279,12 +279,12 @@ reload_config() {
     # прокси не трогаем: выключение и новые правила — в opera_reconcile
     # прошлые адреса — тоже: иначе убранный сайт шёл бы через Firefox VPN ещё 10 минут
     [ "$s_op0" != "$s_op1" ] && { OPERA_DOM_TS=0; OPERA_APP_TS=0; OPERA_NOSUPPORT=0; OPERA_DOM_LAST=""; OPERA_DOM_FLAST=""; }
-    # страна — аргумент vtfox: новая заработает только с новым запуском
-    [ "$s_api0" != "$OPERA_FX_COUNTRY" ] && [ "$OPERA_STATE" != "off" ] && { log "$OPERA_TAG: сменилась страна, перезапускаю"; opera_down quiet; }
+    # страна и протокол — аргументы vtfox: новое заработает только с новым запуском
+    [ "$s_api0" != "$OPERA_FX_COUNTRY|$OPERA_FX_QUIC" ] && [ "$OPERA_STATE" != "off" ] && { log "$OPERA_TAG: сменилась страна или протокол, перезапускаю"; opera_down quiet; }
     _conf_grp_sig s_wp1 $CONF_GRP_WARP
     { [ "$WARP_ENGINE" = masque ] || [ "$WARP_MQ_FB" = 1 ]; } && [ "$s_wm0" != "$WARP_MASQUE_SNI|$WARP_MASQUE_H2|$WARP_MASQUE_PORT" ] && s_wp1="$s_wp1|masque"
     # свой сервер через Firefox VPN (WARP_VIA_FX) включён, выключен, сменён сервер или страна — туннель заново
-    s_fx1="$(warp_fx_on && echo "$WARP_CHAIN|$OPERA_FX_COUNTRY")"
+    s_fx1="$(warp_fx_on && echo "$WARP_CHAIN|$OPERA_FX_COUNTRY|$OPERA_FX_QUIC")"
     [ "$s_fx0" != "$s_fx1" ] && { s_wp1="$s_wp1|fx"; warp_fx_down; }
     warp_ct_reset; WARP_FX_HOLD=""   # «Применить» — человек просит попробовать снова
     _conf_grp_sig s_wr1 $CONF_GRP_WARPR
@@ -301,7 +301,7 @@ reload_config() {
     [ "$s_wk0" != "$WARP_STRICT|$WARP_STICK" ] && what="$what блок-WARP/не-менять-сервер"
     [ "$s_td0" != "$WARP_TCPDEAD|$WARP_WL" ] && what="$what всё-через-WARP-при-мёртвом-TCP/белых-списках"
     [ "$s_up0" != "$WARP_UP_MBIT|$WARP_UP_CHAIN_MBIT" ] && what="$what потолок-отдачи-WARP"
-    [ "$s_api0" != "$OPERA_FX_COUNTRY" ] && what="$what Firefox VPN"
+    [ "$s_api0" != "$OPERA_FX_COUNTRY|$OPERA_FX_QUIC" ] && what="$what Firefox VPN"
     [ "$s_pause0" != "$VT_PAUSE" ] && { [ "$VT_PAUSE" = 1 ] && what=" ПАУЗА МОДУЛЯ (обход, DNS, WARP, Firefox VPN, QUIC приложений — выкл.):$what" || what=" пауза снята:$what"; }
     log "Настройки перечитаны:${USER_CONF_NOTE:- (всё по умолчанию)}"
     log "Применяю:${what:- ничего не поменялось}$([ "$RELOAD_NEED_REBUILD" = 1 ] && echo ' — пересборка правил раздачи' || echo ' — без пересборки раздачи')"

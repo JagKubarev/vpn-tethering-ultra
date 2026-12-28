@@ -48,6 +48,7 @@ OPERA_DOM_SECS=600
 OPERA_STATE="off"       # off | starting | on | fail
 OPERA_ENDPOINT=""       # сервер, выбранный vtfox
 OPERA_CUR_COUNTRY=""    # страна этого запуска
+OPERA_PROTO=""          # как соединился: TCP | QUIC
 OPERA_COLO=""           # где выход: площадка Cloudflare (colo=) и страна (loc=) из trace через прокси
 OPERA_LOC=""
 OPERA_WHERE_N=0         # попыток узнать выход за этот запуск (не больше 3: trace может не отвечать)
@@ -137,7 +138,7 @@ opera_exempt_down() {
 }
 
 # Firefox VPN: повторять ли, если дальше нужен человек. Держим, пока та же сессия и сеть, но не дольше 30 мин
-opera_fx_sig() { echo "$(stat -c %Y_%i "$OPERA_FX_DIR/session.json" 2>/dev/null)|$LAST_WAN_IFACE|$NET_KEY|$OPERA_FX_COUNTRY"; }
+opera_fx_sig() { echo "$(stat -c %Y_%i "$OPERA_FX_DIR/session.json" 2>/dev/null)|$LAST_WAN_IFACE|$NET_KEY|$OPERA_FX_COUNTRY|$OPERA_FX_QUIC"; }
 opera_fx_held() {   # «|» в кавычках: без них mksh читает его как «или» (демон — busybox, там верно и без них)
     [ -n "$OPERA_FX_HOLD" ] && [ "${OPERA_FX_HOLD%"|"*}" = "$(opera_fx_sig)" ] && [ "${OPERA_FX_HOLD##*"|"}" -gt "$(date +%s)" ]
 }
@@ -154,6 +155,7 @@ opera_fx_fail() {   # что случилось
 }
 opera_fx_exec() {   # журнал аргументы — vtfox в фоне, в своей группе. Подделка (та же, что перед MASQUE) — на случай, если чистый QUIC молчит
     set -- "$1" "$2 -fake $(warp_mq_fake_file)"
+    [ "$OPERA_FX_QUIC" = 1 ] && set -- "$1" "$2 -quic"
     if [ "$OPERA_SU_G" = "1" ]; then
         setsid $SUG_CMD "$OPERA_FX_GID" -c "SSL_CERT_FILE=$OPERA_CA exec $OPERA_FX_BIN $2" </dev/null >> "$1" 2>&1 &
     else
@@ -170,7 +172,7 @@ opera_fx_start() {
     opera_fx_exec "$OPERA_LOG" "$args"
     OPERA_START_TS=$(date +%s)
     OPERA_STATE="starting"
-    OPERA_ENDPOINT=""; OPERA_COLO=""; OPERA_LOC=""; OPERA_WHERE_N=0; OPERA_ERR=""
+    OPERA_ENDPOINT=""; OPERA_PROTO=""; OPERA_COLO=""; OPERA_LOC=""; OPERA_WHERE_N=0; OPERA_ERR=""
     log "firefox: подключаюсь ($OPERA_FX_COUNTRY)"
     phone_status_refresh
 }
@@ -189,10 +191,14 @@ opera_start() {
     opera_fx_start
 }
 
+opera_proto() {   # последнее соединение vtfox — по TCP или по QUIC; строку вытеснило из журнала (opera_log_trim) — прежнее
+    case "$(grep ' SERVER ' "$OPERA_LOG" 2>/dev/null | tail -n 1)" in "") ;; *" QUIC") OPERA_PROTO=QUIC ;; *) OPERA_PROTO=TCP ;; esac
+}
 opera_started() {
+    opera_proto
     OPERA_ENDPOINT=$(sed -n 's/.* SERVER \([^ ]*\) .*/\1/p' "$OPERA_LOG" 2>/dev/null | tail -n 1)
     OPERA_WAN="$LAST_WAN_IFACE"; OPERA_FAILS=0; OPERA_BAD=0
-    log "$OPERA_TAG: готов за $(( $(date +%s) - OPERA_START_TS )) с (сервер ${OPERA_ENDPOINT:-?}, $OPERA_FX_COUNTRY)"
+    log "$OPERA_TAG: готов за $(( $(date +%s) - OPERA_START_TS )) с (сервер ${OPERA_ENDPOINT:-?}, $OPERA_PROTO, $OPERA_FX_COUNTRY)"
 }
 
 opera_hev_start() {
@@ -709,6 +715,8 @@ opera_reconcile() {
         if [ "$want" = "1" ]; then
             if opera_probe; then
                 OPERA_BAD=0
+                c="$OPERA_PROTO"; opera_proto
+                [ "$c" != "$OPERA_PROTO" ] && log "$OPERA_TAG: соединение теперь по $OPERA_PROTO"
                 # vtfox сам переходит на другой адрес сервера (свой закрыт — соседний), страна выхода тогда может смениться
                 c=$(sed -n 's/.* SERVER \([^ ]*\) .*/\1/p' "$OPERA_LOG" 2>/dev/null | tail -n 1)
                 if [ -n "$c" ] && [ "$c" != "$OPERA_ENDPOINT" ]; then

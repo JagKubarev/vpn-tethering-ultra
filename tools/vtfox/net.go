@@ -458,7 +458,9 @@ func (t *tunnel) lost(s *h2sess) {
 		switch {
 		case s.h3 != nil:
 			quicFirst.Store(0)
-			if !s.h3.fake {
+			if s.h3.fake || len(quicFake) == 0 {
+				tcpFirst.Store(time.Now().Unix() + 1800)
+			} else {
 				quicDirty.Store(time.Now().Unix() + 1800)
 			}
 		case s.plain:
@@ -529,12 +531,16 @@ func (t *tunnel) get(ctx context.Context) (*h2sess, error) {
 		return nil, fmt.Errorf("серверы VPN не отвечают: %w", err)
 	}
 	t.spare = nil
+	proto := ""
+	if s.h3 != nil {
+		proto = " QUIC"
+	}
 	if s.spare {
 		t.spare = &target{s.node, s.ip, true}
 		// страна не из списка: её решает адрес, демон узнаёт её по самому выходу
-		logf("SERVER %s:%d запасной адрес, свой у %s молчит", s.ip, s.node.port, s.node.country)
+		logf("SERVER %s:%d запасной адрес, свой у %s молчит%s", s.ip, s.node.port, s.node.country, proto)
 	} else {
-		logf("SERVER %s:%d %s %s", s.ip, s.node.port, s.node.country, s.node.city)
+		logf("SERVER %s:%d %s %s%s", s.ip, s.node.port, s.node.country, s.node.city, proto)
 	}
 	t.mu.Lock()
 	t.sess = s
@@ -651,7 +657,7 @@ func connect(ctx context.Context, x target) (*h2sess, error) {
 	fake := len(quicFake) > 0
 	dirty := fake && now < quicDirty.Load()
 	q1 := func(c context.Context) (*h2sess, error) { return connectQuic(c, x, dirty) }
-	first := now < quicFirst.Load()
+	first := now < quicFirst.Load() || quicAlways && now >= tcpFirst.Load()
 	if first {
 		tries = append([]func(context.Context) (*h2sess, error){q1}, tries...)
 	} else {
@@ -671,7 +677,12 @@ func connect(ctx context.Context, x target) (*h2sess, error) {
 		if s.h3.fake && !dirty {
 			quicDirty.Store(time.Now().Unix() + 1800)
 		}
-		logf("QUIC %s: по TCP не отвечает%s", x.ip, map[bool]string{true: ", чистый QUIC тоже — с подделкой"}[s.h3.fake])
+		if !quicAlways {
+			logf("QUIC %s: по TCP не отвечает", x.ip)
+		}
+		if s.h3.fake {
+			logf("QUIC %s: с подделкой, без неё не отвечает", x.ip)
+		}
 	}
 	return s, err
 }

@@ -108,7 +108,13 @@ func TestQuicFallback(t *testing.T) {
 
 // кто замолчал сразу после рукопожатия, полчаса первым не идёт
 func TestLostOrder(t *testing.T) {
-	defer func() { quicFirst.Store(0); splitOff.Store(0); quicDirty.Store(0) }()
+	defer func() {
+		quicFirst.Store(0)
+		splitOff.Store(0)
+		quicDirty.Store(0)
+		tcpFirst.Store(0)
+		quicAlways = false
+	}()
 	n := testQuic(t)
 	now := time.Now().Unix()
 	tun := &tunnel{}
@@ -131,7 +137,7 @@ func TestLostOrder(t *testing.T) {
 		t.Fatal(err)
 	}
 	tun.lost(q)
-	if quicFirst.Load() != 0 || quicDirty.Load() == 0 || q.alive() {
+	if quicFirst.Load() != 0 || tcpFirst.Load() == 0 || q.alive() {
 		t.Fatal("QUIC замолчал — снова TCP")
 	}
 }
@@ -187,5 +193,20 @@ func TestQuicFake(t *testing.T) {
 			t.Fatal(i, err, time.Since(t0))
 		}
 		s.close()
+	}
+}
+
+// -quic: QUIC первым, без ожидания TCP; замолчал сразу — первым TCP
+func TestQuicAlways(t *testing.T) {
+	n := testQuic(t)
+	quicAlways = true
+	t0 := time.Now()
+	s, err := connect(context.Background(), target{node: n, ip: "127.0.0.1"})
+	if err != nil || s.h3 == nil || time.Since(t0) > time.Second {
+		t.Fatal(err, time.Since(t0))
+	}
+	(&tunnel{}).lost(s)
+	if tcpFirst.Load() == 0 {
+		t.Fatal("после молчания QUIC — TCP")
 	}
 }

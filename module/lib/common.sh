@@ -186,6 +186,7 @@ update_status() {
         echo "wan=$LAST_WAN_IFACE"
         echo "opera=$([ "$OPERA_ENABLE" = 1 ] && echo "$OPERA_STATE" || echo disabled)"
         echo "opera_endpoint=$OPERA_ENDPOINT"
+        echo "opera_proto=$OPERA_PROTO"
         echo "opera_country=${OPERA_CUR_COUNTRY:-$OPERA_FX_COUNTRY}"
         echo "opera_colo=$OPERA_COLO"
         echo "opera_loc=$OPERA_LOC"

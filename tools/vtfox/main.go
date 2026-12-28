@@ -22,7 +22,7 @@ import (
 
 // Строки журнала читает демон (lib/opera.sh):
 //
-//	SERVER адрес:порт СТРАНА город   — соединился с сервером
+//	SERVER адрес:порт СТРАНА город [QUIC] — соединился с сервером
 //	NOCONN адрес:порт 502            — сервер к адресу не соединяется (закрытый порт или мёртвый узел)
 //	ERROR причина: текст             — дальше нужен человек; код выхода 3
 func logf(f string, a ...any) { fmt.Printf(time.Now().Format("15:04:05 ")+f+"\n", a...) }
@@ -41,6 +41,7 @@ func main() {
 	to := fs.String("to", "", "relay: адрес прямого пути, IPv4:порт")
 	fake := fs.String("fake", "", "пакет-подделка: relay — перед первым прямым, run — перед QUIC, если без неё молчит")
 	fs.DurationVar(&refreshAhead, "ahead", refreshAhead, "за сколько до конца продлевать пропуск")
+	fs.BoolVar(&quicAlways, "quic", false, "run: сначала QUIC, потом TCP")
 	zone := fs.String("tz", "", "пояс для журнала, как у date +%z: Go на Android его не знает")
 	_ = fs.Parse(os.Args[2:])
 	if t, err := time.Parse("-0700", *zone); err == nil {

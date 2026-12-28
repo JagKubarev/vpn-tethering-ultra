@@ -1572,11 +1572,12 @@ case "$1" in
         trap 'fx_end; rm -f "$F.pid"' EXIT
         trap 'exit 1' INT TERM HUP
         fx_end
-        n=18101
+        n=18101; q=""   # тем же протоколом, что выбран: при замедленном TCP замер по нему соврал бы
+        [ "$(sed -n 's/^OPERA_FX_QUIC=//p' "$CONF" 2>/dev/null | tail -n 1 | tr -d '"')" = 1 ] && q=" -quic"
         for c in $CC; do
             mkdir -p "$D/$c"; chmod 700 "$D" "$D/$c"
             cp "$FX_DIR/session.json" "$FX_DIR/servers.json" "$D/$c/"; cp "$FX_DIR/pass.jwt" "$D/$c/" 2>/dev/null
-            ( asg "SSL_CERT_FILE=$CA exec $B run -root $D/$c -socks 127.0.0.1:$n -country $c -tz $(date +%z)" ) < /dev/null > "$D/$c/log" 2>&1 &
+            ( asg "SSL_CERT_FILE=$CA exec $B run -root $D/$c -socks 127.0.0.1:$n -country $c$q -tz $(date +%z)" ) < /dev/null > "$D/$c/log" 2>&1 &
             n=$((n + 1))
         done
         fx_get() { curl -s --socks5-hostname "127.0.0.1:$1" -m "$2" "$3" 2>/dev/null; }

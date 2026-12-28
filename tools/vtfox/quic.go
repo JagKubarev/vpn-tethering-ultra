@@ -22,6 +22,13 @@ func init() { _ = os.Setenv("QUIC_GO_DISABLE_RECEIVE_BUFFER_WARNING", "true") } 
 // quicFirst — до этого времени QUIC идёт первым: TCP не ответил или замолчал сразу после рукопожатия (unix)
 var quicFirst atomic.Int64
 
+// quicAlways — так выбрал человек (-quic): TCP замедляют, а не закрывают, и сам он этого не заметит. tcpFirst — но если
+// QUIC замолкает сразу после рукопожатия и с подделкой, до этого времени первым всё же TCP (unix)
+var (
+	quicAlways bool
+	tcpFirst   atomic.Int64
+)
+
 // quicFake — чужой QUIC Initial, уходит первым с того же порта: ТСПУ судит поток по началу. 28.12 на UDP 2499 YOTA не режет
 // и без неё, серверу она не мешает (24/24); нужна, когда чистый QUIC молчит. quicDirty — до этого времени она первая (unix)
 var (
