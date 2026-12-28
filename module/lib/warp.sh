@@ -77,6 +77,10 @@ WARP_PRE_NET=-           # сеть, где следующий подъём — 
 WARP_CF_PUB='bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo='   # ключ сервера WARP (один на всех): признак Cloudflare
 WARP_TG_SECS=300         # Telegram DC2/DC4 через туннель — проверка раз в 5 мин (warp_tg_dead)
 WARP_TG_TS=0             # последняя такая проверка (0 — на первой проверке сессии)
+WARP_X4_F=0              # IPv4 наружу через туннель (warp_exit4): промахов подряд
+WARP_X4_TS=0             # когда из-за этого переподключали — не чаще раза в WARP_X4_GAP
+WARP_X4_GAP=1800
+WARP_X4_NOTED=0          # «туннель не трогаю» уже в журнале
 WARP_TG_D=0              # последняя проверка: 1 — DC2/DC4 молчат, DC1 отвечает (в журнал — только смена)
 WARP_SU_G=""             # su -g работает (проверка — мимо прокси AdGuard)
 # MASQUE (WARP_ENGINE=masque, 28.11): usque вместо amneziawg-go, интерфейс тот же warp0 — маршруты, группы, свой сервер
@@ -821,7 +825,7 @@ warp_start() {   # имя конфига
     $ip -6 route replace default dev $WARP_IF table $WARP_TABLE 2>/dev/null
     $ip rule add oif $WARP_IF lookup $WARP_TABLE pref $WARP_PREF 2>/dev/null
     $ip -6 rule add oif $WARP_IF lookup $WARP_TABLE pref $WARP_PREF 2>/dev/null
-    WARP_CUR="$n"; WARP_STATE=starting; WARP_TS=$(date +%s); WARP_CHECK_TS=0; WARP_FAILS=0; WARP_NETCHG=0; WARP_TG_TS=0; WARP_TG_D=0; WARP_BUSY_TS=0; WARP_BUSY_OVER=0
+    WARP_CUR="$n"; WARP_STATE=starting; WARP_TS=$(date +%s); WARP_CHECK_TS=0; WARP_FAILS=0; WARP_NETCHG=0; WARP_X4_F=0; WARP_TG_TS=0; WARP_TG_D=0; WARP_BUSY_TS=0; WARP_BUSY_OVER=0
     if warp_fx_on; then log "WARP: запускаю $n через Firefox VPN ($WARP_FX_DEST)"; else
     log "WARP: запускаю $n ($(sed -n 's/^[[:space:]]*Endpoint[[:space:]]*=[[:space:]]*//p' "$f" | head -1))$(
         if [ -n "$(warp_i1)" ]; then printf '%s' ", I1 $(warp_i1_note)${WARP_I1_RUN:+ (свежий)}"
@@ -1077,7 +1081,7 @@ warp_mq_start() {
     $ip rule add oif $WARP_IF lookup $WARP_TABLE pref $WARP_PREF 2>/dev/null
     $ip -6 rule add oif $WARP_IF lookup $WARP_TABLE pref $WARP_PREF 2>/dev/null
     # Cloudflare — проверка строгая (warp=on); хендшейка awg нет — сразу к проверке трафиком, адреса не перебираем
-    WARP_CUR="$WARP_MQ_NAME"; WARP_STATE=starting; WARP_TS=$(date +%s); WARP_CHECK_TS=0; WARP_FAILS=0; WARP_NETCHG=0; WARP_TG_TS=0; WARP_TG_D=0; WARP_BUSY_TS=0; WARP_BUSY_OVER=0
+    WARP_CUR="$WARP_MQ_NAME"; WARP_STATE=starting; WARP_TS=$(date +%s); WARP_CHECK_TS=0; WARP_FAILS=0; WARP_NETCHG=0; WARP_X4_F=0; WARP_TG_TS=0; WARP_TG_D=0; WARP_BUSY_TS=0; WARP_BUSY_OVER=0
     WARP_CF=1; WARP_EP0=""; WARP_HS=1; WARP_EP_TRIED=""; WARP_EP_SILENT=""; WARP_EP_Q=""; WARP_EP_CUR=""; WARP_RU_EP=""; WARP_RU_TRY=0
     WARP_CT_STEP=$ct
     log "WARP: запускаю MASQUE (usque, $how, имя ${sni:-как у Cloudflare})$([ "$WARP_MQ_IDX" -gt 0 ] && echo " — запасной вариант $((WARP_MQ_IDX + 1)) из $(warp_mq_seq | wc -w)")"
@@ -1148,6 +1152,46 @@ warp_probe() {
             case "$out" in ''|000) ;; *) return 0 ;; esac
         done
     fi
+    return 1
+}
+
+# IPv4 дальше Cloudflare: TCP через туннель до Google, Яндекса, GitHub — хватит одного. trace идёт к 1.1.1.1, а это сам
+# Cloudflare: 28.12 (MASQUE, MUC) он отвечал, а TCP по IPv4 наружу открывался через ~20 с или сбрасывался — Telegram лежал,
+# GitHub 0 из 3, в статусе «работает». Новое соединение на той же площадке вылечило: 21 из 21. http на порт 443 — нужен
+# только TCP, ответ не важен
+warp_exit4() {
+    local a cmd out
+    for a in 8.8.8.8 77.88.55.242 140.82.121.4; do
+        cmd="$CURL_BIN -s -o /dev/null -m 4 --connect-timeout 3 --interface $WARP_IF -w %{time_connect} http://$a:443/"
+        if [ "$WARP_SU_G" = "1" ]; then out=$($SUG_CMD "$DNSPROXY_GID" -c "$cmd" 2>/dev/null); else out=$(eval "$cmd" 2>/dev/null); fi
+        case "$out" in *[1-9]*) return 0 ;; esac
+    done
+    return 1
+}
+# После удачного trace. Два промаха подряд — переподключить тот же вариант, но не чаще раза в WARP_X4_GAP: переподключение
+# рвёт всё, что идёт через WARP (урок 13.12 с Telegram). 1 — туннель снят, круг закончить
+warp_exit4_tick() {   # now
+    # белые списки оператора: живой туннель не рвём — новый может не подняться
+    [ "$WARP_CF" = 1 ] && [ -n "$WARP_LOC" ] && [ "$ZAPRET_WL" != 1 ] || return 0
+    # всё идёт через свой сервер (ему нужен только UDP) или стоит под запретом — наружу из WARP никто не выходит
+    if [ "$WARP_CH_STATE" = up ] || [ "$WARP_BLK_LVL" = 2 ]; then [ -n "$WARP_CH_SKIP_ON" ] || return 0; fi
+    if warp_exit4; then
+        [ "$WARP_X4_NOTED" = 1 ] && log "WARP: IPv4 через туннель снова открывается"
+        WARP_X4_F=0; WARP_X4_NOTED=0
+        return 0
+    fi
+    WARP_X4_F=$((WARP_X4_F + 1))
+    if [ "$WARP_X4_F" -lt 2 ]; then
+        WARP_CHECK_TS=$(( $(date +%s) - WARP_CHECK_SECS + 10 ))   # второй раз — через 10 с
+        return 0
+    fi
+    if [ "$WARP_X4_TS" -gt 0 ] && [ $(($1 - WARP_X4_TS)) -lt "$WARP_X4_GAP" ]; then
+        [ "$WARP_X4_NOTED" = 1 ] || log "WARNING: WARP: $WARP_CUR — Cloudflare отвечает, а IPv4 дальше него не открывается и после переподключения — туннель не трогаю"
+        WARP_X4_NOTED=1
+        return 0
+    fi
+    WARP_X4_TS=$1; WARP_X4_F=0
+    warp_down "Cloudflare отвечает, а IPv4 дальше него не открывается — переподключаю"; warp_set_state off ""
     return 1
 }
 
@@ -1577,6 +1621,7 @@ warp_reconcile() {
                         log "WARNING: WARP: российская площадка Cloudflare ($WARP_COLO) — Telegram и часть сайтов через WARP могут не открываться"
                     WARP_COLO_UP="$WARP_COLO"; phone_status_refresh
                 fi
+                warp_exit4_tick "$now" || return 0
                 # Telegram DC2/DC4 через эту сессию — раз в WARP_TG_SECS, только в журнал. До 13.12 при мёртвых DC2/DC4
                 # и живом DC1 AWG переподнимали (до 5 раз подряд): не лечит — 13.12 на HEL одно и то же у всех трёх
                 # аккаунтов AWG и у MASQUE, волнами (19:26 мертвы, 19:5x живы), а каждое переподключение рвёт всё, что
