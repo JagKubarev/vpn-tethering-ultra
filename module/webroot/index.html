@@ -1859,13 +1859,13 @@ function optSet(o, text, off) {
   if (o.textContent !== text) o.textContent = text;
   if (off !== undefined && o.disabled !== off) o.disabled = off;
 }
-// usque только на arm64: на armv7 модуль берёт AmneziaWG — пункт выключен, с пояснением (статус warp_mq)
+// нет usque для этого телефона (статус warp_mq=0) — модуль берёт AmneziaWG, пункт выключен
 function warpMqOpt() {
   const no = ST.warp_mq === '0';
   [['masque', 'MASQUE по QUIC'], ['masque_h2', 'MASQUE по TCP']].forEach(([v, t]) => {
-    optSet($('#warpEngSel option[value=' + v + ']'), t + (no ? ' (arm64)' : ''), no);
+    optSet($('#warpEngSel option[value=' + v + ']'), t, no);
   });
-  const t = CUR.WARP_ENGINE !== 'masque' || no ? 'Конфиги — ниже. ' + (no ? 'MASQUE есть только на 64-битных телефонах.' : 'Медленно или не подключается — попробуйте MASQUE.')
+  const t = CUR.WARP_ENGINE !== 'masque' || no ? 'Конфиги — ниже. ' + (no ? 'MASQUE на этом телефоне недоступен.' : 'Медленно или не подключается — попробуйте MASQUE.')
     : CUR.WARP_MASQUE_H2 === '1' ? 'Если оператор режет UDP к Cloudflare. Задержка обычно больше.' : 'Как приложение 1.1.1.1, конфиг не нужен. Часто быстрее, задержка меньше.';
   if ($('#warpEngSub').textContent !== t) $('#warpEngSub').textContent = t;
 }
@@ -3431,7 +3431,7 @@ function renderCountry() {
   const no = ST.warp_mq === '0', need = !no && !viaFx() && !h3, login = !no && !viaFx() && FX_SESS === 'no' && (!!v || need);
   const loc = ST.warp === 'up' && ST.warp_fx !== '1' ? ST.warp_loc || '' : '', other = cOther('WARP_COUNTRY', loc);
   let t;
-  if (no) t = 'Выбор страны есть только на телефонах arm64: ему нужен MASQUE.';
+  if (no) t = 'Выбор страны недоступен: ему нужен MASQUE, а на этом телефоне его нет.';
   else if (viaFx()) t = 'Сейчас не действует: свой сервер идёт через Firefox VPN вместо WARP.';
   else if (need || (login && v)) t = (v ? 'Чтобы страна заработала, нужно: ' : 'Страну можно выбрать, для этого нужно: ') +
     [need ? (mq ? 'MASQUE по QUIC вместо TCP' : 'MASQUE вместо AmneziaWG') : '', FX_SESS === 'yes' ? '' : 'вход в аккаунт Mozilla'].filter(Boolean).join(' и ') +

@@ -92,7 +92,7 @@ WARP_MQ_UID=1000
 WARP_MQ_SU=""                        # как запускать от uid 1000 (warp_mq_su)
 WARP_MQ_REG_TS=0                     # когда начата регистрация (0 — не идёт)
 WARP_MQ_REG_N=0                      # отказов подряд
-WARP_MQ_WARN=""                      # «MASQUE только arm64» — в журнал один раз
+WARP_MQ_WARN=""                      # «нет usque» — в журнал один раз
 # Перебор, если не поднялся (28.11): днём YOTA режет UDP 443 к Cloudflare до 0,2–2,5 Мбит/с, другие порты — 12–18;
 # сначала выбранный (WARP_MASQUE_PORT; HTTP/2 без обхода nfqws2 — сначала 443), дальше остальные QUIC, HTTP/2 443
 # и в конце — запасные адреса (WARP_MQ_ALT_*)
@@ -839,12 +839,15 @@ warp_start() {   # имя конфига
 
 # ---- MASQUE (usque) ----
 warp_mq_su() {   # WARP_MQ_SU — запуск от uid 1000 (с группой 3999, если su умеет); 1 — никак
+    local g="3003,$DNSPROXY_GID"
     [ -n "$WARP_MQ_SU" ] && return 0
     # bin/vtgid: uid 1000, группа 3999 и дополнительная inet (3003) — на ядрах 3.x не-root без inet не откроет и сокет
     # («socket: permission denied», MT6580 28.11), а su 1000 её не даёт (Magisk 25 — ни -g, ни -G). Одинаково на
     # KernelSU и любом Magisk; старый vtgid (без второй формы) — su ниже
-    if [ -x "$VTGID_BIN" ] && "$VTGID_BIN" "$DNSPROXY_GID" $WARP_MQ_UID "3003,$DNSPROXY_GID" -c true >/dev/null 2>&1; then
-        WARP_MQ_SU="$VTGID_BIN $DNSPROXY_GID $WARP_MQ_UID 3003,$DNSPROXY_GID"
+    # net_admin (3005) — для ядер 3.x и 4.x: без неё и свой tun не открыть («TUNSETIFF: operation not permitted», MT6580 28.12)
+    case "$(uname -r)" in 3.*|4.*) g="3003,3005,$DNSPROXY_GID" ;; esac
+    if [ -x "$VTGID_BIN" ] && "$VTGID_BIN" "$DNSPROXY_GID" $WARP_MQ_UID "$g" -c true >/dev/null 2>&1; then
+        WARP_MQ_SU="$VTGID_BIN $DNSPROXY_GID $WARP_MQ_UID $g"
     # KernelSU понимает -g и после uid; Magisk разбирает опции только до uid (ревью 28.11) — оба порядка, потом без группы
     elif su $WARP_MQ_UID -g "$DNSPROXY_GID" -c true >/dev/null 2>&1; then WARP_MQ_SU="su $WARP_MQ_UID -g $DNSPROXY_GID"
     elif su -g "$DNSPROXY_GID" $WARP_MQ_UID -c true >/dev/null 2>&1; then WARP_MQ_SU="su -g $DNSPROXY_GID $WARP_MQ_UID"
@@ -881,6 +884,7 @@ warp_mq_prep() {
 # адреса поправлена в шести местах кода (44 -> 46 и 45 -> 47). Короче версию API нельзя: v0a44 отвечает в старом формате, v0w99 — внутри
 # «result», usque не разбирает оба. Смещения — для usque v4.2.1: другой файл — не та сумма, код 1, идём прежним адресом
 warp_mq_newapi() {
+    case "$USQUE_BIN" in *-arm) return 1 ;; esac   # своя сборка (tools/usque): новый адрес уже внутри
     local f="$WARP_MQ_DIR/usque.reg" o
     if sed 's#https://api\.cloudflareclient\.com/v0a4471/reg\(/\{0,1\}\)x5#https://api.devices.cloudflare.com/v0a4471/reg\1#g' "$WARP_MQ_DIR/usque" > "$f" 2>/dev/null; then
         printf '\305' | dd of="$f" bs=1 seek=4308520 conv=notrunc 2>/dev/null
@@ -918,7 +922,7 @@ warp_mq_register() {
     warp_mq_prep || return 2
     rm -f "$WARP_MQ_DIR/new.json" "$WARP_MQ_DIR/reg.log"
     if [ "$WARP_MQ_REG_N" = 0 ] && warp_mq_newapi; then b=usque.reg; else rm -f "$WARP_MQ_DIR/usque.reg"; fi
-    log "WARP: MASQUE — аккаунта нет, создаю (usque register, $([ $b = usque ] && echo api.cloudflareclient.com || echo api.devices.cloudflare.com))"
+    log "WARP: MASQUE — аккаунта нет, создаю (usque register, $([ "$b${USQUE_BIN##*-}" = usquearm64 ] && echo api.cloudflareclient.com || echo api.devices.cloudflare.com))"
     $WARP_MQ_SU -c "cd $WARP_MQ_DIR && exec ./$b register -a -n vpn-tether -c $WARP_MQ_DIR/new.json > $WARP_MQ_DIR/reg.log 2>&1" \
         < /dev/null > /dev/null 2>&1 &
     WARP_MQ_REG_TS=$now
@@ -1274,7 +1278,7 @@ warp_reconcile() {
     elif wan_gone; then why="нет сети"
     fi
     if [ "$WARP_ENGINE" = masque ] && [ -z "$USQUE_BIN" ] && [ -z "$WARP_MQ_WARN" ]; then
-        WARP_MQ_WARN=1; log "WARNING: WARP: MASQUE (usque) только на arm64 — беру AmneziaWG"
+        WARP_MQ_WARN=1; log "WARNING: WARP: MASQUE: нет usque для этого телефона — беру AmneziaWG"
     fi
     # первые конфиги — только при сети (иначе регистрация падает до перезагрузки)
     [ -z "$why" ] && warp_ensure

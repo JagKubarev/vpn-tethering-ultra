@@ -22,6 +22,7 @@ case "$ARCH" in
         rm -f "$MODPATH/bin/vtgid-arm"
         set_perm "$MODPATH/bin/vtgid-arm64"     0 0 0755
         set_perm "$MODPATH/bin/usque-arm64"     0 0 0755
+        rm -f "$MODPATH/bin/usque-arm"
         ui_print "- conntrack v1.4.8 + dnsproxy v0.87.1 + nfqws2 (zapret2) + AmneziaWG + curl 8.23.0 + vtfox + hev-socks5-tproxy 2.15.0 + usque v4.2.1, arm64"
         ;;
     arm)
@@ -44,8 +45,9 @@ case "$ARCH" in
         set_perm "$MODPATH/bin/vtswap-arm"      0 0 0755
         rm -f "$MODPATH/bin/vtgid-arm64"
         set_perm "$MODPATH/bin/vtgid-arm"       0 0 0755
-        rm -f "$MODPATH/bin/usque-arm64"   # сборки usque для armv7 нет — WARP только AmneziaWG
-        ui_print "- conntrack v1.4.8 + dnsproxy v0.87.1 + nfqws2 (zapret2) + AmneziaWG + curl 8.23.0 + vtfox + hev-socks5-tproxy 2.15.0, armv7"
+        rm -f "$MODPATH/bin/usque-arm64"
+        set_perm "$MODPATH/bin/usque-arm"       0 0 0755
+        ui_print "- conntrack v1.4.8 + dnsproxy v0.87.1 + nfqws2 (zapret2) + AmneziaWG + curl 8.23.0 + vtfox + hev-socks5-tproxy 2.15.0 + usque v4.2.1, armv7"
         ;;
     *)
         # неизвестная арх — оставляем оба, service.sh выберет по uname -m
@@ -74,6 +76,7 @@ case "$ARCH" in
         set_perm "$MODPATH/bin/vtgid-arm64"     0 0 0755
         set_perm "$MODPATH/bin/vtgid-arm"       0 0 0755
         set_perm "$MODPATH/bin/usque-arm64"     0 0 0755
+        set_perm "$MODPATH/bin/usque-arm"       0 0 0755
         ui_print "- conntrack v1.4.8 + dnsproxy v0.87.1 + nfqws2 (zapret2) + AmneziaWG + curl 8.23.0 + vtfox + hev-socks5-tproxy 2.15.0 + usque v4.2.1, arm64+armv7"
         ;;
 esac

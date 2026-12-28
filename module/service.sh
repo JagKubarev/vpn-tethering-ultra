@@ -1221,7 +1221,7 @@ WARP_ENABLE=0
 WARP_CONF=""            # предпочтительный конфиг (имя); пусто — по порядку
 WARP_I1=""              # имя в I1 конфигов Cloudflare (warp/i1/<имя>.txt); пусто — как в конфиге
 WARP_ENGINE=awg         # awg — AmneziaWG (конфиги ниже); masque — WARP через MASQUE (bin/usque: HTTP/3 по UDP 443,
-                        # как у приложения 1.1.1.1), свой аккаунт модуль создаёт сам; только arm64 (lib/warp.sh, warp_mq_*)
+                        # как у приложения 1.1.1.1), свой аккаунт модуль создаёт сам (lib/warp.sh, warp_mq_*)
 WARP_MASQUE_SNI="apteka.ru"   # имя в первом пакете MASQUE; пусто — как у Cloudflare (consumer-masque.cloudflareclient.com:
                         # 28.11 на YOTA в 00:20 с ним туннель не поднимался, в 01:46 — за 3 с; с apteka.ru — оба раза)
 WARP_MASQUE_PORT=4443   # порт MASQUE: 28.11 днём на YOTA UDP 443 к Cloudflare — 0,2–2,5 Мбит/с, 4443/8443/500/1701/4500/8095 —
@@ -1817,9 +1817,9 @@ for _c in $_WG_ARCH; do
     [ -x "$MODULE_DIR/bin/awg-$_c" ] && [ -x "$MODULE_DIR/bin/amneziawg-go-$_c" ] && {
         AWG_BIN="$MODULE_DIR/bin/awg-$_c"; AWG_GO_BIN="$MODULE_DIR/bin/amneziawg-go-$_c"; break; }
 done
-# MASQUE (WARP_ENGINE=masque): usque — только arm64, сборки armv7 в релизе нет
+# MASQUE (WARP_ENGINE=masque): usque; для armv7 — своя сборка (tools/usque), в релизе её нет
 USQUE_BIN=""
-case "$_WG_ARCH" in *arm64*) [ -x "$MODULE_DIR/bin/usque-arm64" ] && USQUE_BIN="$MODULE_DIR/bin/usque-arm64" ;; esac
+for _c in $_WG_ARCH; do [ -x "$MODULE_DIR/bin/usque-$_c" ] && { USQUE_BIN="$MODULE_DIR/bin/usque-$_c"; break; }; done
 # --- Firefox VPN ---
 OPERA_HEV_BIN=""; OPERA_FX_BIN=""
 for _c in $_WG_ARCH; do

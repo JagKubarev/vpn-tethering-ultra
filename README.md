@@ -70,7 +70,7 @@
   обход не трогает никогда, а отдельные приложения телефона можно целиком пустить мимо обхода.
 - **WARP без VPN-клиента.** Для того, что обход не открывает (Telegram, сайты с блокировкой
   по IP или по стране), — свой туннель WARP в режиме «напрямую»: AmneziaWG или MASQUE (как
-  приложение 1.1.1.1, HTTP/3 к Cloudflare; usque, только arm64 — аккаунт модуль создаёт сам, порт
+  приложение 1.1.1.1, HTTP/3 к Cloudflare; usque — аккаунт модуль создаёт сам, порт
   подбирает сам). Через него идут только выбранные группы: Telegram (клиенты на телефоне — целиком),
   по желанию Google, свои домены и приложения телефона; для телефона и для раздачи — отдельными
   переключателями. Или **весь трафик**, как у VPN, с исключениями (банки, Госуслуги). Конфиги
@@ -350,7 +350,7 @@ VPN-клиента отвечает адресом вида `240.0.0.140`. Andro
 | `conntrack` | v1.4.8 (статическая сборка) | conntrack-tools, [netfilter.org](https://www.netfilter.org/projects/conntrack-tools/) | GPL-2.0 ([`conntrack.LICENSE`](module/bin/conntrack.LICENSE); рецепт сборки — [`conntrack.SOURCE`](module/bin/conntrack.SOURCE), исходники — [`third_party/conntrack/`](third_party/conntrack/)) |
 | `amneziawg-go` | v3.1.20260828 | [amnezia-vpn/amneziawg-go](https://github.com/amnezia-vpn/amneziawg-go) | MIT ([`amneziawg-go.LICENSE`](module/bin/amneziawg-go.LICENSE); Go — [`golang.LICENSE`](module/bin/golang.LICENSE)) |
 | `awg` | из amneziawg-tools v3.1.20260812 | [amnezia-vpn/amneziawg-tools](https://github.com/amnezia-vpn/amneziawg-tools) | GPL-2.0 ([`awg.LICENSE`](module/bin/awg.LICENSE); сборка — [`amneziawg.SOURCE`](module/bin/amneziawg.SOURCE), исходники — [`third_party/amneziawg/`](third_party/amneziawg/)) |
-| `usque` | v4.2.1 (arm64) | [Diniboy1123/usque](https://github.com/Diniboy1123/usque) | MIT ([`usque.LICENSE`](module/bin/usque.LICENSE), [`usque.SOURCE`](module/bin/usque.SOURCE)) |
+| `usque` | v4.2.1 (armv7 — своя сборка, [`tools/usque`](tools/usque)) | [Diniboy1123/usque](https://github.com/Diniboy1123/usque) | MIT ([`usque.LICENSE`](module/bin/usque.LICENSE), [`usque.SOURCE`](module/bin/usque.SOURCE)) |
 
 `vtpoke` и `vtgid` в `module/bin/` — свои, исходники в [`tools/vtpoke/`](tools/vtpoke/) и [`tools/vtgid/`](tools/vtgid/) (GPL-3.0).
 
