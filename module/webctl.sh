@@ -1552,8 +1552,8 @@ case "$1" in
         # «Сравнить страны» (WebUI): скорость через каждую страну Firefox VPN. Свои процессы vtfox на своих портах и в своей папке —
         # рабочий туннель не трогаем. Не по задержке: 27.12 у МТС Япония отвечала дольше Германии, а качала втрое быстрее. Два круга
         # по всем странам: скорость плавает минутами, подряд замеренные два раза одной страны ничего бы не сказали.
-        # До 4 МБ и 5 с на замер — не больше ~56 МБ на всё. Строки: W страна|место (Cloudflare loc) / E страна|причина / V страна|кбит/с
-        F=/data/local/tmp/vpn_tether_fxcmp.txt; D="$FX_CMP_DIR"; CC="REC DE US JP AU ZA AR"
+        # До 4 МБ и 5 с на замер — не больше ~64 МБ на всё. Строки: W страна|место (Cloudflare loc) / E страна|причина / V страна|кбит/с
+        F=/data/local/tmp/vpn_tether_fxcmp.txt; D="$FX_CMP_DIR"; CC="REC DE US JP AU ZA AR HK"
         fx_cmp_busy && { echo "ERR сравнение уже идёт"; exit 1; }
         [ -s "$FX_DIR/session.json" ] || { echo "ERR нет входа в аккаунт Mozilla"; exit 1; }
         CA=/data/local/tmp/vpn_tether_op_ca.pem   # OPERA_CA в lib/opera.sh

@@ -1,0 +1,275 @@
+A 0 OK 309
+A 1 OK 429 colo=EWR loc=US 
+A 2 OK 534
+A 3 OK 309 colo=AMS loc=NL 
+A 4 OK 465 colo=EWR loc=US 
+A 5 OK 525
+A 6 OK 447 colo=ORD loc=US 
+A 7 OK 543 colo=LAX loc=US 
+A 8 OK 269 colo=MUC loc=DE 
+A 9 OK 254
+A 10 OK 257
+A 11 OK 240 colo=AMS loc=NL 
+A 12 OK 817
+A 13 OK 526
+A 14 OK 262
+A 15 OK 250
+A 16 OK 326
+A 17 OK 262
+A 18 OK 253
+A 19 OK 268
+A 20 OK 568 colo=JNB loc=ZA 
+A 21 OK 620
+A 22 OK 331
+A 23 OK 328
+A 24 OK 544
+A 25 OK 288
+A 26 OK 265
+A 27 OK 733 colo=NRT loc=JP 
+A 28 OK 668
+A 29 OK 575
+A 30 OK 331
+A 31 OK 299
+A 32 OK 615
+A 33 OK 794 colo=SYD loc=AU 
+A 34 OK 479
+A 35 OK 651
+A 36 OK 669 colo=GRU loc=AR 
+A 37 OK 676
+A 38 OK 668
+A 39 OK 608
+A 40 OK 638
+A 41 OK 583 colo=HKG loc=HK 
+A 42 OK 253 colo=AMS loc=NL 
+A 43 OK 256
+A 44 OK 256
+A 45 OK 285
+A 46 OK 257
+A 47 OK 247
+A 48 OK 239
+A 49 OK 247
+A 50 OK 283
+A 51 OK 284 colo=AMS loc=NL 
+A 52 OK 264
+A 53 OK 277
+A 54 OK 253
+A 55 OK 269
+A 56 OK 261
+A 57 OK 244
+A 58 OK 238
+A 59 OK 276
+A 60 OK 280 colo=AMS loc=NL 
+A 61 OK 949
+A 62 OK 936
+A 63 OK 949
+A 64 OK 909
+A 65 OK 577
+A 66 OK 614
+A 67 OK 1535
+A 68 OK 294
+A 69 OK 310 colo=AMS loc=NL 
+A 70 OK 923
+A 71 OK 879
+A 72 OK 551
+A 73 OK 598
+A 74 OK 1499
+A 75 OK 1372
+A 76 OK 576
+A 77 OK 275
+A 78 OK 289 colo=AMS loc=NL 
+A 79 OK 554
+A 80 OK 513
+A 81 OK 559
+A 82 OK 532
+A 83 OK 530
+A 84 OK 288
+A 85 OK 272
+A 86 OK 325
+A 87 OK 310 colo=AMS loc=NL 
+A 88 OK 335
+A 89 OK 337
+A 90 OK 294
+A 91 OK 263
+A 92 OK 254
+A 93 OK 282
+A 94 OK 250
+A 95 OK 243
+A 96 OK 263 colo=AMS loc=NL 
+A 97 OK 250
+A 98 OK 270
+A 99 OK 292
+A 100 OK 279
+A 101 OK 270
+A 102 OK 269
+A 103 OK 252
+A 104 OK 248
+A 105 OK 271 colo=AMS loc=NL 
+A 106 OK 261
+A 107 OK 258
+A 108 OK 258
+A 109 OK 266
+A 110 OK 251
+A 111 OK 257
+A 112 OK 288
+A 113 OK 269
+A 114 OK 263 colo=AMS loc=NL 
+A 115 OK 272
+A 116 OK 285
+A 117 OK 274
+A 118 OK 259
+A 119 OK 333
+A 120 OK 293
+A 121 OK 252
+A 122 OK 279
+A 123 OK 279 colo=AMS loc=NL 
+A 124 OK 279
+A 125 OK 246
+A 126 OK 261
+A 127 OK 250
+A 128 OK 314
+A 129 OK 310
+A 130 OK 314
+A 131 FAIL dial tcp4 23.235.42.131:2499: i/o timeout
+A 132 OK 249 colo=AMS loc=NL 
+A 133 OK 272
+A 134 OK 263
+A 135 OK 258
+A 136 OK 279
+A 137 OK 283
+A 138 OK 284
+A 139 OK 252
+A 140 OK 266
+A 141 OK 283 colo=AMS loc=NL 
+A 142 OK 248
+A 143 OK 290
+A 144 OK 295
+A 145 OK 277
+A 146 OK 279
+A 147 OK 275
+A 148 OK 257
+A 149 OK 257
+A 150 OK 306 colo=AMS loc=NL 
+A 151 OK 308
+A 152 OK 296
+A 153 OK 290
+A 154 OK 276
+A 155 OK 305
+A 156 OK 258
+A 157 FAIL dial tcp4 23.235.42.157:2499: i/o timeout
+A 158 OK 252
+A 159 OK 962 CONNECT: read tcp4 23.235.42.159:2499: read: connection reset by peer
+A 160 OK 973
+A 161 OK 280
+A 162 OK 253
+A 163 OK 965
+A 164 OK 578
+A 165 OK 311
+A 166 OK 281
+A 167 OK 285
+A 168 OK 272 colo=AMS loc=NL 
+A 169 OK 274
+A 170 OK 275
+A 171 OK 230
+A 172 OK 250
+A 173 OK 237
+A 174 OK 247
+A 175 OK 276
+A 176 OK 255
+A 177 OK 291 colo=AMS loc=NL 
+A 178 OK 283
+A 179 OK 284
+A 180 OK 279
+A 181 OK 289
+A 182 OK 300
+A 183 OK 290
+A 184 OK 264
+A 185 OK 276
+A 186 OK 245 colo=AMS loc=NL 
+A 187 OK 256
+A 188 OK 284
+A 189 OK 262
+A 190 OK 269
+A 191 OK 247
+A 192 OK 238
+A 193 OK 231
+A 194 OK 255
+A 195 OK 285 colo=AMS loc=NL 
+A 196 OK 246
+A 197 OK 248
+A 198 OK 248
+A 199 OK 269
+A 200 OK 255
+A 201 OK 237
+A 202 OK 277
+A 203 OK 273
+A 204 OK 274 colo=AMS loc=NL 
+A 205 FAIL read tcp4 23.235.42.205:2499: read: connection reset by peer
+A 206 OK 278
+A 207 OK 240
+A 208 OK 258
+A 209 OK 295
+A 210 OK 274
+A 211 OK 294
+A 212 OK 282
+A 213 OK 258 colo=AMS loc=NL 
+A 214 OK 258
+A 215 OK 257
+A 216 OK 248
+A 217 OK 262
+A 218 OK 263
+A 219 OK 263
+A 220 OK 265
+A 221 OK 280
+A 222 OK 307 colo=AMS loc=NL 
+A 223 OK 612
+A 224 OK 263
+A 225 OK 1350
+A 226 OK 1545
+A 227 OK 1549
+A 228 OK 752
+A 229 OK 562
+A 230 OK 630
+A 231 OK 613 colo=AMS loc=NL 
+A 232 OK 608
+A 233 OK 380
+A 234 OK 274
+A 235 OK 253
+A 236 OK 247
+A 237 OK 1617
+A 238 OK 268
+A 239 OK 241
+A 240 OK 258 colo=AMS loc=NL 
+A 241 OK 249
+A 242 OK 276
+A 243 OK 281
+A 244 OK 264
+A 245 OK 271
+A 246 OK 276
+A 247 OK 261
+A 248 OK 256
+A 249 OK 250 colo=AMS loc=NL 
+A 250 OK 283
+A 251 OK 251
+A 252 OK 275
+A 253 OK 289
+A 254 OK 277
+A 255 OK 247
+S 23.235.42.11:2499 ya.ru cert=*.m1.fastly-masque.net CONNECT: HTTP 400
+S 23.235.42.11:2499 www.fastly.com cert=*.m1.fastly-masque.net CONNECT: HTTP 400
+S 23.235.42.8:2499 ya.ru cert=*.m1.fastly-masque.net CONNECT: HTTP 400
+S 23.235.42.8:2499 fastly-masque.net cert=*.m1.fastly-masque.net CONNECT: HTTP 400
+S 23.235.42.11:2499 us.m1.fastly-masque.net cert=*.m1.fastly-masque.net colo=AMS loc=NL 
+P 23.235.42.11:80 p.m1.fastly-masque.net TLS cert= tls: first record does not look like a TLS handshake
+S 23.235.42.8:2499 www.google.com cert=*.m1.fastly-masque.net CONNECT: HTTP 400
+S 23.235.42.11:2499 www.google.com cert=*.m1.fastly-masque.net CONNECT: HTTP 400
+S 23.235.42.8:2499 www.fastly.com cert=*.m1.fastly-masque.net CONNECT: HTTP 400
+P 23.235.42.11:443 p.m1.fastly-masque.net TLS cert=default.ssl.fastly.net x509: certificate is valid for default.ssl.fastly.net, *.hosts.fastly.net, *.fastly.com, not p.m1.fastly-masque.net
+S 23.235.42.11:2499 fastly-masque.net cert=*.m1.fastly-masque.net CONNECT: HTTP 400
+S 23.235.42.8:2499 x.m1.fastly-masque.net cert=*.m1.fastly-masque.net colo=MUC loc=DE 
+S 23.235.42.11:2499 x.m1.fastly-masque.net cert=*.m1.fastly-masque.net colo=AMS loc=NL 
+S 23.235.42.8:2499 us.m1.fastly-masque.net cert=*.m1.fastly-masque.net colo=MUC loc=DE 
+P 23.235.42.11:8080 p.m1.fastly-masque.net TCP dial tcp4 23.235.42.11:8080: i/o timeout
+P 23.235.42.11:4433 p.m1.fastly-masque.net TCP dial tcp4 23.235.42.11:4433: i/o timeout
+P 23.235.42.11:8443 p.m1.fastly-masque.net TCP dial tcp4 23.235.42.11:8443: i/o timeout
+P 23.235.42.11:2498 p.m1.fastly-masque.net TCP dial tcp4 23.235.42.11:2498: i/o timeout
+P 23.235.42.11:2500 p.m1.fastly-masque.net TCP dial tcp4 23.235.42.11:2500: i/o timeout

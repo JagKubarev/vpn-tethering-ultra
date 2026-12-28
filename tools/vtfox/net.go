@@ -210,6 +210,7 @@ type node struct {
 	port    int
 	country string
 	city    string
+	at      byte // последний байт адреса, если он не из DNS (Гонконг)
 }
 
 var oldOnly = regexp.MustCompile(`versionCompare\([^)]*\)\s*<`)
@@ -452,6 +453,12 @@ func (t *tunnel) get(ctx context.Context) (*h2sess, error) {
 			continue
 		}
 		for _, ip := range ips {
+			if n.at != 0 {
+				if ip = beside(n, ip, n.at); ip == "" {
+					err = errors.New("адреса серверов переехали")
+					continue
+				}
+			}
 			if len(own) < 5 {
 				own = append(own, target{n, ip, false})
 			}
@@ -461,12 +468,17 @@ func (t *tunnel) get(ctx context.Context) (*h2sess, error) {
 		return nil, err
 	}
 	for _, o := range own {
-		near = append(near, spares(o, max(1, 4/len(own)))...)
+		near = append(near, spares(o, max(1, 5/len(own)))...)
 	}
+	near = append(near, exits(own[0], lastExits)...)
 	// прежний запасной — сразу за своими: пока свой закрыт, переподключение стоит 1,2 с, а не ownWait; ожил — выиграет он
 	first := own
 	if t.spare != nil {
 		first = append(own[:len(own):len(own)], *t.spare)
+	}
+	// у США есть ещё адреса — пробуем до соседей: страна остаётся
+	if own[0].node.country == "US" {
+		first = append(first[:len(first):len(first)], exits(own[0], usExits)...)
 	}
 	o, stop := context.WithTimeout(c, ownWait)
 	s, err := t.try(o, first)
@@ -504,6 +516,34 @@ func (t *tunnel) try(ctx context.Context, list []target) (*h2sess, error) {
 		tries = append(tries, func(c context.Context) (*h2sess, error) { return link(c, x) })
 	}
 	return race(ctx, 1200*time.Millisecond, tries, func(s *h2sess) { s.close() })
+}
+
+// Адреса с постоянным выходом, которых нет в DNS у открытых стран (28.12, 13T на YOTA, выход проверен у каждого:
+// measurements/2026-12-28-fox-addresses). Из .1–.41 остальные — страны, которые Mozilla в бесплатном доступе закрыла
+var (
+	usExits   = []byte{4, 7, 6} // Нью-Йорк, Лос-Анджелес, Чикаго
+	lastExits = []byte{8, 1}    // Мюнхен, Нью-Йорк: не общий запас .42–.254 — на случай, если закроют его
+)
+
+const hkExit = 41
+
+// beside — адрес с последним байтом b в той же /24, что ip; пусто — сервер не Fastly
+func beside(n node, ip string, b byte) string {
+	v := net.ParseIP(ip).To4()
+	if v == nil || !strings.HasSuffix(n.host, ".fastly-masque.net") {
+		return ""
+	}
+	return net.IPv4(v[0], v[1], v[2], b).String()
+}
+
+func exits(o target, list []byte) []target {
+	var out []target
+	for _, b := range list {
+		if ip := beside(o.node, o.ip, b); ip != "" && ip != o.ip {
+			out = append(out, target{o.node, ip, true})
+		}
+	}
+	return out
 }
 
 // spares — k случайных соседей сервера по /24. Все серверы Mozilla — в одной /24 Fastly, и имя любого из них принимают
@@ -798,6 +838,14 @@ func pick(all []node, country string) []node {
 	for _, n := range all {
 		if n.country == country {
 			out = append(out, n)
+		}
+	}
+	// Гонконга в списке Mozilla нет, а адрес работает: имя и порт — от «рекомендуемой»
+	if country == "HK" && len(out) == 0 {
+		if rec := pick(all, "REC"); len(rec) > 0 {
+			n := rec[0]
+			n.country, n.city, n.at = "HK", "HKG", hkExit
+			return []node{n}
 		}
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].host < out[j].host })

@@ -1229,7 +1229,7 @@ WARP_MASQUE_PORT=4443   # порт MASQUE: 28.11 днём на YOTA UDP 443 к C
                         # адреса 162.159.199.x (warp_mq_next)
 WARP_MASQUE_H2=0        # 1 — MASQUE по HTTP/2 через TCP 443, если оператор режет UDP к Cloudflare; имя — своё, по кругу (WARP_MQ_H2SNIS)
                         # (с apteka.ru по TCP «Connected», а трафика нет; без имени 28.11 днём на YOTA — 17,5 Мбит/с)
-WARP_COUNTRY=""         # страна выхода WARP (только MASQUE по QUIC): DE, US, JP, AU, ZA, AR, REC — ближайшая; пусто — какую даст
+WARP_COUNTRY=""         # страна выхода WARP (только MASQUE по QUIC): DE, US, JP, AU, ZA, AR, HK, REC — ближайшая; пусто — какую даст
                         # Cloudflare. Соединение открывается через Firefox VPN (нужен вход в Mozilla), дальше идёт само (warp_ct_*)
 WARP_CHAIN=""           # свой сервер после WARP (имя своего конфига): AmneziaWG к нему внутри туннеля Cloudflare —
                         # ТСПУ видит только WARP (lib/warp.sh, warp_chain_*); пусто — выкл
@@ -1242,7 +1242,7 @@ WARP_GOOGLE=0           # сети Google (goog.json) — в «волны» ТС
 WARP_TELEGRAM=1         # сети Telegram (заблокирован по IP)
 WARP_APPS=""            # приложения телефона целиком (пакеты через пробел)
 OPERA_ENABLE=0          # запасной выход: Firefox VPN (Mozilla), нужен вход — WebUI «Выходы» (lib/opera.sh)
-OPERA_FX_COUNTRY=REC    # страна Firefox VPN: REC — рекомендуемая, ближайший сервер; DE, US, JP, AU, ZA, AR (открытые в бесплатном доступе)
+OPERA_FX_COUNTRY=REC    # страна Firefox VPN: REC — рекомендуемая, ближайший сервер; DE, US, JP, AU, ZA, AR, HK (открытые в бесплатном доступе)
 OPERA_TELEGRAM=0        # сети и клиенты Telegram через Firefox VPN
 OPERA_GOOGLE=0          # сети Google через Firefox VPN
 OPERA_APPS=""           # приложения телефона целиком (только TCP)

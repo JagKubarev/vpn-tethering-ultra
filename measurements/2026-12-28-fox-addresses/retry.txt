@@ -1,0 +1,41 @@
+         .159 #1 634 мс OK colo=AMS loc=NL 
+         .131 #1 646 мс OK colo=AMS loc=NL 
+         .157 #1 684 мс OK colo=AMS loc=NL 
+         .11 #1 705 мс OK colo=AMS loc=NL 
+         .205 #1 730 мс TLS read tcp4 23.235.42.205:2499: read: connection reset by peer
+         .159 #2 678 мс OK colo=AMS loc=NL 
+         .131 #2 666 мс OK colo=AMS loc=NL 
+         .157 #2 628 мс OK colo=AMS loc=NL 
+         .11 #2 684 мс OK colo=AMS loc=NL 
+         .205 #2 760 мс TLS read tcp4 23.235.42.205:2499: read: connection reset by peer
+         .159 #3 650 мс OK colo=AMS loc=NL 
+         .11 #3 611 мс OK colo=AMS loc=NL 
+         .131 #3 687 мс OK colo=AMS loc=NL 
+         .157 #3 690 мс OK colo=AMS loc=NL 
+         .205 #3 758 мс TLS read tcp4 23.235.42.205:2499: read: connection reset by peer
+warp0    .157 #1 5000 мс TCP dial tcp4 23.235.42.157:2499: i/o timeout
+warp0    .159 #1 5000 мс TCP dial tcp4 23.235.42.159:2499: i/o timeout
+warp0    .11 #1 5001 мс TCP dial tcp4 23.235.42.11:2499: i/o timeout
+warp0    .205 #1 5000 мс TCP dial tcp4 23.235.42.205:2499: i/o timeout
+warp0    .131 #1 5000 мс TCP dial tcp4 23.235.42.131:2499: i/o timeout
+         .131 #4 616 мс OK colo=AMS loc=NL 
+         .159 #4 663 мс OK colo=AMS loc=NL 
+         .157 #4 627 мс OK colo=AMS loc=NL 
+         .11 #4 629 мс OK colo=AMS loc=NL 
+         .205 #4 664 мс TLS read tcp4 23.235.42.205:2499: read: connection reset by peer
+warp0    .11 #2 5000 мс TCP dial tcp4 23.235.42.11:2499: i/o timeout
+warp0    .205 #2 5000 мс TCP dial tcp4 23.235.42.205:2499: i/o timeout
+warp0    .131 #2 5000 мс TCP dial tcp4 23.235.42.131:2499: i/o timeout
+warp0    .157 #2 5000 мс TCP dial tcp4 23.235.42.157:2499: i/o timeout
+warp0    .159 #2 5000 мс TCP dial tcp4 23.235.42.159:2499: i/o timeout
+warp0    .159 #3 5002 мс TCP dial tcp4 23.235.42.159:2499: i/o timeout
+warp0    .157 #3 5002 мс TCP dial tcp4 23.235.42.157:2499: i/o timeout
+warp0    .131 #3 5006 мс TCP dial tcp4 23.235.42.131:2499: i/o timeout
+warp0    .205 #3 5004 мс TCP dial tcp4 23.235.42.205:2499: i/o timeout
+warp0    .11 #3 5004 мс TCP dial tcp4 23.235.42.11:2499: i/o timeout
+warp0    .157 #4 5004 мс TCP dial tcp4 23.235.42.157:2499: i/o timeout
+warp0    .159 #4 5004 мс TCP dial tcp4 23.235.42.159:2499: i/o timeout
+warp0    .205 #4 5001 мс TCP dial tcp4 23.235.42.205:2499: i/o timeout
+warp0    .11 #4 5001 мс TCP dial tcp4 23.235.42.11:2499: i/o timeout
+warp0    .131 #4 5001 мс TCP dial tcp4 23.235.42.131:2499: i/o timeout
+ls: /data/adb/vtprobe: No such file or directory

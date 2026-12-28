@@ -165,6 +165,44 @@ func TestSparesOnlyNearMozilla(t *testing.T) {
 	}
 }
 
+// свои молчат: США — сперва другие адреса США, общий запас закрыт — Мюнхен; Гонконг — адрес не из DNS
+func TestFixedExits(t *testing.T) {
+	for _, x := range []struct{ host, ip, country, want string }{
+		{"us.m1.fastly-masque.net", "23.235.42.1", "US", "23.235.42.4"},
+		{"p.m1.fastly-masque.net", "23.235.42.11", "REC", "23.235.42.8"},
+		{"p.m1.fastly-masque.net", "23.235.42.11", "HK", "23.235.42.41"},
+	} {
+		t.Run(x.country, func(t *testing.T) {
+			t.Parallel()
+			list := []node{{host: x.host, port: 2499, country: x.country}}
+			if x.country == "HK" {
+				list = pick([]node{{host: x.host, port: 2499, country: "REC"}}, "HK")
+			}
+			res := newResolver()
+			res.cache[x.host] = dnsEntry{[]string{x.ip}, time.Now().Add(time.Hour)}
+			tun := &tunnel{res: res, nodes: list, link: func(c context.Context, y target) (*h2sess, error) {
+				if y.ip != x.want {
+					<-c.Done()
+					return nil, c.Err()
+				}
+				s := testSess(t)
+				s.ip, s.spare, s.node = y.ip, y.spare, y.node
+				return s, nil
+			}}
+			s, err := tun.get(context.Background())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if s.spare != (x.country != "HK") {
+				t.Fatal("запасной:", s.spare)
+			}
+		})
+	}
+	if exits(target{node{host: "vpn.example.org"}, "1.2.3.4", false}, usExits) != nil {
+		t.Fatal("чужой сервер")
+	}
+}
+
 // запись для старых версий Firefox не должна подменять США общим сервером; «рекомендуемая» — отдельным кодом
 func TestParseServersVersion(t *testing.T) {
 	raw := `{"data":[
