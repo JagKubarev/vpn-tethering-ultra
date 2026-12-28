@@ -208,6 +208,8 @@ func TestParseServersVersion(t *testing.T) {
 	raw := `{"data":[
 {"code":"US","locked":false,"filter_expression":"env.version|versionCompare(\"151.0a1\") >= 0","cities":[{"code":"US","servers":[{"port":2499,"hostname":"us.m1.fastly-masque.net"}]}]},
 {"code":"US","locked":false,"filter_expression":"env.version|versionCompare(\"151.0a1\") < 0","cities":[{"code":"Q30","servers":[{"port":2499,"hostname":"p.m1.fastly-masque.net"}]}]},
+{"code":"FI","locked":true,"cities":[{"code":"HEL","servers":[{"port":2499,"hostname":"hel141.m1.fastly-masque.net"}]}]},
+{"code":"MY","locked":true,"cities":[{"code":"KUL","servers":[{"port":2499,"quarantined":true,"hostname":"kul98.m1.fastly-masque.net"}]}]},
 {"code":"REC","locked":false,"cities":[{"code":"REC","servers":[{"port":2499,"hostname":"p.m1.fastly-masque.net"}]}]}]}`
 	all, err := parseServers([]byte(raw))
 	if err != nil {
@@ -215,6 +217,9 @@ func TestParseServersVersion(t *testing.T) {
 	}
 	if us := pick(all, "US"); len(us) != 1 || us[0].host != "us.m1.fastly-masque.net" {
 		t.Fatalf("США: %v", us)
+	}
+	if len(pick(all, "FI")) != 1 || len(pick(all, "MY")) != 0 {
+		t.Fatal("бонусная страна или карантин")
 	}
 	if rec := pick(all, "REC"); len(rec) != 1 || rec[0].host != "p.m1.fastly-masque.net" {
 		t.Fatalf("рекомендуемая: %v", rec)

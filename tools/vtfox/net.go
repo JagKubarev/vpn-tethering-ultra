@@ -221,7 +221,6 @@ func parseServers(raw []byte) ([]node, error) {
 		Data []struct {
 			Code   string `json:"code"`
 			Filter string `json:"filter_expression"`
-			Locked bool   `json:"locked"`
 			Cities []struct {
 				Code    string `json:"code"`
 				Locked  bool   `json:"locked"`
@@ -249,7 +248,9 @@ func parseServers(raw []byte) ([]node, error) {
 	for _, r := range e.Data {
 		// условия по стране клиента не разбираем: запись не для нас. По версии — считаем себя новым Firefox: для старых
 		// («< 0») под кодом US лежит общий сервер p.m1, и «США» выходили в Амстердаме (24.12)
-		if r.Locked || strings.Contains(r.Filter, "env.country") || oldOnly.MatchString(r.Filter) {
+		// locked у страны — бонус: Firefox показывает её, когда он браузер по умолчанию, или с подпиской Mozilla VPN; бесплатно,
+		// сервер пропуск принимает (28.12: 26 из 27). Молчащий сервер помечен quarantined
+		if strings.Contains(r.Filter, "env.country") || oldOnly.MatchString(r.Filter) {
 			continue
 		}
 		for _, c := range r.Cities {
@@ -468,8 +469,9 @@ func (t *tunnel) get(ctx context.Context) (*h2sess, error) {
 		return nil, err
 	}
 	for _, o := range own {
-		near = append(near, spares(o, max(1, 5/len(own)))...)
+		near = append(near, spares(o, max(1, 4/len(own)))...)
 	}
+	near = append(near, exits(own[0], []byte{euroExits[rand.IntN(len(euroExits))]})...)
 	near = append(near, exits(own[0], lastExits)...)
 	// прежний запасной — сразу за своими: пока свой закрыт, переподключение стоит 1,2 с, а не ownWait; ожил — выиграет он
 	first := own
@@ -518,11 +520,13 @@ func (t *tunnel) try(ctx context.Context, list []target) (*h2sess, error) {
 	return race(ctx, 1200*time.Millisecond, tries, func(s *h2sess) { s.close() })
 }
 
-// Адреса с постоянным выходом, которых нет в DNS у открытых стран (28.12, 13T на YOTA, выход проверен у каждого:
-// measurements/2026-12-28-fox-addresses). Из .1–.41 остальные — страны, которые Mozilla в бесплатном доступе закрыла
+// Адреса с постоянным выходом, которых нет в DNS (28.12, 13T на YOTA, выход проверен у каждого:
+// measurements/2026-12-28-fox-addresses)
 var (
-	usExits   = []byte{4, 7, 6} // Нью-Йорк, Лос-Анджелес, Чикаго
-	lastExits = []byte{8, 1}    // Мюнхен, Нью-Йорк: не общий запас .42–.254 — на случай, если закроют его
+	usExits = []byte{4, 7, 6} // Нью-Йорк, Лос-Анджелес, Чикаго
+	// Европа помимо Мюнхена: берём один наугад — непопулярный адрес закроют позже
+	euroExits = []byte{9, 10, 14, 15, 16, 17, 18, 19, 22, 23, 25, 26, 30, 31}
+	lastExits = []byte{8, 1} // Мюнхен, Нью-Йорк: не общий запас .42–.254 — на случай, если закроют его
 )
 
 const hkExit = 41
