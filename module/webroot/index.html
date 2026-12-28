@@ -2647,7 +2647,7 @@ function setCur(k, v) {
 const optText = (k) => {
   const el = $('select[data-key="' + k + '"]'), v = CUR[k] || '';
   const o = el && Array.from(el.options).find((x) => x.value === v);
-  return o ? o.text : v;
+  return o ? o.dataset.n || o.text : v;
 };
 const isOn = (k) => CUR[k] === '1';
 const nWords = (k) => (CUR[k] || '').split(/\s+/).filter(Boolean).length;
@@ -3417,6 +3417,11 @@ function fxNoWeb() {
     : 'Здесь страница входа Mozilla не откроется: нужно приложение VPN Tether 1.1.0 или новее. Установите его, дайте ему root и войдите там.') +
     ' Открыть страницу загрузки? Нужен файл VPN_Tether_….apk.')) openLink('https://github.com/JagKubarev/vpn-tethering-ultra/releases/latest');
 }
+// флажок в списках стран: две буквы кода -> знаки флага; в подписях (optText) — название без него
+$$('select[data-key="WARP_COUNTRY"] option, select[data-key="OPERA_FX_COUNTRY"] option').forEach((o) => {
+  if (!/^[A-Z]{2}$/.test(o.value)) return;
+  o.dataset.n = o.text; o.text = String.fromCodePoint(...[...o.value].map((c) => 0x1F1A5 + c.charCodeAt(0))) + ' ' + o.text;
+});
 // Страна на карточках WARP и Firefox VPN: строка видна всегда, а под ней — чего не хватает и что получилось.
 // У WARP она действует только с MASQUE по QUIC и со входом в Mozilla (lib/warp.sh, warp_ct_*)
 const cName = (c) => { try { return (REGION_RU && REGION_RU.of(c)) || c; } catch (e) { return c; } };
