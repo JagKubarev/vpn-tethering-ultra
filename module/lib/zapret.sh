@@ -942,7 +942,7 @@ zapret2_args() {
     # dns.zapret.moe 13/16 — 3 не соединились в общий сбой сети 23:20; без приёмов он 0/16). Отсюда, видимо, и
     # «отваливается Google DNS» (Kubarev 12.12)
     local dt dn di dpp dx dd
-    base="$base --blob=vt_v6_max:@$B/tls_clienthello_max_ru.bin --blob=vt_v6_stun:@$B/stun.bin"
+    base="$base --blob=vt_v6_max:@$B/tls_clienthello_max_ru.bin --blob=vt_v6_stun:@$B/stun.bin --blob=vt_v6_http:@$B/legacy_default_http.bin"
     # DoH, HTTP/2 MASQUE и регистрация WARP — два приёма по очереди (circular, как в vt_soft_crck_v6_long): сервер промолчал — следующее соединение
     # к нему другим. Один порядок подделок всем сетям не годится: строгий домашний Wi-Fi пускает, только если первой идёт TLS (26.12:
     # cloudflare-dns.com, dns.zapret.moe, MASQUE — 0 со STUN первым), волна YOTA к Google — только со STUN (25.12, 69/69 против 1/69).
@@ -954,8 +954,9 @@ zapret2_args() {
     # Первым 27.12 вместо «STUN, TLS» — приём 1 из vt_soft_crck_v6_long: подделка длины, STUN (метка и плохой seq), нарезка. 13 служебных
     # адресов: Дом.ру 77 из 78 с первого раза против 27 из 52, YOTA и МТС — все; долгие соединения (паузы 10 с, 6 КБ отправки) 360 из 360.
     # Копию с плохим seq не убирать: без неё Дом.ру держит предел 4 КБ на соединение, и DoH глохнет на третьем запросе (2026-12-27-universal-hello)
-    local vl="--lua-desync=vt_long_hello:blob=vt_v6_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2" vt="--lua-desync=fake:blob=vt_v6_stun:tcp_ts=-10000" vq="--lua-desync=fake:blob=vt_v6_stun:tcp_seq=-10000"
-    v6r="$rot $vl:strategy=1 $vt:strategy=1 $vq:strategy=1 $vd:strategy=1 $vm:strategy=2 $vs:strategy=2 $vd:strategy=2"
+    # 28.12: на строгом выходе YOTA (AS31133) тот приём не открывает ничего — первым теперь «HTTP, потом TLS», как в v6_long; vl остался у закрытого по IP
+    local vl="--lua-desync=vt_long_hello:blob=vt_v6_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2" vh="--lua-desync=fake:blob=vt_v6_http"
+    v6r="$rot $vh:tcp_ts=-10000:strategy=1 $vh:tcp_seq=-10000:strategy=1 --lua-desync=fake:blob=vt_v6_max:tcp_ts=-10000:strategy=1 --lua-desync=fake:blob=vt_v6_max:tcp_seq=-10000:strategy=1 $vd:strategy=1 $vm:strategy=2 $vs:strategy=2 $vd:strategy=2"
     if [ "$DNS_VIA_ZAPRET" = "1" ]; then
         dt=$(zapret_doh_targets)
         dn=${dt%%"|"*}; dt=${dt#*"|"}; di=${dt%%"|"*}; dt=${dt#*"|"}; dpp=${dt%%"|"*}; dx=${dt#*"|"}
