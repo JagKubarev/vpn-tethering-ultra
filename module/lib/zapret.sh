@@ -957,12 +957,13 @@ zapret2_args() {
     # 28.12: на строгом выходе YOTA (AS31133) тот приём не открывает ничего — первым теперь «HTTP, потом TLS», как в v6_long; vl остался у закрытого по IP
     local vl="--lua-desync=vt_long_hello:blob=vt_v6_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2" vh="--lua-desync=fake:blob=vt_v6_http"
     v6r="$rot $vh:tcp_ts=-10000:strategy=1 $vh:tcp_seq=-10000:strategy=1 --lua-desync=fake:blob=vt_v6_max:tcp_ts=-10000:strategy=1 --lua-desync=fake:blob=vt_v6_max:tcp_seq=-10000:strategy=1 $vd:strategy=1 $vm:strategy=2 $vs:strategy=2 $vd:strategy=2"
+    # все три приёма v6_long: третьим — «длина + разрез», для закрытого по IP (DoH и регистрация WARP). vt_long_reset — предел 4 КБ отправки
+    dd="--out-range=-s34228 --payload=all --lua-desync=vt_long_reset $v6r $vl:strategy=3 --lua-desync=multisplit:pos=midsld:strategy=3"
     if [ "$DNS_VIA_ZAPRET" = "1" ]; then
         dt=$(zapret_doh_targets)
         dn=${dt%%"|"*}; dt=${dt#*"|"}; di=${dt%%"|"*}; dt=${dt#*"|"}; dpp=${dt%%"|"*}; dx=${dt#*"|"}
         # Третьим — «длина + разрез»: 28.12 на строгом выходе YOTA dns.magicdns.ru и doh.fuckingspeedtest.com закрыты по IP, и открывает только он.
-        # dnsproxy: с двумя приёмами 0, с третьим — после 2 отказов 43 из 43 (measurements/2026-12-28-doh-two-exits). vt_long_reset — предел 4 КБ отправки
-        dd="--out-range=-s34228 --payload=all --lua-desync=vt_long_reset $v6r $vl:strategy=3 --lua-desync=multisplit:pos=midsld:strategy=3"
+        # dnsproxy: с двумя приёмами 0, с третьим — после 2 отказов 43 из 43 (measurements/2026-12-28-doh-two-exits)
         [ -n "$dx" ] && _z2p "--filter-tcp=$dpp --hostlist-domains=$dx"
         [ -n "$dn" ] && _z2p "--filter-tcp=$dpp --filter-l7=tls $ex --hostlist-domains=$dn $dd"
         # серверы по адресу — «как есть»: SNI в ClientHello нет, прятать нечего, а приёмы только тормозят. 23.12 YOTA:
@@ -979,12 +980,11 @@ zapret2_args() {
     mqp=$(zapret_mq_ports)
     # По адресам серверов, а не по имени, и с 443: по HTTP/2 туннель представляется чужим именем (WARP_MQ_H2SNIS), по имени его не узнать (28.12)
     _z2p "--filter-tcp=443${mqp:+,$mqp} --filter-l7=tls --ipset-ip=$ZAPRET_MQ_NET $v6r"
-    # Регистрация WARP (usque register): API Cloudflare — подделкой длины приветствия (vt_long_hello). 26.12 домашний Wi-Fi,
-    # где фильтр обманывается, только если поток начинается с TLS (v6 начинает со STUN): без приёмов, с v6 и с прежним приёмом
-    # warp.sh не открывалось ни разу, с этим 6 из 6; YOTA 12 из 12 (measurements/2026-12-26-strict-wifi)
-    # (вместе с другими подделками не работает — отдельным профилем). Отправить так можно ~4 КБ за соединение: регистрации хватает.
-    # Не прошло — следующая попытка (warp_mq_register) с TLS первым
-    _z2p "--filter-tcp=443 --filter-l7=tls --hostlist-domains=api.cloudflareclient.com,api.devices.cloudflare.com $rot --lua-desync=vt_long_hello:blob=vt_v6_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2:strategy=1 $vm:strategy=2 $vs:strategy=2 $vd:strategy=2"
+    # Регистрация WARP (usque register), API Cloudflare — теми же тремя приёмами. До 29.12 первой шла подделка длины (26.12, строгий Wi-Fi
+    # Дом.ру: прежние приёмы, STUN первым, — 0, с ней 6 из 6). На строгом выходе YOTA по HTTP/2 она глушит соединение после первого ответа:
+    # 1 из 20, регистрация висела, а circular этого не видит — ответ пришёл. «HTTP, TLS» — 20 из 20, «TLS, STUN» — 50 из 52
+    # (measurements/2026-12-29-warp-register). Дом.ру берёт TLS первым — второй приём (27.12)
+    _z2p "--filter-tcp=443 --filter-l7=tls --hostlist-domains=api.cloudflareclient.com,api.devices.cloudflare.com $dd"
     # Скрипты страницы входа Mozilla (cdn.accounts.firefox.com, 34.128.179.33, Google Cloud) — без них белый экран. 27.12 YOTA: закрыты по IP, как
     # Википедия в волну: без приёмов, с двумя приёмами профиля ниже и с TLS первым — 0 из 4, длина с разрезом имени — 4 из 4, без разреза 4 из 4.
     # До профиля ниже: accounts.firefox.com берёт и поддомены. vt_long_reset — браузер упёрся в предел 4 КБ отправки: сбросить, он откроет новое

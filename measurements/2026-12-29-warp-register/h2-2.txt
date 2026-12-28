@@ -1,0 +1,130 @@
+# 00:16:14 AS31133 PJSC MegaFon
+П2|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 270 / 271 мс
+м-рег|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 293 / 303 мс
+П2|api.cloudflareclient.com|ok HTTP/2.0 200 2178 Б 324 / 325 мс
+П2|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 282 / 283 мс
+П2|api.cloudflareclient.com|ok HTTP/2.0 200 2178 Б 301 / 301 мс
+П2|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 268 / 268 мс
+П2|api.cloudflareclient.com|ok HTTP/2.0 200 2178 Б 329 / 329 мс
+П2|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 300 / 300 мс
+П2|api.cloudflareclient.com|ok HTTP/2.0 200 2178 Б 341 / 341 мс
+П2|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 275 / 275 мс
+П2|api.cloudflareclient.com|ok HTTP/2.0 200 2178 Б 308 / 308 мс
+П2|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 306 / 308 мс
+П2|api.cloudflareclient.com|ok HTTP/2.0 200 2178 Б 302 / 302 мс
+П2|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 265 / 266 мс
+П2|api.cloudflareclient.com|ok HTTP/2.0 200 2178 Б 310 / 310 мс
+П2|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 303 / 304 мс
+П2|api.cloudflareclient.com|ok HTTP/2.0 200 2178 Б 324 / 325 мс
+рег-1копия|api.devices.cloudflare.com|СРЫВ тело 200 2178 Б, 268 / 5002 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+П3-1копия|api.devices.cloudflare.com|СРЫВ тело 200 2178 Б, 273 / 5004 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+рег-1копия|api.cloudflareclient.com|СРЫВ тело 200 2178 Б, 324 / 5001 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+м-рег|api.cloudflareclient.com|СРЫВ тело 200 0 Б, 301 / 5002 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+П3-1копия|api.cloudflareclient.com|СРЫВ тело 200 2178 Б, 326 / 5005 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+м-рег|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 294 / 296 мс
+П3-1копия|api.cloudflareclient.com|ok HTTP/2.0 200 2178 Б 322 / 322 мс
+рег-1копия|api.devices.cloudflare.com|СРЫВ тело 200 2178 Б, 301 / 5000 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+П3-1копия|api.devices.cloudflare.com|СРЫВ тело 200 2178 Б, 300 / 5002 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+рег-1копия|api.cloudflareclient.com|СРЫВ тело 200 2178 Б, 329 / 5000 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+м-рег|api.cloudflareclient.com|СРЫВ тело 200 0 Б, 330 / 5001 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+м-рег|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 310 / 310 мс
+м-рег|api.cloudflareclient.com|ok HTTP/2.0 200 2178 Б 277 / 277 мс
+м-рег|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 261 / 262 мс
+П3-1копия|api.devices.cloudflare.com|СРЫВ тело 200 2178 Б, 292 / 5001 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+П3-1копия|api.cloudflareclient.com|СРЫВ тело 200 2178 Б, 336 / 5002 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+рег-1копия|api.devices.cloudflare.com|СРЫВ тело 200 2178 Б, 322 / 5004 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+рег-1копия|api.cloudflareclient.com|СРЫВ тело 200 2178 Б, 281 / 5000 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+м-рег|api.cloudflareclient.com|СРЫВ тело 200 2178 Б, 265 / 5001 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+м-рег|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 282 / 282 мс
+П3-1копия|api.devices.cloudflare.com|СРЫВ тело 200 2178 Б, 284 / 5003 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+П3-1копия|api.cloudflareclient.com|СРЫВ тело 200 0 Б, 297 / 5001 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+рег-1копия|api.devices.cloudflare.com|СРЫВ тело 200 0 Б, 283 / 5004 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+рег-1копия|api.cloudflareclient.com|СРЫВ тело 200 2178 Б, 284 / 5000 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+м-рег|api.cloudflareclient.com|СРЫВ тело 200 0 Б, 277 / 5000 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+м-рег|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 280 / 280 мс
+П3-1копия|api.devices.cloudflare.com|СРЫВ тело 200 0 Б, 271 / 5000 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+рег-1копия|api.devices.cloudflare.com|СРЫВ тело 200 2178 Б, 286 / 5001 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+П3-1копия|api.cloudflareclient.com|СРЫВ тело 200 0 Б, 287 / 5001 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+рег-1копия|api.cloudflareclient.com|СРЫВ тело 200 0 Б, 318 / 5004 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+м-рег|api.cloudflareclient.com|СРЫВ тело 200 2178 Б, 268 / 5002 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+рег-1копия|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 308 / 308 мс
+м-рег|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 322 / 323 мс
+П3-1копия|api.devices.cloudflare.com|СРЫВ тело 200 0 Б, 274 / 5003 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+П3-1копия|api.cloudflareclient.com|СРЫВ тело 200 2178 Б, 318 / 5000 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+рег-1копия|api.cloudflareclient.com|СРЫВ тело 200 2178 Б, 373 / 5001 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+м-рег|api.cloudflareclient.com|СРЫВ заголовки 5002 мс Get "https://api.cloudflareclient.com/v0a4471/client_config": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+м-рег|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 992 / 992 мс
+П3-1копия|api.devices.cloudflare.com|СРЫВ заголовки 5002 мс Get "https://api.devices.cloudflare.com/v0a4471/client_config": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+П3-1копия|api.cloudflareclient.com|СРЫВ заголовки 5000 мс Get "https://api.cloudflareclient.com/v0a4471/client_config": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+рег-1копия|api.devices.cloudflare.com|СРЫВ заголовки 5002 мс Get "https://api.devices.cloudflare.com/v0a4471/client_config": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+рег-1копия|api.cloudflareclient.com|СРЫВ заголовки 5000 мс Get "https://api.cloudflareclient.com/v0a4471/client_config": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+м-рег|api.cloudflareclient.com|СРЫВ заголовки 5000 мс Get "https://api.cloudflareclient.com/v0a4471/client_config": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+рег-1копия|api.cloudflareclient.com|ok HTTP/2.0 200 2178 Б 283 / 283 мс
+П3-1копия|api.devices.cloudflare.com|СРЫВ тело 200 0 Б, 323 / 5004 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+П3-1копия|api.cloudflareclient.com|СРЫВ тело 200 2178 Б, 308 / 5004 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+рег-1копия|api.devices.cloudflare.com|СРЫВ тело 200 0 Б, 297 / 5003 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+м-П3|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 356 / 356 мс
+П2|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 357 / 359 мс
+м-П3|api.cloudflareclient.com|ok HTTP/2.0 200 2178 Б 338 / 339 мс
+П2|api.cloudflareclient.com|ok HTTP/2.0 200 2178 Б 339 / 341 мс
+м-П3|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 303 / 305 мс
+П2|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 298 / 299 мс
+П2|api.cloudflareclient.com|ok HTTP/2.0 200 2178 Б 252 / 252 мс
+П2|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 319 / 319 мс
+П2|api.cloudflareclient.com|ok HTTP/2.0 200 2178 Б 301 / 302 мс
+П2|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 704 / 704 мс
+П2|api.cloudflareclient.com|ok HTTP/2.0 200 2178 Б 648 / 648 мс
+П2|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 317 / 317 мс
+П2|api.cloudflareclient.com|ok HTTP/2.0 200 2178 Б 334 / 334 мс
+П2|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 307 / 307 мс
+П2|api.cloudflareclient.com|ok HTTP/2.0 200 2178 Б 329 / 330 мс
+П3|api.cloudflareclient.com|ok HTTP/2.0 200 2178 Б 2822 / 2822 мс
+П2|api.cloudflareclient.com|ok HTTP/2.0 200 2178 Б 289 / 289 мс
+П2|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 348 / 352 мс
+П2|api.devices.cloudflare.com|СРЫВ заголовки 0 мс Get "https://api.devices.cloudflare.com/v0a4471/client_config": dial tcp4 :41128->162.159.137.105:443: bind: address already in use
+П2|api.cloudflareclient.com|СРЫВ заголовки 0 мс Get "https://api.cloudflareclient.com/v0a4471/client_config": dial tcp4 :41132->172.66.3.170:443: bind: address already in use
+П3-len5500|api.devices.cloudflare.com|СРЫВ заголовки 4091 мс Get "https://api.devices.cloudflare.com/v0a4471/client_config": net/http: TLS handshake timeout
+П3-len5500|api.cloudflareclient.com|СРЫВ заголовки 4079 мс Get "https://api.cloudflareclient.com/v0a4471/client_config": net/http: TLS handshake timeout
+П3|api.devices.cloudflare.com|СРЫВ тело 200 2178 Б, 352 / 5004 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+м-П3|api.cloudflareclient.com|СРЫВ тело 200 2178 Б, 252 / 5000 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+м-П3|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 262 / 262 мс
+П3-len5500|api.devices.cloudflare.com|СРЫВ заголовки 4088 мс Get "https://api.devices.cloudflare.com/v0a4471/client_config": net/http: TLS handshake timeout
+П3-len5500|api.cloudflareclient.com|СРЫВ заголовки 4086 мс Get "https://api.cloudflareclient.com/v0a4471/client_config": net/http: TLS handshake timeout
+П3|api.devices.cloudflare.com|СРЫВ тело 200 2178 Б, 329 / 5001 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+П3|api.cloudflareclient.com|СРЫВ тело 200 2178 Б, 313 / 5000 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+м-П3|api.cloudflareclient.com|СРЫВ тело 200 2178 Б, 322 / 5004 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+П3-len5500|api.devices.cloudflare.com|СРЫВ заголовки 4095 мс Get "https://api.devices.cloudflare.com/v0a4471/client_config": net/http: TLS handshake timeout
+П3-len5500|api.cloudflareclient.com|СРЫВ заголовки 4080 мс Get "https://api.cloudflareclient.com/v0a4471/client_config": net/http: TLS handshake timeout
+П3|api.devices.cloudflare.com|СРЫВ тело 200 2178 Б, 313 / 5000 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+П3|api.cloudflareclient.com|СРЫВ тело 200 2178 Б, 323 / 5000 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+м-П3|api.devices.cloudflare.com|СРЫВ тело 200 2178 Б, 265 / 5001 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+м-П3|api.cloudflareclient.com|СРЫВ тело 200 0 Б, 277 / 5001 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+м-П3|api.cloudflareclient.com|ok HTTP/2.0 200 2178 Б 329 / 329 мс
+П3-len5500|api.devices.cloudflare.com|СРЫВ заголовки 4086 мс Get "https://api.devices.cloudflare.com/v0a4471/client_config": net/http: TLS handshake timeout
+П3-len5500|api.cloudflareclient.com|СРЫВ заголовки 5002 мс Get "https://api.cloudflareclient.com/v0a4471/client_config": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+П3|api.devices.cloudflare.com|СРЫВ тело 200 2178 Б, 272 / 5004 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+П3|api.cloudflareclient.com|СРЫВ тело 200 2178 Б, 289 / 5000 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+м-П3|api.devices.cloudflare.com|СРЫВ тело 200 2178 Б, 275 / 5001 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+П3-len5500|api.devices.cloudflare.com|СРЫВ заголовки 4077 мс Get "https://api.devices.cloudflare.com/v0a4471/client_config": net/http: TLS handshake timeout
+П3-len5500|api.cloudflareclient.com|СРЫВ заголовки 4103 мс Get "https://api.cloudflareclient.com/v0a4471/client_config": net/http: TLS handshake timeout
+П3|api.devices.cloudflare.com|СРЫВ тело 200 2178 Б, 265 / 5004 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+П3|api.cloudflareclient.com|СРЫВ тело 200 2178 Б, 299 / 5005 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+П3|api.cloudflareclient.com|СРЫВ заголовки 0 мс Get "https://api.cloudflareclient.com/v0a4471/client_config": dial tcp4 :44004->172.66.3.170:443: bind: address already in use
+м-П3|api.devices.cloudflare.com|СРЫВ тело 200 2178 Б, 282 / 5003 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+м-П3|api.cloudflareclient.com|СРЫВ тело 200 2178 Б, 294 / 5003 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+П3-len5500|api.devices.cloudflare.com|СРЫВ заголовки 4075 мс Get "https://api.devices.cloudflare.com/v0a4471/client_config": net/http: TLS handshake timeout
+П3-len5500|api.cloudflareclient.com|СРЫВ заголовки 4077 мс Get "https://api.cloudflareclient.com/v0a4471/client_config": net/http: TLS handshake timeout
+м-П3|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 314 / 314 мс
+П3-len5500|api.devices.cloudflare.com|СРЫВ заголовки 4088 мс Get "https://api.devices.cloudflare.com/v0a4471/client_config": net/http: TLS handshake timeout
+П3-len5500|api.cloudflareclient.com|СРЫВ заголовки 4083 мс Get "https://api.cloudflareclient.com/v0a4471/client_config": net/http: TLS handshake timeout
+П3|api.devices.cloudflare.com|СРЫВ тело 200 2178 Б, 309 / 5002 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+П3|api.cloudflareclient.com|ok HTTP/2.0 200 2178 Б 297 / 298 мс
+м-П3|api.cloudflareclient.com|СРЫВ тело 200 0 Б, 290 / 5004 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+м-П3|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 273 / 274 мс
+П3|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 2703 / 2703 мс
+П3|api.devices.cloudflare.com|ok HTTP/2.0 200 2178 Б 291 / 294 мс
+П3-len5500|api.devices.cloudflare.com|СРЫВ заголовки 4078 мс Get "https://api.devices.cloudflare.com/v0a4471/client_config": net/http: TLS handshake timeout
+П3-len5500|api.cloudflareclient.com|СРЫВ заголовки 4094 мс Get "https://api.cloudflareclient.com/v0a4471/client_config": net/http: TLS handshake timeout
+м-П3|api.cloudflareclient.com|СРЫВ тело 200 2178 Б, 277 / 5002 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+П3|api.cloudflareclient.com|СРЫВ тело 200 2178 Б, 311 / 5003 мс context deadline exceeded (Client.Timeout or context cancellation while reading body)
+# КОНЕЦ

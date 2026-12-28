@@ -322,6 +322,23 @@ end
 -- То же после простоя (27.12): ТСПУ забывает поток — запрос после паузы 20 с прошёл 4 из 4, после 40 и 80 с — 2 из 8. Пауза от 25 с
 -- между пакетами с данными, и первый после неё повторён дважды — сброс: 12 из 12 против 7 из 12, худший 1,2 с. Только первый: потери
 -- дальше — уже обычные, соединение паузу пережило
+-- freeze=N, key=<ключ circular> (29.12): сайты, закрытые по имени (Cloudflare: discord, nnmclub), с этой подделкой отдают первый ответ и глохнут —
+-- на строгом выходе YOTA, HTTP/2 и Chrome. circular уже засчитал успех и оставлял сайт на ней. Ответ был, а клиент N раз повторил один и
+-- тот же пакет — сброс, сайт идёт на другой приём и не считается выручившим (vt_hint). Закрытые по IP так не глохнут
+-- (measurements/2026-12-29-warp-register)
+local function vt_long_leave(desync, crec)
+	local hrec, host = automate_host_record(desync)
+	local cur = hrec and hrec.nstrategy
+	if not cur or not hrec.ctstrategy or crec.vt_n ~= cur then return end   -- другое соединение уже сменило
+	local st = vt_hint_state(desync)
+	local e = st.net[vt_hint_net(desync)]
+	if e and e.n == cur and e.h[host] then e.h[host] = nil; e.c = e.c - 1 end
+	if st.last and st.last.n == cur then st.last = nil end
+	hrec.vt_tried = {[cur] = true}
+	hrec.vt_exp = nil
+	hrec.nstrategy = cur % hrec.ctstrategy + 1
+	DLOG("vt_long_reset: "..host.." froze on "..cur..", next "..hrec.nstrategy)
+end
 function vt_long_reset(ctx, desync)
 	local st = desync.dis.tcp and desync.outgoing and desync.track and desync.track.lua_state
 	if not st or not st.vt_long then return end
@@ -333,9 +350,18 @@ function vt_long_reset(ctx, desync)
 		st.vt_long_t = now
 		return
 	end
-	if pos ~= st.vt_long_i and (pos > st.vt_long or pos + n <= st.vt_long) then return end
-	st.vt_long_n = (st.vt_long_n or 0) + 1
-	if st.vt_long_n < 2 then return end
+	local crec, fr = automate_conn_record(desync), tonumber(desync.arg.freeze)
+	if fr and crec.vt_ok then
+		if pos ~= st.vt_fr_i then st.vt_fr_i = pos; st.vt_fr_n = 0 end
+		st.vt_fr_n = st.vt_fr_n + 1
+	end
+	if fr and (st.vt_fr_n or 0) >= fr then
+		vt_long_leave(desync, crec)
+	else
+		if pos ~= st.vt_long_i and (pos > st.vt_long or pos + n <= st.vt_long) then return end
+		st.vt_long_n = (st.vt_long_n or 0) + 1
+		if st.vt_long_n < 2 then return end
+	end
 	local dis = deepcopy(desync.dis)
 	dis.payload = nil
 	dis_reverse(dis)

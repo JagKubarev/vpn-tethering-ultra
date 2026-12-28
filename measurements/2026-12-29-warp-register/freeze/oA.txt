@@ -1,0 +1,81 @@
+ok   FR: сайт на приёме = 3
+ok   FR: 1-й повтор = false
+ok   FR: 2-й = false
+ok   FR: 3-й — сброс = true
+ok   FR: дальше приём = 1
+ok   FR: и держится = 1
+ok   FR: два замерли разом, приём = 1
+ok   FR: сеть уводит на = 3
+ok   FR: после замирания сеть не уводит = 1
+ok   FR: повторы разных пакетов = false
+ok   FR: приём тот же = 3
+ok   FR: без ответа не трогает = false
+ok   FR: предел 4 КБ со 2-го повтора = true
+ok   FR: приём прежний = 3
+ВСЁ ВЕРНО
+head: x: No such file or directory
+# 00:39:02 AS31133 PJSC MegaFon
+freeze2|api.devices.cloudflare.com|0|0/3 нет-конца(200,2178Б)
+freeze3b|api.devices.cloudflare.com|0|0/3 нет-конца(200,2178Б)
+freeze3|api.devices.cloudflare.com|0|1/3 2.0/200/2178 нет-ответа
+freeze3b|discord.com|0|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+старый|discord.com|0|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+freeze2|discord.com|0|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+freeze3|discord.com|0|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+freeze3b|doh.fuckingspeedtest.com|0|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+freeze3|doh.fuckingspeedtest.com|0|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+freeze2|doh.fuckingspeedtest.com|0|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+старый|doh.fuckingspeedtest.com|0|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+старый|api.devices.cloudflare.com|0|1/3 2.0/200/2178 нет-ответа
+freeze2|discord.com|1|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+freeze3b|discord.com|1|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+freeze3|discord.com|1|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+freeze3b|api.devices.cloudflare.com|1|3/3 2.0/200/2178 2.0/200/2178 2.0/200/2178
+freeze3|api.devices.cloudflare.com|1|3/3 2.0/200/2178 2.0/200/2178 2.0/200/2178
+freeze2|api.devices.cloudflare.com|1|3/3 2.0/200/2178 2.0/200/2178 2.0/200/2178
+freeze2|doh.fuckingspeedtest.com|1|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+freeze3|doh.fuckingspeedtest.com|1|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+freeze3b|doh.fuckingspeedtest.com|1|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+старый|discord.com|1|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+старый|doh.fuckingspeedtest.com|1|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+freeze3|discord.com|2|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+freeze2|discord.com|2|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+freeze3b|discord.com|2|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+freeze2|api.devices.cloudflare.com|2|3/3 2.0/200/2178 2.0/200/2178 2.0/200/2178
+freeze3b|api.devices.cloudflare.com|2|3/3 2.0/200/2178 2.0/200/2178 2.0/200/2178
+freeze3|api.devices.cloudflare.com|2|3/3 2.0/200/2178 2.0/200/2178 2.0/200/2178
+старый|api.devices.cloudflare.com|1|0/3 нет-конца(200,2178Б)
+freeze2|doh.fuckingspeedtest.com|2|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+freeze3|doh.fuckingspeedtest.com|2|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+freeze3b|doh.fuckingspeedtest.com|2|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+старый|discord.com|2|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+freeze3|discord.com|3|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+freeze2|discord.com|3|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+freeze3b|discord.com|3|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+freeze3b|api.devices.cloudflare.com|3|3/3 2.0/200/2178 2.0/200/2178 2.0/200/2178
+freeze2|api.devices.cloudflare.com|3|3/3 2.0/200/2178 2.0/200/2178 2.0/200/2178
+freeze3|api.devices.cloudflare.com|3|3/3 2.0/200/2178 2.0/200/2178 2.0/200/2178
+старый|doh.fuckingspeedtest.com|2|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+freeze3b|doh.fuckingspeedtest.com|3|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+freeze3|doh.fuckingspeedtest.com|3|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+freeze2|doh.fuckingspeedtest.com|3|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+старый|api.devices.cloudflare.com|2|1/3 2.0/200/2178 нет-ответа
+freeze3|discord.com|4|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+freeze3b|discord.com|4|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+freeze3|api.devices.cloudflare.com|4|3/3 2.0/200/2178 2.0/200/2178 2.0/200/2178
+freeze3b|api.devices.cloudflare.com|4|3/3 2.0/200/2178 2.0/200/2178 2.0/200/2178
+freeze2|discord.com|4|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+freeze2|api.devices.cloudflare.com|4|3/3 2.0/200/2178 2.0/200/2178 2.0/200/2178
+freeze3|doh.fuckingspeedtest.com|4|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+freeze3b|doh.fuckingspeedtest.com|4|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+freeze2|doh.fuckingspeedtest.com|4|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+старый|discord.com|3|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+старый|doh.fuckingspeedtest.com|3|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+старый|api.devices.cloudflare.com|3|0/3 нет-конца(200,2178Б)
+старый|discord.com|4|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+старый|doh.fuckingspeedtest.com|4|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+старый|api.devices.cloudflare.com|4|1/3 2.0/200/2178 нет-ответа
+# дорожка 0: замираний 0, сбросов 0, ошибок 0
+# дорожка 1: замираний 1, сбросов 1, ошибок 0
+# дорожка 2: замираний 1, сбросов 1, ошибок 0
+# дорожка 3: замираний 1, сбросов 1, ошибок 0

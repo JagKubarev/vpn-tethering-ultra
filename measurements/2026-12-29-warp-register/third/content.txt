@@ -1,0 +1,130 @@
+# 00:28:51 AS31133 PJSC MegaFon
+П2|api.devices.cloudflare.com|3/3 2.0/200/2178 2.0/200/2178 2.0/200/2178
+П2|discord.com|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+своё-имя|dns.magicdns.ru|3/3 2.0/301/0 2.0/301/0 2.0/301/0
+П3|dns.magicdns.ru|3/3 2.0/301/0 2.0/301/0 2.0/301/0
+нули|dns.magicdns.ru|3/3 2.0/301/0 2.0/301/0 2.0/301/0
+своё-имя|doh.fuckingspeedtest.com|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+П3|doh.fuckingspeedtest.com|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+нули|doh.fuckingspeedtest.com|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+своё-имя|api.devices.cloudflare.com|0/3 нет-конца(200,2178Б)
+нули|api.devices.cloudflare.com|0/3 нет-конца(200,2178Б)
+П2|doh.fuckingspeedtest.com|0/3 нет-ответа
+П2|dns.magicdns.ru|0/3 нет-ответа
+П3|api.devices.cloudflare.com|1/3 2.0/200/2178 нет-ответа
+своё-имя|discord.com|1/3 2.0/200/35 нет-ответа
+нули|discord.com|1/3 2.0/200/35 нет-ответа
+П3|discord.com|1/3 2.0/200/35 нет-ответа
+П2|discord.com|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+П2|api.devices.cloudflare.com|3/3 2.0/200/2178 2.0/200/2178 2.0/200/2178
+своё-имя|dns.magicdns.ru|3/3 2.0/301/0 2.0/301/0 2.0/301/0
+нули|dns.magicdns.ru|3/3 2.0/301/0 2.0/301/0 2.0/301/0
+П2|doh.fuckingspeedtest.com|0/3 нет-ответа
+П3|dns.magicdns.ru|3/3 2.0/301/0 2.0/301/0 2.0/301/0
+П2|dns.magicdns.ru|0/3 нет-ответа
+нули|doh.fuckingspeedtest.com|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+своё-имя|doh.fuckingspeedtest.com|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+П3|doh.fuckingspeedtest.com|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+нули|api.devices.cloudflare.com|0/3 нет-конца(200,2178Б)
+своё-имя|api.devices.cloudflare.com|0/3 нет-конца(200,2178Б)
+П3|api.devices.cloudflare.com|0/3 нет-конца(200,2178Б)
+своё-имя|discord.com|0/3 нет-конца(200,0Б)
+нули|discord.com|0/3 нет-конца(200,35Б)
+П3|discord.com|0/3 нет-конца(200,0Б)
+П2|api.devices.cloudflare.com|3/3 2.0/200/2178 2.0/200/2178 2.0/200/2178
+П2|discord.com|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+П3|dns.magicdns.ru|3/3 2.0/301/0 2.0/301/0 2.0/301/0
+нули|dns.magicdns.ru|3/3 2.0/301/0 2.0/301/0 2.0/301/0
+своё-имя|dns.magicdns.ru|3/3 2.0/301/0 2.0/301/0 2.0/301/0
+П2|doh.fuckingspeedtest.com|0/3 нет-ответа
+П2|dns.magicdns.ru|0/3 нет-ответа
+своё-имя|doh.fuckingspeedtest.com|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+нули|doh.fuckingspeedtest.com|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+П3|doh.fuckingspeedtest.com|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+своё-имя|api.devices.cloudflare.com|0/3 нет-конца(200,2178Б)
+нули|api.devices.cloudflare.com|0/3 нет-конца(200,2178Б)
+П3|api.devices.cloudflare.com|0/3 нет-конца(200,2178Б)
+своё-имя|discord.com|0/3 нет-конца(200,35Б)
+П3|discord.com|0/3 нет-ответа
+нули|discord.com|1/3 2.0/200/35 нет-ответа
+П2|api.devices.cloudflare.com|3/3 2.0/200/2178 2.0/200/2178 2.0/200/2178
+П2|discord.com|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+своё-имя|dns.magicdns.ru|3/3 2.0/301/0 2.0/301/0 2.0/301/0
+П3|dns.magicdns.ru|3/3 2.0/301/0 2.0/301/0 2.0/301/0
+П2|doh.fuckingspeedtest.com|0/3 нет-ответа
+П2|dns.magicdns.ru|0/3 нет-ответа
+своё-имя|doh.fuckingspeedtest.com|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+П3|doh.fuckingspeedtest.com|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+своё-имя|api.devices.cloudflare.com|0/3 нет-конца(200,0Б)
+П3|api.devices.cloudflare.com|0/3 нет-ответа
+своё-имя|discord.com|0/3 нет-ответа
+П3|discord.com|0/3 нет-ответа
+нули|dns.magicdns.ru|3/3 2.0/301/0 2.0/301/0 2.0/301/0
+нули|doh.fuckingspeedtest.com|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+нули|api.devices.cloudflare.com|0/3 нет-конца(200,2178Б)
+нули|discord.com|1/3 2.0/200/35 нет-ответа
+П2|api.devices.cloudflare.com|3/3 2.0/200/2178 2.0/200/2178 2.0/200/2178
+П2|discord.com|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+П3-len2500|dns.magicdns.ru|3/3 2.0/301/0 2.0/301/0 2.0/301/0
+П3-md5|dns.magicdns.ru|3/3 2.0/301/0 2.0/301/0 2.0/301/0
+П3-md5|doh.fuckingspeedtest.com|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+П3-len2500|doh.fuckingspeedtest.com|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+П3-md5|api.devices.cloudflare.com|0/3 нет-конца(200,2178Б)
+П3-seq|api.devices.cloudflare.com|0/3 нет-ответа
+П3-len2500|api.devices.cloudflare.com|0/3 нет-конца(200,2178Б)
+П3-seq|discord.com|0/3 нет-ответа
+П3-len2500|discord.com|0/3 нет-конца(200,0Б)
+П3-seq|doh.fuckingspeedtest.com|0/3 нет-ответа
+П2|doh.fuckingspeedtest.com|0/3 нет-ответа
+П2|dns.magicdns.ru|0/3 нет-ответа
+П3-seq|dns.magicdns.ru|0/3 нет-ответа
+П3-md5|discord.com|1/3 2.0/200/35 нет-ответа
+П2|api.devices.cloudflare.com|3/3 2.0/200/2178 2.0/200/2178 2.0/200/2178
+П2|discord.com|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+П3-len2500|dns.magicdns.ru|3/3 2.0/301/0 2.0/301/0 2.0/301/0
+П3-len2500|doh.fuckingspeedtest.com|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+П3-len2500|api.devices.cloudflare.com|0/3 нет-конца(200,2178Б)
+П3-md5|dns.magicdns.ru|3/3 2.0/301/0 2.0/301/0 2.0/301/0
+П3-seq|api.devices.cloudflare.com|0/3 нет-ответа
+П3-seq|discord.com|0/3 нет-ответа
+П2|doh.fuckingspeedtest.com|0/3 нет-ответа
+П3-seq|doh.fuckingspeedtest.com|0/3 нет-ответа
+П3-seq|dns.magicdns.ru|0/3 нет-ответа
+П2|dns.magicdns.ru|0/3 нет-ответа
+П3-md5|doh.fuckingspeedtest.com|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+П3-md5|api.devices.cloudflare.com|0/3 нет-конца(200,2178Б)
+П3-len2500|discord.com|1/3 2.0/200/35 нет-ответа
+П3-md5|discord.com|1/3 2.0/200/35 нет-ответа
+П2|api.devices.cloudflare.com|3/3 2.0/200/2178 2.0/200/2178 2.0/200/2178
+П2|discord.com|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+П3-len2500|dns.magicdns.ru|3/3 2.0/301/0 2.0/301/0 2.0/301/0
+П3-seq|api.devices.cloudflare.com|0/3 нет-ответа
+П3-seq|discord.com|0/3 нет-ответа
+П3-seq|doh.fuckingspeedtest.com|0/3 нет-ответа
+П2|doh.fuckingspeedtest.com|0/3 нет-ответа
+П2|dns.magicdns.ru|0/3 нет-ответа
+П3-seq|dns.magicdns.ru|0/3 нет-ответа
+П3-len2500|api.devices.cloudflare.com|0/3 нет-конца(200,0Б)
+П3-md5|dns.magicdns.ru|3/3 2.0/301/0 2.0/301/0 2.0/301/0
+П3-md5|doh.fuckingspeedtest.com|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+П3-len2500|doh.fuckingspeedtest.com|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+П3-md5|api.devices.cloudflare.com|0/3 нет-конца(200,2178Б)
+П3-len2500|discord.com|1/3 2.0/200/35 нет-ответа
+П3-md5|discord.com|0/3 нет-конца(200,35Б)
+П2|api.devices.cloudflare.com|3/3 2.0/200/2178 2.0/200/2178 2.0/200/2178
+П2|discord.com|3/3 2.0/200/35 2.0/200/35 2.0/200/35
+П3-seq|api.devices.cloudflare.com|0/3 нет-ответа
+П3-seq|discord.com|0/3 нет-ответа
+П2|doh.fuckingspeedtest.com|0/3 нет-ответа
+П3-seq|doh.fuckingspeedtest.com|0/3 нет-ответа
+П2|dns.magicdns.ru|0/3 нет-ответа
+П3-seq|dns.magicdns.ru|0/3 нет-ответа
+П3-len2500|dns.magicdns.ru|3/3 2.0/301/0 2.0/301/0 2.0/301/0
+П3-md5|dns.magicdns.ru|3/3 2.0/301/0 2.0/301/0 2.0/301/0
+П3-len2500|doh.fuckingspeedtest.com|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+П3-md5|doh.fuckingspeedtest.com|3/3 1.1/404/146 1.1/404/146 1.1/404/146
+П3-len2500|api.devices.cloudflare.com|0/3 нет-конца(200,2178Б)
+П3-md5|api.devices.cloudflare.com|0/3 нет-конца(200,0Б)
+П3-len2500|discord.com|1/3 2.0/200/35 нет-ответа
+П3-md5|discord.com|1/3 2.0/200/35 нет-ответа
+# КОНЕЦ
