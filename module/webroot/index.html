@@ -394,6 +394,12 @@ details.sect > summary:active { background: var(--input); }
 .tile .tl { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; }
 .tile .tall.off, .tile .tall:not(.off) .tl.off { opacity: .45; pointer-events: none; }
 :root[data-theme="dark"] .tile .tall.off { opacity: .55; }
+/* страна выхода на карточке (28.12) */
+.tile .tl select { width: auto; max-width: 62%; min-height: 40px; margin: 0; }
+.tile .tall .s { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.tile .tall .s.warn { color: var(--text); }
+.tile .ctbtn { display: flex; flex-wrap: wrap; gap: 0 8px; }
+.tile .ctbtn .btn { margin: 8px 0 4px; }
 .route-row .seg { margin-top: 10px; }
 .item { gap: 10px; }
 .item .txt .s { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1167,6 +1173,11 @@ details.sect > summary:active { background: var(--input); }
   <div class="tile">
     <div class="hd"><span class="nm">WARP</span><label class="sw"><input type="checkbox" data-key="WARP_ENABLE" aria-label="WARP"><span></span></label></div>
     <div class="st"><span class="dot" id="warpDot"></span><div><b id="warpTitle">—</b><div id="warpSub"></div><div id="warpStats" hidden></div></div></div>
+    <div class="tall" data-dep="WARP_ENABLE" id="warpCtRow">
+      <div class="tl"><span>Страна</span><select id="warpCtSel" data-key="WARP_COUNTRY" aria-label="Страна выхода WARP"><option value="">Любая</option><option value="REC">Рекомендуемая</option><option value="DE">Германия</option><option value="US">США</option><option value="JP">Япония</option><option value="AU">Австралия</option><option value="ZA">ЮАР</option><option value="AR">Аргентина</option></select></div>
+      <div class="s" id="warpCtSub"></div>
+      <div class="ctbtn"><button class="btn small" id="warpCtMq" hidden>Включить MASQUE</button><button class="btn small" id="warpCtFx" data-fxlogin hidden>Войти в Mozilla</button></div>
+    </div>
     <div class="tall" data-dep="WARP_ENABLE">
       <div class="tl"><span>Весь трафик телефона</span><label class="sw"><input type="checkbox" data-key="WARP_ALL_PHONE" aria-label="Весь трафик телефона через WARP"><span></span></label></div>
       <div class="tl"><span>Весь трафик раздачи</span><label class="sw"><input type="checkbox" data-key="WARP_ALL_TETHER" aria-label="Весь трафик раздачи через WARP"><span></span></label></div>
@@ -1176,6 +1187,11 @@ details.sect > summary:active { background: var(--input); }
   <div class="tile">
     <div class="hd"><span class="nm">Firefox VPN</span><label class="sw"><input type="checkbox" data-key="OPERA_ENABLE" aria-label="Firefox VPN"><span></span></label></div>
     <div class="st"><span class="dot" id="operaDot"></span><div><b id="operaTitle">—</b><div id="operaSub"></div><div id="operaQuota" hidden></div></div></div>
+    <div class="tall" data-dep="OPERA_ENABLE">
+      <div class="tl"><span>Страна</span><select data-key="OPERA_FX_COUNTRY" aria-label="Страна Firefox VPN"><option value="REC">Рекомендуемая</option><option value="DE">Германия</option><option value="US">США</option><option value="JP">Япония</option><option value="AU">Австралия</option><option value="ZA">ЮАР</option><option value="AR">Аргентина</option></select></div>
+      <div class="s" id="operaCtSub"></div>
+      <div class="ctbtn"><button class="btn small" id="operaCtFx" data-fxlogin hidden>Войти в Mozilla</button></div>
+    </div>
     <div class="tall" data-dep="OPERA_ENABLE">
       <div class="tl"><span>Весь трафик телефона</span><label class="sw"><input type="checkbox" data-key="OPERA_ALL_PHONE" aria-label="Весь трафик телефона через Firefox VPN"><span></span></label></div>
       <div class="tl"><span>Весь трафик раздачи</span><label class="sw"><input type="checkbox" data-key="OPERA_ALL_TETHER" aria-label="Весь трафик раздачи через Firefox VPN"><span></span></label></div>
@@ -1281,11 +1297,6 @@ details.sect > summary:active { background: var(--input); }
       <option value="4500">4500</option>
       <option value="8095">8095</option>
     </select>
-  </div>
-  <div class="row col" data-dep="WARP_ENABLE" id="warpCtRow" hidden>
-    <div class="txt"><div class="t">Страна выхода</div>
-      <div class="s">Какую страну увидят сайты. Подключение открывается через Firefox VPN и сразу переходит на вашу сеть, дальше трафик идёт в Cloudflare напрямую. Нужен вход в аккаунт Mozilla (раздел «Firefox VPN»), сам Firefox VPN включать не надо. Далёкая страна — больше задержка. Не получится — поднимется обычный WARP.</div></div>
-    <select data-key="WARP_COUNTRY" aria-label="Страна выхода WARP"><option value="">Как даст Cloudflare</option><option value="REC">Рекомендуемая</option><option value="DE">Германия</option><option value="US">США</option><option value="JP">Япония</option><option value="AU">Австралия</option><option value="ZA">ЮАР</option><option value="AR">Аргентина</option></select>
   </div>
   <div class="row col" data-dep="WARP_ENABLE" id="warpUpRow">
     <div class="txt"><div class="t">Не давать большой отправке забить канал</div>
@@ -1437,9 +1448,8 @@ details.sect > summary:active { background: var(--input); }
     </div>
   </details>
   <div class="row col" data-dep="OPERA_ENABLE">
-    <div class="txt"><div class="t">Страна</div>
-      <div class="s">«Рекомендуемая» — сервер выбирает сеть, страна может меняться, и он не всегда быстрый. Сервер молчит — модуль сам возьмёт соседний, при любом выборе.</div></div>
-    <select data-key="OPERA_FX_COUNTRY" aria-label="Страна Firefox VPN"><option value="REC">Рекомендуемая</option><option value="DE">Германия</option><option value="US">США</option><option value="JP">Япония</option><option value="AU">Австралия</option><option value="ZA">ЮАР</option><option value="AR">Аргентина</option></select>
+    <div class="txt"><div class="t">Скорость через разные страны</div>
+      <div class="s">Сама страна выбирается на карточке вверху. Сервер молчит — модуль сам возьмёт соседний, при любом выборе.</div></div>
     <div class="mt8"><button class="btn small" id="fxCmpBtn">Сравнить страны</button></div>
     <div id="fxCmp"></div>
   </div>
@@ -1865,6 +1875,7 @@ function renderStatus(s) {
   ST = s;
   renderPause();
   warpMqOpt();
+  renderCountry();
   renderFakeSni();
   renderWinHint();
   if ((s.dns_alt || '') + '|' + (s.dns_upstream || '') !== DNS_ST_KEY) { DNS_ST_KEY = (s.dns_alt || '') + '|' + (s.dns_upstream || ''); renderDnsLists(); }
@@ -2519,8 +2530,7 @@ function renderDeps() {
   const mq = CUR.WARP_ENGINE === 'masque';
   // по TCP (HTTP/2) имя своё, по кругу (WARP_MQ_H2SNIS) — «Имя для MASQUE» там не действует
   $('#warpMqSniRow').hidden = !mq || CUR.WARP_MASQUE_H2 === '1'; $('#warpMqPortRow').hidden = !mq; $('#warpI1Row').hidden = mq;
-  // страна выхода — только MASQUE по QUIC, и без каскада через Firefox VPN: там WARP не поднимается
-  $('#warpCtRow').hidden = !mq || CUR.WARP_MASQUE_H2 === '1' || viaFx();
+  renderCountry();
   const importBox = $('#configImport'), importSlot = $(mq ? '#ownConfigs' : '#awgImportSlot');
   if (importBox.parentNode !== importSlot) importSlot.appendChild(importBox);
   $('#warpStickRow').hidden = mq; $('#warpCfg').hidden = mq;
@@ -3407,6 +3417,39 @@ function fxNoWeb() {
     : 'Здесь страница входа Mozilla не откроется: нужно приложение VPN Tether 1.1.0 или новее. Установите его, дайте ему root и войдите там.') +
     ' Открыть страницу загрузки? Нужен файл VPN_Tether_….apk.')) openLink('https://github.com/JagKubarev/vpn-tethering-ultra/releases/latest');
 }
+// Страна на карточках WARP и Firefox VPN: строка видна всегда, а под ней — чего не хватает и что получилось.
+// У WARP она действует только с MASQUE по QUIC и со входом в Mozilla (lib/warp.sh, warp_ct_*)
+const cName = (c) => { try { return (REGION_RU && REGION_RU.of(c)) || c; } catch (e) { return c; } };
+// выбрали одну страну, а вышли в другой: у Mozilla молчал сервер, сосед вывел на другую площадку
+const cOther = (k, loc) => { const v = CUR[k] || ''; return !!loc && v !== '' && v !== 'REC' && v === saved(k) && loc !== v; };
+function renderCountry() {
+  const v = CUR.WARP_COUNTRY || '', mq = CUR.WARP_ENGINE === 'masque', h3 = mq && CUR.WARP_MASQUE_H2 !== '1';
+  const no = ST.warp_mq === '0', need = !no && !viaFx() && !h3, login = !no && !viaFx() && FX_SESS === 'no' && (!!v || need);
+  const loc = ST.warp === 'up' && ST.warp_fx !== '1' ? ST.warp_loc || '' : '', other = cOther('WARP_COUNTRY', loc);
+  let t;
+  if (no) t = 'Выбор страны есть только на телефонах arm64: ему нужен MASQUE.';
+  else if (viaFx()) t = 'Сейчас не действует: свой сервер идёт через Firefox VPN вместо WARP.';
+  else if (need || (login && v)) t = (v ? 'Чтобы страна заработала, нужно: ' : 'Страну можно выбрать, для этого нужно: ') +
+    [need ? (mq ? 'MASQUE по HTTP/3 вместо HTTP/2' : 'MASQUE вместо AmneziaWG') : '', FX_SESS === 'yes' ? '' : 'вход в аккаунт Mozilla'].filter(Boolean).join(' и ') +
+    '. Сам Firefox VPN включать не надо.';
+  else if (!v) t = 'Страну выбирает Cloudflare, обычно ближайшую к вам.';
+  else if (other) t = 'Выбрано: ' + optText('WARP_COUNTRY') + ', а вышло: ' + cName(loc) + '. Сервер Mozilla в выбранной стране, видимо, не ответил — попробуйте другую.';
+  else t = (v === 'REC' && loc && v === saved('WARP_COUNTRY') ? 'Сейчас: ' + cName(loc) + '. ' : '') +
+    'Через Firefox VPN только открывается подключение, дальше трафик идёт по вашей сети прямо в Cloudflare — скорость почти та же. ' +
+    (CUR.WARP_CHAIN ? 'Сайты увидят страну вашего сервера, а выбранную — только то, что идёт мимо него.' : 'Гео-DNS для сайтов через WARP обычно не нужен.');
+  $('#warpCtSel').disabled = no || viaFx();
+  $('#warpCtSub').textContent = t; $('#warpCtSub').classList.toggle('warn', other || (!!v && (need || login)));
+  $('#warpCtMq').hidden = !need; $('#warpCtMq').textContent = mq ? 'Перейти на HTTP/3' : 'Включить MASQUE';
+  $('#warpCtFx').hidden = !login;
+  const fo = ST.opera === 'on' && ST.opera_country === CUR.OPERA_FX_COUNTRY && cOther('OPERA_FX_COUNTRY', ST.opera_loc), fl = FX_SESS === 'no';
+  $('#operaCtSub').textContent = fl ? 'Нужен вход в аккаунт Mozilla, бесплатный.'
+    : fo ? 'Выбрано: ' + optText('OPERA_FX_COUNTRY') + ', а вышло: ' + cName(ST.opera_loc) + '. Сервер выбранной страны, видимо, не ответил — попробуйте другую.'
+    : CUR.OPERA_FX_COUNTRY === 'REC' ? 'Сервер выбирает сеть, страна может меняться.' : 'Трафик идёт через сервер в этой стране: чем дальше, тем медленнее.';
+  $('#operaCtSub').classList.toggle('warn', fo || fl);
+  $('#operaCtFx').hidden = !fl;
+}
+$('#warpCtMq').addEventListener('click', () => { CUR.WARP_MASQUE_H2 = '0'; setCur('WARP_ENGINE', 'masque'); renderForm(); toast('Запишется после «Применить»'); });
+$$('[data-fxlogin]').forEach((b) => b.addEventListener('click', () => $('#fxWeb').click()));
 // окно входа закрылось с сессией; то же — при запуске страницы, если её пересоздали посреди входа
 function fxLoginDone() { const t = FX_WEB && ksu.fxLoginTake(); if (t) fxImport(t, true); }
 // «Сравнить страны» (webctl fx-cmp): скорость через каждую страну, фоном; выбирает человек — сама страна не меняется,
@@ -3472,6 +3515,7 @@ async function fxStatus() {
   $('#operaQuota').textContent = qt; $('#operaQuota').hidden = !qt;   // и на плитке с выключателем
   $('#fxSess').textContent = FX_SESS === 'yes' ? 'Вход выполнен. ' + (qt || (CUR.OPERA_ENABLE === '1' ? 'Не подключается — посмотрите причину на плитке вверху.' : 'Firefox VPN можно включить.')) : FX_WEB ? 'Входа нет. Нажмите «Войти»: откроется страница Mozilla.' : 'Входа нет. Войти прямо с телефона можно в приложении VPN Tether 1.1.0 и новее, здесь — только файлом из Firefox на компьютере.';
   $('#fxOut').hidden = FX_SESS !== 'yes';
+  renderCountry();
 }
 // из файла на телефон модуля уходят только uid и сессия: почта и ключи синхронизации остаются в файле
 async function fxImport(text, web) {
