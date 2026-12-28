@@ -1,0 +1,96 @@
+package main
+
+import (
+	"bufio"
+	"context"
+	"crypto/tls"
+	"fmt"
+	"net"
+	"net/http"
+	"regexp"
+	"time"
+
+	"github.com/quic-go/quic-go"
+	"github.com/quic-go/quic-go/http3"
+)
+
+var locRe = regexp.MustCompile(`(?m)^(loc|colo)=(\w+)`)
+
+type h3s struct {
+	*http3.RequestStream
+	q *quic.Conn
+}
+
+func (s h3s) LocalAddr() net.Addr  { return s.q.LocalAddr() }
+func (s h3s) RemoteAddr() net.Addr { return s.q.RemoteAddr() }
+func (s h3s) Close() error         { s.CancelRead(0x100); return s.RequestStream.Close() }
+
+func cmdProbe(root string) int {
+	res := newResolver()
+	tok, err := newTokens(root, apiClient(res, &tunnel{res: res}))
+	if err != nil {
+		fmt.Println("ERR", err)
+		return 1
+	}
+	pass, _, err := tok.get(context.Background(), -1)
+	if err != nil {
+		fmt.Println("ERR pass", err)
+		return 1
+	}
+	const h = "p.m1.fastly-masque.net"
+	for _, ip := range []string{"23.235.42.11", "23.235.42.8", "23.235.42.41", "23.235.42.6", "23.235.42.150"} {
+		for r := 0; r < 2; r++ {
+			func() {
+				c, cancel := context.WithTimeout(context.Background(), 9*time.Second)
+				defer cancel()
+				t0 := time.Now()
+				q, err := quic.DialAddr(c, ip+":2499", &tls.Config{ServerName: h, NextProtos: []string{"h3"}}, &quic.Config{EnableDatagrams: true})
+				if err != nil {
+					fmt.Println(ip, "QUIC нет:", err)
+					return
+				}
+				defer q.CloseWithError(0x100, "")
+				hs := time.Since(t0).Milliseconds()
+				cc := (&http3.Transport{EnableDatagrams: true}).NewClientConn(q)
+				st, err := cc.OpenRequestStream(c)
+				if err != nil {
+					fmt.Println(ip, "поток:", err)
+					return
+				}
+				req, _ := http.NewRequest("CONNECT", "https://www.cloudflare.com:443", nil)
+				req.Host = "www.cloudflare.com:443"
+				req.Header.Set("Proxy-Authorization", "Bearer "+pass)
+				req.Header.Set("User-Agent", userAgent)
+				if err = st.SendRequestHeader(req); err != nil {
+					fmt.Println(ip, "запрос:", err)
+					return
+				}
+				rs, err := st.ReadResponse()
+				if err != nil {
+					fmt.Println(ip, "ответ:", err)
+					return
+				}
+				if rs.StatusCode != 200 {
+					fmt.Println(ip, "CONNECT HTTP", rs.StatusCode)
+					return
+				}
+				t := tls.Client(h3s{st, q}, &tls.Config{ServerName: "www.cloudflare.com"})
+				g, _ := http.NewRequest("GET", "https://www.cloudflare.com/cdn-cgi/trace", nil)
+				g.Header.Set("Connection", "close")
+				if err = g.Write(t); err != nil {
+					fmt.Println(ip, "TLS:", err)
+					return
+				}
+				p, err := http.ReadResponse(bufio.NewReader(t), g)
+				if err != nil {
+					fmt.Println(ip, "HTTP:", err)
+					return
+				}
+				b := make([]byte, 1000)
+				n, _ := p.Body.Read(b)
+				fmt.Println(ip, "OK QUIC за", hs, "мс, всего", time.Since(t0).Milliseconds(), "мс", locRe.FindAllString(string(b[:n]), -1))
+			}()
+		}
+	}
+	return 0
+}

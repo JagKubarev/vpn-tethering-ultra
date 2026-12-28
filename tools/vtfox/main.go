@@ -39,7 +39,7 @@ func main() {
 	country := fs.String("country", "DE", "страна выхода")
 	udp := fs.String("udp", "", "UDP на один адрес: 127.0.0.1:порт=IPv4:порт")
 	to := fs.String("to", "", "relay: адрес прямого пути, IPv4:порт")
-	fake := fs.String("fake", "", "relay: пакет перед первым прямым")
+	fake := fs.String("fake", "", "пакет-подделка: relay — перед первым прямым, run — перед QUIC, если без неё молчит")
 	fs.DurationVar(&refreshAhead, "ahead", refreshAhead, "за сколько до конца продлевать пропуск")
 	zone := fs.String("tz", "", "пояс для журнала, как у date +%z: Go на Android его не знает")
 	_ = fs.Parse(os.Args[2:])
@@ -53,6 +53,7 @@ func main() {
 		fmt.Println("ERROR usage: нужен -root")
 		os.Exit(2)
 	}
+	quicFake, _ = os.ReadFile(*fake) // нет файла — без подделки
 	switch os.Args[1] {
 	case "import":
 		os.Exit(cmdImport(*root))

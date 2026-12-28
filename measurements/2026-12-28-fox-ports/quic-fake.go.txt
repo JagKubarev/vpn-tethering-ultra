@@ -1,0 +1,62 @@
+// ip имя подделка|- число: рукопожатия QUIC на UDP 2499, все сразу с шагом 250 мс; ответ с отказом TLS — тоже «прошёл»
+package main
+
+import (
+	"context"
+	"crypto/tls"
+	"fmt"
+	"net"
+	"os"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/quic-go/quic-go"
+)
+
+func main() {
+	ip, name := os.Args[1], os.Args[2]
+	var fake []byte
+	if os.Args[3] != "-" {
+		var err error
+		if fake, err = os.ReadFile(os.Args[3]); err != nil {
+			panic(err)
+		}
+	}
+	n, _ := strconv.Atoi(os.Args[4])
+	var w sync.WaitGroup
+	var mu sync.Mutex
+	res := map[string]int{}
+	for range n {
+		w.Go(func() {
+			ctx, c := context.WithTimeout(context.Background(), 5*time.Second)
+			defer c()
+			u, _ := net.ListenUDP("udp4", nil)
+			defer u.Close()
+			dst := &net.UDPAddr{IP: net.ParseIP(ip), Port: 2499}
+			if fake != nil {
+				u.WriteToUDP(fake, dst)
+			}
+			tr := &quic.Transport{Conn: u}
+			q, err := tr.Dial(ctx, dst, &tls.Config{ServerName: name, NextProtos: []string{"h3"}, InsecureSkipVerify: true}, nil)
+			r := "ДА"
+			if err != nil {
+				r = err.Error()
+				if strings.Contains(r, "deadline") {
+					r = "молчит"
+				} else {
+					r = "ответил отказом: " + r
+				}
+			} else {
+				q.CloseWithError(0x100, "")
+			}
+			mu.Lock()
+			res[r]++
+			mu.Unlock()
+		})
+		time.Sleep(250 * time.Millisecond)
+	}
+	w.Wait()
+	fmt.Println(ip, name, "подделка:", os.Args[3], "нарезка имени выкл:", os.Getenv("QUIC_GO_DISABLE_CLIENTHELLO_SCRAMBLING"), res)
+}

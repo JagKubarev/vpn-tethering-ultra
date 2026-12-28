@@ -25,7 +25,7 @@ OPERA_HEV_LOG="/data/local/tmp/vpn_tether_ophev.log"
 OPERA_HEV_CONF="/data/local/tmp/vpn_tether_ophev.yml"
 OPERA_CA="/data/local/tmp/vpn_tether_op_ca.pem"
 OPERA_DQ_DIR="/data/adb/vpn_tether_op_dq"
-# Firefox VPN: bin/vtfox (свой, tools/vtfox) на порту SOCKS5, дальше hev и правила. Серверы — Fastly, 23.235.42.x:2499.
+# Firefox VPN: bin/vtfox (свой, tools/vtfox) на порту SOCKS5, дальше hev и правила. Серверы — Fastly, 23.235.42.x:2499, TCP, молчит — QUIC.
 # Нужен аккаунт Mozilla: сессия — OPERA_FX_DIR/session.json, пропуск к серверам на 10 мин vtfox продлевает сам, а молчит
 # API Mozilla — через свой же туннель. Идёт через обход (своя группа OPERA_FX_GID и профиль, lib/zapret.sh): волнами ТСПУ
 # глушит ClientHello ко всей Fastly — без обхода 0 из 24, с ним в те же секунды 48 из 48
@@ -152,7 +152,8 @@ opera_fx_fail() {   # что случилось
             OPERA_FX_HOLD="$(opera_fx_sig)|$(( $(date +%s) + 1800 ))" ;;
     esac
 }
-opera_fx_exec() {   # журнал аргументы — vtfox в фоне, в своей группе
+opera_fx_exec() {   # журнал аргументы — vtfox в фоне, в своей группе. Подделка (та же, что перед MASQUE) — на случай, если чистый QUIC молчит
+    set -- "$1" "$2 -fake $(warp_mq_fake_file)"
     if [ "$OPERA_SU_G" = "1" ]; then
         setsid $SUG_CMD "$OPERA_FX_GID" -c "SSL_CERT_FILE=$OPERA_CA exec $OPERA_FX_BIN $2" </dev/null >> "$1" 2>&1 &
     else

@@ -358,8 +358,9 @@ type target struct {
 }
 
 type h2sess struct {
-	conn    *tls.Conn
+	conn    net.Conn
 	cc      *http2.ClientConn
+	h3      *h3link // вместо cc: соединение по QUIC
 	node    node
 	ip      string
 	spare   bool
@@ -369,11 +370,35 @@ type h2sess struct {
 	last    atomic.Int64 // когда сервер последний раз ответил
 }
 
-func (s *h2sess) alive() bool { st := s.cc.State(); return !st.Closed && !st.Closing }
-func (s *h2sess) close()      { s.cc.Close(); s.conn.Close() }
+func (s *h2sess) alive() bool {
+	if s.h3 != nil {
+		return s.h3.conn.Context().Err() == nil
+	}
+	st := s.cc.State()
+	return !st.Closed && !st.Closing
+}
+
+func (s *h2sess) close() {
+	if s.h3 != nil {
+		s.h3.close()
+		return
+	}
+	s.cc.Close()
+	s.conn.Close()
+}
+
+func (s *h2sess) ping(ctx context.Context) error {
+	if s.h3 != nil {
+		return s.h3.ping(ctx)
+	}
+	return s.cc.Ping(ctx)
+}
 
 // busy: свободных потоков почти нет (запас — на открываемые одновременно)
 func (s *h2sess) busy() bool {
+	if s.h3 != nil {
+		return s.h3.n.Load() >= quicStreams
+	}
 	st := s.cc.State()
 	n, limit := st.StreamsActive+st.StreamsReserved+st.StreamsPending, int(st.MaxConcurrentStreams)
 	return n > 0 && n >= limit-limit/10
@@ -426,10 +451,21 @@ func (t *tunnel) drop(s *h2sess) {
 var splitOff atomic.Int64
 
 // lost — сервер замолчал или оборвал соединение. С разорванным именем и в первые 30 с жизни — возможно, глушат именно
-// такое: рукопожатие при этом проходит, и connect сам этого не увидит. Полчаса начинаем с прежнего вида
+// такое: рукопожатие при этом проходит, и connect сам этого не увидит. Полчаса начинаем с прежнего вида, а замолчал
+// и он — с QUIC
 func (t *tunnel) lost(s *h2sess) {
-	if !s.plain && s.last.Load()-s.born < 30 {
-		splitOff.Store(time.Now().Unix() + 1800)
+	if s.last.Load()-s.born < 30 {
+		switch {
+		case s.h3 != nil:
+			quicFirst.Store(0)
+			if !s.h3.fake {
+				quicDirty.Store(time.Now().Unix() + 1800)
+			}
+		case s.plain:
+			quicFirst.Store(time.Now().Unix() + 1800)
+		default:
+			splitOff.Store(time.Now().Unix() + 1800)
+		}
 	}
 	t.drop(s)
 }
@@ -446,7 +482,7 @@ func (t *tunnel) get(ctx context.Context) (*h2sess, error) {
 	c, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
 	var own, near []target
-	var err error
+	err := errors.New("список серверов ещё не получен") // через туннель идёт и запрос за самим списком
 	for _, n := range t.nodes {
 		ips, e := t.res.lookup(c, n.host)
 		if e != nil {
@@ -593,7 +629,8 @@ func (c *splitConn) Write(p []byte) (int, error) {
 }
 
 // connect — с разорванным именем; молчит 1,2 с или отказ — тот же адрес с именем подряд, его прячет только обход.
-// Совсем без имени нельзя: рукопожатие проходит, но на CONNECT сервер отвечает 400 (24.12: REC, DE, US)
+// Совсем без имени нельзя: рукопожатие проходит, но на CONNECT сервер отвечает 400 (24.12: REC, DE, US).
+// Молчит по TCP и так, и так — тот же адрес по QUIC (quic.go), и полчаса начинаем с него
 func connect(ctx context.Context, x target) (*h2sess, error) {
 	tries := []func(context.Context) (*h2sess, error){
 		func(c context.Context) (*h2sess, error) {
@@ -610,9 +647,31 @@ func connect(ctx context.Context, x target) (*h2sess, error) {
 	if time.Now().Unix() < splitOff.Load() {
 		slices.Reverse(tries)
 	}
+	now := time.Now().Unix()
+	fake := len(quicFake) > 0
+	dirty := fake && now < quicDirty.Load()
+	q1 := func(c context.Context) (*h2sess, error) { return connectQuic(c, x, dirty) }
+	first := now < quicFirst.Load()
+	if first {
+		tries = append([]func(context.Context) (*h2sess, error){q1}, tries...)
+	} else {
+		tries = append(tries, q1)
+	}
+	if fake {
+		tries = append(tries, func(c context.Context) (*h2sess, error) { return connectQuic(c, x, !dirty) })
+	}
 	s, err := race(ctx, 1200*time.Millisecond, tries, func(s *h2sess) { s.close() })
 	if err == nil && s.plain {
 		logf("PLAIN %s: имя подряд, с разорванным не отвечает", x.ip)
+	}
+	if err == nil && s.h3 != nil {
+		if !first {
+			quicFirst.Store(time.Now().Unix() + 1800)
+		}
+		if s.h3.fake && !dirty {
+			quicDirty.Store(time.Now().Unix() + 1800)
+		}
+		logf("QUIC %s: по TCP не отвечает%s", x.ip, map[bool]string{true: ", чистый QUIC тоже — с подделкой"}[s.h3.fake])
 	}
 	return s, err
 }
@@ -671,7 +730,7 @@ func (t *tunnel) open(ctx context.Context, dest string, udp bool) (net.Conn, err
 		if ctx.Err() != nil {
 			// молчит адрес или умерло само соединение (сменилась сеть)? Живой сервер на ping ответит
 			p, cancel := context.WithTimeout(context.Background(), 4*time.Second)
-			if s.cc.Ping(p) != nil {
+			if s.ping(p) != nil {
 				t.lost(s)
 			}
 			cancel()
@@ -685,7 +744,10 @@ func (t *tunnel) open(ctx context.Context, dest string, udp bool) (net.Conn, err
 func (s *h2sess) open(ctx context.Context, dest, pass string, udp bool) (net.Conn, error) {
 	pr, pw := io.Pipe()
 	sc, cancel := context.WithCancel(context.Background())
-	fail := func(err error) (net.Conn, error) { cancel(); pr.Close(); pw.Close(); return nil, err }
+	if s.h3 != nil {
+		s.h3.n.Add(1)
+	}
+	fail := func(err error) (net.Conn, error) { cancel(); pr.Close(); pw.Close(); s.freed(); return nil, err }
 	to, url := dest, "https://"+dest
 	if udp {
 		ip, port, _ := net.SplitHostPort(dest)
@@ -698,13 +760,21 @@ func (s *h2sess) open(ctx context.Context, dest, pass string, udp bool) (net.Con
 	}
 	req.Host = to
 	if udp {
-		req.Header[":protocol"] = []string{"connect-udp"}
+		if s.h3 != nil {
+			req.Proto = "connect-udp"
+		} else {
+			req.Header[":protocol"] = []string{"connect-udp"}
+		}
 		req.Header.Set("Capsule-Protocol", "?1")
 	}
 	req.Header.Set("Proxy-Authorization", "Bearer "+pass)
 	req.Header.Set("User-Agent", userAgent)
 	stop := context.AfterFunc(ctx, cancel) // тайм-аут — только на открытие, не на сам поток
-	resp, err := s.cc.RoundTrip(req)
+	trip := http.RoundTripper(s.cc)
+	if s.h3 != nil {
+		trip = s.h3.cc
+	}
+	resp, err := trip.RoundTrip(req)
 	if !stop() && err == nil {
 		resp.Body.Close()
 		err = ctx.Err()
@@ -719,6 +789,12 @@ func (s *h2sess) open(ctx context.Context, dest, pass string, udp bool) (net.Con
 	}
 	s.streams.Add(1)
 	return &stream{Conn: s.conn, r: resp.Body, w: pw, pr: pr, cancel: cancel, s: s}, nil
+}
+
+func (s *h2sess) freed() {
+	if s.h3 != nil {
+		s.h3.n.Add(-1)
+	}
 }
 
 type stream struct {
@@ -752,6 +828,7 @@ func (c *stream) Close() error {
 		c.cancel()
 		c.r.Close()
 		c.s.streams.Add(-1)
+		c.s.freed()
 	})
 	return nil
 }
@@ -782,7 +859,7 @@ func (t *tunnel) watch(ctx context.Context) {
 				continue
 			}
 			c, cancel := context.WithTimeout(ctx, 8*time.Second)
-			if err := s.cc.Ping(c); err != nil && ctx.Err() == nil {
+			if err := s.ping(c); err != nil && ctx.Err() == nil {
 				logf("WARN server silent, reconnect")
 				t.lost(s)
 			} else {

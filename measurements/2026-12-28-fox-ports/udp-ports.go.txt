@@ -1,0 +1,84 @@
+package main
+
+import (
+	"crypto/rand"
+	"fmt"
+	"net"
+	"os"
+	"sort"
+	"strings"
+	"sync"
+	"syscall"
+	"time"
+)
+
+var ports = []int{443, 80, 2499, 2498, 2500, 8443, 4433, 853, 3478, 51820, 50000, 4443, 8080, 500, 4500, 1701, 7844, 53, 123, 1194, 2408, 5228, 3000, 5000, 9000, 9443, 10000, 24990, 24999, 4242, 784, 5443, 6443}
+
+func ctl(dev string) func(string, string, syscall.RawConn) error {
+	if dev == "" {
+		return nil
+	}
+	return func(_, _ string, rc syscall.RawConn) error {
+		var e error
+		rc.Control(func(fd uintptr) { e = syscall.SetsockoptString(int(fd), syscall.SOL_SOCKET, 25, dev) })
+		return e
+	}
+}
+
+func main() {
+	sem := make(chan struct{}, 40)
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	res := map[string][]string{}
+	add := func(k, v string) { mu.Lock(); res[k] = append(res[k], v); mu.Unlock() }
+	cnt := map[string]int{}
+	for _, dev := range []string{""} {
+		for _, ip := range os.Args[1:] {
+			for _, p := range ports {
+				a := fmt.Sprintf("%s:%d", ip, p)
+				k := fmt.Sprintf("%-6s %s", dev, ip)
+				wg.Add(1)
+				go func() {
+					defer wg.Done()
+					sem <- struct{}{}
+					defer func() { <-sem }()
+					c, err := (&net.Dialer{Control: ctl(dev)}).Dial("udp4", a)
+					if err != nil {
+						return
+					}
+					defer c.Close()
+					b := make([]byte, 1200)
+					rand.Read(b)
+					b[0] = 0xc0 | b[0]&0x3f
+					copy(b[1:], []byte{0x1a, 0x2a, 0x3a, 0x4a, 8})
+					b[14] = 8
+					r := make([]byte, 2000)
+					for i := 0; i < 5; i++ {
+						c.Write(b)
+						c.SetReadDeadline(time.Now().Add(1500 * time.Millisecond))
+						n, err := c.Read(r)
+						if err == nil {
+							add(k+" UDP", fmt.Sprintf("%d(QUIC-версии=%v)", p, n > 5 && string(r[1:5]) == "\x00\x00\x00\x00"))
+							return
+						}
+						if strings.Contains(err.Error(), "refused") {
+							mu.Lock(); cnt[k+" UDP refused"]++; mu.Unlock()
+							return
+						}
+					}
+				}()
+			}
+		}
+	}
+	wg.Wait()
+	var ks []string
+	for k := range res {
+		ks = append(ks, k)
+	}
+	sort.Strings(ks)
+	for _, k := range ks {
+		sort.Strings(res[k])
+		fmt.Println(k, strings.Join(res[k], " "))
+	}
+	fmt.Println(cnt, "портов", len(ports))
+}

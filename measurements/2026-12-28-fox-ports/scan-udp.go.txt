@@ -1,0 +1,107 @@
+// все порты одного адреса: TCP connect (400/с) и UDP — QUIC с незнакомой версией (200/с, один сокет)
+package main
+
+import (
+	"crypto/rand"
+	"fmt"
+	"net"
+	"os"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+)
+
+func main() {
+	ip, ip2 := os.Args[1], os.Args[2]
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	var tcp, udp []int
+	refused, ctl, ctlOK := 0, 0, 0
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		var w sync.WaitGroup
+		tk := time.NewTicker(1600 * time.Microsecond)
+		for p := 1; p < 65536; p++ {
+			<-tk.C
+			if p%2000 == 0 {
+				ctl++
+				w.Go(func() {
+					if c, err := net.DialTimeout("tcp4", ip+":2499", 3*time.Second); err == nil {
+						c.Close()
+						mu.Lock()
+						ctlOK++
+						mu.Unlock()
+					}
+				})
+			}
+			w.Add(1)
+			go func() {
+				defer w.Done()
+				c, err := net.DialTimeout("tcp4", fmt.Sprintf("%s:%d", ip, p), 1500*time.Millisecond)
+				mu.Lock()
+				defer mu.Unlock()
+				if err == nil {
+					c.Close()
+					tcp = append(tcp, p)
+				} else if strings.Contains(err.Error(), "refused") {
+					refused++
+				}
+			}()
+		}
+		w.Wait()
+		mu.Lock()
+		sort.Ints(tcp)
+		fmt.Println("TCP открыты:", tcp, "отказов:", refused, "контроль 2499:", ctlOK, "из", ctl)
+		mu.Unlock()
+	}()
+	u, err := net.ListenUDP("udp4", nil)
+	if err != nil {
+		panic(err)
+	}
+	seen := map[int]int{}
+	go func() {
+		b := make([]byte, 2000)
+		for {
+			n, a, err := u.ReadFromUDP(b)
+			if err != nil {
+				return
+			}
+			if a.IP.String() == ip2 && n > 5 {
+				mu.Lock()
+				seen[a.Port]++
+				mu.Unlock()
+			}
+		}
+	}()
+	b := make([]byte, 1200)
+	rand.Read(b)
+	b[0] = 0xc3
+	copy(b[1:], []byte{0x1a, 0x2a, 0x3a, 0x4a, 8})
+	b[14] = 8
+	dst := &net.UDPAddr{IP: net.ParseIP(ip2)}
+	fail := 0
+	tk := time.NewTicker(1600 * time.Microsecond)
+	for p := 1; p < 65536; p++ {
+		<-tk.C
+		dst.Port = p
+		if _, err := u.WriteToUDP(b, dst); err != nil {
+			fail++
+		}
+		if p%2000 == 0 { // контроль: сеть и сервер ещё отвечают
+			dst.Port = 2499
+			u.WriteToUDP(b, dst)
+		}
+	}
+	time.Sleep(3 * time.Second)
+	mu.Lock()
+	for p := range seen {
+		udp = append(udp, p)
+	}
+	sort.Ints(udp)
+	fmt.Println("UDP ответили:", udp, "контроль 2499:", seen[2499], "из 33", "не отправлено:", fail)
+	mu.Unlock()
+	wg.Wait()
+	fmt.Println("КОНЕЦ")
+}

@@ -1,0 +1,57 @@
+package main
+
+import (
+	"fmt"
+	"net"
+	"os"
+	"slices"
+	"sync"
+	"time"
+)
+
+func main() {
+	ip, rate := os.Args[1], 150
+	var open []int
+	fails, t0 := 0, time.Now()
+	try := func(p int, d time.Duration) bool {
+		c, err := net.DialTimeout("tcp4", fmt.Sprintf("%s:%d", ip, p), d)
+		if err == nil {
+			c.Close()
+		}
+		return err == nil
+	}
+	const step = 450
+	for p := 1; p < 65536; {
+		var w sync.WaitGroup
+		var mu sync.Mutex
+		var got []int
+		end := min(p+step, 65536)
+		for q := p; q < end; q++ {
+			w.Go(func() {
+				if try(q, 1500*time.Millisecond) {
+					mu.Lock()
+					got = append(got, q)
+					mu.Unlock()
+				}
+			})
+			time.Sleep(time.Second / time.Duration(rate))
+		}
+		ok := try(2499, 1500*time.Millisecond) && try(2499, 1500*time.Millisecond)
+		w.Wait()
+		if !ok {
+			fails++
+			fmt.Println("контроль молчит на", p, "темп", rate, "за", time.Since(t0).Round(time.Second))
+			if fails > 12 {
+				fmt.Println("СТОП, проверено до", p)
+				break
+			}
+			rate = max(rate*2/3, 40)
+			time.Sleep(15 * time.Second)
+			continue
+		}
+		open = append(open, got...)
+		p = end
+	}
+	slices.Sort(open)
+	fmt.Println("TCP открыты:", open, "темп в конце", rate, "сбоев контроля", fails, "за", time.Since(t0).Round(time.Second))
+}

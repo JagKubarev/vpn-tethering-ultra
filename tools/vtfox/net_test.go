@@ -291,3 +291,10 @@ func TestLostSplit(t *testing.T) {
 		}
 	}
 }
+
+// Списка серверов ещё нет — ошибка, а не пустое соединение без неё
+func TestNoNodesYet(t *testing.T) {
+	if s, err := (&tunnel{res: newResolver()}).get(context.Background()); s != nil || err == nil {
+		t.Fatal(s, err)
+	}
+}
