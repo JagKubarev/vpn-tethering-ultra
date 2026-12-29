@@ -1182,6 +1182,7 @@ details.sect > summary:active { background: var(--input); }
   <div class="tile">
     <div class="hd"><span class="nm">WARP</span><label class="sw"><input type="checkbox" data-key="WARP_ENABLE" aria-label="WARP"><span></span></label></div>
     <div class="st"><span class="dot" id="warpDot"></span><div><b id="warpTitle">—</b><div id="warpSub"></div><div id="warpStats" hidden></div></div></div>
+    <div class="ctbtn" id="warpReRow" hidden><button class="btn small" id="warpRe">Переподключить</button></div>
     <div class="tall cnw" data-dep="WARP_ENABLE" id="warpCtRow">
     <details class="cn" id="warpCn"><summary><div>Страна и протокол<div class="s" id="warpCnSum"></div></div></summary><div class="cnb">
       <div class="tl"><span>Страна</span><select id="warpCtSel" data-key="WARP_COUNTRY" aria-label="Страна выхода WARP"><option value="">Любая</option><option value="REC">Рекомендуемая</option><option value="DE">Германия</option><option value="US">США</option><option value="JP">Япония</option><option value="AU">Австралия</option><option value="ZA">ЮАР</option><option value="AR">Аргентина</option><option value="HK">Гонконг</option><optgroup label="Ещё страны"><option value="AT">Австрия</option><option value="BE">Бельгия</option><option value="BG">Болгария</option><option value="BR">Бразилия</option><option value="GB">Великобритания</option><option value="GH">Гана</option><option value="DK">Дания</option><option value="IE">Ирландия</option><option value="ES">Испания</option><option value="IT">Италия</option><option value="CA">Канада</option><option value="CO">Колумбия</option><option value="MX">Мексика</option><option value="NL">Нидерланды</option><option value="NZ">Новая Зеландия</option><option value="NO">Норвегия</option><option value="PE">Перу</option><option value="PT">Португалия</option><option value="SG">Сингапур</option><option value="TH">Таиланд</option><option value="PH">Филиппины</option><option value="FI">Финляндия</option><option value="FR">Франция</option><option value="CL">Чили</option><option value="SE">Швеция</option><option value="KR">Южная Корея</option></optgroup></select></div>
@@ -3349,8 +3350,9 @@ function warpState0(s) {
         where += (where ? '. ' : '') + (s.warp_block === '2' ? 'Свой сервер после WARP не поднялся — то, что идёт в WARP, заблокировано'
           : 'Свой сервер после WARP не поднялся — выход через WARP');
       }
+      if (s.warp_ct_fx === '1') return { d: 'amber', t: 'Работает' + c, s: where + '. Идёт через Firefox VPN: напрямую порты Cloudflare закрыты. Скорость ниже, расходуется лимит Mozilla. ' + (FX_QT ? FX_QT + ' ' : '') + 'На прямой путь модуль вернётся сам, попробовать сразу — «Переподключить»' };
       // страну выбрали, а её нет (warp_ct_fail): туннель работает, но выход обычный
-      if (s.warp_ct_note) return { d: 'amber', t: 'Работает' + c, s: where + '. Выбранная страна не получилась: ' + s.warp_ct_note + (/^Firefox VPN: (?!net|не подключился|завершился)/.test(s.warp_ct_note) ? '. Проверьте вход в аккаунт Mozilla или выберите другую страну' : '. Модуль попробует ещё раз сам') };
+      if (s.warp_ct_note) return { d: 'amber', t: 'Работает' + c, s: where + '. Выбранная страна не получилась: ' + s.warp_ct_note + (/^Firefox VPN: (?!net|не подключился|завершился)/.test(s.warp_ct_note) ? '. Проверьте вход в аккаунт Mozilla или выберите другую страну' : '. Модуль попробует ещё раз сам, сразу — «Переподключить»') };
       if (s.warp_cf === '1' && COLO_RU.includes(k)) return { d: 'amber', t: 'Работает' + c, s: where + '. Через российские площадки Telegram и часть сайтов могут не открываться' };
       return { d: 'green', t: 'Работает' + c, s: where };
     }
@@ -3414,6 +3416,7 @@ function operaState(s) {
     off: s.vpn_up === '1' ? ['', 'Пауза: включён VPN', 'Без VPN включится сам'] : ['', 'Ждёт список сайтов или сеть', ''],
   }[s.opera] || ['', 'Выключен', ''];
 }
+let FX_QT = '';   // лимит трафика Mozilla словами (fxQuota)
 let FX_SESS = null, FX_TS = 0;   // есть ли сессия Mozilla (null — ещё не спрашивали) и когда спросили
 // «unlimited» или «лимит остаток срок», байты; срок 0 — неизвестен
 function fxQuota(t) {
@@ -3541,6 +3544,7 @@ async function fxStatus() {
   const r = await ctl('fx-status');
   FX_SESS = /^OK yes/.test(r.out || '') ? 'yes' : 'no';
   const qt = FX_SESS === 'yes' ? fxQuota((r.out || '').trim().replace(/^OK yes ?/, '')) : '';
+  FX_QT = qt;
   $('#operaQuota').textContent = qt; $('#operaQuota').hidden = !qt;   // и на плитке с выключателем
   $('#fxSess').textContent = FX_SESS === 'yes' ? 'Вход выполнен. ' + (qt || (CUR.OPERA_ENABLE === '1' ? 'Не подключается — посмотрите причину на плитке вверху.' : 'Firefox VPN можно включить.')) : FX_WEB ? 'Входа нет. Нажмите «Войти»: откроется страница Mozilla.' : 'Входа нет. Войти прямо с телефона можно в приложении VPN Tether 1.1.0 и новее, здесь — только файлом из Firefox на компьютере.';
   $('#fxOut').hidden = FX_SESS !== 'yes';
@@ -3576,6 +3580,7 @@ function renderOpera(s) {
 const noColo = (t) => t.replace(/ \([A-Z]{3}\)/g, '');   // «Мюнхен, Германия (MUC)» — без кода площадки
 function renderWarpState(w) {
   const up = ST.warp === 'up';
+  $('#warpReRow').hidden = !(ST.warp_conf === 'masque' && saved('WARP_ENGINE') === 'masque' && (up || ST.warp === 'starting'));
   $('#warpDot').className = 'dot ' + w.d; $('#warpTitle').textContent = up ? 'Работает' : w.t;
   $('#warpSub').textContent = up ? noColo(w.s) : w.s || (w.t === 'Выключен' ? 'Бесплатный туннель Cloudflare.' : '');
   const tech = up ? [w.t.replace(/^Работает( · )?/, ''), ST.warp_colo && 'площадка ' + ST.warp_colo].filter(Boolean).join(', ') : '';
@@ -3655,6 +3660,15 @@ $('#mqNames').addEventListener('click', e => {
   setCur('WARP_MASQUE_SNI', b.dataset.sni);
   $('#mqNames').open = false;
   $('#mqNames summary').focus();
+});
+// MASQUE: у конфигов AmneziaWG «Переподключить» — в списке, а у него строки там нет. Снимает и паузу после неудачи со страной
+$('#warpRe').addEventListener('click', async () => {
+  const b = $('#warpRe'); b.disabled = true;
+  try {
+    const r = await ctlBg('warp-reconnect');
+    toast(isOk(r) ? 'Переподключаю WARP — несколько секунд' : errText(r, 'Не получилось'));
+  } finally { b.disabled = false; }
+  loadStatus();
 });
 $('#warpMqReset').addEventListener('click', async () => {
   if (!confirm('Удалить аккаунт MASQUE и создать новый? WARP переподключится.')) return;

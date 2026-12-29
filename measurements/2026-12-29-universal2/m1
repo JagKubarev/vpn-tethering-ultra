@@ -1,0 +1,16 @@
+без|--lua-desync=pass
+google1|--lua-desync=fake:blob=q_www_google_com:repeats=1
+ya1|--lua-desync=fake:blob=q_ya_ru:repeats=1
+ozon1|--lua-desync=fake:blob=q_ozon_ru:repeats=1
+vk1|--lua-desync=fake:blob=q_vk_com:repeats=1
+4pda1|--lua-desync=fake:blob=q_4pda_to:repeats=1
+5ka1|--lua-desync=fake:blob=q_5ka_ru:repeats=1
+rutube1|--lua-desync=fake:blob=q_rutube_ru:repeats=1
+google8|--lua-desync=fake:blob=q_www_google_com:repeats=8
+google16|--lua-desync=fake:blob=q_www_google_com:repeats=16
+ya16|--lua-desync=fake:blob=q_ya_ru:repeats=16
+ttl18x16|--lua-desync=fake:blob=q_www_google_com:repeats=16:ip_ttl=18
+stun1|--lua-desync=fake:blob=stun:repeats=1
+stun16|--lua-desync=fake:blob=stun:repeats=16
+ноль4|--lua-desync=fake:blob=0x00000000:repeats=4
+смесь|--lua-desync=fake:blob=q_ya_ru:repeats=3 --lua-desync=fake:blob=q_ozon_ru:repeats=3 --lua-desync=fake:blob=q_vk_com:repeats=3 --lua-desync=fake:blob=q_www_google_com:repeats=3

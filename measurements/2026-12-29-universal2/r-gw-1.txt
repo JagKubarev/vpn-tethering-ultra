@@ -1,0 +1,139 @@
+-N st_penalty_reject
+-A ADGUARD_INPUT ! -i lo -p tcp -m tcp --dport 40149 -j REJECT --reject-with tcp-reset
+-A ADGUARD_INPUT ! -i lo -p tcp -m tcp --dport 40149 -j REJECT --reject-with tcp-reset
+-A DOMAIN_WHITE_CHAIN -j REJECT --reject-with icmp-port-unreachable
+-A VPN_OPERA_QF -d 45.81.252.72/32 -i wlan2 -p tcp -m mark ! --mark 0x20000000/0x20000000 -m multiport ! --dports 80,443,8080,8443 -j REJECT --reject-with tcp-reset
+-A VPN_OPERA_QF -d 8.47.69.5/32 -i wlan2 -p tcp -m mark ! --mark 0x20000000/0x20000000 -m multiport ! --dports 80,443,8080,8443 -j REJECT --reject-with tcp-reset
+-A VPN_OPERA_QF -d 8.6.112.5/32 -i wlan2 -p tcp -m mark ! --mark 0x20000000/0x20000000 -m multiport ! --dports 80,443,8080,8443 -j REJECT --reject-with tcp-reset
+-A VPN_OPERA_QO ! -d 127.0.0.0/8 -p tcp -m mark --mark 0x4000000/0x4000000 -m multiport ! --dports 80,443,8080,8443 -j REJECT --reject-with tcp-reset
+-A VPN_WARP_SNI -i wlan2 -p tcp -m connmark --mark 0x100000/0x100000 -j REJECT --reject-with tcp-reset
+-A VPN_WARP_SNO -p tcp -m owner --uid-owner 10000-4294967294 -m connmark --mark 0x100000/0x100000 -j REJECT --reject-with tcp-reset
+-A VPN_YT_FRONT -d 172.217.114.4/32 -p tcp -j REJECT --reject-with tcp-reset
+-A VPN_YT_FRONT -d 192.178.41.6/32 -p tcp -j REJECT --reject-with tcp-reset
+-P OUTPUT ACCEPT
+-A OUTPUT -m owner --gid-owner 3991 -j RETURN
+-A OUTPUT -m owner --gid-owner 3999 -j RETURN
+-A OUTPUT -m owner --gid-owner 3994 -j RETURN
+-A OUTPUT -p tcp -m owner --uid-owner 0 --gid-owner 3986 -j RETURN
+# 18:03:31 AS31205 PJSC MegaFon
+П2 nm youtubei.googleapis.com 172.217.114.4 405 0.087690 0.210832 0.422041
+П3 nm youtubei.googleapis.com 172.217.114.4 405 0.098954 0.218131 0.428803
+П2 nm www.googleapis.com 172.217.116.4 404 0.115446 0.248023 0.441754
+П3 nm www.googleapis.com 172.217.116.4 404 0.118356 0.237367 0.440460
+П3 nm i.ytimg.com 192.178.41.6 404 0.081188 0.207950 0.307861
+П2 nm i.ytimg.com 192.178.41.6 404 0.103089 0.229707 0.414795
+П3 nm www.youtube.com 142.251.152.4 200 0.077999 0.221046 1.590827
+П2 nm www.youtube.com 142.251.152.4 200 0.098350 0.240662 1.673761
+П2 nm www.google.com 142.251.150.119 200 0.086831 0.701759 1.153782
+П3 nm www.google.com 142.251.150.119 200 0.086682 0.703777 1.235164
+П2 nm youtubei.googleapis.com 172.217.114.4 405 0.096846 0.220112 0.454731
+П3 nm youtubei.googleapis.com 172.217.114.4 405 0.098147 0.220233 0.421477
+П2 nm www.googleapis.com 172.217.116.4 404 0.106311 0.208711 0.405163
+П2 nm i.ytimg.com 192.178.41.6 404 0.099005 0.222094 0.330979
+П3 nm www.googleapis.com 172.217.116.4 404 0.108152 0.229925 0.447307
+П3 nm i.ytimg.com 192.178.41.6 404 0.095994 0.219706 0.321798
+П2 nm www.youtube.com 142.251.152.4 200 0.108164 0.216192 1.288678
+П3 nm www.youtube.com 142.251.152.4 200 0.107441 0.219615 1.360352
+П2 nm www.google.com 142.251.150.119 200 0.109817 0.224547 1.065869
+П3 nm www.google.com 142.251.150.119 200 0.085465 0.199531 1.012628
+TLS nm www.youtube.com 142.251.152.4 000 0.000000 0.000000 4.002146
+П1 nm www.youtube.com 142.251.152.4 000 0.000000 0.000000 4.002451
+П1 nm youtubei.googleapis.com 172.217.114.4 000 0.000000 0.000000 4.002653
+TLS nm youtubei.googleapis.com 172.217.114.4 000 0.000000 0.000000 4.002440
+П3 nm youtubei.googleapis.com 172.217.114.4 405 0.087139 0.196355 0.401855
+П2 nm youtubei.googleapis.com 172.217.114.4 405 0.095326 0.230844 0.466320
+TLS nm www.googleapis.com 172.217.116.4 000 0.000000 0.000000 4.001781
+П1 nm www.googleapis.com 172.217.116.4 000 0.000000 0.000000 4.001053
+П3 nm www.googleapis.com 172.217.116.4 404 0.100120 0.213100 0.435765
+П2 nm www.googleapis.com 172.217.116.4 404 0.095317 0.219464 0.457199
+П2 nm i.ytimg.com 192.178.41.6 404 0.085724 0.213818 0.315816
+П3 nm i.ytimg.com 192.178.41.6 404 0.107120 0.242115 0.332520
+П1 nm i.ytimg.com 192.178.41.6 000 0.000000 0.000000 4.002179
+TLS nm i.ytimg.com 192.178.41.6 000 0.000000 0.000000 4.002126
+П1 nm www.google.com 142.251.150.119 000 0.000000 0.000000 4.002487
+TLS nm www.google.com 142.251.150.119 000 0.000000 0.000000 4.002309
+П2 nm www.youtube.com 142.251.152.4 200 0.089732 0.203394 1.364485
+П3 nm www.youtube.com 142.251.152.4 200 0.105082 0.246722 1.331643
+П3 nm www.google.com 142.251.150.119 200 0.080019 0.191484 0.927323
+TLS nm youtubei.googleapis.com 172.217.114.4 405 0.103447 0.212974 0.413303
+П2 nm www.google.com 142.251.150.119 200 0.084950 0.188145 1.041140
+П1 nm youtubei.googleapis.com 172.217.114.4 405 0.103783 0.222801 0.441763
+П1 nm www.googleapis.com 172.217.116.4 404 0.080744 0.220515 0.421098
+TLS nm www.googleapis.com 172.217.116.4 404 0.104099 0.215891 0.461158
+П1 nm i.ytimg.com 192.178.41.6 404 0.084483 0.211161 0.370019
+TLS nm i.ytimg.com 192.178.41.6 404 0.100118 0.242984 0.374285
+П1 nm www.google.com 142.251.150.119 200 0.097646 0.234270 0.941082
+TLS nm www.google.com 142.251.150.119 200 0.091974 0.230652 0.935283
+TLS nm www.youtube.com 142.251.152.4 200 0.221038 0.342682 1.582816
+П1 nm www.youtube.com 142.251.152.4 200 0.220641 0.342393 1.698696
+TLS nm youtubei.googleapis.com 172.217.114.4 405 0.097479 0.204123 0.409244
+П1 nm youtubei.googleapis.com 172.217.114.4 405 0.096303 0.218085 0.429575
+TLS nm www.googleapis.com 172.217.116.4 404 0.117261 0.224383 0.445094
+TLS nm i.ytimg.com 192.178.41.6 404 0.087840 0.201188 0.317873
+П1 nm www.googleapis.com 172.217.116.4 404 0.089281 0.216530 0.451123
+П1 nm i.ytimg.com 192.178.41.6 404 0.102032 0.241991 0.352072
+П1 nm www.youtube.com 142.251.152.4 200 0.122629 0.238166 1.182738
+TLS nm www.youtube.com 142.251.152.4 200 0.090146 0.236075 1.306547
+TLS nm www.google.com 142.251.150.119 200 0.092938 0.215846 0.795628
+П1 nm www.google.com 142.251.150.119 200 0.084794 0.216140 0.782546
+П3 nm youtubei.googleapis.com 172.217.114.4 405 0.098626 0.214278 0.438768
+4pda nm youtubei.googleapis.com 172.217.114.4 405 0.095635 0.211325 0.439122
+md5 nm youtubei.googleapis.com 172.217.114.4 405 0.101244 0.222028 0.444248
+П3 nm www.googleapis.com 172.217.116.4 404 0.094840 0.219170 0.433171
+4pda nm www.googleapis.com 172.217.116.4 404 0.103184 0.209347 0.427204
+hfs nm www.googleapis.com 172.217.116.4 404 0.084735 0.210785 0.430676
+md5 nm www.googleapis.com 172.217.116.4 404 0.085414 0.225480 0.431444
+4pda nm i.ytimg.com 192.178.41.6 404 0.105353 0.220613 0.352627
+П3 nm i.ytimg.com 192.178.41.6 404 0.095760 0.223359 0.359786
+md5 nm i.ytimg.com 192.178.41.6 404 0.094414 0.225508 0.362302
+hfs nm i.ytimg.com 192.178.41.6 404 0.109766 0.227204 0.361381
+md5 nm www.youtube.com 142.251.152.4 200 0.097676 0.219610 1.711778
+П3 nm www.youtube.com 142.251.152.4 200 0.107167 0.238380 1.727866
+md5 nm www.google.com 142.251.150.119 200 0.106181 0.283461 1.266146
+4pda nm www.google.com 142.251.150.119 200 0.100077 0.339799 1.282442
+hfs nm www.google.com 142.251.150.119 200 0.106834 0.334668 1.314469
+П3 nm www.google.com 142.251.150.119 200 0.109041 0.336127 1.314303
+4pda nm www.youtube.com 142.251.152.4 200 0.105083 0.238554 1.989196
+md5 nm youtubei.googleapis.com 172.217.114.4 405 0.086418 0.217870 0.438125
+П3 nm youtubei.googleapis.com 172.217.114.4 405 0.114724 0.222647 0.429744
+4pda nm youtubei.googleapis.com 172.217.114.4 405 0.112324 0.234635 0.441275
+md5 nm www.googleapis.com 172.217.116.4 404 0.105272 0.222858 0.431441
+4pda nm www.googleapis.com 172.217.116.4 404 0.092200 0.204795 0.425316
+П3 nm www.googleapis.com 172.217.116.4 404 0.096720 0.210434 0.432653
+4pda nm i.ytimg.com 192.178.41.6 404 0.092236 0.213497 0.330173
+П3 nm i.ytimg.com 192.178.41.6 404 0.098154 0.217723 0.344334
+П3 nm www.youtube.com 142.251.152.4 200 0.078748 0.192842 1.707480
+md5 nm www.youtube.com 142.251.152.4 200 0.107705 0.235949 1.764909
+md5 nm i.ytimg.com 192.178.41.6 404 0.100426 1.264497 1.436317
+4pda nm www.youtube.com 142.251.152.4 200 0.094436 0.216526 1.953224
+hfs nm www.youtube.com 142.251.152.4 000 0.000000 0.000000 4.002838
+4pda nm www.google.com 142.251.150.119 200 0.097634 0.255260 1.403933
+md5 nm www.google.com 142.251.150.119 200 0.093943 0.247481 1.460079
+П3 nm www.google.com 142.251.150.119 200 0.102435 0.247455 1.407122
+hfs nm youtubei.googleapis.com 172.217.114.4 000 0.000000 0.000000 4.002634
+П3 nm youtubei.googleapis.com 172.217.114.4 405 0.082074 0.202369 0.400523
+md5 nm youtubei.googleapis.com 172.217.114.4 405 0.082901 0.193103 0.403198
+4pda nm youtubei.googleapis.com 172.217.114.4 405 0.097022 0.208979 0.409091
+П3 nm www.googleapis.com 172.217.116.4 404 0.107439 0.240259 0.449710
+md5 nm www.googleapis.com 172.217.116.4 404 0.109428 0.241873 0.451708
+md5 nm i.ytimg.com 192.178.41.6 404 0.086020 0.194886 0.308527
+4pda nm www.googleapis.com 172.217.116.4 404 0.105487 0.294737 0.487592
+П3 nm i.ytimg.com 192.178.41.6 404 0.101784 0.216639 0.339836
+4pda nm i.ytimg.com 192.178.41.6 404 0.097196 0.221779 0.364680
+hfs nm www.googleapis.com 172.217.116.4 404 0.127805 0.241011 0.485601
+hfs nm i.ytimg.com 192.178.41.6 404 0.093021 0.220947 0.376959
+П3 nm www.youtube.com 142.251.152.4 200 0.107722 0.246260 1.183380
+md5 nm www.youtube.com 142.251.152.4 200 0.122608 0.252270 1.281430
+4pda nm www.youtube.com 142.251.152.4 200 0.122745 0.252047 1.297517
+md5 nm www.google.com 142.251.150.119 200 0.098800 0.266259 0.866902
+4pda nm www.google.com 142.251.150.119 200 0.089685 0.254481 0.865976
+П3 nm www.google.com 142.251.150.119 200 0.090087 0.252099 0.863500
+hfs nm www.google.com 142.251.150.119 200 0.115266 0.231415 0.869076
+hfs nm www.youtube.com 142.251.152.4 000 0.000000 0.000000 4.001639
+hfs nm youtubei.googleapis.com 172.217.114.4 000 0.000000 0.000000 4.002458
+hfs nm www.googleapis.com 172.217.116.4 404 0.106989 0.214005 0.426892
+hfs nm i.ytimg.com 192.178.41.6 404 0.098252 0.208834 0.323142
+hfs nm www.google.com 142.251.150.119 200 0.092308 0.200821 0.715561
+hfs nm www.youtube.com 142.251.152.4 000 0.000000 0.000000 4.002661
+hfs nm youtubei.googleapis.com 172.217.114.4 000 0.000000 0.000000 4.002961
+# КОНЕЦ

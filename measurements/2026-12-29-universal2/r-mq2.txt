@@ -1,0 +1,98 @@
+# 17:00:08 AS31205 PJSC MegaFon
+без 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/0.319673
+ozon1 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/0.669967
+ya1 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/0.720193
+google1 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/1.398358
+ya1 8443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+без 443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+ya1 443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+без 8443 0 curl: (28) Connection timed out after 3000 milliseconds  000/0.000000
+google1 8443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+ozon1 443 0 curl: (28) Connection timed out after 3002 milliseconds  000/0.000000
+ozon1 8443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+google1 443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+ozon1 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/0.293508
+без 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/0.304736
+ya1 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/0.299009
+google1 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/0.301555
+google1 8443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+без 8443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+ya1 443 0 curl: (28) Connection timed out after 3002 milliseconds  000/0.000000
+ya1 8443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+без 443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+ozon1 8443 0 curl: (28) Connection timed out after 3000 milliseconds  000/0.000000
+google1 443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+ozon1 443 0 curl: (28) Connection timed out after 3000 milliseconds  000/0.000000
+vk1 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/0.315426
+rutube1 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/0.320320
+5ka1 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/1.305635
+4pda1 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/1.305767
+vk1 443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+rutube1 8443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+5ka1 443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+rutube1 443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+vk1 8443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+5ka1 8443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+4pda1 8443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+4pda1 443 0 curl: (28) Connection timed out after 3000 milliseconds  000/0.000000
+4pda1 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/0.308760
+5ka1 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/0.306615
+vk1 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/0.330158
+rutube1 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/0.321536
+5ka1 8443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+vk1 8443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+4pda1 8443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+vk1 443 0 curl: (28) Connection timed out after 3002 milliseconds  000/0.000000
+rutube1 443 0 curl: (28) Connection timed out after 3002 milliseconds  000/0.000000
+rutube1 8443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+4pda1 443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+5ka1 443 0 curl: (28) Connection timed out after 3000 milliseconds  000/0.000000
+ya16 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/0.513221
+google8 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/0.565021
+ttl18x16 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/0.575853
+ya16 8443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+google16 8443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+google8 443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+google16 443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+ttl18x16 8443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+ya16 443 0 curl: (28) Connection timed out after 3000 milliseconds  000/0.000000
+ttl18x16 443 0 curl: (28) Connection timed out after 3003 milliseconds  000/0.000000
+google8 8443 0 curl: (28) Connection timed out after 3002 milliseconds  000/0.000000
+google16 1701 0 curl: (28) Connection timed out after 3000 milliseconds  000/0.000000
+ya16 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/0.442147
+ttl18x16 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/0.433125
+google8 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/1.435879
+google8 8443 0 curl: (28) Connection timed out after 3000 milliseconds  000/0.000000
+ttl18x16 443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+ttl18x16 8443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+google16 8443 0 curl: (28) Connection timed out after 3004 milliseconds  000/0.000000
+google16 1701 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+ya16 443 0 curl: (28) Connection timed out after 3000 milliseconds  000/0.000000
+google16 443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+google8 443 0 curl: (28) Connection timed out after 3002 milliseconds  000/0.000000
+ya16 8443 0 curl: (28) Connection timed out after 3002 milliseconds  000/0.000000
+stun1 8443 0 curl: (45) Failed to connect to apteka.ru:8443 after 0 ms: Failed binding local connection end  000/0.000000
+stun1 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/0.325584
+ноль4 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/0.320854
+stun16 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/0.329775
+смесь 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/0.341457
+stun16 443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+stun16 8443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+смесь 8443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+stun1 443 0 curl: (28) Connection timed out after 3002 milliseconds  000/0.000000
+смесь 443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+ноль4 443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+ноль4 8443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+stun1 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/0.399745
+ноль4 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/0.395657
+смесь 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/0.409057
+stun16 1701 1 curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING  000/0.406796
+ноль4 443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+смесь 8443 0 curl: (28) Connection timed out after 3000 milliseconds  000/0.000000
+stun16 8443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+ноль4 8443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+stun16 443 0 curl: (28) Connection timed out after 3001 milliseconds  000/0.000000
+смесь 443 0 curl: (28) Connection timed out after 3002 milliseconds  000/0.000000
+stun1 443 0 curl: (28) Connection timed out after 3002 milliseconds  000/0.000000
+stun1 8443 0 curl: (28) Connection timed out after 3003 milliseconds  000/0.000000
+# 1701 без подделки: curl: (55) ngtcp2_conn_writev_stream returned error: ERR_DRAINING

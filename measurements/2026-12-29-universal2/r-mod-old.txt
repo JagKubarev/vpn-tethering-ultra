@@ -1,0 +1,26 @@
+== v6l_old.conf 18:25:57
+1 discord.com 200 0.510209 162.159.136.232
+2 discord.com 200 0.515332 162.159.136.232
+3 discord.com 200 0.603396 162.159.136.232
+1 i.ytimg.com 000 0.762462 142.251.144.6
+2 i.ytimg.com 000 0.679501 142.251.144.6
+3 i.ytimg.com 404 0.360972 142.251.144.6
+1 play.googleapis.com 000 0.723222 172.217.114.4
+2 play.googleapis.com 000 0.679072 172.217.114.4
+3 play.googleapis.com 404 0.456795 172.217.114.4
+1 rutracker.org 301 0.680115 104.21.32.39
+2 rutracker.org 301 0.714830 104.21.32.39
+3 rutracker.org 301 0.714515 104.21.32.39
+1 www.google.com 000 0.731231 142.251.152.119
+2 www.google.com 000 0.774316 142.251.152.119
+3 www.google.com 200 0.672774 142.251.152.119
+1 www.googleapis.com 000 0.763996 172.217.112.4
+2 www.googleapis.com 000 0.709798 172.217.112.4
+3 www.googleapis.com 404 0.464242 172.217.112.4
+1 www.youtube.com 000 0.796110 142.251.151.4
+2 www.youtube.com 000 0.714179 142.251.151.4
+3 www.youtube.com 200 1.139767 142.251.151.4
+1 youtubei.googleapis.com 000 0.830811 172.217.115.4
+2 youtubei.googleapis.com 000 0.711236 172.217.115.4
+3 youtubei.googleapis.com 405 0.468262 172.217.115.4
+18:26:08 стенд: П1 молчит 2/2, П3 0/2

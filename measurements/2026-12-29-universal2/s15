@@ -1,0 +1,10 @@
+П3|--payload=tls_client_hello --lua-desync=vt_long_hello:blob=tls_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld
+L4pda|--payload=tls_client_hello --lua-desync=vt_long_hello:blob=tls_4pda:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld
+Lhfs|--payload=tls_client_hello --lua-desync=vt_long_hello:blob=tls_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=hostfakesplit:host=ya.ru:repeats=2:tcp_ts=-10000:fool=fool_nots
+ev16|--payload=tls_client_hello --lua-desync=vt_long_hello:blob=tls_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld --payload=all --lua-desync=vt_every:hdr=1603010fa001000f9c0303:tcp_ts=-10000:fool=fool_nots:repeats=2
+ev17|--payload=tls_client_hello --lua-desync=vt_long_hello:blob=tls_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld --payload=all --lua-desync=vt_every:hdr=1703030100:tcp_ts=-10000:fool=fool_nots:repeats=2
+ev0|--payload=tls_client_hello --lua-desync=vt_long_hello:blob=tls_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld --payload=all --lua-desync=vt_every:hdr=00000000:tcp_ts=-10000:fool=fool_nots:repeats=2
+cut|--payload=tls_client_hello --lua-desync=vt_long_hello:blob=tls_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld --payload=all --lua-desync=vt_every:cut=20
+L1500|--payload=tls_client_hello --lua-desync=vt_long_hello:blob=tls_max:len=1500:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld
+Lmd5|--payload=tls_client_hello --lua-desync=vt_long_hello:blob=tls_max:len=4000:tcp_md5:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld
+w1cut|--out-range=a --payload=all --lua-desync=vt_wssize_ramp:wsize=1:scale=1 --payload=tls_client_hello --lua-desync=vt_long_hello:blob=tls_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld --payload=all --lua-desync=vt_every:cut=20

@@ -1,0 +1,1 @@
+for h in proof.ovh.net github.com www.reddit.com store.steampowered.com www.apple.com rutracker.org discord.com www.hetzner.com habr.com www.wikipedia.org 4pda.to www.microsoft.com; do i=$(curl -s -m 5 "https://dns.google/resolve?name=$h&type=A" | tr ',{' '\n\n' | sed -n 's/.*"data":"\([0-9.]*\)".*/\1/p' | head -1); [ -n "$i" ] && echo "nm $h $i"; done

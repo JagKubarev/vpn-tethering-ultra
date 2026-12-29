@@ -1,0 +1,25 @@
+18:10:11
+discord.com/ | 200 tls=0.177138 0.472207 162.159.138.232
+discord.com/ | 200 tls=0.305519 0.568752 162.159.138.232
+i.ytimg.com/generate_204 | 204 tls=0.195843 0.327018 142.251.146.6
+i.ytimg.com/generate_204 | 204 tls=0.235060 0.325397 142.251.146.6
+play.googleapis.com/generate_204 | 204 tls=0.206501 0.343110 172.217.112.4
+play.googleapis.com/generate_204 | 204 tls=0.326129 0.416580 172.217.112.4
+redirector.googlevideo.com/generate_204 | 204 tls=0.207940 0.342293 172.253.148.198
+redirector.googlevideo.com/generate_204 | 204 tls=0.334522 0.452197 172.253.148.198
+www.google.com/generate_204 | 204 tls=0.201204 0.326585 142.251.152.119
+www.google.com/generate_204 | 204 tls=0.227410 0.321990 142.251.152.119
+www.googleapis.com/generate_204 | 204 tls=0.203218 0.332164 172.217.112.4
+www.googleapis.com/generate_204 | 204 tls=0.221942 0.324445 172.217.112.4
+www.youtube.com/generate_204 | 204 tls=0.205518 0.331652 142.251.156.4
+www.youtube.com/generate_204 | 204 tls=0.228997 0.334889 142.251.156.4
+ya.ru/ | 302 tls=0.163394 0.241876 5.255.255.242
+ya.ru/ | 302 tls=0.170310 0.259399 5.255.255.242
+youtubei.googleapis.com/generate_204 | 204 tls=0.200984 0.327734 172.217.114.4
+youtubei.googleapis.com/generate_204 | 204 tls=0.321736 0.422228 172.217.114.4
+[18:07:12] zapret: nfqws2 запущен (pid 28793, стратегия vt_soft_crck_v6_long (Kubarev), TLS всех сайтов, кроме .ru и Google не из списков; QUIC и HTTP — по спискам)
+[18:07:20] YouTube: в волну QUIC к Google работает — отказ молчащим фронтам по TCP ставлю и в волну (приложения уйдут на QUIC)
+[18:07:20] YouTube: QUIC к сетям Google — мимо AdGuard, пока идёт волна (TLS по TCP режут)
+[18:07:21] Meta: подмена портов в волну включена (телефон, rmnet_data1)
+[18:07:57] WARP: страна DE — после перехода на свою сеть туннель молчит; оставляю её внутри Firefox VPN
+zapret2_strategy=vt_soft_crck_v6_long net_key=mobile:25011 warp=up warp_ct_fx=1 

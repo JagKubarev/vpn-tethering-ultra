@@ -1,0 +1,7 @@
+П1|--payload=tls_client_hello --lua-desync=fake:blob=tls_max:tcp_ts=-10000:fool=fool_nots --lua-desync=fake:blob=tls_max:tcp_seq=-10000 --lua-desync=fake:blob=stun_fake:tcp_ts=-10000:fool=fool_nots --lua-desync=fake:blob=stun_fake:tcp_seq=-10000  --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1
+p700|--payload=tls_client_hello --lua-desync=vt_pad:blob=tls_max:len=700:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld
+p1200|--payload=tls_client_hello --lua-desync=vt_pad:blob=tls_max:len=1200:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld
+p2000|--payload=tls_client_hello --lua-desync=vt_pad:blob=tls_max:len=2000:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld
+p3000|--payload=tls_client_hello --lua-desync=vt_pad:blob=tls_max:len=3000:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld
+L700|--payload=tls_client_hello --lua-desync=vt_long_hello:blob=tls_max:len=700:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld
+L1200|--payload=tls_client_hello --lua-desync=vt_long_hello:blob=tls_max:len=1200:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld

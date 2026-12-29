@@ -1,0 +1,26 @@
+18:03:14
+discord.com/ | 200 tls=0.167362 0.489669 162.159.128.233
+discord.com/ | 200 tls=0.304452 0.665702 162.159.128.233
+i.ytimg.com/generate_204 | 000 tls=0.000000 0.712362 192.178.41.6
+i.ytimg.com/generate_204 | 000 tls=0.000000 0.861335 192.178.41.6
+play.googleapis.com/generate_204 | 000 tls=0.000000 0.671590 172.217.114.4
+play.googleapis.com/generate_204 | 000 tls=0.000000 0.862239 172.217.114.4
+redirector.googlevideo.com/generate_204 | 204 tls=0.270861 0.389280 172.253.148.198
+redirector.googlevideo.com/generate_204 | 204 tls=0.331106 0.456569 172.253.148.198
+www.google.com/generate_204 | 204 tls=0.201617 0.293446 142.251.150.119
+www.google.com/generate_204 | 204 tls=0.239021 0.317396 142.251.150.119
+www.googleapis.com/generate_204 | 000 tls=0.000000 0.668866 172.217.116.4
+www.googleapis.com/generate_204 | 000 tls=0.000000 0.925194 172.217.116.4
+www.youtube.com/generate_204 | 000 tls=0.000000 0.743979 142.251.152.4
+www.youtube.com/generate_204 | 000 tls=0.000000 0.858596 142.251.152.4
+ya.ru/ | 302 tls=0.158063 0.240583 5.255.255.242
+ya.ru/ | 302 tls=0.190819 0.284374 5.255.255.242
+youtubei.googleapis.com/generate_204 | 000 tls=0.000000 0.706596 172.217.114.4
+youtubei.googleapis.com/generate_204 | 000 tls=0.000000 0.866861 172.217.114.4
+[18:01:41] zapret: nfqws2 запущен (pid 29300, стратегия vt_soft_crck_v6_long (Kubarev), TLS всех сайтов, кроме .ru и Google не из списков; QUIC и HTTP — по спискам)
+[18:01:48] YouTube: в волну QUIC к Google работает — отказ молчащим фронтам по TCP ставлю и в волну (приложения уйдут на QUIC)
+[18:01:48] YouTube: QUIC к сетям Google — мимо AdGuard, пока идёт волна (TLS по TCP режут)
+[18:01:49] Meta: подмена портов в волну включена (телефон, rmnet_data1)
+[18:02:24] WARP: страна DE — после перехода на свою сеть туннель молчит; оставляю её внутри Firefox VPN
+[18:02:51] Google (волна в WebUI): HTTPS — нет, QUIC — да, HTTP — да, DNS по UDP — да, Яндекс — да → режут TLS по TCP: по QUIC Google работает (Chrome, YouTube по QUIC)
+zapret2_strategy=vt_soft_crck_v6_long net_key=mobile:25011 warp=up warp_ct_fx=1 

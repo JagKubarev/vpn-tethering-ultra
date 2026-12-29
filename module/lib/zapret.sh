@@ -528,6 +528,8 @@ ZAPRET2_PKT_IN=15
 # приложение 4PDA). 24.12 YOTA: в волну imap.gmail.com без обхода молчит (0 из 5), с приёмами стратегии отвечает (5 из 5,
 # measurements/2026-12-24-gmail). Только IPv4
 ZAPRET2_IMAP_NETS="64.233.160.0/19,66.102.0.0/20,74.125.0.0/16,108.177.0.0/17,142.250.0.0/15,172.217.0.0/16,172.253.0.0/16,173.194.0.0/16,209.85.128.0/17,216.58.192.0/19"
+# Сервисы Google по TLS — у первого приёма v6_long своё имя в подделке, 4pda.to (zapret2_args). Только IPv4
+ZAPRET2_GOOGLE_NETS="$ZAPRET2_IMAP_NETS,192.178.0.0/15,216.239.32.0/19"
 # QUIC к Meta (Instagram, Facebook, WhatsApp) — 16 подделок вместо обычных 8. 24.12 YOTA: порог резкий — с 8–10 подделками рукопожатие
 # 10 из 165, с 11 — 33 из 40, с 16 — 69 из 80, больше не прибавляет; без подделок 0 из 45, мелкие (не QUIC) не считаются
 # (measurements/2026-12-24-instagram, qv.sh). TTL 7 мало, 11 и 18 хватает. Только IPv4
@@ -1043,6 +1045,12 @@ zapret2_args() {
         [ -n "$ruh" ] && _z2p "$(zapret2_add "$quic" "$ruh")"
         _z2p "$(zapret2_add "$quic" "$extra")"
     fi
+    # Google — раньше общего профиля адресов: в первой подделке v6_long имя 4pda.to вместо www.onetrust.com. 29.12 YOTA, волна Google на мягком
+    # выходе: www.onetrust.com, ya.ru, www.google.com — 0 ответов, 4pda.to — все; каждое имя Google теряло два первых соединения, теперь ни одного.
+    # Всем сайтам нельзя: www.hetzner.com с 4pda.to молчит, даже если подделка не доходит до сервера (measurements/2026-12-29-universal2)
+    local gt="$tcpt"
+    case "$base" in *--blob=tls_4pda:*) gt=$(echo "$tcpt" | sed 's/:blob=tls_max\(:tcp_[^ ]*:strategy=1 \)/:blob=tls_4pda\1/g') ;; esac
+    [ "$gt" = "$tcpt" ] || _z2p "$(zapret2_add "$gt" "--ipset-ip=$ZAPRET2_GOOGLE_NETS")"
     _z2p "$(zapret2_add "$tcpt" "$ipset")"
     [ -n "$ruh" ] && _z2p "$(zapret2_add "$tcp" "$ruh")"
     _z2p "$(zapret2_add "$tcp" "$extra")"
@@ -1054,7 +1062,7 @@ zapret2_args() {
     # стратегиями сайтов (zapret2_alt_profiles) — 17.11 на 13T synack из-за этого не встал
     [ -n "$syn" ] && _z2p "--filter-tcp=443 $syn"
     # Gmail по IMAP (ZAPRET2_IMAP_NETS) — те же приёмы и «мимо обхода», что у адресов на 443, и так же с приёмом на SYN последним
-    _z2p "$(echo "$tcpt" | sed "s|--filter-tcp=[^ ]*|--filter-tcp=993 --ipset-ip=$ZAPRET2_IMAP_NETS|g")"
+    _z2p "$(echo "$gt" | sed "s|--filter-tcp=[^ ]*|--filter-tcp=993 --ipset-ip=$ZAPRET2_IMAP_NETS|g")"
     [ -n "$syn" ] && _z2p "--filter-tcp=993 --ipset-ip=$ZAPRET2_IMAP_NETS $syn"
     # Сервер сообщений WhatsApp (порт 5222, не TLS): вход с нуля начинается с «WA» 06 03, и ТСПУ узнаёт его по этим байтам. 26.12 YOTA:
     # целиком 0 из 36, первый байт отдельным куском — 35 из 36, уже вошедшее приложение (начинает с ED) — 18 из 18

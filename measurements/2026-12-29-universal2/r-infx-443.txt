@@ -1,0 +1,11 @@
+17:16:30 DE:443 Firefox за 1 с
+WARP за 1 с: colo=MUC loc=DE warp=on 
+проба раз в секунду: 15 из 15, отклик от 116 мс
+https://discord.com/ 200 1.082617
+https://www.google.com/generate_204 204 0.569039
+https://rutracker.org/forum/index.php 200 1.009805
+https://claude.ai/ 403 0.531777
+закачка 8.5 МБ, 10.6 Мбит/с
+закачка 7.0 МБ, 9.3 Мбит/с
+закачка 4.6 МБ, 6.0 Мбит/с
+в конце: MUC в конце: DE | сбоев в журнале usque: 2

@@ -1,0 +1,8 @@
+17:19:33
+прямой WARP HEL: 10.8 Мбит/с
+прямой WARP HEL: 34.4 Мбит/с
+прямой WARP HEL: 29.6 Мбит/с
+[17:17:35] Настройки перечитаны: KILL_SWITCH_STRICT QUIC_BLOCK_APPS ZAPRET_MODE WARP_ENABLE WARP_CONF WARP_DOMAINS WARP_APPS QUIC_BLOCK_YT QUIC_YT_FAKE WARP_TELEGRAM ZAPRET_EXCL_APPS OPERA_ENABLE OPER
+[17:17:35] Применяю: ничего не поменялось — без пересборки раздачи
+[17:17:35] Config: DNSPROXY=1 KILL_SWITCH=1 STRICT=0 DNS_DIRECT=doh DNS_VPN=dnat DNS_PHONE=1 UPSTREAMS=[https://dns.google/dns-query] QUIC_BLOCK=[]/yt=1/fake=1 ZAPRET=1/all/vt_soft_crck_v6_long/phone=
+[17:17:35] Toggle done (ack 1798535854-15868)

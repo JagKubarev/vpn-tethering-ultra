@@ -1,0 +1,5 @@
+grep: fox.log: No such file or directory
+17:17:33 DE:8443 Firefox за 1 с
+WARP за 1 с: colo=MUC loc=DE warp=on 
+проба раз в секунду: 200 из 200, отклик от 116 мс
+в конце: MUC в конце: DE | сбоев в журнале usque: 2

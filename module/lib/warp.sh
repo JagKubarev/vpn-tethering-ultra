@@ -303,9 +303,16 @@ warp_fx_ready() {   # 0 — vtfox подключён; 1 — ждём или не
 # VPN больше не нужен. Стенд 28.12 на YOTA (measurements/2026-12-28-warp-country): 31 из 36 переносов, 18 мин без обрыва,
 # Германия 17–22 Мбит/с — как напрямую. Не вышло за WARP_CT_TRIES попыток — обычный WARP, снова через WARP_MQ_BACK, когда
 # туннель простаивает. usque сам переподключился — это новое соединение и прежняя страна (RU): открываем заново
+# После перехода молчит все WARP_CT_TRIES раз — на второй круг страна остаётся внутри Firefox VPN (WARP_CT_INFX): 29.12 YOTA ~24 мин
+# закрывала к Cloudflare 443 и 8443 при любом содержимом, а других портов MASQUE Firefox VPN не пускает. Медленнее в 1,5–3 раза
+# (measurements/2026-12-29-universal2), поэтому раз в WARP_CT_BACK, в простое, тот же туннель снова переводится на прямой путь
 WARP_CT_PORT=18083         # UDP: сюда шлёт usque
 WARP_CT_TRIES=3
-WARP_CT_STEP=0             # 1 — открываем через Firefox VPN, 2 — перенесли, проверяем, 3 — работает; 0 — без страны
+WARP_CT_STEP=0             # 1 — открываем через Firefox VPN, 2 — перенесли, проверяем, 3 — работает, 4 — работает внутри Firefox VPN; 0 — без страны
+WARP_CT_INFX=0             # 1 — прямой путь молчал, на него не переходим
+WARP_CT_BACK=900           # с внутри Firefox VPN до новой попытки прямого пути; не вышло — вдвое дольше, до часа (WARP_CT_WAIT)
+WARP_CT_WAIT=$WARP_CT_BACK
+WARP_CT_TX=""              # отправлено через туннель к прошлой проверке: отправка файла — не простой
 WARP_CT_LOC=""             # страна, которую дал Cloudflare
 WARP_CT_N=0                # неудач подряд
 WARP_CT_NONET=0            # неудач без сети: в счёт не идут, но не больше 5 подряд — вдруг закрыты сами адреса проверки
@@ -316,7 +323,7 @@ WARP_CT_HELD=""            # отказ, который повтор не леч
 WARP_LOC=""                # страна по последней проверке (warp_probe)
 warp_ct_want() { [ -n "$WARP_COUNTRY" ] && [ "$WARP_ENGINE" = masque ] && [ "$WARP_MASQUE_H2" != 1 ] && [ -n "$USQUE_BIN" ] && [ -n "$OPERA_FX_BIN" ] && ! warp_fx_on; }
 warp_ct_on() { warp_ct_want && warp_mq_on && [ "$(date +%s)" -ge "$WARP_CT_SKIP" ]; }
-warp_ct_reset() { WARP_CT_N=0; WARP_CT_NONET=0; WARP_CT_SKIP=0; WARP_CT_WL=0; WARP_CT_NOTE=""; WARP_CT_HELD=""; }
+warp_ct_reset() { WARP_CT_N=0; WARP_CT_INFX=0; WARP_CT_WAIT=$WARP_CT_BACK; WARP_CT_NONET=0; WARP_CT_SKIP=0; WARP_CT_WL=0; WARP_CT_NOTE=""; WARP_CT_HELD=""; }
 warp_ct_ses() { echo "s$(stat -c %Y_%i "$OPERA_FX_DIR/session.json" 2>/dev/null)"; }
 warp_ct_pids() { _opera_pids "$WARP_MQ_DIR/vtfox" "relay "; }
 WARP_CT_PID=""             # ретранслятор
@@ -334,7 +341,13 @@ warp_ct_fail() {   # причина — снять и попробовать е�
     fi
     WARP_CT_N=$((WARP_CT_N + 1))
     [ "$WARP_CT_STEP" = 2 ] && warp_mq_fake_next   # замолчал после перехода — следующее имя в подделке
-    if [ -n "$WARP_FX_HOLD" ] || [ "$WARP_CT_N" -ge "$WARP_CT_TRIES" ]; then
+    # WARP_CT_INFX уже 1 — молчит попытка вернуться из Firefox VPN: сразу обратно в него
+    if [ "$WARP_CT_STEP" = 2 ] && { [ "$WARP_CT_INFX" = 1 ] || [ "$WARP_CT_N" -ge "$WARP_CT_TRIES" ]; } && [ -z "$WARP_FX_HOLD" ] && [ "$ZAPRET_WL" != 1 ]; then
+        log "WARP: страна $WARP_COUNTRY — $1; оставляю её внутри Firefox VPN"
+        [ "$WARP_CT_INFX" = 1 ] && { WARP_CT_WAIT=$((WARP_CT_WAIT * 2)); [ "$WARP_CT_WAIT" -gt 3600 ] && WARP_CT_WAIT=3600; }
+        WARP_CT_INFX=1; WARP_CT_N=0
+    elif [ -n "$WARP_FX_HOLD" ] || [ "$WARP_CT_N" -ge "$WARP_CT_TRIES" ]; then
+        WARP_CT_INFX=0
         log "WARNING: WARP: страну $WARP_COUNTRY получить не вышло — $1; поднимаю обычный WARP"
         WARP_CT_SKIP=$(( $(date +%s) + WARP_MQ_BACK )); WARP_CT_HELD=""; WARP_CT_WL=0
         [ -z "$WARP_FX_HOLD" ] && [ "$ZAPRET_WL" = 1 ] && WARP_CT_WL=1
@@ -375,11 +388,18 @@ warp_ct_relay() {   # порт сервера — ретранслятор от 
 warp_ct_probed() {   # проверка ответила: 0 — страна на месте, дальше как обычно; 1 — шаг сделан или неудача
     case "$WARP_CT_STEP" in
         1)  [ -n "$WARP_LOC" ] || { warp_ct_fail "Cloudflare не назвал страну"; return 1; }
-            WARP_CT_LOC="$WARP_LOC"; WARP_CT_STEP=2; WARP_FAILS=0
+            WARP_CT_LOC="$WARP_LOC"; WARP_FAILS=0
+            if [ "$WARP_CT_INFX" = 1 ]; then
+                WARP_CT_STEP=4; WARP_CT_NOTE=""
+                log "WARP: страна выхода $WARP_CT_LOC, остаюсь внутри Firefox VPN; прямой путь — снова через $((WARP_CT_WAIT / 60)) мин, когда туннель простаивает"
+                return 0
+            fi
+            WARP_CT_STEP=2
             kill -USR1 "$WARP_CT_PID" 2>/dev/null
             return 1 ;;
         2)  [ "$WARP_LOC" = "$WARP_CT_LOC" ] || { warp_ct_fail "после перехода на свою сеть выход ${WARP_LOC:-?} вместо $WARP_CT_LOC"; return 1; }
             warp_fx_down; WARP_CT_STEP=3; WARP_CT_NOTE=""
+            WARP_CT_INFX=0; WARP_CT_WAIT=$WARP_CT_BACK
             log "WARP: страна выхода $WARP_CT_LOC, дальше без Firefox VPN" ;;
     esac
     return 0
@@ -1579,8 +1599,11 @@ warp_reconcile() {
             if warp_fx_on && ! kill -0 "$WARP_FX_PID" 2>/dev/null; then
                 n=$(warp_fx_err); warp_down "Firefox VPN завершился${n:+: $n}"; warp_set_state off ""; return 0
             fi
-            if [ "$WARP_CT_STEP" = 3 ] && ! kill -0 "$WARP_CT_PID" 2>/dev/null; then
+            if [ "$WARP_CT_STEP" -ge 2 ] && ! kill -0 "$WARP_CT_PID" 2>/dev/null; then
                 warp_ct_fail "ретранслятор завершился"; return 0
+            fi
+            if [ "$WARP_CT_STEP" = 4 ] && ! kill -0 "$WARP_FX_PID" 2>/dev/null; then
+                n=$(warp_fx_err); warp_ct_fail "Firefox VPN завершился${n:+: $n}"; return 0
             fi
             # процесс умер (или интерфейс снесли) — сразу на перезапуск, без проверок
             if { [ -n "$WARP_PID" ] && ! kill -0 "$WARP_PID" 2>/dev/null; } || [ ! -d /sys/class/net/$WARP_IF ]; then
@@ -1613,12 +1636,28 @@ warp_reconcile() {
                 WARP_FAILS=0; WARP_NETCHG=0; WARP_NONET=0
                 WARP_MQ_SAME=0
                 [ -n "$WARP_CT_HELD" ] && [ "$WARP_CT_HELD" != "$(warp_ct_ses)" ] && WARP_CT_SKIP=0
-                if [ "$WARP_CT_STEP" = 3 ]; then
+                if [ "$WARP_CT_STEP" = 2 ]; then   # из Firefox VPN обратно на прямой путь (ниже)
+                    # ответа нет, но данные идут — может быть, хвост из Firefox VPN: проверить ещё раз сразу
+                    [ -n "$WARP_LOC" ] || { WARP_CHECK_TS=0; return 0; }
+                    warp_ct_probed || return 0
+                    WARP_TS=$now; phone_status_refresh
+                elif [ "$WARP_CT_STEP" -ge 3 ]; then
                     if [ -n "$WARP_LOC" ] && [ "$WARP_LOC" != "$WARP_CT_LOC" ]; then
                         warp_ct_fail "туннель переподключился, выход $WARP_LOC вместо $WARP_CT_LOC"
                         return 0
                     fi
                     [ $((now - WARP_TS)) -ge 600 ] && WARP_CT_N=0
+                    # новая сеть (WARP_CT_INFX сброшен) — сразу, прежняя — через WARP_CT_WAIT. Открыт — туннель не рвётся; молчит — 40–70 с, и снова в Firefox VPN
+                    # Простой — до 1 МБ за проверку: на 13T с раздачей один фон 200–400 КБ в минуту, с 64 КБ возврат не наступал (29.12)
+                    n="$WARP_CT_TX"; WARP_CT_TX=$(cat /sys/class/net/$WARP_IF/statistics/tx_bytes 2>/dev/null)
+                    if [ "$WARP_CT_STEP" = 4 ] && { [ "$WARP_CT_INFX" = 0 ] || [ $((now - WARP_TS)) -ge "$WARP_CT_WAIT" ]; } && \
+                       [ -n "$WARP_MQ_RX" ] && [ -n "$rx0" ] && [ $((rx0 - WARP_MQ_RX)) -lt 1048576 ] && \
+                       [ -n "$n" ] && [ -n "$WARP_CT_TX" ] && [ $((WARP_CT_TX - n)) -lt 1048576 ]; then
+                        log "WARP: страна $WARP_CT_LOC — туннель простаивает, пробую прямой путь"
+                        WARP_CT_INFX=1; WARP_CT_STEP=2; WARP_MQ_RX=""; WARP_CHECK_TS=0
+                        kill -USR1 "$WARP_CT_PID" 2>/dev/null
+                        return 0
+                    fi
                 elif warp_ct_want && [ "$now" -ge "$WARP_CT_SKIP" ] && [ -n "$WARP_MQ_RX" ] && [ -n "$rx0" ] && \
                      [ $((rx0 - WARP_MQ_RX)) -lt 65536 ]; then
                     log "WARP: туннель простаивает — пробую снова получить страну $WARP_COUNTRY"
@@ -1714,7 +1753,8 @@ warp_reconcile() {
                 # после сбоя — проверять чаще: 3 подряд ≈ полминуты
                 WARP_CHECK_TS=$((now - WARP_CHECK_SECS + 10))
                 log "WARP: $WARP_CUR не отвечает ($WARP_FAILS/3)"
-                if [ "$WARP_CT_STEP" = 3 ]; then
+                if [ "$WARP_CT_STEP" -ge 2 ]; then
+                    [ "$WARP_CT_STEP" = 2 ] && WARP_CHECK_TS=0   # переход на прямой путь: молчит — скорее обратно
                     # заново через Firefox VPN; сменить порт на ходу нельзя — второй переезд соединение не переживает
                     [ $WARP_FAILS -ge 3 ] && warp_ct_fail "туннель не отвечает"
                     return 0
