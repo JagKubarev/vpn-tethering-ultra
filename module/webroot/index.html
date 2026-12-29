@@ -361,7 +361,7 @@ details.sect > summary:active { background: var(--input); }
 .seg.mode button.on { background: var(--route); color: var(--card); box-shadow: none; }
 #health .hi { color: var(--text); }
 .exitline { display: flex; align-items: center; gap: 12px; margin-top: 10px; background: var(--card); border-radius: 16px; padding: 12px 14px 12px 16px; }
-.exitline:empty, .wavebox:empty { display: none; }
+.exitline:empty, .exitline[hidden], .exitline [hidden], .wavebox:empty { display: none; }
 .exitline .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .exitline .t { font-size: 14.5px; }
 .exitline .s { font-size: 13px; color: var(--muted); }
@@ -580,6 +580,11 @@ details.sect > summary:active { background: var(--input); }
   </div>
 </div>
 <div class="exitline" id="exitLine"></div>
+<div class="exitline" id="reLine" hidden>
+  <div class="txt"><div class="t">Переподключить</div></div>
+  <button class="btn small" data-re="warp" hidden>WARP</button>
+  <button class="btn small" data-re="fx" hidden>Firefox VPN</button>
+</div>
 <div class="wavebox" id="waveBox"></div>
 
 <details class="sect" data-fold="main">
@@ -1182,7 +1187,7 @@ details.sect > summary:active { background: var(--input); }
   <div class="tile">
     <div class="hd"><span class="nm">WARP</span><label class="sw"><input type="checkbox" data-key="WARP_ENABLE" aria-label="WARP"><span></span></label></div>
     <div class="st"><span class="dot" id="warpDot"></span><div><b id="warpTitle">—</b><div id="warpSub"></div><div id="warpStats" hidden></div></div></div>
-    <div class="ctbtn" id="warpReRow" hidden><button class="btn small" id="warpRe">Переподключить</button></div>
+    <div class="ctbtn" id="warpReRow" hidden><button class="btn small" data-re="warp">Переподключить</button></div>
     <div class="tall cnw" data-dep="WARP_ENABLE" id="warpCtRow">
     <details class="cn" id="warpCn"><summary><div>Страна и протокол<div class="s" id="warpCnSum"></div></div></summary><div class="cnb">
       <div class="tl"><span>Страна</span><select id="warpCtSel" data-key="WARP_COUNTRY" aria-label="Страна выхода WARP"><option value="">Любая</option><option value="REC">Рекомендуемая</option><option value="DE">Германия</option><option value="US">США</option><option value="JP">Япония</option><option value="AU">Австралия</option><option value="ZA">ЮАР</option><option value="AR">Аргентина</option><option value="HK">Гонконг</option><optgroup label="Ещё страны"><option value="AT">Австрия</option><option value="BE">Бельгия</option><option value="BG">Болгария</option><option value="BR">Бразилия</option><option value="GB">Великобритания</option><option value="GH">Гана</option><option value="DK">Дания</option><option value="IE">Ирландия</option><option value="ES">Испания</option><option value="IT">Италия</option><option value="CA">Канада</option><option value="CO">Колумбия</option><option value="MX">Мексика</option><option value="NL">Нидерланды</option><option value="NZ">Новая Зеландия</option><option value="NO">Норвегия</option><option value="PE">Перу</option><option value="PT">Португалия</option><option value="SG">Сингапур</option><option value="TH">Таиланд</option><option value="PH">Филиппины</option><option value="FI">Финляндия</option><option value="FR">Франция</option><option value="CL">Чили</option><option value="SE">Швеция</option><option value="KR">Южная Корея</option></optgroup></select></div>
@@ -1203,6 +1208,7 @@ details.sect > summary:active { background: var(--input); }
   <div class="tile">
     <div class="hd"><span class="nm">Firefox VPN</span><label class="sw"><input type="checkbox" data-key="OPERA_ENABLE" aria-label="Firefox VPN"><span></span></label></div>
     <div class="st"><span class="dot" id="operaDot"></span><div><b id="operaTitle">—</b><div id="operaSub"></div><div id="operaQuota" hidden></div></div></div>
+    <div class="ctbtn" id="operaReRow" hidden><button class="btn small" data-re="fx">Переподключить</button></div>
     <!-- вне data-dep: войти можно и до включения -->
     <div class="ctbtn" id="operaCtFx" hidden><button class="btn small" data-fxlogin>Войти в Mozilla</button></div>
     <div class="tall cnw" data-dep="OPERA_ENABLE">
@@ -1870,6 +1876,16 @@ function renderTop(s, names, exTxt, exOld) {
     '<button class="btn small" data-renew>Новый адрес</button>';
 }
 
+// «Переподключить» — у включённого выхода: между попытками он на секунды off, и строка прыгала бы. Нечего переподключать —
+// скажет webctl. При VPN оба выхода на паузе
+function renderRe(s) {
+  const run = s.daemon === '1' && s.vpn_up !== '1';
+  const w = run && !!s.warp && s.warp !== 'disabled', f = run && !!s.opera && s.opera !== 'disabled';
+  $('#reLine').hidden = !w && !f;
+  $('#reLine [data-re="warp"]').hidden = $('#warpReRow').hidden = !w;
+  $('#reLine [data-re="fx"]').hidden = $('#operaReRow').hidden = !f;
+}
+
 // Открытый список (select) Android WebView перерисовывает при любой записи в его пункты, даже того же текста:
 // статус раз в 3 с — и список «моргал». Пишем только изменившееся
 function optSet(o, text, off) {
@@ -1897,6 +1913,7 @@ function renderStatus(s) {
   if ((s.dns_alt || '') + '|' + (s.dns_upstream || '') !== DNS_ST_KEY) { DNS_ST_KEY = (s.dns_alt || '') + '|' + (s.dns_upstream || ''); renderDnsLists(); }
   $('#ver').textContent = s.module_version || '';
   $('#foot').textContent = 'VPN Tether ' + (s.module_version || '') + ', Kubarev';
+  renderRe(s);
   const dot = $('#heroDot'), title = $('#heroTitle'), sub = $('#heroSub'), btn = $('#toggleBtn');
   const names = friendly(s.ifaces);
   const up = esc(s.dns_upstream || 'DoH');
@@ -3580,7 +3597,6 @@ function renderOpera(s) {
 const noColo = (t) => t.replace(/ \([A-Z]{3}\)/g, '');   // «Мюнхен, Германия (MUC)» — без кода площадки
 function renderWarpState(w) {
   const up = ST.warp === 'up';
-  $('#warpReRow').hidden = !(ST.warp_conf === 'masque' && saved('WARP_ENGINE') === 'masque' && (up || ST.warp === 'starting'));
   $('#warpDot').className = 'dot ' + w.d; $('#warpTitle').textContent = up ? 'Работает' : w.t;
   $('#warpSub').textContent = up ? noColo(w.s) : w.s || (w.t === 'Выключен' ? 'Бесплатный туннель Cloudflare.' : '');
   const tech = up ? [w.t.replace(/^Работает( · )?/, ''), ST.warp_colo && 'площадка ' + ST.warp_colo].filter(Boolean).join(', ') : '';
@@ -3661,15 +3677,16 @@ $('#mqNames').addEventListener('click', e => {
   $('#mqNames').open = false;
   $('#mqNames summary').focus();
 });
-// MASQUE: у конфигов AmneziaWG «Переподключить» — в списке, а у него строки там нет. Снимает и паузу после неудачи со страной
-$('#warpRe').addEventListener('click', async () => {
-  const b = $('#warpRe'); b.disabled = true;
+// «Переподключить» WARP и Firefox VPN: на Главной и на плитках. Снимает и паузу после неудачи (у WARP — и со страной)
+$$('[data-re]').forEach((b) => b.addEventListener('click', async () => {
+  const k = b.dataset.re, all = $$('[data-re="' + k + '"]');
+  all.forEach((x) => { x.disabled = true; });
   try {
-    const r = await ctlBg('warp-reconnect');
-    toast(isOk(r) ? 'Переподключаю WARP — несколько секунд' : errText(r, 'Не получилось'));
-  } finally { b.disabled = false; }
+    const r = await ctlBg(k + '-reconnect');
+    toast(isOk(r) ? 'Переподключаю ' + (k === 'fx' ? 'Firefox VPN' : 'WARP') + ' — несколько секунд' : errText(r, 'Не получилось'));
+  } finally { all.forEach((x) => { x.disabled = false; }); }
   loadStatus();
-});
+}));
 $('#warpMqReset').addEventListener('click', async () => {
   if (!confirm('Удалить аккаунт MASQUE и создать новый? WARP переподключится.')) return;
   const b = $('#warpMqReset'); b.disabled = true;
@@ -4950,7 +4967,7 @@ function mockExec(cmd) {
   if (a === 'update-notes') return { errno: 0, out: '# v3.29.0\n\n- **Окно обновления:** что нового — прямо в WebUI.\n- **DNS:** режим тремя кнопками, `DNS_GEO_MODE`.\n\n# v3.28.1\n\n- Исправления <b>не</b> HTML.' };
   if (a === 'net-renew') { M.wave = 0; return { errno: 0, out: 'OK сеть переподключена, внутренний адрес новый' }; }
   if (a === 'links') return { errno: 0, out: 'tg=https://t.me/kubarev_mods\n' };
-  if (a === 'warp-reconnect') return { errno: 0, out: 'OK переподключаю' };
+  if (a === 'warp-reconnect' || a === 'fx-reconnect') return { errno: 0, out: 'OK переподключаю' };
   if (a === 'zlist') return { errno: 0, out: M.zlist };
   if (a === 'zdefault') return { errno: 0, out: 'youtube.com\ngooglevideo.com\ndiscord.com\nx.com\n' };
   if (a === 'zauto') return { errno: 0, out: 'example.org\nfoo.net\n' };

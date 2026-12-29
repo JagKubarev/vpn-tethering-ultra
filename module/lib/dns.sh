@@ -1040,7 +1040,9 @@ dns_route_changed() {
     # на cloudflare, пока DNS не выключили и не включили. Теперь: гео — через минуту (dns_geo_check), основной — после
     # двух удачных проверок (dns_alt_recheck), запасные снова проверяются curl-ом
     [ "$DNS_GEO_OFF" = 1 ] && DNS_GEO_LAST=0
-    [ -n "$DNS_ALT_UPS" ] && { DNS_ALT_SINCE=0; DNS_ALT_SCAN_DEAD=0; }
+    [ -n "$DNS_ALT_UPS" ] && DNS_ALT_SINCE=0
+    # и когда запасные молчали все (DNS_ALT_UPS пуст): в паузе их теперь не пробуем вовсе
+    DNS_ALT_SCAN_DEAD=0
     [ "$DNS_DEGRADED" = "1" ] && DNS_FAST_RECHECK=1
 }
 
@@ -1197,14 +1199,14 @@ dns_try_alt() {     # 0 = перешли на запасной DoH и он от�
     # проверяем curl-ом параллельно и ждём, пока не станет известен первый
     # живой по порядку (до ~5 с). Не поднялся на нём dnsproxy — следующий
     # живой по curl (к этому времени проверки закончились), не больше двух
-    # попыток. Не ответил никто — 5 мин без проверки curl-ом (белые списки:
-    # откат проверяется раз в 30 с) и первый по списку, как раньше.
+    # попыток. Не ответил никто — dnsproxy не трогаем, проверка снова в следующем круге отката
+    # (раз в ~40 с; 35 с — чтобы не в быстрой перепроверке после смены сети).
     # за обычными запасными — гео-DoH (17.11): молчат все обычные (ограничения сети) — у них больше шансов, чем
     # у оператора, даже с их прокси для Google. Гео-DoH из DNS_FALLBACKS — тоже здесь, после обычных (18.11)
     cands=$(for c in $(dns_not_geo $DNS_FALLBACKS) $DNS_GEO_UPSTREAMS; do case " $DNS_UPSTREAMS $cur " in *" $c "*) ;; *) echo "$c" ;; esac; done | awk '!s[$0]++')
     [ -n "$cands" ] || return 1
     now=$(date +%s)
-    if [ $((now - DNS_ALT_SCAN_DEAD)) -ge 300 ] && command -v curl >/dev/null 2>&1; then
+    if [ $((now - DNS_ALT_SCAN_DEAD)) -ge 35 ] && command -v curl >/dev/null 2>&1; then
         rm -f "$d".*
         i=0
         for c in $cands; do
@@ -1234,7 +1236,9 @@ dns_try_alt() {     # 0 = перешли на запасной DoH и он от�
         done
         [ -n "$ok" ] || DNS_ALT_SCAN_DEAD=$now
     fi
-    [ -n "$ok" ] || for c in $cands; do ok="$c"; break; done
+    # Вслепую первый по списку — только когда проверить нечем. Раньше — и когда curl живых не нашёл: 30.12 в волну YOTA
+    # за 8 мин 6 таких походов на cloudflare-dns.com, все зря — 12 перезапусков dnsproxy, и к оператору на ~8 с позже
+    [ -n "$ok" ] || command -v curl >/dev/null 2>&1 || for c in $cands; do ok="$c"; break; done
     while [ -n "$ok" ] && [ "$n" -lt 2 ]; do
         n=$((n + 1))
         # до dnsproxy_start: по нему он собирает фолбэки запасного
@@ -1278,8 +1282,9 @@ dns_try_alt() {     # 0 = перешли на запасной DoH и он от�
     done
     dns_alt_reap $pids; rm -f "$d".*
     # curl их видел, а dnsproxy на них не поднялся (фронтенд жив, DoH нет) — тоже
-    # 5 мин без проверки: иначе в откате каждые 30 с снова проверка и два запуска
-    [ -n "$pids" ] && DNS_ALT_SCAN_DEAD=$now
+    # пропускаем круг отката-другой: иначе каждый раз снова проверка и два запуска
+    # (было 5 мин, но тогда в паузе пробовали первого вслепую; теперь — никого, и 5 мин у оператора — много)
+    [ -n "$pids" ] && [ "$n" -gt 0 ] && DNS_ALT_SCAN_DEAD=$((now + 60))
     # запасные тоже молчат — обратно на основной, дальше откат к оператору
     DNS_ALT_UPS=""
     dnsproxy_start "direct-doh" $DNS_UPSTREAMS

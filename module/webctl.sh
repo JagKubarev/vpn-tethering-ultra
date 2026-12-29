@@ -44,6 +44,7 @@
 #   webctl.sh geocheck-all АДРЕС…|geocheck-all-st  «Сравнить все гео-DoH» одним заданием в фоне и его ход
 #   webctl.sh speed-hist              история скорости WARP (демон, 1 МБ раз в час): «время|площадка|сеть|кбит/с|мс|…»
 #   webctl.sh warp-reconnect          тот же конфиг заново (новая сессия Cloudflare)
+#   webctl.sh fx-reconnect            Firefox VPN заново
 #   webctl.sh warp-mq-reset           новый аккаунт MASQUE: старый удалить, демон создаст новый при подъёме
 #   webctl.sh fx-status|fx-import UID СЕССИЯ|fx-logout   вход Mozilla для Firefox VPN
 #   webctl.sh fx-cmp|fx-cmp-st        «Сравнить страны» Firefox VPN: скорость по странам, в фоне, и ход замера
@@ -1521,8 +1522,19 @@ case "$1" in
     warp-reconnect)
         # переподключение делает демон (у него состояние туннеля); ждём, пока заберёт
         [ -n "$(daemon_pid)" ] || { echo "ERR демон не запущен"; exit 0; }
-        grep -qE '^warp=(up|starting)$' "$STATUS_FILE" 2>/dev/null || { echo "ERR WARP сейчас не поднят — переподключать нечего"; exit 0; }
+        grep -qE '^warp=(up|starting|fail)$' "$STATUS_FILE" 2>/dev/null || { echo "ERR WARP сейчас не поднят — переподключать нечего"; exit 0; }
         f="$MODDIR/warp_reconn_req"; : > "$f"
+        i=0
+        while [ -f "$f" ] && [ $i -lt 80 ]; do sleep 0.25; i=$((i + 1)); done
+        if [ -f "$f" ]; then rm -f "$f"; echo "ERR демон не ответил за 20 с"; exit 0; fi
+        echo "OK переподключаю"
+        ;;
+    fx-reconnect)
+        [ -n "$(daemon_pid)" ] || { echo "ERR демон не запущен"; exit 0; }
+        # при VPN процесс ждёт его конца готовым: снять — потом подниматься заново
+        grep -q '^vpn_up=1$' "$STATUS_FILE" 2>/dev/null && { echo "ERR включён VPN — Firefox VPN на паузе"; exit 0; }
+        grep -qE '^opera=(on|starting|fail)$' "$STATUS_FILE" 2>/dev/null || { echo "ERR Firefox VPN сейчас не запущен — переподключать нечего"; exit 0; }
+        f="$MODDIR/fx_reconn_req"; : > "$f"
         i=0
         while [ -f "$f" ] && [ $i -lt 80 ]; do sleep 0.25; i=$((i + 1)); done
         if [ -f "$f" ]; then rm -f "$f"; echo "ERR демон не ответил за 20 с"; exit 0; fi

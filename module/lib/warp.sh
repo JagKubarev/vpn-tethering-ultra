@@ -1347,7 +1347,19 @@ warp_set_state() {   # состояние [заметка] — со статус
 # вручную в WG Tunnel помогало переподключить тот же конфиг
 warp_reconnect() {
     local n="$WARP_CUR"
-    case "$WARP_STATE" in up|starting) ;; *) return 0 ;; esac
+    case "$WARP_STATE" in
+        up|starting) ;;
+        # не поднялся и ждёт повтора (до 5 мин) или ещё подключается через Firefox VPN (off, но WARP_FX_TS — в status это
+        # starting): кнопка — попробовать сейчас, поднимет warp_reconcile в следующем круге
+        fail|off)
+            [ "$WARP_STATE" = off ] && [ "$WARP_FX_TS" = 0 ] && return 0
+            log "WARP: пробую снова, не дожидаясь повтора (кнопка в WebUI)"
+            warp_ct_reset; warp_x4_reset
+            [ "$WARP_FX_TS" = 0 ] || warp_fx_down
+            WARP_FX_HOLD=""; WARP_BAD=""; WARP_EP_FULL=0; WARP_RETRY_TS=0; warp_set_state off ""
+            return 0 ;;
+        *) return 0 ;;
+    esac
     [ -n "$n" ] || return 0
     # MASQUE вместо AmneziaWG: «Подключить» у основного конфига — вернуться к AmneziaWG
     [ "$WARP_MQ_FB" = 1 ] && { WARP_BAD=""; warp_mq_ru_reset "кнопка в WebUI"; return 0; }

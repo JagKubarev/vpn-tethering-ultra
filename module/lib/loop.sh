@@ -321,7 +321,7 @@ reload_config() {
         DNSPROXY_STARTED_ROUTE=""
         DNS_STATE=""
         DNS_DEGRADED=0
-        DNS_ALT_UPS=""
+        DNS_ALT_UPS=""; DNS_ALT_SCAN_DEAD=0
         DNS_GEO_ACT=""
         DNS_GEO_OFF=0
         DNS_GEO_BAD=""
@@ -584,6 +584,7 @@ monitor_loop() {
         # После warp_reconcile: если VPN поднялся в этом круге, туннель уже снят и
         # переподключать нечего (до — поднимали бы его на секунды через tun)
         [ -f "$WARP_RECONN_FILE" ] && { rm -f "$WARP_RECONN_FILE"; warp_reconnect; }
+        [ -f "$OPERA_RECONN_FILE" ] && { rm -f "$OPERA_RECONN_FILE"; opera_reconnect; }
         _loop_count=$(( _loop_count + 1 ))
     done
 }

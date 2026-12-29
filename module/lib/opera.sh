@@ -591,6 +591,22 @@ opera_down() {   # [quiet | nonet — тихо и с адресами сайто
     phone_status_refresh
 }
 
+# WebUI «Переподключить» (webctl fx-reconnect): новое соединение с Mozilla, без паузы после неудач. Адреса сайтов
+# остаются; запускает opera_reconcile в следующем круге
+opera_reconnect() {
+    local c
+    [ "$OPERA_NOSUPPORT" = 1 ] && return 0
+    case "$OPERA_STATE" in on|starting|fail) ;; *) return 0 ;; esac
+    log "$OPERA_TAG: переподключаю (кнопка в WebUI)"
+    # белые списки: снятый выход opera_reconcile не поднял бы, пока список не снимут, — рабочий только просим о новом соединении
+    if [ "$ZAPRET_WL" = 1 ]; then
+        c=$(opera_proxy_pids); [ -n "$c" ] && kill -HUP $c 2>/dev/null
+        return 0
+    fi
+    opera_down nonet
+    OPERA_FX_HOLD=""
+}
+
 opera_log_trim() {
     local f s
     for f in "$OPERA_LOG" "$OPERA_HEV_LOG" "$WARP_FX_LOG"; do
