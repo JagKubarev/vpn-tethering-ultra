@@ -392,14 +392,23 @@ details.sect > summary:active { background: var(--input); }
 /* «весь трафик» в карточке выхода (14.12): две строки с переключателями под состоянием */
 .tile .tall { border-top: 1px solid var(--line); padding-top: 4px; }
 .tile .tl { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; }
-.tile .tall.off, .tile .tall:not(.off) .tl.off { opacity: .45; pointer-events: none; }
-:root[data-theme="dark"] .tile .tall.off { opacity: .55; }
+/* выход выключен — настроек не видно; «Российские сайты напрямую» — только при «весь трафик» (29.12) */
+.tile .tall.off, .tile .tl.off { display: none; }
 /* страна выхода на карточке (28.12) */
-.tile .tl select { width: auto; max-width: 62%; min-height: 40px; margin: 0; }
+.tile .tl select { width: auto; max-width: 72%; min-height: 40px; margin: 0; }
 .tile .tall .s { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .tile .tall .s.warn { color: var(--text); }
 .tile .ctbtn { display: flex; flex-wrap: wrap; gap: 0 8px; }
+.tile .ctbtn[hidden] { display: none; }
 .tile .ctbtn .btn { margin: 8px 0 4px; }
+/* «Страна и протокол» — строкой, раскрывается по нажатию (29.12) */
+.tile details.cn { margin: 0 -14px; border-top: 1px solid var(--line); }
+.tile .tall.cnw { border-top: 0; padding-top: 0; }
+.tile details.cn > summary { padding: 8px 14px; min-height: 48px; font-size: 15px; font-weight: 400; }
+.tile details.cn > summary > div { min-width: 0; }
+.tile details.cn > .cnb { padding: 0 14px 8px; }
+.tile .tech { margin-top: 8px; }
+.tile .tech:empty { display: none; }
 .route-row .seg { margin-top: 10px; }
 .item { gap: 10px; }
 .item .txt .s { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1173,13 +1182,16 @@ details.sect > summary:active { background: var(--input); }
   <div class="tile">
     <div class="hd"><span class="nm">WARP</span><label class="sw"><input type="checkbox" data-key="WARP_ENABLE" aria-label="WARP"><span></span></label></div>
     <div class="st"><span class="dot" id="warpDot"></span><div><b id="warpTitle">—</b><div id="warpSub"></div><div id="warpStats" hidden></div></div></div>
-    <div class="tall" data-dep="WARP_ENABLE" id="warpCtRow">
+    <div class="tall cnw" data-dep="WARP_ENABLE" id="warpCtRow">
+    <details class="cn" id="warpCn"><summary><div>Страна и протокол<div class="s" id="warpCnSum"></div></div></summary><div class="cnb">
       <div class="tl"><span>Страна</span><select id="warpCtSel" data-key="WARP_COUNTRY" aria-label="Страна выхода WARP"><option value="">Любая</option><option value="REC">Рекомендуемая</option><option value="DE">Германия</option><option value="US">США</option><option value="JP">Япония</option><option value="AU">Австралия</option><option value="ZA">ЮАР</option><option value="AR">Аргентина</option><option value="HK">Гонконг</option><optgroup label="Ещё страны"><option value="AT">Австрия</option><option value="BE">Бельгия</option><option value="BG">Болгария</option><option value="BR">Бразилия</option><option value="GB">Великобритания</option><option value="GH">Гана</option><option value="DK">Дания</option><option value="IE">Ирландия</option><option value="ES">Испания</option><option value="IT">Италия</option><option value="CA">Канада</option><option value="CO">Колумбия</option><option value="MX">Мексика</option><option value="NL">Нидерланды</option><option value="NZ">Новая Зеландия</option><option value="NO">Норвегия</option><option value="PE">Перу</option><option value="PT">Португалия</option><option value="SG">Сингапур</option><option value="TH">Таиланд</option><option value="PH">Филиппины</option><option value="FI">Финляндия</option><option value="FR">Франция</option><option value="CL">Чили</option><option value="SE">Швеция</option><option value="KR">Южная Корея</option></optgroup></select></div>
       <div class="s" id="warpCtSub"></div>
       <div class="ctbtn"><button class="btn small" id="warpCtMq" hidden>Включить MASQUE</button><button class="btn small" id="warpCtFx" data-fxlogin hidden>Войти в Mozilla</button></div>
       <!-- два ключа в одном списке: WARP_ENGINE и WARP_MASQUE_H2 (renderForm, warpEngSel ниже) -->
       <div class="tl"><span>Протокол</span><select id="warpEngSel" aria-label="Протокол WARP"><option value="awg">AmneziaWG</option><option value="masque">MASQUE по QUIC</option><option value="masque_h2">MASQUE по TCP</option></select></div>
       <div class="s" id="warpEngSub"></div>
+      <div class="s tech" id="warpTech"></div>
+    </div></details>
     </div>
     <div class="tall" data-dep="WARP_ENABLE">
       <div class="tl"><span>Весь трафик телефона</span><label class="sw"><input type="checkbox" data-key="WARP_ALL_PHONE" aria-label="Весь трафик телефона через WARP"><span></span></label></div>
@@ -1190,12 +1202,16 @@ details.sect > summary:active { background: var(--input); }
   <div class="tile">
     <div class="hd"><span class="nm">Firefox VPN</span><label class="sw"><input type="checkbox" data-key="OPERA_ENABLE" aria-label="Firefox VPN"><span></span></label></div>
     <div class="st"><span class="dot" id="operaDot"></span><div><b id="operaTitle">—</b><div id="operaSub"></div><div id="operaQuota" hidden></div></div></div>
-    <div class="tall" data-dep="OPERA_ENABLE">
+    <!-- вне data-dep: войти можно и до включения -->
+    <div class="ctbtn" id="operaCtFx" hidden><button class="btn small" data-fxlogin>Войти в Mozilla</button></div>
+    <div class="tall cnw" data-dep="OPERA_ENABLE">
+    <details class="cn" id="operaCn"><summary><div>Страна и протокол<div class="s" id="operaCnSum"></div></div></summary><div class="cnb">
       <div class="tl"><span>Страна</span><select data-key="OPERA_FX_COUNTRY" aria-label="Страна Firefox VPN"><option value="REC">Рекомендуемая</option><option value="DE">Германия</option><option value="US">США</option><option value="JP">Япония</option><option value="AU">Австралия</option><option value="ZA">ЮАР</option><option value="AR">Аргентина</option><option value="HK">Гонконг</option><optgroup label="Ещё страны"><option value="AT">Австрия</option><option value="BE">Бельгия</option><option value="BG">Болгария</option><option value="BR">Бразилия</option><option value="GB">Великобритания</option><option value="GH">Гана</option><option value="DK">Дания</option><option value="IE">Ирландия</option><option value="ES">Испания</option><option value="IT">Италия</option><option value="CA">Канада</option><option value="CO">Колумбия</option><option value="MX">Мексика</option><option value="NL">Нидерланды</option><option value="NZ">Новая Зеландия</option><option value="NO">Норвегия</option><option value="PE">Перу</option><option value="PT">Португалия</option><option value="SG">Сингапур</option><option value="TH">Таиланд</option><option value="PH">Филиппины</option><option value="FI">Финляндия</option><option value="FR">Франция</option><option value="CL">Чили</option><option value="SE">Швеция</option><option value="KR">Южная Корея</option></optgroup></select></div>
       <div class="s" id="operaCtSub"></div>
-      <div class="ctbtn"><button class="btn small" id="operaCtFx" data-fxlogin hidden>Войти в Mozilla</button></div>
       <div class="tl"><span>Протокол</span><select data-key="OPERA_FX_QUIC" aria-label="Протокол Firefox VPN"><option value="0">Сначала TCP</option><option value="1">Сначала QUIC (UDP)</option></select></div>
       <div class="s" id="operaPrSub"></div>
+      <div class="s tech" id="operaTech"></div>
+    </div></details>
     </div>
     <div class="tall" data-dep="OPERA_ENABLE">
       <div class="tl"><span>Весь трафик телефона</span><label class="sw"><input type="checkbox" data-key="OPERA_ALL_PHONE" aria-label="Весь трафик телефона через Firefox VPN"><span></span></label></div>
@@ -1210,6 +1226,7 @@ details.sect > summary:active { background: var(--input); }
     <div class="kv">
       <span class="k">«Весь трафик»</span><span class="v"><span>Как VPN: все приложения телефона или всё с раздачи, а не только выбранное ниже.</span></span>
       <span class="k">Включены оба выхода</span><span class="v"><span>Главнее WARP.</span></span>
+      <span class="k">Страна у WARP</span><span class="v"><span>Через Firefox VPN только открывается подключение, дальше трафик идёт по вашей сети прямо в Cloudflare. Гео-DNS для сайтов через WARP тогда обычно не нужен. Со своим сервером сайты видят его страну, а выбранную — только то, что идёт мимо него.</span></span>
       <span class="k">Чего не умеет Firefox VPN</span><span class="v"><span>Идёт только TCP: QUIC отбивается, звонки — напрямую.</span></span>
       <span class="k">«Российские сайты напрямую»</span><span class="v"><span>При «весь трафик» сайты на российских адресах идут мимо туннеля: быстрее и со своим адресом. Выключено — они увидят зарубежный адрес: банки и Госуслуги тогда добавьте в «Мимо туннеля».</span></span>
     </div>
@@ -1282,7 +1299,7 @@ details.sect > summary:active { background: var(--input); }
   </div>
   <div class="row col" data-dep="WARP_ENABLE" id="warpMqPortRow" hidden>
     <div class="txt"><div class="t">Порт MASQUE</div>
-      <div class="s">Некоторые операторы режут скорость на UDP 443 — тогда помогает другой порт. Не подключается — модуль сам пробует остальные порты и в конце HTTP/2; в плитке видно, на чём работает.</div></div>
+      <div class="s">Некоторые операторы режут скорость на UDP 443 — тогда помогает другой порт. Не подключается — модуль сам пробует остальные порты и в конце HTTP/2; вверху, в «Страна и протокол», видно, на чём работает.</div></div>
     <select data-key="WARP_MASQUE_PORT">
       <option value="4443">4443 (по умолчанию)</option>
       <option value="443">443</option>
@@ -1444,7 +1461,7 @@ details.sect > summary:active { background: var(--input); }
   </details>
   <div class="row col" data-dep="OPERA_ENABLE">
     <div class="txt"><div class="t">Скорость через разные страны</div>
-      <div class="s">Сама страна выбирается на карточке вверху. Сервер молчит — модуль сам возьмёт соседний, при любом выборе.</div></div>
+      <div class="s">Сама страна выбирается вверху, в «Страна и протокол». Сервер молчит — модуль сам возьмёт соседний, при любом выборе.</div></div>
     <div class="mt8"><button class="btn small" id="fxCmpBtn">Сравнить страны</button></div>
     <div id="fxCmp"></div>
   </div>
@@ -2875,7 +2892,7 @@ try { _tab0 = localStorage.getItem('vtTab') || 'home'; } catch (e) { /* по у�
 showTab(_tab0);
 // разделы (14.12): на вкладке раскрыт не больше одного — открыл другой, прежний свернулся; при переходе по нижней
 // панели все сворачиваются — в нескольких раскрытых легко запутаться. Что было раскрыто, не запоминается (был vtFold)
-function foldAll() { $$('details.sect[open]').forEach((d) => { d.open = false; }); sectPad.style.height = '0'; }
+function foldAll() { $$('details.sect[open], details.cn[open]:not([data-att])').forEach((d) => { d.open = false; }); sectPad.style.height = '0'; }
 // пустое место под страницей: открытый раздел у конца вкладки тоже доезжает заголовком до верха
 const sectPad = document.body.appendChild(document.createElement('div'));
 let sectSeq = 0;
@@ -3400,7 +3417,7 @@ function operaState(s) {
 let FX_SESS = null, FX_TS = 0;   // есть ли сессия Mozilla (null — ещё не спрашивали) и когда спросили
 // «unlimited» или «лимит остаток срок», байты; срок 0 — неизвестен
 function fxQuota(t) {
-  if (t === 'unlimited') return 'Трафик без лимита' + (Date.now() < Date.UTC(2027, 1, 1) ? ' до 31 января (акция Mozilla), дальше — 50 ГБ в месяц.' : '.');
+  if (t === 'unlimited') return 'Трафик без лимита' + (Date.now() < Date.UTC(2027, 1, 1) ? ' до 31 января, дальше 50 ГБ в месяц.' : '.');
   const m = /^(\d+) (\d+) (\d+)$/.exec(t); if (!m) return '';
   const u = +m[1] % 1e9 === 0 ? 1e9 : 1073741824, gb = (n) => (n / u).toLocaleString('ru', { maximumFractionDigits: 1 });
   return (m[2] === '0' ? 'Лимит кончился: ' + gb(+m[1]) + ' ГБ' : 'Трафик: осталось ' + gb(+m[2]) + ' из ' + gb(+m[1]) + ' ГБ') +
@@ -3426,6 +3443,10 @@ $$('select[data-key="WARP_COUNTRY"] option, select[data-key="OPERA_FX_COUNTRY"] 
 const cName = (c) => { try { return (REGION_RU && REGION_RU.of(c)) || c; } catch (e) { return c; } };
 // выбрали одну страну, а вышли в другой: у Mozilla молчал сервер, сосед вывел на другую площадку
 const cOther = (k, loc) => { const v = CUR[k] || ''; return !!loc && v !== '' && v !== 'REC' && v === saved(k) && loc !== v; };
+// чего-то не хватает или страна вышла не та — раскрыть самим, но один раз: свернул человек — не спорим
+function cnAtt(d, on) {
+  if (on && !d.dataset.att) { d.dataset.att = '1'; d.open = true; } else if (!on && d.dataset.att) delete d.dataset.att;
+}
 function renderCountry() {
   const v = CUR.WARP_COUNTRY || '', mq = CUR.WARP_ENGINE === 'masque', h3 = mq && CUR.WARP_MASQUE_H2 !== '1';
   const no = ST.warp_mq === '0', need = !no && !viaFx() && !h3, login = !no && !viaFx() && FX_SESS === 'no' && (!!v || need);
@@ -3438,18 +3459,21 @@ function renderCountry() {
     '. Сам Firefox VPN включать не надо.';
   else if (!v) t = 'Страну выбирает Cloudflare, обычно ближайшую к вам.';
   else if (other) t = 'Выбрано: ' + optText('WARP_COUNTRY') + ', а вышло: ' + cName(loc) + '. Сервер Mozilla в выбранной стране, видимо, не ответил — попробуйте другую.';
-  else t = (v === 'REC' && loc && v === saved('WARP_COUNTRY') ? 'Сейчас: ' + cName(loc) + '. ' : '') +
-    'Через Firefox VPN только открывается подключение, дальше трафик идёт по вашей сети прямо в Cloudflare — скорость почти та же. ' +
-    (CUR.WARP_CHAIN ? 'Сайты увидят страну вашего сервера, а выбранную — только то, что идёт мимо него.' : 'Гео-DNS для сайтов через WARP обычно не нужен.');
+  else t = CUR.WARP_CHAIN ? 'Сайты увидят страну вашего сервера' + (ST.warp_chain === 'up' && ST.warp_chain_loc ? ': ' + cName(ST.warp_chain_loc) : '') + '.'
+    : (v === 'REC' ? (loc && v === saved('WARP_COUNTRY') ? 'Сейчас: ' + cName(loc) + '. ' : '') : 'Сайты увидят эту страну. ') + 'Скорость почти та же.';
   $('#warpCtSel').disabled = no || viaFx();
-  $('#warpCtSub').textContent = t; $('#warpCtSub').classList.toggle('warn', other || (!!v && (need || login)));
+  const att = other || (!!v && (need || login));
+  $('#warpCtSub').textContent = t; $('#warpCtSub').classList.toggle('warn', att);
+  $('#warpCnSum').textContent = (viaFx() ? '' : (v ? optText('WARP_COUNTRY') : 'Любая страна') + ' · ') + (CUR.WARP_ENGINE !== 'masque' ? 'AmneziaWG' : CUR.WARP_MASQUE_H2 === '1' ? 'MASQUE по TCP' : 'MASQUE по QUIC');
+  cnAtt($('#warpCn'), att);
   $('#warpCtMq').hidden = !need; $('#warpCtMq').textContent = mq ? 'Перейти на QUIC' : 'Включить MASQUE';
   $('#warpCtFx').hidden = !login;
   const fo = ST.opera === 'on' && ST.opera_country === CUR.OPERA_FX_COUNTRY && cOther('OPERA_FX_COUNTRY', ST.opera_loc), fl = FX_SESS === 'no';
-  $('#operaCtSub').textContent = fl ? 'Нужен вход в аккаунт Mozilla, бесплатный.'
-    : fo ? 'Выбрано: ' + optText('OPERA_FX_COUNTRY') + ', а вышло: ' + cName(ST.opera_loc) + '. Сервер выбранной страны, видимо, не ответил — попробуйте другую.'
+  $('#operaCtSub').textContent = fo ? 'Выбрано: ' + optText('OPERA_FX_COUNTRY') + ', а вышло: ' + cName(ST.opera_loc) + '. Сервер выбранной страны, видимо, не ответил — попробуйте другую.'
     : CUR.OPERA_FX_COUNTRY === 'REC' ? 'Сервер выбирает сеть, страна может меняться.' : 'Трафик идёт через сервер в этой стране: чем дальше, тем медленнее.';
-  $('#operaCtSub').classList.toggle('warn', fo || fl);
+  $('#operaCtSub').classList.toggle('warn', fo);
+  $('#operaCnSum').textContent = optText('OPERA_FX_COUNTRY') + ' · ' + (isOn('OPERA_FX_QUIC') ? 'сначала QUIC' : 'сначала TCP');
+  cnAtt($('#operaCn'), fo);
   $('#operaCtFx').hidden = !fl;
   $('#operaPrSub').textContent = isOn('OPERA_FX_QUIC') ? 'Если TCP замедляют. Молчит QUIC — модуль сам перейдёт на TCP.' : 'Обычно быстрее. Молчит TCP — модуль сам перейдёт на QUIC; если просто еле ползёт — выберите QUIC.';
 }
@@ -3521,6 +3545,7 @@ async function fxStatus() {
   $('#fxSess').textContent = FX_SESS === 'yes' ? 'Вход выполнен. ' + (qt || (CUR.OPERA_ENABLE === '1' ? 'Не подключается — посмотрите причину на плитке вверху.' : 'Firefox VPN можно включить.')) : FX_WEB ? 'Входа нет. Нажмите «Войти»: откроется страница Mozilla.' : 'Входа нет. Войти прямо с телефона можно в приложении VPN Tether 1.1.0 и новее, здесь — только файлом из Firefox на компьютере.';
   $('#fxOut').hidden = FX_SESS !== 'yes';
   renderCountry();
+  renderOpera(ST);
 }
 // из файла на телефон модуля уходят только uid и сессия: почта и ключи синхронизации остаются в файле
 async function fxImport(text, web) {
@@ -3540,11 +3565,21 @@ function renderOpera(s) {
   if (!e) return;
   const m = operaState(s);
   $('#operaDot').className = 'dot' + (m[0] ? ' ' + m[0] : '');
-  e.textContent = m[1];
-  $('#operaSub').textContent = m[2];
+  // на плитке — коротко; порт, площадка и сервер — в «Страна и протокол», целиком — на Главной в «Подробнее»
+  const up = s.opera === 'on' && m[0] === 'green', a = (s.opera_endpoint || '').replace(/:\d+$/, '');
+  e.textContent = up ? 'Работает' : m[1];
+  $('#operaSub').textContent = up ? noColo(operaWhere(s))
+    : m[1] === 'Выключен' ? 'Запасной выход. ' + (FX_SESS === 'yes' ? 'Вход в Mozilla выполнен.' : 'Нужен бесплатный аккаунт Mozilla.')
+    : FX_SESS === 'no' ? [m[2], 'Нужен вход в аккаунт Mozilla, бесплатный'].filter(Boolean).join('. ') : m[2];
+  $('#operaTech').textContent = up ? 'Сейчас: ' + [m[1].replace(/^Работает( · )?/, ''), s.opera_colo && 'площадка ' + s.opera_colo, a && 'сервер ' + a].filter(Boolean).join(', ') : '';
 }
+const noColo = (t) => t.replace(/ \([A-Z]{3}\)/g, '');   // «Мюнхен, Германия (MUC)» — без кода площадки
 function renderWarpState(w) {
-  $('#warpDot').className = 'dot ' + w.d; $('#warpTitle').textContent = w.t; $('#warpSub').textContent = w.s;
+  const up = ST.warp === 'up';
+  $('#warpDot').className = 'dot ' + w.d; $('#warpTitle').textContent = up ? 'Работает' : w.t;
+  $('#warpSub').textContent = up ? noColo(w.s) : w.s || (w.t === 'Выключен' ? 'Бесплатный туннель Cloudflare.' : '');
+  const tech = up ? [w.t.replace(/^Работает( · )?/, ''), ST.warp_colo && 'площадка ' + ST.warp_colo].filter(Boolean).join(', ') : '';
+  $('#warpTech').textContent = tech && 'Сейчас: ' + tech;
 }
 // как в WG Tunnel: трафик туннеля и давность рукопожатия. В конфигах
 // PersistentKeepalive 25 — рукопожатие само раз в ~2 мин; старше 210 с
