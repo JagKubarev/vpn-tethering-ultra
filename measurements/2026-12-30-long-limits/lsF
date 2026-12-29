@@ -1,0 +1,6 @@
+П3|--payload=tls_client_hello --lua-desync=vt_long_hello:blob=tls_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld
+fr680|--payload=tls_client_hello --lua-desync=vt_long_hello:blob=tls_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld --payload=all --lua-desync=vt_mark --lua-desync=vt_frag:sz=680
+fr24|--payload=tls_client_hello --lua-desync=vt_long_hello:blob=tls_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld --payload=all --lua-desync=vt_mark --lua-desync=vt_frag:sz=24
+fr16|--payload=tls_client_hello --lua-desync=vt_long_hello:blob=tls_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld --payload=all --lua-desync=vt_mark --lua-desync=vt_frag:sz=16
+fr8|--payload=tls_client_hello --lua-desync=vt_long_hello:blob=tls_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld --payload=all --lua-desync=vt_mark --lua-desync=vt_frag:sz=8
+fr8r|--payload=tls_client_hello --lua-desync=vt_long_hello:blob=tls_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld --payload=all --lua-desync=vt_mark --lua-desync=vt_frag:sz=8:rev

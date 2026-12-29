@@ -155,3 +155,24 @@ function vt_renew(ctx, desync)
 		rawsend_payload_segmented(desync, "\22\3\1\15\160\1\0\15\156"..string.sub(p, 10))
 	end
 end
+-- 30.12 vt_frag: каждый пакет, в котором есть данные за границей, — IP-фрагментами по sz байт (кратно 8); rev — с последнего
+function vt_frag(ctx, desync)
+	local st = desync.dis.tcp and desync.outgoing and desync.track and desync.track.lua_state
+	if not st or not st.u_b or not desync.dis.ip or #desync.dis.payload == 0 then return end
+	local pos = pos_get(desync, 's') - 1
+	if pos < 100 or pos + #desync.dis.payload <= st.u_b then return end
+	local dis, sz, t = desync.dis, tonumber(desync.arg.sz) or 8, {}
+	local l3 = l3_len(dis); local tot = l4_len(dis) + #dis.payload
+	local id = math.random(1, 0xFFFF)
+	local p = 0
+	while p < tot do   -- первый кусок не короче заголовка TCP, иначе nfqws2 его не отправит
+		local n = p == 0 and math.max(sz, bitand(#dis.payload > 0 and tot - #dis.payload + 7 or 24, 0xFFF8)) or sz
+		local d, last = deepcopy(dis), p + n >= tot
+		d.ip.ip_id = id; d.ip.ip_len = l3 + (last and tot - p or n)
+		d.ip.ip_off = bitor(last and 0 or IP_MF, bitrshift(p, 3)); t[#t + 1] = d; p = p + n
+	end
+	DLOG("vt_frag: "..pos.."+"..#dis.payload.." -> "..#t)
+	local o = desync_opts(desync)
+	for i = 1, #t do if not rawsend_dissect(t[desync.arg.rev and #t + 1 - i or i], {repeats = 1}, o.reconstruct) then DLOG_ERR("vt_frag: error, piece "..i); return end end
+	return VERDICT_DROP
+end
