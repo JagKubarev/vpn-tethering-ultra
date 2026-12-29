@@ -1049,7 +1049,8 @@ zapret2_args() {
     # выходе: www.onetrust.com, ya.ru, www.google.com — 0 ответов, 4pda.to — все; каждое имя Google теряло два первых соединения, теперь ни одного.
     # Всем сайтам нельзя: www.hetzner.com с 4pda.to молчит, даже если подделка не доходит до сервера (measurements/2026-12-29-universal2)
     local gt="$tcpt"
-    case "$base" in *--blob=tls_4pda:*) gt=$(echo "$tcpt" | sed 's/:blob=tls_max\(:tcp_[^ ]*:strategy=1 \)/:blob=tls_4pda\1/g') ;; esac
+    # свои приёмы (ZAPRET2_ARGS) — как вписаны, без замены имени
+    [ -z "$ZAPRET2_ARGS" ] && case "$base" in *--blob=tls_4pda:*) gt=$(echo "$tcpt" | sed 's/:blob=tls_max\(:tcp_[^ ]*:strategy=1 \)/:blob=tls_4pda\1/g') ;; esac
     [ "$gt" = "$tcpt" ] || _z2p "$(zapret2_add "$gt" "--ipset-ip=$ZAPRET2_GOOGLE_NETS")"
     _z2p "$(zapret2_add "$tcpt" "$ipset")"
     [ -n "$ruh" ] && _z2p "$(zapret2_add "$tcp" "$ruh")"
