@@ -284,7 +284,7 @@ zscan_running() {
     local pid
     pid=$(cat "$ZSCAN_PID_FILE" 2>/dev/null)
     [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null || return 1
-    case "$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null)" in *zapret/scan.sh*) return 0 ;; esac
+    case "$(cat "/proc/$pid/cmdline" 2>/dev/null | tr '\0' ' ')" in *zapret/scan.sh*) return 0 ;; esac
     return 1
 }
 ZSCAN_JUST_TS=0   # сторож только что запустил scan.sh (его pid-файла ещё нет)

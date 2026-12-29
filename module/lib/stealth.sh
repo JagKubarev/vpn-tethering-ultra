@@ -75,7 +75,7 @@ ttlfix_pid() {
     local p
     p=$(cat "$TTLFIX_PID_FILE" 2>/dev/null)
     [ -n "$p" ] && kill -0 "$p" 2>/dev/null || return 1
-    case "$(tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null)" in *"--qnum=$TTLFIX_QNUM "*) echo "$p" ;; *) return 1 ;; esac
+    case "$(cat "/proc/$p/cmdline" 2>/dev/null | tr '\0' ' ')" in *"--qnum=$TTLFIX_QNUM "*) echo "$p" ;; *) return 1 ;; esac
 }
 ttlfix_kill() {
     local p

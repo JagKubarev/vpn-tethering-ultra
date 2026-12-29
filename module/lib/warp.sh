@@ -151,7 +151,7 @@ warp_kill_strays() {
     for p in $(pidof amneziawg-go-arm64 amneziawg-go-arm 2>/dev/null); do kill "$p" 2>/dev/null; done
     # usque — только наш (из WARP_MQ_DIR): свой usque юзера (стенд, набор для проверки) не трогаем
     for p in $(pidof usque 2>/dev/null); do
-        case "$(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null)" in "$WARP_MQ_DIR/usque "*) kill "$p" 2>/dev/null ;; esac
+        case "$(cat /proc/$p/cmdline 2>/dev/null | tr '\0' ' ')" in "$WARP_MQ_DIR/usque "*) kill "$p" 2>/dev/null ;; esac
     done
     [ -n "$OPERA_FX_BIN" ] && for p in $(warp_ct_pids); do kill "$p" 2>/dev/null; done
 }
@@ -863,7 +863,7 @@ warp_mq_su() {   # WARP_MQ_SU — запуск от uid 1000 (с группой 
 warp_mq_pid() {   # pid нашего usque
     local p
     for p in $(pidof usque 2>/dev/null); do
-        case "$(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null)" in "$WARP_MQ_DIR/usque nativetun "*) echo "$p"; return 0 ;; esac
+        case "$(cat /proc/$p/cmdline 2>/dev/null | tr '\0' ' ')" in "$WARP_MQ_DIR/usque nativetun "*) echo "$p"; return 0 ;; esac
     done
     return 1
 }
@@ -2532,7 +2532,7 @@ warp_tg6p_pid() {
     local p
     p=$(cat "$WARP_TG6P_PID_FILE" 2>/dev/null)
     [ -n "$p" ] && kill -0 "$p" 2>/dev/null || return 1
-    case "$(tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null)" in *"--qnum=$WARP_TG6P_QNUM "*) echo "$p" ;; *) return 1 ;; esac
+    case "$(cat "/proc/$p/cmdline" 2>/dev/null | tr '\0' ' ')" in *"--qnum=$WARP_TG6P_QNUM "*) echo "$p" ;; *) return 1 ;; esac
 }
 warp_tg6p_unhook() {
     local _n=0

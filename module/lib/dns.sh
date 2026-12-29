@@ -183,7 +183,7 @@ dnsproxy_pids() {
     for f in $(grep -l "$MODULE_DIR/bin/dnsproxy" /proc/[0-9]*/cmdline 2>/dev/null); do
         # только наш экземпляр (наш порт): чужие dnsproxy с этим же бинарём
         # (тесты, второй модуль) не трогаем и не принимаем за свой pid
-        case "$(tr '\0' ' ' 2>/dev/null < "$f")" in
+        case "$(cat "$f" 2>/dev/null | tr '\0' ' ')" in
             "$MODULE_DIR/bin/dnsproxy"*" -p $port "*) f="${f#/proc/}"; echo "${f%/cmdline}" ;;
         esac
     done

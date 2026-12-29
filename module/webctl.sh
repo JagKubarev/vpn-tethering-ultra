@@ -101,7 +101,7 @@ daemon_pid() {
     [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null || return 0
     # pid-файл от упавшего демона: номер мог достаться чужому процессу, а
     # USR1 по умолчанию его завершает
-    case "$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null)" in
+    case "$(cat "/proc/$pid/cmdline" 2>/dev/null | tr '\0' ' ')" in
         *vpn-to-hotspot-usb/service.sh*) echo "$pid" ;;
         # запущен руками по относительному пути: «service.sh» из каталога модуля
         *service.sh*) [ "$(ls -l "/proc/$pid/cwd" 2>/dev/null | awk '{print $NF}')" = "$MODDIR" ] && echo "$pid" ;;
@@ -111,7 +111,7 @@ daemon_pid() {
 # файл с номером переживает перезагрузку, а номер — нет: сверяем и команду
 fx_cmp_busy() {
     local p; p=$(cat /data/local/tmp/vpn_tether_fxcmp.txt.pid 2>/dev/null)
-    [ -n "$p" ] && tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null | grep -q 'fx-cmp'
+    [ -n "$p" ] && cat "/proc/$p/cmdline" 2>/dev/null | tr '\0' ' ' | grep -q 'fx-cmp'
 }
 
 # идёт подбор / сторож / проверка сайтов (scan.sh): их curl от root попал бы
@@ -120,7 +120,7 @@ zscan_busy() {
     local pid
     pid=$(cat "$ZSCAN.pid" 2>/dev/null)
     [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null || return 1
-    case "$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null)" in *zapret/scan.sh*) return 0 ;; esac
+    case "$(cat "/proc/$pid/cmdline" 2>/dev/null | tr '\0' ' ')" in *zapret/scan.sh*) return 0 ;; esac
     return 1
 }
 
@@ -786,7 +786,7 @@ case "$1" in
         cat "$ZSCAN.status" 2>/dev/null
         if zscan_busy; then
             echo "alive=1"
-            case "$(tr '\0' ' ' < "/proc/$(cat "$ZSCAN.pid" 2>/dev/null)/cmdline" 2>/dev/null)" in *"scan.sh check"*) echo "kind=check" ;; *"scan.sh api "*) echo "kind=api" ;; esac
+            case "$(cat "/proc/$(cat "$ZSCAN.pid" 2>/dev/null)/cmdline" 2>/dev/null | tr '\0' ' ')" in *"scan.sh check"*) echo "kind=check" ;; *"scan.sh api "*) echo "kind=api" ;; esac
         else echo "alive=0"; fi ;;
     zscan-api)
         cat "$ZSCAN.api.status" 2>/dev/null

@@ -9,11 +9,11 @@ L() { # -I/-D дорожка порт
  [ $2 = 1 ] && return; $I $Y -j ACCEPT; [ $2 = 2 ] && return
  [ $2 = 3 ] && $I $X $J 32$2 || $I $X -m connmark ! --mark $K $J 32$2; $I $X --tcp-flags ALL ACK -m length --length 0:52 -j ACCEPT
  [ $3 = 443 ] && for f in "SYN,ACK SYN,ACK" "FIN FIN" "RST RST"; do $I $Y --tcp-flags $f $J 32$2; done; $I $Y -m length --length 100:65535 -j CONNMARK --set-xmark $K; }
-kl() { for p in $(pidof uqb); do tr '\0' ' ' < /proc/$p/cmdline | grep -q "/tmp/h2/u/.* -p $1" && kill $p; done; }
+kl() { for p in $(pidof uqb); do cat /proc/$p/cmdline | tr '\0' ' ' | grep -q "/tmp/h2/u/.* -p $1" && kill $p; done; }
 off() { trap '' EXIT; for l in 1 2 3 4; do for p in 443 4443; do L -D $l $p; done; done; C -D; kl 28; for f in p.n*; do kill $(cat $f); done; rm -rf p.* u up; } 2>/dev/null
 trap off EXIT; trap 'exit 1' INT TERM HUP; C -I
-q0=$(for p in $(pidof nfqws2 nfqws2-arm64); do tr '\0' '\n' < /proc/$p/cmdline | grep -qx -- --qnum=200 && echo $p; done | head -1); B=$(readlink /proc/$q0/exe)
-for l in 3 4; do tr '\0' '\n' < /proc/$q0/cmdline | tail -n +2 | grep -vE '^--(daemon|pidfile)' | sed "s/^--qnum=200$/--qnum=32$l/" > a.$l
+q0=$(for p in $(pidof nfqws2 nfqws2-arm64); do cat /proc/$p/cmdline | tr '\0' '\n' | grep -qx -- --qnum=200 && echo $p; done | head -1); B=$(readlink /proc/$q0/exe)
+for l in 3 4; do cat /proc/$q0/cmdline | tr '\0' '\n' | tail -n +2 | grep -vE '^--(daemon|pidfile)' | sed "s/^--qnum=200$/--qnum=32$l/" > a.$l
  ( IFS='
 '; set -f; exec $B $(cat a.$l) ) > n.$l 2>&1 < /dev/null & echo $! > p.n$l; done; sleep 2; for l in 3 4; do kill -0 $(cat p.n$l) || tail -2 n.$l; done
 cpu() { [ -f p.n$1 ] && cut -d' ' -f14,15 /proc/$(cat p.n$1)/stat | { read -r a b; echo $((a+b)); } || echo 0; }

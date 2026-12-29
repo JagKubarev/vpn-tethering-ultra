@@ -84,7 +84,7 @@ _opera_pids() {
     local f
     [ -n "$1" ] || return 0     # нет бинаря под эту архитектуру: пустой шаблон совпал бы со всеми
     for f in $(grep -l "$1" /proc/[0-9]*/cmdline 2>/dev/null); do
-        case "$(tr '\0' ' ' 2>/dev/null < "$f")" in
+        case "$(cat "$f" 2>/dev/null | tr '\0' ' ')" in
             "$1"*"$2"*) f="${f#/proc/}"; echo "${f%/cmdline}" ;;
         esac
     done

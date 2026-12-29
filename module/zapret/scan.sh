@@ -367,7 +367,7 @@ on_exit() {
 # и pid-файл — второй испортил бы первому данные и удалил его pid
 _p=$(cat "$OUTB.pid" 2>/dev/null)
 if [ -n "$_p" ] && [ "$_p" != "$$" ] && kill -0 "$_p" 2>/dev/null; then
-    case "$(tr '\0' ' ' < "/proc/$_p/cmdline" 2>/dev/null)" in *zapret/scan.sh*) exit 0 ;; esac
+    case "$(cat "/proc/$_p/cmdline" 2>/dev/null | tr '\0' ' ')" in *zapret/scan.sh*) exit 0 ;; esac
 fi
 trap on_exit EXIT
 trap 'exit 0' INT TERM
