@@ -1,0 +1,331 @@
+  PID %CPU[ARGS]
+ 2077  0.0 zygote64
+ 4781  0.0 zn-zygisk-companion64 zygisk_lsposed
+17372  0.0 zn-zygisk-companion64 playintegrityfix
+ 4711  0.0 zn-nsdaemon-zygote
+ 1710  0.0 zn-daemon
+ 4170  0.0 zn-companion64 zygisk_lsposed:arm64-v8a.so
+  level: 20
+  temperature: 390
+# 14:41:59 AS31133 PJSC MegaFon
+П1|discord.com||ok HTTP/2.0 312 мс
+П2|discord.com||ok HTTP/2.0 319 мс
+П2|discord.com|short|ok HTTP/2.0 305 мс
+П1|discord.com|short|ok HTTP/2.0 305 мс
+П1|rutracker.org||ok HTTP/2.0 354 мс
+П3|rutracker.org||ok HTTP/2.0 350 мс
+П2|rutracker.org||ok HTTP/2.0 378 мс
+П2|rutracker.org|short|ok HTTP/2.0 368 мс
+П1|rutracker.org|short|ok HTTP/2.0 373 мс
+П3|rutracker.org|short|ok HTTP/2.0 388 мс
+П1|www.linkedin.com||СРЫВ старт 213 мс 216:42024->150.171.22.12:443: read: connection reset by peer
+П2|www.linkedin.com||СРЫВ старт 215 мс nkedin.com/": tls: server did not echo the legacy session ID
+П2|x.com||ok HTTP/2.0 417 мс
+П1|x.com||ok HTTP/2.0 429 мс
+П1|www.linkedin.com|short|СРЫВ старт 196 мс 216:42028->150.171.22.12:443: read: connection reset by peer
+П3|www.linkedin.com|short|СРЫВ старт 195 мс 216:44028->150.171.22.12:443: read: connection reset by peer
+П2|x.com|short|ok HTTP/2.0 430 мс
+П1|x.com|short|ok HTTP/2.0 437 мс
+П3|accounts.firefox.com||ok HTTP/1.1 435 мс
+П3|accounts.firefox.com|short|ok HTTP/1.1 395 мс
+П3|www.linkedin.com||ok HTTP/2.0 808 мс
+без|discord.com||СРЫВ старт 5082 мс Get "https://discord.com/": net/http: TLS handshake timeout
+без|discord.com|short|СРЫВ старт 5081 мс Get "https://discord.com/": net/http: TLS handshake timeout
+без|rutracker.org||СРЫВ старт 5105 мс et "https://rutracker.org/": net/http: TLS handshake timeout
+без|rutracker.org|short|СРЫВ старт 5121 мс et "https://rutracker.org/": net/http: TLS handshake timeout
+без|x.com||СРЫВ старт 5078 мс Get "https://x.com/": net/http: TLS handshake timeout
+без|x.com|short|СРЫВ старт 5088 мс Get "https://x.com/": net/http: TLS handshake timeout
+без|www.linkedin.com||СРЫВ старт 5090 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+без|www.linkedin.com|short|СРЫВ старт 5078 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+П2|www.linkedin.com|short|СРЫВ старт 5079 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+без|accounts.firefox.com||СРЫВ старт 5119 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П2|accounts.firefox.com||СРЫВ старт 5122 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П1|accounts.firefox.com||СРЫВ старт 5123 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+без|accounts.firefox.com|short|СРЫВ старт 5125 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П1|accounts.firefox.com|short|СРЫВ старт 5125 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П2|accounts.firefox.com|short|СРЫВ старт 5123 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П1|discord.com||ok HTTP/2.0 313 мс
+П2|discord.com||ok HTTP/2.0 327 мс
+П1|discord.com|short|ok HTTP/2.0 328 мс
+П2|discord.com|short|ok HTTP/2.0 339 мс
+П1|rutracker.org||ok HTTP/2.0 396 мс
+П2|rutracker.org||ok HTTP/2.0 400 мс
+П1|rutracker.org|short|ok HTTP/2.0 335 мс
+П2|rutracker.org|short|ok HTTP/2.0 348 мс
+П1|www.linkedin.com||СРЫВ старт 181 мс 216:42088->150.171.22.12:443: read: connection reset by peer
+П2|www.linkedin.com||СРЫВ старт 188 мс nkedin.com/": tls: server did not echo the legacy session ID
+П1|www.linkedin.com|short|СРЫВ старт 188 мс 216:42092->150.171.22.12:443: read: connection reset by peer
+П1|x.com||ok HTTP/2.0 453 мс
+П2|x.com||ok HTTP/2.0 455 мс
+П1|x.com|short|ok HTTP/2.0 458 мс
+П2|x.com|short|ok HTTP/2.0 476 мс
+П3|discord.com||СРЫВ старт 7002 мс ne exceeded (Client.Timeout exceeded while awaiting headers)
+П3|discord.com|short|СРЫВ старт 7000 мс ne exceeded (Client.Timeout exceeded while awaiting headers)
+П3|x.com||СРЫВ старт 7000 мс ne exceeded (Client.Timeout exceeded while awaiting headers)
+П3|x.com|short|СРЫВ старт 7000 мс ne exceeded (Client.Timeout exceeded while awaiting headers)
+П3|rutracker.org|short|ok HTTP/2.0 361 мс
+П3|www.linkedin.com|short|СРЫВ старт 170 мс 216:44092->150.171.22.12:443: read: connection reset by peer
+П3|accounts.firefox.com||ok HTTP/1.1 403 мс
+П3|accounts.firefox.com|short|ok HTTP/1.1 378 мс
+П3|www.linkedin.com||ok HTTP/2.0 815 мс
+без|discord.com||СРЫВ старт 5082 мс Get "https://discord.com/": net/http: TLS handshake timeout
+без|discord.com|short|СРЫВ старт 5091 мс Get "https://discord.com/": net/http: TLS handshake timeout
+без|rutracker.org||СРЫВ старт 5117 мс et "https://rutracker.org/": net/http: TLS handshake timeout
+без|rutracker.org|short|СРЫВ старт 5098 мс et "https://rutracker.org/": net/http: TLS handshake timeout
+без|x.com||СРЫВ старт 5075 мс Get "https://x.com/": net/http: TLS handshake timeout
+без|x.com|short|СРЫВ старт 5113 мс Get "https://x.com/": net/http: TLS handshake timeout
+без|www.linkedin.com||СРЫВ старт 5082 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+П2|www.linkedin.com|short|СРЫВ старт 5080 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+без|www.linkedin.com|short|СРЫВ старт 5086 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+П2|accounts.firefox.com||СРЫВ старт 5105 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+без|accounts.firefox.com||СРЫВ старт 5108 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П1|accounts.firefox.com||СРЫВ старт 5118 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П2|accounts.firefox.com|short|СРЫВ старт 5121 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П1|accounts.firefox.com|short|СРЫВ старт 5115 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+без|accounts.firefox.com|short|СРЫВ старт 5124 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П2|x.com||СРЫВ старт 0 мс  tcp4 :43144->172.66.0.227:443: bind: address already in use
+П1|discord.com||ok HTTP/2.0 340 мс
+П2|discord.com||ok HTTP/2.0 350 мс
+П2|discord.com|short|ok HTTP/2.0 283 мс
+П1|discord.com|short|ok HTTP/2.0 311 мс
+П2|rutracker.org||ok HTTP/2.0 344 мс
+П1|rutracker.org||ok HTTP/2.0 382 мс
+П1|rutracker.org|short|ok HTTP/2.0 407 мс
+П2|www.linkedin.com||СРЫВ старт 205 мс nkedin.com/": tls: server did not echo the legacy session ID
+П2|rutracker.org|short|ok HTTP/2.0 415 мс
+П1|www.linkedin.com||СРЫВ старт 207 мс 216:42152->150.171.22.12:443: read: connection reset by peer
+П1|www.linkedin.com|short|СРЫВ старт 166 мс 216:42156->150.171.22.12:443: read: connection reset by peer
+П1|x.com||ok HTTP/2.0 459 мс
+П2|x.com|short|ok HTTP/2.0 436 мс
+П1|x.com|short|ok HTTP/2.0 436 мс
+П3|discord.com||СРЫВ старт 7002 мс ne exceeded (Client.Timeout exceeded while awaiting headers)
+П3|discord.com|short|СРЫВ старт 7007 мс ne exceeded (Client.Timeout exceeded while awaiting headers)
+П3|rutracker.org||СРЫВ старт 7006 мс  (Client.Timeout or context cancellation while reading body)
+П3|x.com||СРЫВ старт 7006 мс ne exceeded (Client.Timeout exceeded while awaiting headers)
+П3|x.com|short|СРЫВ старт 7006 мс ne exceeded (Client.Timeout exceeded while awaiting headers)
+П3|rutracker.org||ok HTTP/2.0 387 мс
+П3|rutracker.org|short|ok HTTP/2.0 346 мс
+П3|www.linkedin.com|short|СРЫВ старт 182 мс 216:44156->150.171.22.12:443: read: connection reset by peer
+П3|accounts.firefox.com||ok HTTP/1.1 398 мс
+П3|accounts.firefox.com|short|ok HTTP/1.1 363 мс
+П3|www.linkedin.com||ok HTTP/2.0 770 мс
+без|discord.com||СРЫВ старт 5085 мс Get "https://discord.com/": net/http: TLS handshake timeout
+без|discord.com|short|СРЫВ старт 5077 мс Get "https://discord.com/": net/http: TLS handshake timeout
+без|rutracker.org||СРЫВ старт 5103 мс et "https://rutracker.org/": net/http: TLS handshake timeout
+без|rutracker.org|short|СРЫВ старт 5112 мс et "https://rutracker.org/": net/http: TLS handshake timeout
+без|x.com||СРЫВ старт 5102 мс Get "https://x.com/": net/http: TLS handshake timeout
+без|x.com|short|СРЫВ старт 5096 мс Get "https://x.com/": net/http: TLS handshake timeout
+без|www.linkedin.com||СРЫВ старт 5099 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+без|www.linkedin.com|short|СРЫВ старт 5091 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+П2|www.linkedin.com|short|СРЫВ старт 5095 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+П2|accounts.firefox.com||СРЫВ старт 5103 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+без|accounts.firefox.com||СРЫВ старт 5105 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П1|accounts.firefox.com||СРЫВ старт 5105 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П2|accounts.firefox.com|short|СРЫВ старт 5107 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П1|accounts.firefox.com|short|СРЫВ старт 5110 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+без|accounts.firefox.com|short|СРЫВ старт 5110 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П2|discord.com||ok HTTP/2.0 371 мс
+П1|discord.com||ok HTTP/2.0 367 мс
+П1|discord.com|short|ok HTTP/2.0 334 мс
+П2|discord.com|short|ok HTTP/2.0 336 мс
+П2|rutracker.org||ok HTTP/2.0 413 мс
+П1|rutracker.org|short|ok HTTP/2.0 357 мс
+П1|rutracker.org||ok HTTP/2.0 429 мс
+П2|rutracker.org|short|ok HTTP/2.0 389 мс
+П1|www.linkedin.com||СРЫВ старт 187 мс 216:42216->150.171.22.12:443: read: connection reset by peer
+П2|www.linkedin.com||СРЫВ старт 195 мс nkedin.com/": tls: server did not echo the legacy session ID
+П1|www.linkedin.com|short|СРЫВ старт 230 мс 216:42220->150.171.22.12:443: read: connection reset by peer
+П1|x.com||ok HTTP/2.0 452 мс
+П2|x.com||ok HTTP/2.0 456 мс
+П2|x.com|short|ok HTTP/2.0 401 мс
+П1|x.com|short|ok HTTP/2.0 414 мс
+П3|discord.com||СРЫВ старт 7006 мс ne exceeded (Client.Timeout exceeded while awaiting headers)
+П3|discord.com|short|СРЫВ старт 7003 мс ne exceeded (Client.Timeout exceeded while awaiting headers)
+П3|x.com||СРЫВ старт 7003 мс ne exceeded (Client.Timeout exceeded while awaiting headers)
+П3|x.com|short|СРЫВ старт 7004 мс ne exceeded (Client.Timeout exceeded while awaiting headers)
+без|discord.com||СРЫВ старт 5107 мс Get "https://discord.com/": net/http: TLS handshake timeout
+без|discord.com|short|СРЫВ старт 5088 мс Get "https://discord.com/": net/http: TLS handshake timeout
+без|rutracker.org||СРЫВ старт 5126 мс et "https://rutracker.org/": net/http: TLS handshake timeout
+без|rutracker.org|short|СРЫВ старт 5102 мс et "https://rutracker.org/": net/http: TLS handshake timeout
+П3|www.linkedin.com|short|СРЫВ старт 174 мс 216:44220->150.171.22.12:443: read: connection reset by peer
+без|x.com||СРЫВ старт 5110 мс Get "https://x.com/": net/http: TLS handshake timeout
+без|x.com|short|СРЫВ старт 5084 мс Get "https://x.com/": net/http: TLS handshake timeout
+без|www.linkedin.com||СРЫВ старт 5082 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+П3|accounts.firefox.com||ok HTTP/1.1 372 мс
+без|www.linkedin.com|short|СРЫВ старт 5105 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+П2|www.linkedin.com|short|СРЫВ старт 5107 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+без|accounts.firefox.com||СРЫВ старт 5105 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П2|accounts.firefox.com||СРЫВ старт 5108 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П1|accounts.firefox.com||СРЫВ старт 5117 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П3|accounts.firefox.com|short|ok HTTP/1.1 392 мс
+П3|www.linkedin.com||ok HTTP/2.0 587 мс
+без|accounts.firefox.com|short|СРЫВ старт 5115 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П1|accounts.firefox.com|short|СРЫВ старт 5118 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П2|accounts.firefox.com|short|СРЫВ старт 5121 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П3|discord.com||СРЫВ старт 7000 мс ne exceeded (Client.Timeout exceeded while awaiting headers)
+П3|discord.com|short|СРЫВ старт 7003 мс ne exceeded (Client.Timeout exceeded while awaiting headers)
+П3|rutracker.org||СРЫВ старт 7001 мс  (Client.Timeout or context cancellation while reading body)
+П3|rutracker.org|short|СРЫВ старт 7005 мс  (Client.Timeout or context cancellation while reading body)
+П3|x.com||СРЫВ старт 7003 мс ne exceeded (Client.Timeout exceeded while awaiting headers)
+П3|x.com|short|СРЫВ старт 7005 мс ne exceeded (Client.Timeout exceeded while awaiting headers)
+google+STUN|discord.com||ok HTTP/2.0 335 мс
+google|discord.com||ok HTTP/2.0 364 мс
+google+STUN|discord.com|short|ok HTTP/2.0 363 мс
+google|discord.com|short|ok HTTP/2.0 372 мс
+google|rutracker.org||ok HTTP/2.0 364 мс
+google|www.linkedin.com||СРЫВ старт 183 мс nkedin.com/": tls: server did not echo the legacy session ID
+google+STUN|rutracker.org||ok HTTP/2.0 419 мс
+google|rutracker.org|short|ok HTTP/2.0 389 мс
+google+STUN|rutracker.org|short|ok HTTP/2.0 393 мс
+google+STUN|www.linkedin.com||СРЫВ старт 234 мс nkedin.com/": tls: server did not echo the legacy session ID
+STUN|www.linkedin.com||СРЫВ старт 241 мс 216:42280->150.171.22.12:443: read: connection reset by peer
+STUN|www.linkedin.com|short|СРЫВ старт 172 мс 216:42284->150.171.22.12:443: read: connection reset by peer
+google|x.com||ok HTTP/2.0 437 мс
+google|x.com|short|ok HTTP/2.0 468 мс
+google+STUN|x.com|short|ok HTTP/2.0 478 мс
+google+STUN|x.com||ok HTTP/2.0 969 мс
+без|discord.com||СРЫВ старт 5090 мс Get "https://discord.com/": net/http: TLS handshake timeout
+STUN|discord.com||СРЫВ старт 5095 мс Get "https://discord.com/": net/http: TLS handshake timeout
+STUN|discord.com|short|СРЫВ старт 5101 мс Get "https://discord.com/": net/http: TLS handshake timeout
+без|discord.com|short|СРЫВ старт 5101 мс Get "https://discord.com/": net/http: TLS handshake timeout
+без|rutracker.org||СРЫВ старт 5119 мс et "https://rutracker.org/": net/http: TLS handshake timeout
+STUN|rutracker.org||СРЫВ старт 5119 мс et "https://rutracker.org/": net/http: TLS handshake timeout
+без|rutracker.org|short|СРЫВ старт 5099 мс et "https://rutracker.org/": net/http: TLS handshake timeout
+STUN|rutracker.org|short|СРЫВ старт 5101 мс et "https://rutracker.org/": net/http: TLS handshake timeout
+STUN|x.com||СРЫВ старт 5079 мс Get "https://x.com/": net/http: TLS handshake timeout
+без|x.com||СРЫВ старт 5083 мс Get "https://x.com/": net/http: TLS handshake timeout
+без|x.com|short|СРЫВ старт 5075 мс Get "https://x.com/": net/http: TLS handshake timeout
+STUN|x.com|short|СРЫВ старт 5078 мс Get "https://x.com/": net/http: TLS handshake timeout
+без|www.linkedin.com||СРЫВ старт 5126 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+google|www.linkedin.com|short|СРЫВ старт 5077 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+без|www.linkedin.com|short|СРЫВ старт 5087 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+google+STUN|www.linkedin.com|short|СРЫВ старт 5085 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+google+STUN|accounts.firefox.com||СРЫВ старт 5109 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+без|accounts.firefox.com||СРЫВ старт 5108 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+google|accounts.firefox.com||СРЫВ старт 5108 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+STUN|accounts.firefox.com||СРЫВ старт 5109 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+STUN|accounts.firefox.com|short|СРЫВ старт 5115 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+google+STUN|accounts.firefox.com|short|СРЫВ старт 5127 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+без|accounts.firefox.com|short|СРЫВ старт 5126 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+google|accounts.firefox.com|short|СРЫВ старт 5126 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+google|x.com|short|СРЫВ старт 0 мс  tcp4 :43340->172.66.0.227:443: bind: address already in use
+google|discord.com||ok HTTP/2.0 425 мс
+google+STUN|discord.com||ok HTTP/2.0 434 мс
+google|discord.com|short|ok HTTP/2.0 368 мс
+google+STUN|discord.com|short|ok HTTP/2.0 375 мс
+google+STUN|rutracker.org||ok HTTP/2.0 447 мс
+google|rutracker.org||ok HTTP/2.0 447 мс
+google|www.linkedin.com||СРЫВ старт 224 мс nkedin.com/": tls: server did not echo the legacy session ID
+google+STUN|rutracker.org|short|ok HTTP/2.0 425 мс
+google|rutracker.org|short|ok HTTP/2.0 431 мс
+STUN|www.linkedin.com||СРЫВ старт 230 мс 216:42344->150.171.22.12:443: read: connection reset by peer
+google+STUN|www.linkedin.com||СРЫВ старт 236 мс nkedin.com/": tls: server did not echo the legacy session ID
+STUN|www.linkedin.com|short|СРЫВ старт 169 мс 216:42348->150.171.22.12:443: read: connection reset by peer
+google+STUN|x.com||ok HTTP/2.0 544 мс
+google+STUN|x.com|short|ok HTTP/2.0 557 мс
+google|x.com||ok HTTP/2.0 719 мс
+STUN|discord.com||СРЫВ старт 5099 мс Get "https://discord.com/": net/http: TLS handshake timeout
+без|discord.com||СРЫВ старт 5106 мс Get "https://discord.com/": net/http: TLS handshake timeout
+STUN|discord.com|short|СРЫВ старт 5073 мс Get "https://discord.com/": net/http: TLS handshake timeout
+без|discord.com|short|СРЫВ старт 5077 мс Get "https://discord.com/": net/http: TLS handshake timeout
+STUN|rutracker.org||СРЫВ старт 5119 мс et "https://rutracker.org/": net/http: TLS handshake timeout
+без|rutracker.org||СРЫВ старт 5120 мс et "https://rutracker.org/": net/http: TLS handshake timeout
+без|rutracker.org|short|СРЫВ старт 5096 мс et "https://rutracker.org/": net/http: TLS handshake timeout
+STUN|rutracker.org|short|СРЫВ старт 5096 мс et "https://rutracker.org/": net/http: TLS handshake timeout
+без|x.com||СРЫВ старт 5134 мс Get "https://x.com/": net/http: TLS handshake timeout
+STUN|x.com||СРЫВ старт 5142 мс Get "https://x.com/": net/http: TLS handshake timeout
+STUN|x.com|short|СРЫВ старт 5104 мс Get "https://x.com/": net/http: TLS handshake timeout
+без|x.com|short|СРЫВ старт 5114 мс Get "https://x.com/": net/http: TLS handshake timeout
+без|www.linkedin.com||СРЫВ старт 5109 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+без|www.linkedin.com|short|СРЫВ старт 5093 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+google|www.linkedin.com|short|СРЫВ старт 5089 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+google+STUN|www.linkedin.com|short|СРЫВ старт 5088 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+STUN|accounts.firefox.com||СРЫВ старт 5114 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+google|accounts.firefox.com||СРЫВ старт 5111 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+google+STUN|accounts.firefox.com||СРЫВ старт 5107 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+без|accounts.firefox.com||СРЫВ старт 5114 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+без|accounts.firefox.com|short|СРЫВ старт 5137 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+google|accounts.firefox.com|short|СРЫВ старт 5139 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+google+STUN|accounts.firefox.com|short|СРЫВ старт 5142 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+STUN|accounts.firefox.com|short|СРЫВ старт 5138 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+google+STUN|discord.com||ok HTTP/2.0 336 мс
+google|discord.com||ok HTTP/2.0 348 мс
+google|discord.com|short|ok HTTP/2.0 341 мс
+google+STUN|discord.com|short|ok HTTP/2.0 379 мс
+google|rutracker.org||ok HTTP/2.0 371 мс
+google+STUN|rutracker.org||ok HTTP/2.0 384 мс
+google+STUN|www.linkedin.com||СРЫВ старт 187 мс nkedin.com/": tls: server did not echo the legacy session ID
+google|rutracker.org|short|ok HTTP/2.0 385 мс
+google+STUN|rutracker.org|short|ok HTTP/2.0 389 мс
+google|www.linkedin.com||СРЫВ старт 218 мс nkedin.com/": tls: server did not echo the legacy session ID
+STUN|www.linkedin.com||СРЫВ старт 218 мс 216:42408->150.171.22.12:443: read: connection reset by peer
+STUN|www.linkedin.com|short|СРЫВ старт 160 мс 216:42412->150.171.22.12:443: read: connection reset by peer
+google|x.com||ok HTTP/2.0 415 мс
+google+STUN|x.com||ok HTTP/2.0 441 мс
+google+STUN|x.com|short|ok HTTP/2.0 440 мс
+google|x.com|short|ok HTTP/2.0 432 мс
+STUN|discord.com||СРЫВ старт 5091 мс Get "https://discord.com/": net/http: TLS handshake timeout
+без|discord.com||СРЫВ старт 5095 мс Get "https://discord.com/": net/http: TLS handshake timeout
+без|discord.com|short|СРЫВ старт 5087 мс Get "https://discord.com/": net/http: TLS handshake timeout
+STUN|discord.com|short|СРЫВ старт 5100 мс Get "https://discord.com/": net/http: TLS handshake timeout
+без|rutracker.org||СРЫВ старт 5101 мс et "https://rutracker.org/": net/http: TLS handshake timeout
+STUN|rutracker.org||СРЫВ старт 5097 мс et "https://rutracker.org/": net/http: TLS handshake timeout
+без|rutracker.org|short|СРЫВ старт 5111 мс et "https://rutracker.org/": net/http: TLS handshake timeout
+STUN|rutracker.org|short|СРЫВ старт 5112 мс et "https://rutracker.org/": net/http: TLS handshake timeout
+без|x.com||СРЫВ старт 5082 мс Get "https://x.com/": net/http: TLS handshake timeout
+STUN|x.com||СРЫВ старт 5081 мс Get "https://x.com/": net/http: TLS handshake timeout
+без|x.com|short|СРЫВ старт 5120 мс Get "https://x.com/": net/http: TLS handshake timeout
+STUN|x.com|short|СРЫВ старт 5116 мс Get "https://x.com/": net/http: TLS handshake timeout
+без|www.linkedin.com||СРЫВ старт 5079 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+без|www.linkedin.com|short|СРЫВ старт 5081 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+google|www.linkedin.com|short|СРЫВ старт 5077 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+google+STUN|www.linkedin.com|short|СРЫВ старт 5090 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+STUN|accounts.firefox.com||СРЫВ старт 5106 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+google+STUN|accounts.firefox.com||СРЫВ старт 5121 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+без|accounts.firefox.com||СРЫВ старт 5115 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+google|accounts.firefox.com||СРЫВ старт 5118 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+STUN|accounts.firefox.com|short|СРЫВ старт 5119 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+google|accounts.firefox.com|short|СРЫВ старт 5120 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+без|accounts.firefox.com|short|СРЫВ старт 5124 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+google+STUN|accounts.firefox.com|short|СРЫВ старт 5129 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+google|discord.com||ok HTTP/2.0 344 мс
+google+STUN|discord.com||ok HTTP/2.0 347 мс
+google+STUN|discord.com|short|ok HTTP/2.0 336 мс
+google|discord.com|short|ok HTTP/2.0 347 мс
+google+STUN|accounts.firefox.com||СРЫВ старт 0 мс cp4 :44480->77.111.247.19:443: bind: operation not permitted
+google+STUN|rutracker.org||ok HTTP/2.0 573 мс
+google|rutracker.org||ok HTTP/2.0 606 мс
+google+STUN|rutracker.org|short|ok HTTP/2.0 578 мс
+google|rutracker.org|short|ok HTTP/2.0 578 мс
+google+STUN|www.linkedin.com||СРЫВ старт 428 мс nkedin.com/": tls: server did not echo the legacy session ID
+google|www.linkedin.com||СРЫВ старт 443 мс nkedin.com/": tls: server did not echo the legacy session ID
+STUN|www.linkedin.com|short|СРЫВ старт 379 мс 216:42476->150.171.22.12:443: read: connection reset by peer
+STUN|www.linkedin.com||СРЫВ старт 443 мс 216:42472->150.171.22.12:443: read: connection reset by peer
+google|x.com|short|ok HTTP/2.0 697 мс
+google+STUN|x.com|short|ok HTTP/2.0 712 мс
+google|x.com||ok HTTP/2.0 780 мс
+google+STUN|x.com||ok HTTP/2.0 1285 мс
+без|discord.com||СРЫВ старт 5091 мс Get "https://discord.com/": net/http: TLS handshake timeout
+STUN|discord.com||СРЫВ старт 5096 мс Get "https://discord.com/": net/http: TLS handshake timeout
+без|discord.com|short|СРЫВ старт 5079 мс Get "https://discord.com/": net/http: TLS handshake timeout
+STUN|discord.com|short|СРЫВ старт 5092 мс Get "https://discord.com/": net/http: TLS handshake timeout
+STUN|rutracker.org||СРЫВ старт 5098 мс et "https://rutracker.org/": net/http: TLS handshake timeout
+без|rutracker.org||СРЫВ старт 5098 мс et "https://rutracker.org/": net/http: TLS handshake timeout
+без|rutracker.org|short|СРЫВ старт 5130 мс et "https://rutracker.org/": net/http: TLS handshake timeout
+STUN|x.com||СРЫВ старт 5081 мс Get "https://x.com/": net/http: TLS handshake timeout
+STUN|rutracker.org|short|СРЫВ старт 5136 мс et "https://rutracker.org/": net/http: TLS handshake timeout
+без|x.com||СРЫВ старт 5078 мс Get "https://x.com/": net/http: TLS handshake timeout
+без|x.com|short|СРЫВ старт 5099 мс Get "https://x.com/": net/http: TLS handshake timeout
+STUN|x.com|short|СРЫВ старт 5103 мс Get "https://x.com/": net/http: TLS handshake timeout
+без|www.linkedin.com||СРЫВ старт 5288 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+google+STUN|www.linkedin.com|short|СРЫВ старт 5228 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+google|www.linkedin.com|short|СРЫВ старт 5227 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+без|www.linkedin.com|short|СРЫВ старт 5230 мс "https://www.linkedin.com/": net/http: TLS handshake timeout
+без|accounts.firefox.com||СРЫВ старт 5175 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+google|accounts.firefox.com||СРЫВ старт 5172 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+STUN|accounts.firefox.com|short|СРЫВ старт 5106 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+STUN|accounts.firefox.com||СРЫВ старт 5180 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+без|accounts.firefox.com|short|СРЫВ старт 5106 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+google+STUN|accounts.firefox.com|short|СРЫВ старт 5106 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+google|accounts.firefox.com|short|СРЫВ старт 5105 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+# КОНЕЦ
