@@ -361,7 +361,7 @@ details.sect > summary:active { background: var(--input); }
 .seg.mode button.on { background: var(--route); color: var(--card); box-shadow: none; }
 #health .hi { color: var(--text); }
 .exitline { display: flex; align-items: center; gap: 12px; margin-top: 10px; background: var(--card); border-radius: 16px; padding: 12px 14px 12px 16px; }
-.exitline:empty, .exitline[hidden], .exitline [hidden], .wavebox:empty { display: none; }
+.exitline:empty, .wavebox:empty { display: none; }
 .exitline .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .exitline .t { font-size: 14.5px; }
 .exitline .s { font-size: 13px; color: var(--muted); }
@@ -389,6 +389,21 @@ details.sect > summary:active { background: var(--input); }
 .tile .st { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; display: flex; gap: 8px; align-items: flex-start; }
 .tile .st .dot { margin-top: 5px; }
 .tile .st b { font-weight: 600; color: var(--text); }
+/* «Переподключить» (30.12): всё в порядке — серый значок под выключателем, сбой — ещё и подпись, своей строкой */
+.tile .st > div { flex: 1; min-width: 0; }
+.tile .re { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; width: 44px; height: 44px; margin: -8px -14px -8px 0; padding: 0;
+  border: 0; border-radius: 12px; background: none; color: var(--muted); font: inherit; }
+.tile .re[hidden], .tile .re span { display: none; }
+.tile .re:active { background: var(--input); }
+.tile .re svg { width: 18px; height: 18px; flex: none; }
+.tile .st.bad { flex-wrap: wrap; }
+.tile .st.bad > div { flex-basis: calc(100% - 24px); }
+.tile .st.bad .re { width: auto; margin: -4px 0 -8px 8px; padding: 0 10px 0 8px; color: var(--text); font-size: 14px; }
+.tile .st.bad .re span { display: inline; }
+.tile .re.busy { opacity: .6; }
+.tile .re.busy svg { animation: vtSpin 1s linear infinite; }
+@keyframes vtSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .tile .re.busy svg { animation: none; } }
 /* «весь трафик» в карточке выхода (14.12): две строки с переключателями под состоянием */
 .tile .tall { border-top: 1px solid var(--line); padding-top: 4px; }
 .tile .tl { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; }
@@ -580,11 +595,6 @@ details.sect > summary:active { background: var(--input); }
   </div>
 </div>
 <div class="exitline" id="exitLine"></div>
-<div class="exitline" id="reLine" hidden>
-  <div class="txt"><div class="t">Переподключить</div></div>
-  <button class="btn small" data-re="warp" hidden>WARP</button>
-  <button class="btn small" data-re="fx" hidden>Firefox VPN</button>
-</div>
 <div class="wavebox" id="waveBox"></div>
 
 <details class="sect" data-fold="main">
@@ -665,13 +675,13 @@ details.sect > summary:active { background: var(--input); }
     <div class="txt"><div class="t" id="z2StratTitle">Общая стратегия</div>
       <div class="s"><span id="z2StratFor"></span> Наборы приёмов из nfqws2-android, после тире — автор. Под Windows на раздаче приёмы подстраиваются сами.</div></div>
     <select data-key="ZAPRET2_STRATEGY">
-      <optgroup label="Kubarev">
+      <optgroup label="🔷 Kubarev">
         <option value="vt_soft_crck">vt_soft_crck</option>
         <option value="vt_soft_crck_v6_long">vt_soft_crck_v6_long, по умолчанию</option>
         <option value="vt_soft_crck_v6">vt_soft_crck_v6</option>
         <option value="vt_soft_crck_v6_nofake">vt_soft_crck_v6_nofake</option>
       </optgroup>
-      <optgroup label="Flowseal">
+      <optgroup label="🔷 Flowseal">
         <option value="alt">alt</option>
         <option value="alt10">alt10</option>
         <option value="alt11">alt11</option>
@@ -697,7 +707,7 @@ details.sect > summary:active { background: var(--input); }
         <option value="simple_fake_alt">simple_fake_alt</option>
         <option value="simple_fake_alt2">simple_fake_alt2</option>
       </optgroup>
-      <optgroup label="kinlay0">
+      <optgroup label="🔷 kinlay0">
         <option value="alt14">alt14</option>
         <option value="alt14e">alt14e</option>
         <option value="alt15">alt15</option>
@@ -732,7 +742,7 @@ details.sect > summary:active { background: var(--input); }
         <option value="single_fake_alt">single_fake_alt</option>
         <option value="syndata">syndata</option>
       </optgroup>
-      <optgroup label="Другие авторы">
+      <optgroup label="🔷 Другие авторы">
         <option value="hardcorp74">hardcorp74</option>
         <option value="hardcorp74_1204">hardcorp74_1204</option>
         <option value="eduncey">eduncey</option>
@@ -1186,11 +1196,10 @@ details.sect > summary:active { background: var(--input); }
 <div class="tiles" style="margin-top:14px">
   <div class="tile">
     <div class="hd"><span class="nm">WARP</span><label class="sw"><input type="checkbox" data-key="WARP_ENABLE" aria-label="WARP"><span></span></label></div>
-    <div class="st"><span class="dot" id="warpDot"></span><div><b id="warpTitle">—</b><div id="warpSub"></div><div id="warpStats" hidden></div></div></div>
-    <div class="ctbtn" id="warpReRow" hidden><button class="btn small" data-re="warp">Переподключить</button></div>
+    <div class="st"><span class="dot" id="warpDot"></span><div><b id="warpTitle">—</b><div id="warpSub"></div><div id="warpStats" hidden></div></div><button class="re" data-re="warp" aria-label="Переподключить WARP" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 3.5v5h-5"/></svg><span>Переподключить</span></button></div>
     <div class="tall cnw" data-dep="WARP_ENABLE" id="warpCtRow">
     <details class="cn" id="warpCn"><summary><div>Страна и протокол<div class="s" id="warpCnSum"></div></div></summary><div class="cnb">
-      <div class="tl"><span>Страна</span><select id="warpCtSel" data-key="WARP_COUNTRY" aria-label="Страна выхода WARP"><option value="">Любая</option><option value="REC">Рекомендуемая</option><option value="DE">Германия</option><option value="US">США</option><option value="JP">Япония</option><option value="AU">Австралия</option><option value="ZA">ЮАР</option><option value="AR">Аргентина</option><option value="HK">Гонконг</option><optgroup label="Ещё страны"><option value="AT">Австрия</option><option value="BE">Бельгия</option><option value="BG">Болгария</option><option value="BR">Бразилия</option><option value="GB">Великобритания</option><option value="GH">Гана</option><option value="DK">Дания</option><option value="IE">Ирландия</option><option value="ES">Испания</option><option value="IT">Италия</option><option value="CA">Канада</option><option value="CO">Колумбия</option><option value="MX">Мексика</option><option value="NL">Нидерланды</option><option value="NZ">Новая Зеландия</option><option value="NO">Норвегия</option><option value="PE">Перу</option><option value="PT">Португалия</option><option value="SG">Сингапур</option><option value="TH">Таиланд</option><option value="PH">Филиппины</option><option value="FI">Финляндия</option><option value="FR">Франция</option><option value="CL">Чили</option><option value="SE">Швеция</option><option value="KR">Южная Корея</option></optgroup></select></div>
+      <div class="tl"><span>Страна</span><select id="warpCtSel" data-key="WARP_COUNTRY" aria-label="Страна выхода WARP"><option value="">Любая</option><option value="REC">Рекомендуемая</option><option value="DE">Германия</option><option value="US">США</option><option value="JP">Япония</option><option value="AU">Австралия</option><option value="ZA">ЮАР</option><option value="AR">Аргентина</option><option value="HK">Гонконг</option><optgroup label="🔷 Ещё страны"><option value="AT">Австрия</option><option value="BE">Бельгия</option><option value="BG">Болгария</option><option value="BR">Бразилия</option><option value="GB">Великобритания</option><option value="GH">Гана</option><option value="DK">Дания</option><option value="IE">Ирландия</option><option value="ES">Испания</option><option value="IT">Италия</option><option value="CA">Канада</option><option value="CO">Колумбия</option><option value="MX">Мексика</option><option value="NL">Нидерланды</option><option value="NZ">Новая Зеландия</option><option value="NO">Норвегия</option><option value="PE">Перу</option><option value="PT">Португалия</option><option value="SG">Сингапур</option><option value="TH">Таиланд</option><option value="PH">Филиппины</option><option value="FI">Финляндия</option><option value="FR">Франция</option><option value="CL">Чили</option><option value="SE">Швеция</option><option value="KR">Южная Корея</option></optgroup></select></div>
       <div class="s" id="warpCtSub"></div>
       <div class="ctbtn"><button class="btn small" id="warpCtMq" hidden>Включить MASQUE</button><button class="btn small" id="warpCtFx" data-fxlogin hidden>Войти в Mozilla</button></div>
       <!-- два ключа в одном списке: WARP_ENGINE и WARP_MASQUE_H2 (renderForm, warpEngSel ниже) -->
@@ -1207,13 +1216,12 @@ details.sect > summary:active { background: var(--input); }
   </div>
   <div class="tile">
     <div class="hd"><span class="nm">Firefox VPN</span><label class="sw"><input type="checkbox" data-key="OPERA_ENABLE" aria-label="Firefox VPN"><span></span></label></div>
-    <div class="st"><span class="dot" id="operaDot"></span><div><b id="operaTitle">—</b><div id="operaSub"></div><div id="operaQuota" hidden></div></div></div>
-    <div class="ctbtn" id="operaReRow" hidden><button class="btn small" data-re="fx">Переподключить</button></div>
+    <div class="st"><span class="dot" id="operaDot"></span><div><b id="operaTitle">—</b><div id="operaSub"></div><div id="operaQuota" hidden></div></div><button class="re" data-re="fx" aria-label="Переподключить Firefox VPN" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 3.5v5h-5"/></svg><span>Переподключить</span></button></div>
     <!-- вне data-dep: войти можно и до включения -->
     <div class="ctbtn" id="operaCtFx" hidden><button class="btn small" data-fxlogin>Войти в Mozilla</button></div>
     <div class="tall cnw" data-dep="OPERA_ENABLE">
     <details class="cn" id="operaCn"><summary><div>Страна и протокол<div class="s" id="operaCnSum"></div></div></summary><div class="cnb">
-      <div class="tl"><span>Страна</span><select data-key="OPERA_FX_COUNTRY" aria-label="Страна Firefox VPN"><option value="REC">Рекомендуемая</option><option value="DE">Германия</option><option value="US">США</option><option value="JP">Япония</option><option value="AU">Австралия</option><option value="ZA">ЮАР</option><option value="AR">Аргентина</option><option value="HK">Гонконг</option><optgroup label="Ещё страны"><option value="AT">Австрия</option><option value="BE">Бельгия</option><option value="BG">Болгария</option><option value="BR">Бразилия</option><option value="GB">Великобритания</option><option value="GH">Гана</option><option value="DK">Дания</option><option value="IE">Ирландия</option><option value="ES">Испания</option><option value="IT">Италия</option><option value="CA">Канада</option><option value="CO">Колумбия</option><option value="MX">Мексика</option><option value="NL">Нидерланды</option><option value="NZ">Новая Зеландия</option><option value="NO">Норвегия</option><option value="PE">Перу</option><option value="PT">Португалия</option><option value="SG">Сингапур</option><option value="TH">Таиланд</option><option value="PH">Филиппины</option><option value="FI">Финляндия</option><option value="FR">Франция</option><option value="CL">Чили</option><option value="SE">Швеция</option><option value="KR">Южная Корея</option></optgroup></select></div>
+      <div class="tl"><span>Страна</span><select data-key="OPERA_FX_COUNTRY" aria-label="Страна Firefox VPN"><option value="REC">Рекомендуемая</option><option value="DE">Германия</option><option value="US">США</option><option value="JP">Япония</option><option value="AU">Австралия</option><option value="ZA">ЮАР</option><option value="AR">Аргентина</option><option value="HK">Гонконг</option><optgroup label="🔷 Ещё страны"><option value="AT">Австрия</option><option value="BE">Бельгия</option><option value="BG">Болгария</option><option value="BR">Бразилия</option><option value="GB">Великобритания</option><option value="GH">Гана</option><option value="DK">Дания</option><option value="IE">Ирландия</option><option value="ES">Испания</option><option value="IT">Италия</option><option value="CA">Канада</option><option value="CO">Колумбия</option><option value="MX">Мексика</option><option value="NL">Нидерланды</option><option value="NZ">Новая Зеландия</option><option value="NO">Норвегия</option><option value="PE">Перу</option><option value="PT">Португалия</option><option value="SG">Сингапур</option><option value="TH">Таиланд</option><option value="PH">Филиппины</option><option value="FI">Финляндия</option><option value="FR">Франция</option><option value="CL">Чили</option><option value="SE">Швеция</option><option value="KR">Южная Корея</option></optgroup></select></div>
       <div class="s" id="operaCtSub"></div>
       <div class="tl"><span>Протокол</span><select data-key="OPERA_FX_QUIC" aria-label="Протокол Firefox VPN"><option value="0">Сначала TCP</option><option value="1">Сначала QUIC (UDP)</option></select></div>
       <div class="s" id="operaPrSub"></div>
@@ -1876,14 +1884,17 @@ function renderTop(s, names, exTxt, exOld) {
     '<button class="btn small" data-renew>Новый адрес</button>';
 }
 
+const reWhere = (t) => t.replace('«Переподключить»', '«Выходы» → «Переподключить»');
 // «Переподключить» — у включённого выхода: между попытками он на секунды off, и строка прыгала бы. Нечего переподключать —
 // скажет webctl. При VPN оба выхода на паузе
 function renderRe(s) {
   const run = s.daemon === '1' && s.vpn_up !== '1';
   const w = run && !!s.warp && s.warp !== 'disabled', f = run && !!s.opera && s.opera !== 'disabled';
-  $('#reLine').hidden = !w && !f;
-  $('#reLine [data-re="warp"]').hidden = $('#warpReRow').hidden = !w;
-  $('#reLine [data-re="fx"]').hidden = $('#operaReRow').hidden = !f;
+  const put = (k, on, bad) => { const b = $('[data-re="' + k + '"]'); b.hidden = !on; b.parentNode.classList.toggle('bad', on && bad); };
+  // с подписью — когда выход не поднялся или текст состояния сам отсылает к кнопке; без конфигов и файлов она не поможет
+  const ws = warpState(s);
+  put('warp', w && !/^нет (конфигов|бинарей)$/.test(s.warp_note || ''), (s.warp === 'fail' && ws.d === 'red') || /«Переподключить»/.test(ws.s));
+  put('fx', f, s.opera === 'fail');
 }
 
 // Открытый список (select) Android WebView перерисовывает при любой записи в его пункты, даже того же текста:
@@ -2052,7 +2063,8 @@ function renderStatus(s) {
   const w = warpState(s);
   renderWarpState(w);
   renderOpera(s);
-  if (s.warp && s.warp !== 'disabled') h += kvRow('WARP', esc(w.t + (w.s ? ' · ' + w.s : '')), w.d);
+  // кнопка — на плитке: на Главной говорим, где она
+  if (s.warp && s.warp !== 'disabled') h += kvRow('WARP', esc(w.t + (w.s ? ' · ' + reWhere(w.s) : '')), w.d);
   // выход и Google после последней смены сети: «время|интерфейс|адрес|страна|https|http»
   const ex = (s.exit || '').split('|');
   let exTxt = '', exCls = '';
@@ -2107,7 +2119,7 @@ function renderHealth(s, w, confBad) {
     else add('DNS', 'green');
   }
   // пауза и подъём — не проблема: подсказка только у красного и у жёлтого с пояснением
-  if (s.warp && s.warp !== 'disabled') add('WARP', w.d, w.d === 'red' || (w.d === 'amber' && w.s) ? w.t + (w.s ? '. ' + w.s : '') : '');
+  if (s.warp && s.warp !== 'disabled') add('WARP', w.d, w.d === 'red' || (w.d === 'amber' && w.s) ? w.t + (w.s ? '. ' + reWhere(w.s) : '') : '');
   if (s.opera && s.opera !== 'disabled') { const o = operaState(s); add('Firefox', o[0], o[0] === 'red' || (o[0] === 'amber' && o[2]) ? o[1] + (o[2] ? '. ' + o[2] : '') : ''); }
   // волна: по сторожу или по проверке после смены сети (свежей, до 30 мин)
   const ex = (s.exit || '').split('|'), exw = exWave(s, ex);
@@ -2167,7 +2179,7 @@ const z2Groups = Array.from(z2Select.children, group => group.cloneNode(true));
 let z2Reserve = new Set(), z2Include = false;
 // Запасные (zapret2/reserve.list) в списках всегда, но своей группой в конце: подбор их пропускает, пока выключен
 // переключатель «Запасные стратегии в подборе». Прятать их совсем — их нельзя было выбрать и вручную
-const z2ResLabel = () => z2Include ? 'Запасные' : 'Запасные — в подборе не участвуют';
+const z2ResLabel = () => z2Include ? '🔷 Запасные' : '🔷 Запасные — в подборе не участвуют';   // значок у заголовков групп: в списке Android они иначе сливаются с пунктами
 // Время подбора nfqws2 — по числу стратегий, что он пробует: основные, а с переключателем «Запасные» — все; текущая
 // стратегия идёт первой, даже если запасная (scan.sh z2_names). ~18 с на стратегию: 13.12 три подбора по 8 стратегий
 // подряд кончились через 148, 156 и 162 с. Было «~6 мин» с 20.11, когда пробовались все 34 (21.12)
@@ -3677,14 +3689,16 @@ $('#mqNames').addEventListener('click', e => {
   $('#mqNames').open = false;
   $('#mqNames summary').focus();
 });
-// «Переподключить» WARP и Firefox VPN: на Главной и на плитках. Снимает и паузу после неудачи (у WARP — и со страной)
+// «Переподключить» WARP и Firefox VPN на плитках. Снимает и паузу после неудачи (у WARP — и со страной)
 $$('[data-re]').forEach((b) => b.addEventListener('click', async () => {
-  const k = b.dataset.re, all = $$('[data-re="' + k + '"]');
-  all.forEach((x) => { x.disabled = true; });
+  const k = b.dataset.re, nm = k === 'fx' ? 'Firefox VPN' : 'WARP';
+  // от случайного нажатия; выход не работает — терять нечего, не спрашиваем
+  if ((k === 'fx' ? ST.opera === 'on' : ST.warp === 'up') && !confirm('Переподключить ' + nm + '? Всё, что идёт через него, прервётся на несколько секунд.')) return;
+  b.disabled = true; b.classList.add('busy');
   try {
     const r = await ctlBg(k + '-reconnect');
-    toast(isOk(r) ? 'Переподключаю ' + (k === 'fx' ? 'Firefox VPN' : 'WARP') + ' — несколько секунд' : errText(r, 'Не получилось'));
-  } finally { all.forEach((x) => { x.disabled = false; }); }
+    toast(isOk(r) ? 'Переподключаю ' + nm + ' — несколько секунд' : errText(r, 'Не получилось'));
+  } finally { b.disabled = false; b.classList.remove('busy'); }
   loadStatus();
 }));
 $('#warpMqReset').addEventListener('click', async () => {
@@ -4762,9 +4776,9 @@ async function loadZ2net() {
   const hist = z.hist.filter(h => !e || h.name !== e.name);
   const sel = $('#z2netSel');
   sel.innerHTML = '<option value="">Общая — ' + esc(z2Label(gen)) + '</option>' +
-    (hist.length ? '<optgroup label="Прежние рабочие для этой сети">' + hist.map((h) => '<option value="' + esc(h.name) + '">' +
+    (hist.length ? '<optgroup label="🔷 Прежние рабочие для этой сети">' + hist.map((h) => '<option value="' + esc(h.name) + '">' +
       esc(z2Label(h.name) + ' · ' + h.date.slice(5, 10).split('-').reverse().join('.')) + '</option>').join('') + '</optgroup>' : '') +
-    '<optgroup label="Все стратегии">' + choices.map((n) => '<option value="' + esc(n) + '">' + esc(z2Label(n)) + '</option>').join('') + '</optgroup>' +
+    '<optgroup label="🔷 Все стратегии">' + choices.map((n) => '<option value="' + esc(n) + '">' + esc(z2Label(n)) + '</option>').join('') + '</optgroup>' +
     (reserve.length ? '<optgroup label="' + esc(z2ResLabel()) + '">' + reserve.map((n) => '<option value="' + esc(n) + '">' + esc(z2Label(n)) + '</option>').join('') + '</optgroup>' : '');
   sel.value = e ? e.name : '';
   sel.disabled = !z.cur || saved('ZAPRET_PER_NET') !== '1';
