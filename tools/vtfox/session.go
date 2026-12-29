@@ -219,6 +219,7 @@ func (t *tokens) renewLocked(ctx context.Context) (string, int, error) {
 }
 
 func (t *tokens) fetch(ctx context.Context) (string, error) {
+	activated := false
 	for try := 0; ; try++ {
 		if t.access == "" || time.Now().After(t.accessEnd) {
 			if err := t.authorize(ctx); err != nil {
@@ -241,7 +242,26 @@ func (t *tokens) fetch(ctx context.Context) (string, error) {
 					continue
 				}
 			case 403:
-				return "", &fatalError{"noaccess", "VPN в этом аккаунте не включён: включите его один раз в Firefox на ПК"}
+				// новый аккаунт: VPN в нём ещё не включён. Firefox включает его этим же запросом, когда человек нажимает кнопку VPN;
+				// у нас человек уже вошёл ради VPN. Один раз, без повторов
+				if !activated {
+					activated = true
+					e := t.call(ctx, "POST", guardian+"/api/v1/fpn/activate", nil, "Bearer "+t.access, nil)
+					if e == nil {
+						continue
+					}
+					var ae *httpError
+					if !errors.As(e, &ae) { // сеть, а не отказ — повторит модуль
+						return "", e
+					}
+					switch {
+					case ae.status == 451:
+						return "", &fatalError{"region", "Mozilla не включает VPN из этой сети (HTTP 451)"}
+					case ae.status == 429 || ae.status >= 500:
+						return "", e
+					}
+				}
+				return "", &fatalError{"noaccess", "VPN в этом аккаунте не включён, и сам не включился: включите его один раз в Firefox на ПК"}
 			case 451:
 				return "", &fatalError{"region", "Mozilla не выдаёт доступ из этой сети (HTTP 451)"}
 			case 429: // лимит кончился или просто слишком часто — различаем по остатку

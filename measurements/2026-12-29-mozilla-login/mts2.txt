@@ -1,0 +1,226 @@
+# 12:54:30 AS30922 MTS PJSC
+М1-ts|accounts.firefox.com|short|СРЫВ старт 273 мс 181:43004->151.101.65.91:443: read: connection reset by peer
+М1-ts|accounts.firefox.com||СРЫВ старт 1237 мс 181:43000->151.101.65.91:443: read: connection reset by peer
+М1|profile.accounts.firefox.com||СРЫВ старт 1341 мс 81:42024->151.101.129.91:443: read: connection reset by peer
+М1-ts|firefox.settings.services.mozilla.com||СРЫВ старт 1205 мс 181:43048->151.101.65.91:443: read: connection reset by peer
+без|accounts.firefox.com|short|ok HTTP/2.0 429 мс
+М1|accounts.firefox.com|short|ok HTTP/2.0 768 мс
+М2|accounts.firefox.com|short|ok HTTP/2.0 989 мс
+М2|accounts.firefox.com||ok HTTP/2.0 1426 мс
+М1|accounts.firefox.com||ok HTTP/2.0 1915 мс
+без|accounts.firefox.com||ok HTTP/2.0 1963 мс
+без|api.accounts.firefox.com|short|ok HTTP/2.0 1160 мс
+М1|api.accounts.firefox.com|short|ok HTTP/2.0 1200 мс
+М2|api.accounts.firefox.com|short|ok HTTP/2.0 1116 мс
+М1-ts|api.accounts.firefox.com||ok HTTP/2.0 2046 мс
+М2|api.accounts.firefox.com||ok HTTP/2.0 1954 мс
+М2|oauth.accounts.firefox.com|short|ok HTTP/2.0 1631 мс
+без|oauth.accounts.firefox.com||ok HTTP/2.0 2137 мс
+М1-ts|oauth.accounts.firefox.com||ok HTTP/2.0 2250 мс
+М1|oauth.accounts.firefox.com|short|ok HTTP/2.0 950 мс
+без|profile.accounts.firefox.com|short|ok HTTP/2.0 753 мс
+М1|api.accounts.firefox.com||ok HTTP/2.0 2378 мс
+М1-ts|api.accounts.firefox.com|short|ok HTTP/2.0 1601 мс
+М2|oauth.accounts.firefox.com||ok HTTP/2.0 1911 мс
+М1|oauth.accounts.firefox.com||ok HTTP/2.0 1992 мс
+М1|profile.accounts.firefox.com|short|ok HTTP/2.0 768 мс
+без|oauth.accounts.firefox.com|short|ok HTTP/2.0 953 мс
+М1-ts|oauth.accounts.firefox.com|short|ok HTTP/2.0 777 мс
+без|api.accounts.firefox.com||ok HTTP/2.0 2231 мс
+без|profile.accounts.firefox.com||ok HTTP/2.0 2106 мс
+М1-ts|profile.accounts.firefox.com||ok HTTP/2.0 2009 мс
+М2|profile.accounts.firefox.com||ok HTTP/2.0 1949 мс
+М1-ts|profile.accounts.firefox.com|short|ok HTTP/2.0 904 мс
+М1-ts|cdn.accounts.firefox.com|short|ok HTTP/2.0 638 мс
+без|cdn.accounts.firefox.com|short|ok HTTP/2.0 742 мс
+без|cdn.accounts.firefox.com||ok HTTP/2.0 1670 мс
+М2|profile.accounts.firefox.com|short|ok HTTP/2.0 824 мс
+М1|cdn.accounts.firefox.com|short|ok HTTP/2.0 874 мс
+М2|cdn.accounts.firefox.com|short|ok HTTP/2.0 750 мс
+М1|cdn.accounts.firefox.com||ok HTTP/2.0 2053 мс
+без|vpn.mozilla.org|short|ok HTTP/2.0 650 мс
+М1-ts|cdn.accounts.firefox.com||ok HTTP/2.0 2337 мс
+М2|cdn.accounts.firefox.com||ok HTTP/2.0 1962 мс
+без|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 489 мс
+М1-ts|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 637 мс
+М1-ts|vpn.mozilla.org|short|ok HTTP/2.0 843 мс
+М1|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 493 мс
+без|firefox.settings.services.mozilla.com||ok HTTP/2.0 1409 мс
+без|vpn.mozilla.org||ok HTTP/2.0 1830 мс
+М2|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 417 мс
+М1|firefox.settings.services.mozilla.com||ok HTTP/2.0 1349 мс
+М1-ts|vpn.mozilla.org||ok HTTP/2.0 1919 мс
+М2|vpn.mozilla.org|short|ok HTTP/2.0 792 мс
+М2|firefox.settings.services.mozilla.com||ok HTTP/2.0 1167 мс
+М1|vpn.mozilla.org|short|ok HTTP/2.0 978 мс
+М2|vpn.mozilla.org||ok HTTP/2.0 1809 мс
+М1|vpn.mozilla.org||ok HTTP/2.0 2011 мс
+М1|api.accounts.firefox.com||СРЫВ старт 1590 мс .181:42072->151.101.1.91:443: read: connection reset by peer
+М2|oauth.accounts.firefox.com||СРЫВ старт 1213 мс 81:44080->151.101.193.91:443: read: connection reset by peer
+М2|vpn.mozilla.org|short|СРЫВ старт 158 мс .181:44108->151.101.1.91:443: read: connection reset by peer
+без|accounts.firefox.com|short|ok HTTP/2.0 392 мс
+без|accounts.firefox.com||ok HTTP/2.0 926 мс
+М1-ts|accounts.firefox.com|short|ok HTTP/2.0 849 мс
+без|api.accounts.firefox.com|short|ok HTTP/2.0 578 мс
+М1-ts|accounts.firefox.com||ok HTTP/2.0 1425 мс
+М2|accounts.firefox.com|short|ok HTTP/2.0 610 мс
+без|api.accounts.firefox.com||ok HTTP/2.0 1429 мс
+М1|accounts.firefox.com|short|ok HTTP/2.0 620 мс
+М2|accounts.firefox.com||ok HTTP/2.0 1882 мс
+М1|accounts.firefox.com||ok HTTP/2.0 1759 мс
+М1-ts|api.accounts.firefox.com|short|ok HTTP/2.0 893 мс
+без|oauth.accounts.firefox.com|short|ok HTTP/2.0 1383 мс
+без|profile.accounts.firefox.com|short|ok HTTP/2.0 785 мс
+без|cdn.accounts.firefox.com|short|ok HTTP/2.0 702 мс
+М1|api.accounts.firefox.com|short|ok HTTP/2.0 734 мс
+М1-ts|api.accounts.firefox.com||ok HTTP/2.0 1979 мс
+М2|api.accounts.firefox.com|short|ok HTTP/2.0 870 мс
+без|oauth.accounts.firefox.com||ok HTTP/2.0 1874 мс
+М1-ts|oauth.accounts.firefox.com|short|ok HTTP/2.0 587 мс
+без|profile.accounts.firefox.com||ok HTTP/2.0 2211 мс
+М1-ts|profile.accounts.firefox.com|short|ok HTTP/2.0 795 мс
+М1-ts|oauth.accounts.firefox.com||ok HTTP/2.0 2190 мс
+М2|api.accounts.firefox.com||ok HTTP/2.0 2322 мс
+без|cdn.accounts.firefox.com||ok HTTP/2.0 2054 мс
+без|vpn.mozilla.org|short|ok HTTP/2.0 744 мс
+М2|oauth.accounts.firefox.com|short|ok HTTP/2.0 888 мс
+без|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 659 мс
+М2|profile.accounts.firefox.com|short|ok HTTP/2.0 646 мс
+М1|oauth.accounts.firefox.com||ok HTTP/2.0 1714 мс
+без|vpn.mozilla.org||ok HTTP/2.0 1634 мс
+М1|oauth.accounts.firefox.com|short|ok HTTP/2.0 1379 мс
+без|firefox.settings.services.mozilla.com||ok HTTP/2.0 1501 мс
+М1|profile.accounts.firefox.com|short|ok HTTP/2.0 794 мс
+М2|profile.accounts.firefox.com||ok HTTP/2.0 1705 мс
+М2|cdn.accounts.firefox.com|short|ok HTTP/2.0 753 мс
+М1-ts|cdn.accounts.firefox.com|short|ok HTTP/2.0 823 мс
+М1-ts|cdn.accounts.firefox.com||ok HTTP/2.0 1790 мс
+М1|profile.accounts.firefox.com||ok HTTP/2.0 1831 мс
+М1-ts|vpn.mozilla.org|short|ok HTTP/2.0 774 мс
+М1|cdn.accounts.firefox.com|short|ok HTTP/2.0 691 мс
+М1-ts|profile.accounts.firefox.com||ok HTTP/2.0 1849 мс
+М1-ts|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 481 мс
+М2|cdn.accounts.firefox.com||ok HTTP/2.0 1732 мс
+М1-ts|firefox.settings.services.mozilla.com||ok HTTP/2.0 1316 мс
+М2|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 597 мс
+М1|cdn.accounts.firefox.com||ok HTTP/2.0 1771 мс
+М1|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 447 мс
+М2|firefox.settings.services.mozilla.com||ok HTTP/2.0 1101 мс
+М1|firefox.settings.services.mozilla.com||ok HTTP/2.0 883 мс
+М1-ts|vpn.mozilla.org||ok HTTP/2.0 1982 мс
+М1|vpn.mozilla.org|short|ok HTTP/2.0 788 мс
+М2|vpn.mozilla.org||ok HTTP/2.0 1646 мс
+М1|vpn.mozilla.org||ok HTTP/2.0 1737 мс
+М1-ts|accounts.firefox.com||СРЫВ старт 986 мс 181:43128->151.101.65.91:443: read: connection reset by peer
+М1|api.accounts.firefox.com|short|СРЫВ старт 310 мс .181:42140->151.101.1.91:443: read: connection reset by peer
+М2|api.accounts.firefox.com||СРЫВ старт 1297 мс .181:44136->151.101.1.91:443: read: connection reset by peer
+М1|profile.accounts.firefox.com||СРЫВ старт 1113 мс 81:42152->151.101.129.91:443: read: connection reset by peer
+без|accounts.firefox.com|short|ok HTTP/2.0 387 мс
+без|accounts.firefox.com||ok HTTP/2.0 896 мс
+без|api.accounts.firefox.com||ok HTTP/2.0 1053 мс
+без|api.accounts.firefox.com|short|ok HTTP/2.0 613 мс
+без|oauth.accounts.firefox.com||ok HTTP/2.0 1093 мс
+без|profile.accounts.firefox.com|short|ok HTTP/2.0 560 мс
+без|oauth.accounts.firefox.com|short|ok HTTP/2.0 594 мс
+без|profile.accounts.firefox.com||ok HTTP/2.0 1051 мс
+без|cdn.accounts.firefox.com|short|ok HTTP/2.0 644 мс
+М1-ts|accounts.firefox.com|short|ok HTTP/2.0 433 мс
+без|cdn.accounts.firefox.com||ok HTTP/2.0 1175 мс
+без|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 441 мс
+без|vpn.mozilla.org|short|ok HTTP/2.0 638 мс
+М1-ts|api.accounts.firefox.com|short|ok HTTP/2.0 714 мс
+М1|accounts.firefox.com|short|ok HTTP/2.0 494 мс
+М2|accounts.firefox.com|short|ok HTTP/2.0 492 мс
+М1-ts|api.accounts.firefox.com||ok HTTP/2.0 1410 мс
+М2|accounts.firefox.com||ok HTTP/2.0 1513 мс
+без|vpn.mozilla.org||ok HTTP/2.0 1688 мс
+без|firefox.settings.services.mozilla.com||ok HTTP/2.0 1691 мс
+М1|accounts.firefox.com||ok HTTP/2.0 1595 мс
+М1-ts|oauth.accounts.firefox.com|short|ok HTTP/2.0 629 мс
+М1-ts|oauth.accounts.firefox.com||ok HTTP/2.0 1698 мс
+М2|api.accounts.firefox.com|short|ok HTTP/2.0 783 мс
+М1-ts|profile.accounts.firefox.com|short|ok HTTP/2.0 776 мс
+М1|api.accounts.firefox.com||ok HTTP/2.0 1530 мс
+М1-ts|profile.accounts.firefox.com||ok HTTP/2.0 1684 мс
+М1-ts|cdn.accounts.firefox.com|short|ok HTTP/2.0 664 мс
+М1|oauth.accounts.firefox.com||ok HTTP/2.0 1504 мс
+М2|oauth.accounts.firefox.com|short|ok HTTP/2.0 712 мс
+М1-ts|cdn.accounts.firefox.com||ok HTTP/2.0 1542 мс
+М2|oauth.accounts.firefox.com||ok HTTP/2.0 1491 мс
+М1|oauth.accounts.firefox.com|short|ok HTTP/2.0 596 мс
+М2|profile.accounts.firefox.com|short|ok HTTP/2.0 708 мс
+М1-ts|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 583 мс
+М1|profile.accounts.firefox.com|short|ok HTTP/2.0 626 мс
+М1-ts|vpn.mozilla.org|short|ok HTTP/2.0 674 мс
+М1-ts|firefox.settings.services.mozilla.com||ok HTTP/2.0 1220 мс
+М2|cdn.accounts.firefox.com|short|ok HTTP/2.0 655 мс
+М2|profile.accounts.firefox.com||ok HTTP/2.0 1591 мс
+М1|cdn.accounts.firefox.com|short|ok HTTP/2.0 647 мс
+М2|cdn.accounts.firefox.com||ok HTTP/2.0 1358 мс
+М1|cdn.accounts.firefox.com||ok HTTP/2.0 1523 мс
+М1-ts|vpn.mozilla.org||ok HTTP/2.0 1660 мс
+М1|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 421 мс
+М2|firefox.settings.services.mozilla.com||ok HTTP/2.0 951 мс
+М1|firefox.settings.services.mozilla.com||ok HTTP/2.0 985 мс
+М2|vpn.mozilla.org|short|ok HTTP/2.0 672 мс
+М2|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 437 мс
+М1|vpn.mozilla.org|short|ok HTTP/2.0 774 мс
+М1-ts|accounts.firefox.com|short|СРЫВ старт 135 мс 181:43196->151.101.65.91:443: read: connection reset by peer
+М2|vpn.mozilla.org||ok HTTP/2.0 1337 мс
+М1|vpn.mozilla.org||ok HTTP/2.0 1198 мс
+М1-ts|accounts.firefox.com||СРЫВ старт 625 мс 181:43192->151.101.65.91:443: read: connection reset by peer
+М1-ts|api.accounts.firefox.com|short|СРЫВ старт 231 мс .181:43204->151.101.1.91:443: read: connection reset by peer
+М2|accounts.firefox.com|short|СРЫВ старт 165 мс 181:44196->151.101.65.91:443: read: connection reset by peer
+М1-ts|oauth.accounts.firefox.com|short|СРЫВ старт 182 мс 81:43212->151.101.193.91:443: read: connection reset by peer
+М1|accounts.firefox.com||СРЫВ старт 902 мс 181:42192->151.101.65.91:443: read: connection reset by peer
+М2|api.accounts.firefox.com|short|СРЫВ старт 131 мс .181:44204->151.101.1.91:443: read: connection reset by peer
+М1-ts|oauth.accounts.firefox.com||СРЫВ старт 1092 мс 81:43208->151.101.193.91:443: read: connection reset by peer
+М2|api.accounts.firefox.com||СРЫВ старт 1071 мс .181:44200->151.101.1.91:443: read: connection reset by peer
+М2|profile.accounts.firefox.com|short|СРЫВ старт 226 мс 81:44220->151.101.129.91:443: read: connection reset by peer
+М2|profile.accounts.firefox.com||СРЫВ старт 1143 мс 81:44216->151.101.129.91:443: read: connection reset by peer
+М1|vpn.mozilla.org|short|СРЫВ старт 347 мс .181:42236->151.101.1.91:443: read: connection reset by peer
+М2|firefox.settings.services.mozilla.com|short|СРЫВ старт 180 мс 181:44244->151.101.65.91:443: read: connection reset by peer
+без|accounts.firefox.com|short|ok HTTP/2.0 380 мс
+без|accounts.firefox.com||ok HTTP/2.0 883 мс
+без|api.accounts.firefox.com||ok HTTP/2.0 1058 мс
+без|oauth.accounts.firefox.com|short|ok HTTP/2.0 587 мс
+без|api.accounts.firefox.com|short|ok HTTP/2.0 1021 мс
+без|profile.accounts.firefox.com|short|ok HTTP/2.0 530 мс
+без|oauth.accounts.firefox.com||ok HTTP/2.0 1172 мс
+без|cdn.accounts.firefox.com|short|ok HTTP/2.0 635 мс
+без|profile.accounts.firefox.com||ok HTTP/2.0 1113 мс
+без|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 677 мс
+без|firefox.settings.services.mozilla.com||ok HTTP/2.0 947 мс
+без|cdn.accounts.firefox.com||ok HTTP/2.0 1074 мс
+без|vpn.mozilla.org|short|ok HTTP/2.0 620 мс
+без|vpn.mozilla.org||ok HTTP/2.0 1231 мс
+М1|accounts.firefox.com|short|ok HTTP/2.0 444 мс
+М1-ts|api.accounts.firefox.com||ok HTTP/2.0 1336 мс
+М2|accounts.firefox.com||ok HTTP/2.0 1356 мс
+М1|api.accounts.firefox.com|short|ok HTTP/2.0 630 мс
+М1-ts|profile.accounts.firefox.com|short|ok HTTP/2.0 612 мс
+М1-ts|profile.accounts.firefox.com||ok HTTP/2.0 1465 мс
+М1|oauth.accounts.firefox.com|short|ok HTTP/2.0 662 мс
+М1|api.accounts.firefox.com||ok HTTP/2.0 1654 мс
+М1-ts|cdn.accounts.firefox.com|short|ok HTTP/2.0 577 мс
+М2|oauth.accounts.firefox.com||ok HTTP/2.0 1352 мс
+М2|oauth.accounts.firefox.com|short|ok HTTP/2.0 614 мс
+М1-ts|cdn.accounts.firefox.com||ok HTTP/2.0 1615 мс
+М1|profile.accounts.firefox.com|short|ok HTTP/2.0 658 мс
+М1|oauth.accounts.firefox.com||ok HTTP/2.0 1669 мс
+М1-ts|firefox.settings.services.mozilla.com||ok HTTP/2.0 1336 мс
+М1-ts|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 531 мс
+М2|cdn.accounts.firefox.com|short|ok HTTP/2.0 592 мс
+М1|cdn.accounts.firefox.com||ok HTTP/2.0 1557 мс
+М1|cdn.accounts.firefox.com|short|ok HTTP/2.0 641 мс
+М1|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 378 мс
+М1|firefox.settings.services.mozilla.com||ok HTTP/2.0 965 мс
+М2|firefox.settings.services.mozilla.com||ok HTTP/2.0 875 мс
+М2|cdn.accounts.firefox.com||ok HTTP/2.0 1378 мс
+М1|profile.accounts.firefox.com||ok HTTP/2.0 1485 мс
+М1-ts|vpn.mozilla.org|short|ok HTTP/2.0 662 мс
+М1-ts|vpn.mozilla.org||ok HTTP/2.0 1622 мс
+М2|vpn.mozilla.org|short|ok HTTP/2.0 778 мс
+М1|vpn.mozilla.org||ok HTTP/2.0 1478 мс
+М2|vpn.mozilla.org||ok HTTP/2.0 1390 мс
+# КОНЕЦ

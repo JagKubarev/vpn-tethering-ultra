@@ -721,7 +721,7 @@
 #   (warp_cap_tick; YOTA 23.12: лимит на абонента по имени в первом пакете, 2,9 против 21–37 с ya.ru). Не помогло — прежнее, 6 ч не трогаем.
 #   Второй выход: Firefox VPN (bin/vtfox, lib/opera.sh) вместо прокси Opera — та вырезана: на YOTA, МТС и Дом.ру закрыта по
 #   адресам (24.12 YOTA: 1 из 113, через WARP 112). Нужен вход Mozilla (webctl fx-import), идёт через обход своим профилем
-#   (ZAPRET_FX_NAMES). OPERA_ENGINE, OPERA_COUNTRY и OPERA_API_PROXY больше нет, прочие OPERA_* — теперь о Firefox VPN.
+#   (ZAPRET_FX_NAMES, ZAPRET_FX_LOGIN). OPERA_ENGINE, OPERA_COUNTRY и OPERA_API_PROXY больше нет, прочие OPERA_* — теперь о Firefox VPN.
 #   YouTube: гонка QUIC к молчащим стойкам (YT_QRACE, bin/vtqrace, yt_qrace_sync) — включена по умолчанию, только телефон.
 #   Обе гонки — и раздаче напрямую (YT_RACE_TETHER, yt_race_t_sync) — проба, по умолчанию выключена.
 #   Молчащим стойкам — малое окно на каждом запросе (YT_RAMP_REQ, vt_wssize_ramp req=N) — включено по умолчанию вместо гонки TCP (YT_RACE).

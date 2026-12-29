@@ -1,0 +1,218 @@
+# 13:52:31 AS31133 PJSC MegaFon
+П2|firefox.settings.services.mozilla.com|short|СРЫВ старт 0 мс cp4 :43244->151.101.65.91:443: bind: operation not permitted
+П3|cdn.accounts.firefox.com||СРЫВ пачка 534 мс nts.firefox.com/": соединение оборвалось
+П3|cdn.accounts.firefox.com|short|СРЫВ пачка 589 мс nts.firefox.com/": соединение оборвалось
+П3|accounts.firefox.com||СРЫВ пачка 530 мс nts.firefox.com/": соединение оборвалось
+П3|accounts.firefox.com|short|СРЫВ пачка 523 мс nts.firefox.com/": соединение оборвалось
+П2|api.accounts.firefox.com||СРЫВ старт 5115 мс /api.accounts.firefox.com/": net/http: TLS handshake timeout
+П1|cdn.accounts.firefox.com||СРЫВ старт 5107 мс /cdn.accounts.firefox.com/": net/http: TLS handshake timeout
+П2|cdn.accounts.firefox.com||СРЫВ старт 5110 мс /cdn.accounts.firefox.com/": net/http: TLS handshake timeout
+без|cdn.accounts.firefox.com||СРЫВ старт 5117 мс /cdn.accounts.firefox.com/": net/http: TLS handshake timeout
+без|cdn.accounts.firefox.com|short|СРЫВ старт 5105 мс /cdn.accounts.firefox.com/": net/http: TLS handshake timeout
+П2|cdn.accounts.firefox.com|short|СРЫВ старт 5115 мс /cdn.accounts.firefox.com/": net/http: TLS handshake timeout
+П1|cdn.accounts.firefox.com|short|СРЫВ старт 5114 мс /cdn.accounts.firefox.com/": net/http: TLS handshake timeout
+П1|accounts.firefox.com||СРЫВ старт 5116 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П2|accounts.firefox.com||СРЫВ старт 5117 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+без|accounts.firefox.com||СРЫВ старт 5113 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П1|accounts.firefox.com|short|СРЫВ старт 5120 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+без|accounts.firefox.com|short|СРЫВ старт 5125 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П2|accounts.firefox.com|short|СРЫВ старт 5126 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П3|accounts.firefox.com|short|ok HTTP/2.0 365 мс
+без|accounts.firefox.com||ok HTTP/2.0 428 мс
+П2|accounts.firefox.com||ok HTTP/2.0 428 мс
+П2|accounts.firefox.com|short|ok HTTP/2.0 357 мс
+П1|accounts.firefox.com||ok HTTP/2.0 423 мс
+без|accounts.firefox.com|short|ok HTTP/2.0 355 мс
+П3|accounts.firefox.com||ok HTTP/2.0 423 мс
+П1|accounts.firefox.com|short|ok HTTP/2.0 368 мс
+П1|firefox.settings.services.mozilla.com||ok HTTP/2.0 378 мс
+без|api.accounts.firefox.com||ok HTTP/2.0 522 мс
+без|firefox.settings.services.mozilla.com||ok HTTP/2.0 380 мс
+П3|firefox.settings.services.mozilla.com||ok HTTP/2.0 379 мс
+П3|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 368 мс
+П1|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 372 мс
+П2|firefox.settings.services.mozilla.com||ok HTTP/2.0 387 мс
+П1|api.accounts.firefox.com||ok HTTP/2.0 551 мс
+без|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 376 мс
+П1|cdn.accounts.firefox.com||ok HTTP/2.0 518 мс
+П3|api.accounts.firefox.com|short|ok HTTP/2.0 561 мс
+без|oauth.accounts.firefox.com|short|ok HTTP/2.0 519 мс
+П3|cdn.accounts.firefox.com||ok HTTP/2.0 502 мс
+П2|cdn.accounts.firefox.com||ok HTTP/2.0 520 мс
+без|cdn.accounts.firefox.com||ok HTTP/2.0 522 мс
+П3|cdn.accounts.firefox.com|short|ok HTTP/2.0 498 мс
+П1|profile.accounts.firefox.com||ok HTTP/2.0 510 мс
+без|profile.accounts.firefox.com||ok HTTP/2.0 503 мс
+П2|cdn.accounts.firefox.com|short|ok HTTP/2.0 519 мс
+П1|cdn.accounts.firefox.com|short|ok HTTP/2.0 521 мс
+П2|oauth.accounts.firefox.com||ok HTTP/2.0 516 мс
+П2|profile.accounts.firefox.com|short|ok HTTP/2.0 512 мс
+П2|profile.accounts.firefox.com||ok HTTP/2.0 537 мс
+без|profile.accounts.firefox.com|short|ok HTTP/2.0 471 мс
+П3|profile.accounts.firefox.com|short|ok HTTP/2.0 504 мс
+П1|api.accounts.firefox.com|short|ok HTTP/2.0 540 мс
+без|cdn.accounts.firefox.com|short|ok HTTP/2.0 515 мс
+П2|api.accounts.firefox.com|short|ok HTTP/2.0 559 мс
+П3|profile.accounts.firefox.com||ok HTTP/2.0 507 мс
+П3|api.accounts.firefox.com||ok HTTP/2.0 526 мс
+П2|vpn.mozilla.org||ok HTTP/2.0 560 мс
+П2|oauth.accounts.firefox.com|short|ok HTTP/2.0 529 мс
+П1|vpn.mozilla.org||ok HTTP/2.0 563 мс
+П1|vpn.mozilla.org|short|ok HTTP/2.0 535 мс
+П3|vpn.mozilla.org||ok HTTP/2.0 615 мс
+П2|vpn.mozilla.org|short|ok HTTP/2.0 529 мс
+без|oauth.accounts.firefox.com||ok HTTP/2.0 525 мс
+без|vpn.mozilla.org||ok HTTP/2.0 581 мс
+без|api.accounts.firefox.com|short|ok HTTP/2.0 585 мс
+П3|oauth.accounts.firefox.com|short|ok HTTP/2.0 527 мс
+П3|vpn.mozilla.org|short|ok HTTP/2.0 541 мс
+П1|profile.accounts.firefox.com|short|ok HTTP/2.0 512 мс
+П3|oauth.accounts.firefox.com||ok HTTP/2.0 519 мс
+П1|oauth.accounts.firefox.com|short|ok HTTP/2.0 560 мс
+без|vpn.mozilla.org|short|ok HTTP/2.0 540 мс
+П1|oauth.accounts.firefox.com||ok HTTP/2.0 520 мс
+П3|cdn.accounts.firefox.com||СРЫВ пачка 527 мс nts.firefox.com/": соединение оборвалось
+П3|cdn.accounts.firefox.com|short|СРЫВ пачка 530 мс nts.firefox.com/": соединение оборвалось
+П3|accounts.firefox.com||СРЫВ пачка 550 мс nts.firefox.com/": соединение оборвалось
+П3|accounts.firefox.com|short|СРЫВ пачка 516 мс nts.firefox.com/": соединение оборвалось
+П2|cdn.accounts.firefox.com||СРЫВ старт 5111 мс /cdn.accounts.firefox.com/": net/http: TLS handshake timeout
+П2|cdn.accounts.firefox.com|short|СРЫВ старт 5112 мс /cdn.accounts.firefox.com/": net/http: TLS handshake timeout
+П2|accounts.firefox.com||СРЫВ старт 5113 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П2|accounts.firefox.com|short|СРЫВ старт 5142 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+без|cdn.accounts.firefox.com||СРЫВ старт 5103 мс /cdn.accounts.firefox.com/": net/http: TLS handshake timeout
+без|cdn.accounts.firefox.com|short|СРЫВ старт 5102 мс /cdn.accounts.firefox.com/": net/http: TLS handshake timeout
+без|accounts.firefox.com||СРЫВ старт 5125 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П1|cdn.accounts.firefox.com||СРЫВ старт 5145 мс /cdn.accounts.firefox.com/": net/http: TLS handshake timeout
+без|accounts.firefox.com|short|СРЫВ старт 5144 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П1|cdn.accounts.firefox.com|short|СРЫВ старт 5111 мс /cdn.accounts.firefox.com/": net/http: TLS handshake timeout
+П1|accounts.firefox.com||СРЫВ старт 5126 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П1|accounts.firefox.com|short|СРЫВ старт 5109 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П2|accounts.firefox.com||ok HTTP/2.0 410 мс
+П3|accounts.firefox.com|short|ok HTTP/2.0 368 мс
+П3|accounts.firefox.com||ok HTTP/2.0 369 мс
+П2|accounts.firefox.com|short|ok HTTP/2.0 374 мс
+без|accounts.firefox.com||ok HTTP/2.0 345 мс
+без|accounts.firefox.com|short|ok HTTP/2.0 392 мс
+П1|accounts.firefox.com|short|ok HTTP/2.0 390 мс
+П1|accounts.firefox.com||ok HTTP/2.0 421 мс
+П2|firefox.settings.services.mozilla.com||ok HTTP/2.0 341 мс
+П3|firefox.settings.services.mozilla.com||ok HTTP/2.0 376 мс
+П2|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 367 мс
+П2|api.accounts.firefox.com||ok HTTP/2.0 530 мс
+П3|api.accounts.firefox.com||ok HTTP/2.0 527 мс
+П3|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 344 мс
+П2|cdn.accounts.firefox.com||ok HTTP/2.0 463 мс
+П2|cdn.accounts.firefox.com|short|ok HTTP/2.0 475 мс
+без|firefox.settings.services.mozilla.com||ok HTTP/2.0 395 мс
+без|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 356 мс
+П3|cdn.accounts.firefox.com|short|ok HTTP/2.0 453 мс
+П3|api.accounts.firefox.com|short|ok HTTP/2.0 597 мс
+П3|oauth.accounts.firefox.com||ok HTTP/2.0 568 мс
+П3|cdn.accounts.firefox.com||ok HTTP/2.0 515 мс
+П3|profile.accounts.firefox.com||ok HTTP/2.0 524 мс
+П2|profile.accounts.firefox.com|short|ok HTTP/2.0 521 мс
+П2|oauth.accounts.firefox.com|short|ok HTTP/2.0 555 мс
+П3|profile.accounts.firefox.com|short|ok HTTP/2.0 529 мс
+без|api.accounts.firefox.com||ok HTTP/2.0 529 мс
+без|cdn.accounts.firefox.com||ok HTTP/2.0 479 мс
+без|cdn.accounts.firefox.com|short|ok HTTP/2.0 453 мс
+П1|cdn.accounts.firefox.com||ok HTTP/2.0 452 мс
+П1|firefox.settings.services.mozilla.com||ok HTTP/2.0 426 мс
+П1|cdn.accounts.firefox.com|short|ok HTTP/2.0 451 мс
+П1|api.accounts.firefox.com|short|ok HTTP/2.0 508 мс
+без|profile.accounts.firefox.com||ok HTTP/2.0 559 мс
+без|oauth.accounts.firefox.com|short|ok HTTP/2.0 540 мс
+П2|oauth.accounts.firefox.com||ok HTTP/2.0 532 мс
+П1|api.accounts.firefox.com||ok HTTP/2.0 555 мс
+без|api.accounts.firefox.com|short|ok HTTP/2.0 572 мс
+П1|oauth.accounts.firefox.com||ok HTTP/2.0 517 мс
+П2|vpn.mozilla.org||ok HTTP/2.0 560 мс
+без|profile.accounts.firefox.com|short|ok HTTP/2.0 514 мс
+П1|profile.accounts.firefox.com||ok HTTP/2.0 507 мс
+П1|profile.accounts.firefox.com|short|ok HTTP/2.0 507 мс
+П2|profile.accounts.firefox.com||ok HTTP/2.0 986 мс
+П1|oauth.accounts.firefox.com|short|ok HTTP/2.0 530 мс
+П2|vpn.mozilla.org|short|ok HTTP/2.0 569 мс
+П3|vpn.mozilla.org||ok HTTP/2.0 569 мс
+П1|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 372 мс
+П3|oauth.accounts.firefox.com|short|ok HTTP/2.0 542 мс
+П3|vpn.mozilla.org|short|ok HTTP/2.0 522 мс
+без|vpn.mozilla.org||ok HTTP/2.0 538 мс
+без|oauth.accounts.firefox.com||ok HTTP/2.0 974 мс
+без|vpn.mozilla.org|short|ok HTTP/2.0 603 мс
+П1|vpn.mozilla.org||ok HTTP/2.0 573 мс
+П2|api.accounts.firefox.com|short|ok HTTP/2.0 481 мс
+П1|vpn.mozilla.org|short|ok HTTP/2.0 864 мс
+П2|oauth.accounts.firefox.com|short|СРЫВ старт 0 мс cp4 :43340->151.101.193.91:443: bind: address already in use
+П2|vpn.mozilla.org||СРЫВ старт 0 мс  tcp4 :43360->151.101.1.91:443: bind: address already in use
+П2|vpn.mozilla.org|short|СРЫВ старт 0 мс  tcp4 :43364->151.101.1.91:443: bind: address already in use
+П2|firefox.settings.services.mozilla.com||СРЫВ старт 0 мс tcp4 :43368->151.101.65.91:443: bind: address already in use
+П2|firefox.settings.services.mozilla.com|short|СРЫВ старт 0 мс tcp4 :43372->151.101.65.91:443: bind: address already in use
+П3|cdn.accounts.firefox.com||СРЫВ пачка 572 мс nts.firefox.com/": соединение оборвалось
+П3|cdn.accounts.firefox.com|short|СРЫВ пачка 580 мс nts.firefox.com/": соединение оборвалось
+П3|accounts.firefox.com|short|СРЫВ пачка 512 мс nts.firefox.com/": соединение оборвалось
+П3|accounts.firefox.com||СРЫВ пачка 584 мс nts.firefox.com/": соединение оборвалось
+без|cdn.accounts.firefox.com||СРЫВ старт 5108 мс /cdn.accounts.firefox.com/": net/http: TLS handshake timeout
+без|cdn.accounts.firefox.com|short|СРЫВ старт 5124 мс /cdn.accounts.firefox.com/": net/http: TLS handshake timeout
+П2|cdn.accounts.firefox.com||СРЫВ старт 5119 мс /cdn.accounts.firefox.com/": net/http: TLS handshake timeout
+без|accounts.firefox.com||СРЫВ старт 5119 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П2|cdn.accounts.firefox.com|short|СРЫВ старт 5109 мс /cdn.accounts.firefox.com/": net/http: TLS handshake timeout
+без|accounts.firefox.com|short|СРЫВ старт 5116 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П2|accounts.firefox.com||СРЫВ старт 5179 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П2|accounts.firefox.com|short|СРЫВ старт 5127 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П1|cdn.accounts.firefox.com||СРЫВ старт 5122 мс /cdn.accounts.firefox.com/": net/http: TLS handshake timeout
+П1|cdn.accounts.firefox.com|short|СРЫВ старт 5115 мс /cdn.accounts.firefox.com/": net/http: TLS handshake timeout
+П1|accounts.firefox.com||СРЫВ старт 5124 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П1|accounts.firefox.com|short|СРЫВ старт 5124 мс ps://accounts.firefox.com/": net/http: TLS handshake timeout
+П3|accounts.firefox.com||ok HTTP/2.0 410 мс
+П3|accounts.firefox.com|short|ok HTTP/2.0 359 мс
+без|accounts.firefox.com||ok HTTP/2.0 402 мс
+без|accounts.firefox.com|short|ok HTTP/2.0 386 мс
+П2|accounts.firefox.com||ok HTTP/2.0 385 мс
+П2|accounts.firefox.com|short|ok HTTP/2.0 349 мс
+П1|accounts.firefox.com|short|ok HTTP/2.0 331 мс
+П1|accounts.firefox.com||ok HTTP/2.0 386 мс
+П3|firefox.settings.services.mozilla.com||ok HTTP/2.0 363 мс
+П3|cdn.accounts.firefox.com||ok HTTP/2.0 456 мс
+П3|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 381 мс
+П3|api.accounts.firefox.com||ok HTTP/2.0 558 мс
+П3|api.accounts.firefox.com|short|ok HTTP/2.0 501 мс
+П3|cdn.accounts.firefox.com|short|ok HTTP/2.0 419 мс
+без|api.accounts.firefox.com||ok HTTP/2.0 524 мс
+без|firefox.settings.services.mozilla.com||ok HTTP/2.0 404 мс
+без|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 365 мс
+П3|oauth.accounts.firefox.com|short|ok HTTP/2.0 521 мс
+П3|oauth.accounts.firefox.com||ok HTTP/2.0 572 мс
+П3|profile.accounts.firefox.com||ok HTTP/2.0 523 мс
+без|cdn.accounts.firefox.com||ok HTTP/2.0 482 мс
+без|cdn.accounts.firefox.com|short|ok HTTP/2.0 423 мс
+без|api.accounts.firefox.com|short|ok HTTP/2.0 526 мс
+без|oauth.accounts.firefox.com|short|ok HTTP/2.0 493 мс
+П3|profile.accounts.firefox.com|short|ok HTTP/2.0 534 мс
+П2|api.accounts.firefox.com|short|ok HTTP/2.0 490 мс
+П2|cdn.accounts.firefox.com||ok HTTP/2.0 465 мс
+П2|api.accounts.firefox.com||ok HTTP/2.0 535 мс
+П2|cdn.accounts.firefox.com|short|ok HTTP/2.0 462 мс
+без|profile.accounts.firefox.com||ok HTTP/2.0 531 мс
+без|profile.accounts.firefox.com|short|ok HTTP/2.0 490 мс
+П2|profile.accounts.firefox.com||ok HTTP/2.0 553 мс
+П2|profile.accounts.firefox.com|short|ok HTTP/2.0 523 мс
+П1|firefox.settings.services.mozilla.com||ok HTTP/2.0 455 мс
+П1|cdn.accounts.firefox.com||ok HTTP/2.0 428 мс
+П1|api.accounts.firefox.com|short|ok HTTP/2.0 525 мс
+П1|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 398 мс
+П1|api.accounts.firefox.com||ok HTTP/2.0 534 мс
+П1|cdn.accounts.firefox.com|short|ok HTTP/2.0 537 мс
+П1|oauth.accounts.firefox.com|short|ok HTTP/2.0 520 мс
+П1|profile.accounts.firefox.com|short|ok HTTP/2.0 502 мс
+П3|vpn.mozilla.org|short|ok HTTP/2.0 531 мс
+без|oauth.accounts.firefox.com||ok HTTP/2.0 541 мс
+без|vpn.mozilla.org|short|ok HTTP/2.0 533 мс
+П3|vpn.mozilla.org||ok HTTP/2.0 550 мс
+П1|profile.accounts.firefox.com||ok HTTP/2.0 554 мс
+без|vpn.mozilla.org||ok HTTP/2.0 574 мс
+П1|oauth.accounts.firefox.com||ok HTTP/2.0 553 мс
+П2|oauth.accounts.firefox.com||ok HTTP/2.0 984 мс
+П1|vpn.mozilla.org|short|ok HTTP/2.0 578 мс
+П1|vpn.mozilla.org||ok HTTP/2.0 644 мс
+# КОНЕЦ

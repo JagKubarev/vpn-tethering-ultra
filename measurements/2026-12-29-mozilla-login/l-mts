@@ -1,0 +1,4 @@
+без|--payload=known
+М1|--payload=tls_client_hello --lua-desync=fake:blob=b_http:tcp_ts=-10000 --lua-desync=fake:blob=b_http:tcp_seq=-10000 --lua-desync=fake:blob=tls_max:tcp_ts=-10000 --lua-desync=fake:blob=tls_max:tcp_seq=-10000 --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1
+М1-ts|--payload=tls_client_hello --lua-desync=fake:blob=b_http:tcp_ts=-10000 --lua-desync=fake:blob=tls_max:tcp_ts=-10000 --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1
+М2|--payload=tls_client_hello --lua-desync=fake:blob=tls_max:tcp_ts=-10000:repeats=2 --lua-desync=fake:blob=stun_fake:tcp_ts=-10000:repeats=2 --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1

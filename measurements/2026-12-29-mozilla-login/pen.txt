@@ -1,0 +1,94 @@
+13:57:00 нагрузка
+круг 0: молчит 6 из 40
+круг 1: молчит 6 из 40
+круг 2: молчит 7 из 40
+круг 3: молчит 7 из 40
+круг 4: молчит 6 из 40
+круг 5: молчит 5 из 40
+круг 6: молчит 6 из 40
+круг 7: молчит 5 из 40
+круг 8: молчит 5 из 40
+круг 9: молчит 6 из 40
+13:57:31 приёмы
+# 13:57:31 AS31133 PJSC MegaFon
+П3|cdn.accounts.firefox.com||СРЫВ старт 0 мс tcp4 :44332->34.128.179.33:443: bind: address already in use
+П1|cdn.accounts.firefox.com||СРЫВ старт 0 мс tcp4 :42332->34.128.179.33:443: bind: address already in use
+П2|vpn.mozilla.org||СРЫВ старт 0 мс  tcp4 :43340->151.101.1.91:443: bind: address already in use
+П2|discord.com|short|СРЫВ старт 0 мс p4 :43360->162.159.137.232:443: bind: address already in use
+П2|x.com||СРЫВ старт 0 мс  tcp4 :43364->172.66.0.227:443: bind: address already in use
+П2|x.com|short|СРЫВ старт 0 мс  tcp4 :43368->172.66.0.227:443: bind: address already in use
+П2|www.cloudflare.com||СРЫВ старт 0 мс tcp4 :43372->104.16.123.96:443: bind: address already in use
+без|discord.com||СРЫВ старт 5097 мс Get "https://discord.com/": net/http: TLS handshake timeout
+без|discord.com|short|СРЫВ старт 5084 мс Get "https://discord.com/": net/http: TLS handshake timeout
+без|x.com||СРЫВ старт 5085 мс Get "https://x.com/": net/http: TLS handshake timeout
+без|x.com|short|СРЫВ старт 5082 мс Get "https://x.com/": net/http: TLS handshake timeout
+П3|discord.com||СРЫВ старт 7006 мс ne exceeded (Client.Timeout exceeded while awaiting headers)
+П3|discord.com|short|СРЫВ старт 7006 мс ne exceeded (Client.Timeout exceeded while awaiting headers)
+П3|x.com||СРЫВ старт 7000 мс ne exceeded (Client.Timeout exceeded while awaiting headers)
+П3|x.com|short|СРЫВ старт 7006 мс ne exceeded (Client.Timeout exceeded while awaiting headers)
+П3|www.cloudflare.com||СРЫВ старт 7005 мс ne exceeded (Client.Timeout exceeded while awaiting headers)
+П3|www.cloudflare.com|short|СРЫВ старт 7005 мс ne exceeded (Client.Timeout exceeded while awaiting headers)
+без|accounts.firefox.com||ok HTTP/2.0 372 мс
+П1|accounts.firefox.com||ok HTTP/2.0 393 мс
+П3|accounts.firefox.com||ok HTTP/2.0 377 мс
+П2|accounts.firefox.com||ok HTTP/2.0 389 мс
+П3|accounts.firefox.com|short|ok HTTP/2.0 415 мс
+П2|accounts.firefox.com|short|ok HTTP/2.0 413 мс
+без|accounts.firefox.com|short|ok HTTP/2.0 412 мс
+без|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 361 мс
+без|firefox.settings.services.mozilla.com||ok HTTP/2.0 431 мс
+П3|firefox.settings.services.mozilla.com||ok HTTP/2.0 433 мс
+П2|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 361 мс
+П1|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 399 мс
+П1|firefox.settings.services.mozilla.com||ok HTTP/2.0 434 мс
+П2|firefox.settings.services.mozilla.com||ok HTTP/2.0 433 мс
+П3|firefox.settings.services.mozilla.com|short|ok HTTP/2.0 359 мс
+П1|api.accounts.firefox.com|short|ok HTTP/2.0 658 мс
+без|api.accounts.firefox.com|short|ok HTTP/2.0 665 мс
+П1|accounts.firefox.com|short|ok HTTP/2.0 415 мс
+П2|api.accounts.firefox.com|short|ok HTTP/2.0 660 мс
+без|oauth.accounts.firefox.com||ok HTTP/2.0 592 мс
+П1|api.accounts.firefox.com||ok HTTP/2.0 731 мс
+П2|api.accounts.firefox.com||ok HTTP/2.0 724 мс
+П3|api.accounts.firefox.com|short|ok HTTP/2.0 671 мс
+без|api.accounts.firefox.com||ok HTTP/2.0 732 мс
+П2|oauth.accounts.firefox.com|short|ok HTTP/2.0 559 мс
+без|oauth.accounts.firefox.com|short|ok HTTP/2.0 631 мс
+П3|api.accounts.firefox.com||ok HTTP/2.0 730 мс
+П3|oauth.accounts.firefox.com|short|ok HTTP/2.0 564 мс
+П3|profile.accounts.firefox.com||ok HTTP/2.0 769 мс
+П2|discord.com||ok HTTP/2.0 348 мс
+П1|oauth.accounts.firefox.com|short|ok HTTP/2.0 630 мс
+П1|discord.com||ok HTTP/2.0 354 мс
+П1|discord.com|short|ok HTTP/2.0 306 мс
+без|profile.accounts.firefox.com||ok HTTP/2.0 747 мс
+П2|cdn.accounts.firefox.com||ok HTTP/2.0 752 мс
+П3|cdn.accounts.firefox.com|short|ok HTTP/2.0 696 мс
+П3|profile.accounts.firefox.com|short|ok HTTP/2.0 717 мс
+П1|cdn.accounts.firefox.com|short|ok HTTP/2.0 700 мс
+без|cdn.accounts.firefox.com||ok HTTP/2.0 727 мс
+без|cdn.accounts.firefox.com|short|ok HTTP/2.0 690 мс
+П2|profile.accounts.firefox.com|short|ok HTTP/2.0 729 мс
+П2|profile.accounts.firefox.com||ok HTTP/2.0 761 мс
+П3|vpn.mozilla.org||ok HTTP/2.0 690 мс
+П3|oauth.accounts.firefox.com||ok HTTP/2.0 599 мс
+без|vpn.mozilla.org||ok HTTP/2.0 711 мс
+П1|vpn.mozilla.org||ok HTTP/2.0 714 мс
+без|vpn.mozilla.org|short|ok HTTP/2.0 636 мс
+П1|vpn.mozilla.org|short|ok HTTP/2.0 656 мс
+П2|vpn.mozilla.org|short|ok HTTP/2.0 638 мс
+без|profile.accounts.firefox.com|short|ok HTTP/2.0 733 мс
+П1|oauth.accounts.firefox.com||ok HTTP/2.0 595 мс
+П1|profile.accounts.firefox.com||ok HTTP/2.0 813 мс
+П2|cdn.accounts.firefox.com|short|ok HTTP/2.0 1770 мс
+П3|vpn.mozilla.org|short|ok HTTP/2.0 648 мс
+П2|oauth.accounts.firefox.com||ok HTTP/2.0 1031 мс
+П1|profile.accounts.firefox.com|short|ok HTTP/2.0 734 мс
+П1|x.com|short|ok HTTP/2.0 513 мс
+П1|x.com||ok HTTP/2.0 472 мс
+без|www.cloudflare.com|short|ok HTTP/2.0 1243 мс
+П2|www.cloudflare.com|short|ok HTTP/2.0 1347 мс
+П1|www.cloudflare.com||ok HTTP/2.0 1365 мс
+П1|www.cloudflare.com|short|ok HTTP/2.0 1312 мс
+без|www.cloudflare.com||ok HTTP/2.0 1349 мс
+# КОНЕЦ

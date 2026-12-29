@@ -56,7 +56,9 @@ public class LoginActivity extends Activity {
     private LinearLayout failBox;
     private TextView failText;
     private boolean failed, leaving, clean, fresh;   // clean — остатки прошлого входа стёрты, fresh — история ещё с той страницей
+    private int code;              // отказ сервера на саму страницу, 0 — не было
     private String session;        // последняя сессия от страницы; до ввода кода из письма она не подтверждена
+    private String token = "";      // её ключ: после перезагрузки страницы проверка продолжается
 
     @Override
     @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
@@ -136,6 +138,8 @@ public class LoginActivity extends Activity {
                 if (!clean) { clean = fresh = true; load(); return; }
                 if (fresh && ours(Uri.parse(url))) { fresh = false; v.clearHistory(); }   // «назад» — не на пустую страницу
                 hook();
+                // отказ с пустым телом (29.12, MT6580): вместо страницы — заглушка WebView, без кода и без «Повторить»
+                if (code >= 400 && !failed) v.evaluateJavascript("location.protocol", p -> { if (!leaving && code >= 400 && String.valueOf(p).contains("chrome-error")) fail("HTTP " + code); });
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest req, WebResourceError e) {
                 // без скриптов с cdn. — белый экран (YOTA 23.12: адрес закрыт, через WARP открыт)
@@ -143,7 +147,11 @@ public class LoginActivity extends Activity {
                 if (req.isForMainFrame() || cdn) fail(e.getDescription().toString());
             }
             @Override public void onReceivedHttpError(WebView v, WebResourceRequest req, WebResourceResponse r) {
-                if (req.isForMainFrame() && r.getStatusCode() >= 500) fail("HTTP " + r.getStatusCode());
+                if (!req.isForMainFrame()) return;
+                code = r.getStatusCode();
+                Log.w(MainActivity.TAG, "вход: страница — HTTP " + code);
+                // 429 — слишком много запросов с адреса. Прочие 4xx с телом не трогаем: это может быть проверка, которую страница пройдёт сама
+                if (code >= 500 || code == 429) fail("HTTP " + code);
             }
         });
         load();
@@ -153,6 +161,7 @@ public class LoginActivity extends Activity {
 
     private void load() {
         failed = false;
+        code = 0;
         failBox.setVisibility(View.GONE);
         web.setVisibility(View.VISIBLE);
         if (!clean) {
@@ -187,10 +196,13 @@ public class LoginActivity extends Activity {
      * Слушаем страницу и отвечаем на её вопросы, как это делает браузер. Повторный вызов безвреден.
      * Код из письма (или 2FA) принят, а доступ странице не выдан («Что-то пошло не так», 27.12: MT6580 и NX1) — сессия уже подтверждена, а тот доступ
      * нам не нужен: забираем её. Кроме отказов 138, 160, 170: там страница сама ведёт дальше (код, 2FA).
+     * 29.12: новые аккаунты Mozilla заводит без пароля, и код проверяет другой запрос (passwordless/confirm_code) — окно его не ждало, повтор кода
+     * давал «Неверный код». Путей много (пароль, без пароля, сброс, 2FA), поэтому не перечисляем: сессию берём из любого ответа, где она есть, а
+     * подтверждена ли — сами спрашиваем у сервера раз в 5 с (session/status, ключ — как в fxa-auth-client/lib/bearer.ts).
      */
     private void hook() {
         if (failed) return;
-        web.evaluateJavascript("(function(n){if(window.__vt||location.host!=='" + HOST + "')return;window.__vt=1;"
+        web.evaluateJavascript("(function(n,T){if(window.__vt||location.host!=='" + HOST + "')return;window.__vt=1;"
                 + "addEventListener('WebChannelMessageToChrome',function(e){try{"
                 + "var d=typeof e.detail==='string'?JSON.parse(e.detail):e.detail,m=d&&d.message;"
                 + "if(!m||d.id!=='account_updates')return;"
@@ -198,24 +210,40 @@ public class LoginActivity extends Activity {
                 + "'fxaccounts:can_link_account':{ok:true},'fxaccounts:oauth_flow_is_active':{isActive:true}}[m.command];"
                 + "if(r)setTimeout(function(){dispatchEvent(new CustomEvent('WebChannelMessageToContent',{detail:JSON.stringify("
                 + "{id:d.id,message:{command:m.command,messageId:m.messageId,data:r}})}))},0);"
-                + "if(m.command==='fxaccounts:login')vtlogin.login(n,String(a.uid),String(a.sessionToken),!!a.verified);"
+                + "if(m.command==='fxaccounts:login')got(a,!!a.verified);"
                 + "if(m.command==='fxaccounts:oauth_login')vtlogin.verified(n);"
                 + "}catch(x){}});"
-                + "var f=window.fetch,ok=false;window.fetch=function(u){var s=String(u&&u.url||u),p=f.apply(this,arguments);"
+                + "var f=window.fetch,ok=false,busy=0,next=0,api='https://api.accounts.firefox.com/v1';"
+                + "function got(a,v){var t=String(a.sessionToken);if(!/^[0-9a-f]{64}$/i.test(t))return;if(t!==T){T=t;ok=false;next=0;}vtlogin.login(n,String(a.uid),t,v);}"
+                // подтверждена ли сессия: письмо, 2FA — всё равно каким путём; на отказ — пауза 30 с, ответа нет 20 с — спрашиваем заново
+                + "function ask(){var i=Date.now();if(!T||i-busy<20000||i<next)return;busy=i;var t=T,b=new Uint8Array(t.match(/../g).map(function(x){return parseInt(x,16);}));"
+                + "crypto.subtle.importKey('raw',b,'HKDF',false,['deriveBits']).then(function(k){return crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',"
+                + "salt:new Uint8Array(0),info:new TextEncoder().encode('identity.mozilla.com/picl/v1/sessionToken')},k,256);}).then(function(d){"
+                + "var h=Array.from(new Uint8Array(d),function(x){return(x+256).toString(16).slice(1);}).join('');"
+                + "return f.call(window,api+'/session/status',{headers:{authorization:'Bearer fxs_'+h}});}).then(function(r){if(!r.ok)throw 0;return r.json();})"
+                + ".then(function(j){var d=j.details||{};if(t===T&&d.verified===true&&d.sessionVerificationMeetsMinimumAAL!==false)vtlogin.verified(n);})"
+                + ".catch(function(){next=Date.now()+30000;}).then(function(){if(busy===i)busy=0;});}"
+                + "setInterval(ask,5000);"
+                + "window.fetch=function(u){var s=String(u&&u.url||u).split('?')[0],p=f.apply(this,arguments);"
                 + "var no=function(c,e){vtlogin.refused(n,c,e);if(ok&&[138,160,170].indexOf(e)<0)vtlogin.verified(n);};"
                 + "if(/\\/session\\/verify(_code|\\/totp|\\/recoveryCode)$/.test(s))p.then(function(r){if(r.ok)return r.clone().json().then("
                 + "function(j){if(j.success!==false)ok=true;});}).catch(function(){});"
+                + "if(s.indexOf(api)===0)p.then(function(r){if(r.ok)return r.clone().json().then(function(j){"
+                + "if(j&&j.uid&&j.sessionToken)got(j,j.verified===true&&!j.verificationMethod);});"
+                + "if(!/\\/oauth\\/authorization$/.test(s))return r.clone().json().catch(function(){return{};}).then(function(j){"
+                + "vtlogin.failed(n,s.slice(api.length),r.status,j.errno|0);});}).catch(function(){});"
                 + "if(/\\/oauth\\/authorization$/.test(s))p.then(function(r){if(!r.ok)r.clone().json().then("
                 + "function(j){no(r.status,j.errno|0);},function(){no(r.status,0);});},function(){no(0,0);});"
-                + "return p;};})('" + nonce + "')", null);
+                + "return p;};})('" + nonce + "','" + token + "')", null);
     }
 
     private final class Channel {
         @JavascriptInterface
-        public void login(String n, String uid, String token, boolean ok) {
-            if (!nonce.equals(n) || !uid.matches("[0-9a-fA-F]{32}") || !token.matches("[0-9a-fA-F]{64}")) return;
+        public void login(String n, String uid, String key, boolean ok) {
+            if (!nonce.equals(n) || !uid.matches("[0-9a-fA-F]{32}") || !key.matches("[0-9a-fA-F]{64}")) return;
             runOnUiThread(() -> {
-                session = "{\"uid\":\"" + uid + "\",\"session_token\":\"" + token + "\"}";
+                token = key;
+                session = "{\"uid\":\"" + uid + "\",\"session_token\":\"" + key + "\"}";
                 if (ok) done();
             });
         }
@@ -224,6 +252,12 @@ public class LoginActivity extends Activity {
         @JavascriptInterface
         public void refused(String n, int http, int errno) {
             if (nonce.equals(n)) runOnUiThread(() -> { if (!leaving) Log.w(MainActivity.TAG, "вход: доступ странице не выдан, HTTP " + http + ", errno " + errno); });
+        }
+
+        /** Только в logcat: какой запрос страницы не прошёл — путь без адреса почты и кода. */
+        @JavascriptInterface
+        public void failed(String n, String path, int http, int errno) {
+            if (nonce.equals(n) && path.matches("[A-Za-z_/]{1,60}")) Log.w(MainActivity.TAG, "вход: " + path + " — HTTP " + http + ", errno " + errno);
         }
 
         /** Код из письма или 2FA введён — Mozilla выдала доступ к VPN, сессия подтверждена. */

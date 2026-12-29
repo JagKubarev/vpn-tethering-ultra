@@ -1,0 +1,7 @@
+без|--payload=known
+П2|--payload=tls_client_hello --lua-desync=fake:blob=tls_max:tcp_ts=-10000:repeats=2 --lua-desync=fake:blob=stun_fake:tcp_ts=-10000:repeats=2 --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1
+подделки|--payload=tls_client_hello --lua-desync=fake:blob=tls_max:tcp_ts=-10000:repeats=2 --lua-desync=fake:blob=stun_fake:tcp_ts=-10000:repeats=2
+нарезка|--payload=tls_client_hello --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1
+П2-подряд|--payload=tls_client_hello --lua-desync=fake:blob=tls_max:tcp_ts=-10000:repeats=2 --lua-desync=fake:blob=stun_fake:tcp_ts=-10000:repeats=2 --lua-desync=multisplit:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1
+П2-midsld|--payload=tls_client_hello --lua-desync=fake:blob=tls_max:tcp_ts=-10000:repeats=2 --lua-desync=fake:blob=stun_fake:tcp_ts=-10000:repeats=2 --lua-desync=multidisorder:pos=midsld
+П2-nots|--payload=tls_client_hello --lua-desync=fake:blob=tls_max:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=fake:blob=stun_fake:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1

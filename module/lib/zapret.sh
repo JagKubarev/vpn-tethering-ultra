@@ -859,8 +859,9 @@ zapret_mq_ports() {
 zapret_mq_uports() {
     echo $WARP_MQ_PORTS $WARP_MASQUE_PORT | tr ' ' '\n' | grep -E '^[0-9]+$' | awk '!s[$0]++' | head -15 | tr '\n' ',' | sed 's/,$//'
 }
-ZAPRET_FX_PORTS="443,2499"   # Firefox VPN: API и серверы
-ZAPRET_FX_NAMES="fastly-masque.net,vpn.mozilla.org,accounts.firefox.com,firefox.settings.services.mozilla.com"
+ZAPRET_FX_PORTS="443,2499"   # Firefox VPN: серверы
+ZAPRET_FX_NAMES="fastly-masque.net"
+ZAPRET_FX_LOGIN="vpn.mozilla.org,accounts.firefox.com,firefox.settings.services.mozilla.com"   # вход, регистрация и API; с поддоменами
 ZAPRET_FX_NET="23.235.42.0/24"   # серверы Firefox VPN, все в одной /24 Fastly
 ZAPRET_MQ_NET="162.159.198.0/23"   # адреса QUIC MASQUE: 198.1, .2, 199.1, .2 (WARP_MQ_ALT_Q)
 ZAPRET_MQ_BIT=0x00200000          # connmark: сервер MASQUE по HTTP/2 уже ответил (ядра без connbytes); в метке ПАКЕТА этот бит — WARP_SKIP_MARK
@@ -990,7 +991,11 @@ zapret2_args() {
     # Википедия в волну: без приёмов, с двумя приёмами профиля ниже и с TLS первым — 0 из 4, длина с разрезом имени — 4 из 4, без разреза 4 из 4.
     # До профиля ниже: accounts.firefox.com берёт и поддомены. vt_long_reset — браузер упёрся в предел 4 КБ отправки: сбросить, он откроет новое
     _z2p "--filter-tcp=443 --filter-l7=tls --hostlist-domains=cdn.accounts.firefox.com --out-range=-s34228 --payload=all --lua-desync=vt_long_reset $rot $vl:strategy=1 --lua-desync=multisplit:pos=midsld:strategy=1 $vm:strategy=2 $vs:strategy=2 $vd:strategy=2"
-    # Firefox VPN (vtfox, OPERA_FX_GID): серверы *.fastly-masque.net:2499 и API Mozilla — теми же двумя приёмами. 23.12 YOTA: в волну
+    # Остальное, чем живут вход, регистрация и API Mozilla (Fastly), — всеми тремя приёмами: у первых двух закрытый по IP адрес не открылся бы
+    # никогда. 29.12: третий на всех 7 именах цел (YOTA оба выхода, МТС, Дом.ру), а на адресе, закрытом по IP, отвечает 12 из 12 против 0 из 12
+    # у каждого из прочих (measurements/2026-12-29-mozilla-login)
+    _z2p "--filter-tcp=443 --filter-l7=tls --hostlist-domains=$ZAPRET_FX_LOGIN $dd"
+    # Firefox VPN (vtfox, OPERA_FX_GID): серверы *.fastly-masque.net:2499 — теми же двумя приёмами. 23.12 YOTA: в волну
     # вся Fastly молчит после ClientHello, без приёма 0 из 24, с ним 24 из 24; порт 2499 общие профили не берут. По именам,
     # а не списком сайтов: в режиме list незнакомое имя шло бы голым, пока его не заметит автосписок. Всегда, как MASQUE
     _z2p "--filter-tcp=$ZAPRET_FX_PORTS --filter-l7=tls --hostlist-domains=$ZAPRET_FX_NAMES $v6r"

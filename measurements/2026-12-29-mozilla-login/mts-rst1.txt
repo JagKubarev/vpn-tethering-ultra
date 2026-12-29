@@ -1,0 +1,802 @@
+# 13:17:04 AS30922 MTS PJSC
+нарезка|pypi.org|short|ok HTTP/2.0 446 мс
+без|pypi.org|short|ok HTTP/2.0 538 мс
+подделки|pypi.org|short|ok HTTP/2.0 545 мс
+П2|pypi.org|short|ok HTTP/2.0 558 мс
+П2|pypi.org||ok HTTP/2.0 1474 мс
+без|pypi.org||ok HTTP/2.0 1434 мс
+нарезка|files.pythonhosted.org|short|ok HTTP/2.0 1081 мс
+нарезка|pypi.org||ok HTTP/2.0 2257 мс
+подделки|pypi.org||ok HTTP/2.0 2376 мс
+подделки|files.pythonhosted.org||ok HTTP/2.0 1692 мс
+подделки|files.pythonhosted.org|short|ok HTTP/2.0 1304 мс
+нарезка|files.pythonhosted.org||ok HTTP/2.0 1655 мс
+без|files.pythonhosted.org||ok HTTP/2.0 1762 мс
+без|files.pythonhosted.org|short|ok HTTP/2.0 1291 мс
+П2|files.pythonhosted.org||ok HTTP/2.0 1869 мс
+подделки|www.fastly.com|short|ok HTTP/2.0 752 мс
+П2|files.pythonhosted.org|short|ok HTTP/2.0 1449 мс
+нарезка|www.fastly.com|short|ok HTTP/2.0 895 мс
+без|www.fastly.com|short|ok HTTP/2.0 880 мс
+П2|www.fastly.com|short|ok HTTP/2.0 881 мс
+нарезка|www.python.org|short|ok HTTP/2.0 573 мс
+подделки|www.python.org|short|ok HTTP/2.0 566 мс
+без|www.python.org|short|ok HTTP/2.0 552 мс
+П2|www.python.org|short|ok HTTP/2.0 439 мс
+подделки|www.fastly.com||ok HTTP/2.0 2199 мс
+нарезка|www.fastly.com||ok HTTP/2.0 2314 мс
+без|www.fastly.com||ok HTTP/2.0 2439 мс
+нарезка|www.python.org||ok HTTP/2.0 1995 мс
+П2|www.fastly.com||ok HTTP/2.0 2587 мс
+подделки|www.python.org||ok HTTP/2.0 2310 мс
+без|www.python.org||ok HTTP/2.0 2055 мс
+П2|www.python.org||ok HTTP/2.0 2283 мс
+нарезка|github.githubassets.com||ok HTTP/2.0 2042 мс
+нарезка|github.githubassets.com|short|ok HTTP/2.0 2011 мс
+П2|github.githubassets.com|short|ok HTTP/2.0 1974 мс
+без|github.githubassets.com|short|ok HTTP/2.0 2037 мс
+подделки|github.githubassets.com||ok HTTP/2.0 2388 мс
+без|github.githubassets.com||ok HTTP/2.0 2598 мс
+подделки|github.githubassets.com|short|ok HTTP/2.0 1993 мс
+П2|github.githubassets.com||ok HTTP/2.0 2573 мс
+подделки|pypi.org|short|ok HTTP/2.0 471 мс
+нарезка|pypi.org|short|ok HTTP/2.0 494 мс
+без|pypi.org|short|ok HTTP/2.0 1123 мс
+без|pypi.org||ok HTTP/2.0 1853 мс
+подделки|files.pythonhosted.org|short|ok HTTP/2.0 810 мс
+без|files.pythonhosted.org|short|ok HTTP/2.0 842 мс
+нарезка|files.pythonhosted.org|short|ok HTTP/2.0 866 мс
+П2|pypi.org|short|ok HTTP/2.0 1245 мс
+П2|pypi.org||ok HTTP/2.0 1845 мс
+нарезка|pypi.org||ok HTTP/2.0 2263 мс
+П2|files.pythonhosted.org|short|ok HTTP/2.0 954 мс
+подделки|pypi.org||ok HTTP/2.0 2496 мс
+без|files.pythonhosted.org||ok HTTP/2.0 1685 мс
+без|www.fastly.com|short|ok HTTP/2.0 598 мс
+нарезка|www.fastly.com|short|ok HTTP/2.0 629 мс
+подделки|www.fastly.com|short|ok HTTP/2.0 952 мс
+П2|files.pythonhosted.org||ok HTTP/2.0 2354 мс
+подделки|files.pythonhosted.org||ok HTTP/2.0 2611 мс
+нарезка|files.pythonhosted.org||ok HTTP/2.0 2604 мс
+нарезка|www.fastly.com||ok HTTP/2.0 1918 мс
+без|www.fastly.com||ok HTTP/2.0 2096 мс
+П2|www.fastly.com|short|ok HTTP/2.0 953 мс
+подделки|www.fastly.com||ok HTTP/2.0 1973 мс
+без|www.python.org|short|ok HTTP/2.0 878 мс
+подделки|www.python.org|short|ok HTTP/2.0 932 мс
+нарезка|www.python.org|short|ok HTTP/2.0 1027 мс
+П2|www.python.org|short|ok HTTP/2.0 736 мс
+П2|www.fastly.com||ok HTTP/2.0 2162 мс
+нарезка|www.python.org||ok HTTP/2.0 1823 мс
+без|www.python.org||ok HTTP/2.0 1805 мс
+подделки|www.python.org||ok HTTP/2.0 2051 мс
+П2|www.python.org||ok HTTP/2.0 1938 мс
+подделки|github.githubassets.com|short|ok HTTP/2.0 1295 мс
+без|github.githubassets.com|short|ok HTTP/2.0 1332 мс
+нарезка|github.githubassets.com|short|ok HTTP/2.0 1570 мс
+П2|github.githubassets.com|short|ok HTTP/2.0 1542 мс
+без|github.githubassets.com||ok HTTP/2.0 2547 мс
+нарезка|github.githubassets.com||ok HTTP/2.0 2480 мс
+П2|github.githubassets.com||ok HTTP/2.0 2533 мс
+подделки|github.githubassets.com||ok HTTP/2.0 2634 мс
+без|pypi.org|short|ok HTTP/2.0 617 мс
+нарезка|pypi.org|short|ok HTTP/2.0 587 мс
+П2|pypi.org|short|ok HTTP/2.0 577 мс
+подделки|pypi.org|short|ok HTTP/2.0 621 мс
+без|files.pythonhosted.org|short|ok HTTP/2.0 405 мс
+без|pypi.org||ok HTTP/2.0 1678 мс
+П2|pypi.org||ok HTTP/2.0 2434 мс
+нарезка|pypi.org||ok HTTP/2.0 2576 мс
+нарезка|files.pythonhosted.org|short|ok HTTP/2.0 1210 мс
+подделки|pypi.org||ok HTTP/2.0 2528 мс
+П2|files.pythonhosted.org|short|ok HTTP/2.0 1258 мс
+без|files.pythonhosted.org||ok HTTP/2.0 2254 мс
+нарезка|files.pythonhosted.org||ok HTTP/2.0 2047 мс
+подделки|files.pythonhosted.org|short|ok HTTP/2.0 1389 мс
+П2|files.pythonhosted.org||ok HTTP/2.0 1715 мс
+подделки|files.pythonhosted.org||ok HTTP/2.0 1800 мс
+подделки|www.fastly.com|short|ok HTTP/2.0 712 мс
+нарезка|www.fastly.com|short|ok HTTP/2.0 895 мс
+без|www.fastly.com|short|ok HTTP/2.0 1221 мс
+П2|www.fastly.com|short|ok HTTP/2.0 762 мс
+без|www.python.org|short|ok HTTP/2.0 559 мс
+без|www.fastly.com||ok HTTP/2.0 2193 мс
+подделки|www.python.org|short|ok HTTP/2.0 476 мс
+подделки|www.fastly.com||ok HTTP/2.0 2110 мс
+П2|www.fastly.com||ok HTTP/2.0 2180 мс
+П2|www.python.org|short|ok HTTP/2.0 407 мс
+нарезка|www.fastly.com||ok HTTP/2.0 2277 мс
+нарезка|www.python.org|short|ok HTTP/2.0 544 мс
+без|www.python.org||ok HTTP/2.0 1956 мс
+подделки|www.python.org||ok HTTP/2.0 1735 мс
+П2|www.python.org||ok HTTP/2.0 1744 мс
+без|github.githubassets.com|short|ok HTTP/2.0 929 мс
+подделки|github.githubassets.com|short|ok HTTP/2.0 963 мс
+нарезка|www.python.org||ok HTTP/2.0 2199 мс
+без|github.githubassets.com||ok HTTP/2.0 2097 мс
+нарезка|github.githubassets.com|short|ok HTTP/2.0 1579 мс
+нарезка|github.githubassets.com||ok HTTP/2.0 2381 мс
+без|pypi.org|short|ok HTTP/2.0 589 мс
+без|pypi.org||ok HTTP/2.0 1467 мс
+нарезка|pypi.org|short|ok HTTP/2.0 626 мс
+без|files.pythonhosted.org|short|ok HTTP/2.0 541 мс
+нарезка|pypi.org||ok HTTP/2.0 1313 мс
+нарезка|files.pythonhosted.org|short|ok HTTP/2.0 530 мс
+без|files.pythonhosted.org||ok HTTP/2.0 1363 мс
+без|www.fastly.com|short|ok HTTP/2.0 511 мс
+нарезка|files.pythonhosted.org||ok HTTP/2.0 1291 мс
+нарезка|www.fastly.com|short|ok HTTP/2.0 605 мс
+без|www.fastly.com||ok HTTP/2.0 1269 мс
+без|www.python.org|short|ok HTTP/2.0 532 мс
+П2|github.githubassets.com||СРЫВ старт 5122 мс //github.githubassets.com/": net/http: TLS handshake timeout
+нарезка|www.fastly.com||ok HTTP/2.0 1540 мс
+без|www.python.org||ok HTTP/2.0 1589 мс
+нарезка|www.python.org|short|ok HTTP/2.0 526 мс
+без|github.githubassets.com|short|ok HTTP/2.0 932 мс
+нарезка|www.python.org||ok HTTP/2.0 1788 мс
+подделки|github.githubassets.com||СРЫВ старт 7008 мс  (Client.Timeout or context cancellation while reading body)
+без|github.githubassets.com||ok HTTP/2.0 2144 мс
+нарезка|github.githubassets.com||ok HTTP/2.0 1847 мс
+нарезка|github.githubassets.com|short|ok HTTP/2.0 1439 мс
+П2|github.githubassets.com|short|СРЫВ старт 7003 мс ne exceeded (Client.Timeout exceeded while awaiting headers)
+подделки|pypi.org|short|ok HTTP/2.0 489 мс
+без|pypi.org|short|ok HTTP/2.0 510 мс
+подделки|pypi.org||ok HTTP/2.0 1140 мс
+без|pypi.org||ok HTTP/2.0 1762 мс
+без|files.pythonhosted.org|short|ok HTTP/2.0 563 мс
+нарезка|pypi.org|short|ok HTTP/2.0 658 мс
+П2|pypi.org|short|ok HTTP/2.0 980 мс
+без|files.pythonhosted.org||ok HTTP/2.0 2149 мс
+нарезка|pypi.org||ok HTTP/2.0 2195 мс
+без|www.fastly.com|short|ok HTTP/2.0 585 мс
+нарезка|files.pythonhosted.org|short|ok HTTP/2.0 826 мс
+П2|pypi.org||ok HTTP/2.0 1987 мс
+нарезка|www.fastly.com|short|ok HTTP/2.0 403 мс
+без|www.python.org|short|ok HTTP/2.0 609 мс
+нарезка|files.pythonhosted.org||ok HTTP/2.0 2443 мс
+нарезка|www.fastly.com||ok HTTP/2.0 1735 мс
+без|www.fastly.com||ok HTTP/2.0 2354 мс
+подделки|files.pythonhosted.org||СРЫВ старт 5111 мс ://files.pythonhosted.org/": net/http: TLS handshake timeout
+нарезка|www.python.org|short|ok HTTP/2.0 1152 мс
+подделки|files.pythonhosted.org|short|СРЫВ старт 5106 мс ://files.pythonhosted.org/": net/http: TLS handshake timeout
+без|www.python.org||ok HTTP/2.0 2901 мс
+подделки|www.fastly.com||СРЫВ старт 5231 мс t "https://www.fastly.com/": net/http: TLS handshake timeout
+нарезка|www.python.org||ok HTTP/2.0 2834 мс
+подделки|www.fastly.com|short|СРЫВ старт 5204 мс t "https://www.fastly.com/": net/http: TLS handshake timeout
+без|github.githubassets.com|short|ok HTTP/2.0 2471 мс
+без|github.githubassets.com||ok HTTP/2.0 3544 мс
+подделки|www.python.org||СРЫВ старт 5383 мс t "https://www.python.org/": net/http: TLS handshake timeout
+П2|files.pythonhosted.org||СРЫВ старт 5284 мс ://files.pythonhosted.org/": net/http: TLS handshake timeout
+нарезка|github.githubassets.com|short|ok HTTP/2.0 2570 мс
+П2|files.pythonhosted.org|short|СРЫВ старт 5149 мс ://files.pythonhosted.org/": net/http: TLS handshake timeout
+подделки|www.python.org|short|СРЫВ старт 5154 мс t "https://www.python.org/": net/http: TLS handshake timeout
+нарезка|github.githubassets.com||ok HTTP/2.0 3108 мс
+П2|www.fastly.com||СРЫВ старт 5137 мс t "https://www.fastly.com/": net/http: TLS handshake timeout
+подделки|github.githubassets.com||СРЫВ старт 5113 мс //github.githubassets.com/": net/http: TLS handshake timeout
+без|pypi.org|short|ok HTTP/2.0 547 мс
+П2|www.fastly.com|short|СРЫВ старт 5196 мс t "https://www.fastly.com/": net/http: TLS handshake timeout
+подделки|github.githubassets.com|short|СРЫВ старт 5274 мс //github.githubassets.com/": net/http: TLS handshake timeout
+без|files.pythonhosted.org|short|ok HTTP/2.0 426 мс
+П2|www.python.org||СРЫВ старт 5139 мс t "https://www.python.org/": net/http: TLS handshake timeout
+без|pypi.org||ok HTTP/2.0 2042 мс
+нарезка|pypi.org|short|ok HTTP/2.0 470 мс
+П2|www.python.org|short|СРЫВ старт 5442 мс t "https://www.python.org/": net/http: TLS handshake timeout
+без|files.pythonhosted.org||ok HTTP/2.0 1837 мс
+без|www.fastly.com|short|ok HTTP/2.0 441 мс
+П2|github.githubassets.com||СРЫВ старт 5362 мс //github.githubassets.com/": net/http: TLS handshake timeout
+П2|github.githubassets.com|short|СРЫВ старт 5329 мс //github.githubassets.com/": net/http: TLS handshake timeout
+нарезка|pypi.org||ok HTTP/2.0 1886 мс
+нарезка|files.pythonhosted.org|short|ok HTTP/2.0 1395 мс
+нарезка|files.pythonhosted.org||ok HTTP/2.0 1956 мс
+без|www.fastly.com||ok HTTP/2.0 2605 мс
+подделки|pypi.org||ok HTTP/2.0 2221 мс
+без|www.python.org|short|ok HTTP/2.0 1114 мс
+подделки|pypi.org|short|ok HTTP/2.0 1495 мс
+без|www.python.org||ok HTTP/2.0 1751 мс
+подделки|files.pythonhosted.org|short|ok HTTP/2.0 973 мс
+нарезка|www.fastly.com|short|ok HTTP/2.0 935 мс
+П2|pypi.org|short|ok HTTP/2.0 642 мс
+без|github.githubassets.com|short|ok HTTP/2.0 1109 мс
+подделки|www.fastly.com|short|ok HTTP/2.0 584 мс
+нарезка|www.python.org|short|ok HTTP/2.0 646 мс
+П2|pypi.org||ok HTTP/2.0 1988 мс
+нарезка|www.fastly.com||ok HTTP/2.0 2462 мс
+подделки|files.pythonhosted.org||ok HTTP/2.0 2481 мс
+П2|files.pythonhosted.org|short|ok HTTP/2.0 789 мс
+без|github.githubassets.com||ok HTTP/2.0 2527 мс
+нарезка|www.python.org||ok HTTP/2.0 2124 мс
+подделки|www.fastly.com||ok HTTP/2.0 2083 мс
+подделки|www.python.org|short|ok HTTP/2.0 646 мс
+П2|files.pythonhosted.org||ok HTTP/2.0 1734 мс
+П2|www.fastly.com|short|ok HTTP/2.0 535 мс
+подделки|www.python.org||ok HTTP/2.0 2038 мс
+нарезка|github.githubassets.com|short|ok HTTP/2.0 1851 мс
+П2|www.fastly.com||ok HTTP/2.0 2060 мс
+нарезка|github.githubassets.com||ok HTTP/2.0 2893 мс
+без|pypi.org|short|ok HTTP/2.0 1451 мс
+П2|www.python.org||ok HTTP/2.0 1850 мс
+без|files.pythonhosted.org|short|ok HTTP/2.0 1217 мс
+подделки|github.githubassets.com|short|ok HTTP/2.0 2449 мс
+П2|www.python.org|short|ok HTTP/2.0 1832 мс
+подделки|github.githubassets.com||ok HTTP/2.0 2757 мс
+без|pypi.org||ok HTTP/2.0 2446 мс
+П2|github.githubassets.com|short|ok HTTP/2.0 1912 мс
+без|www.fastly.com|short|ok HTTP/2.0 1099 мс
+без|files.pythonhosted.org||ok HTTP/2.0 2282 мс
+без|www.fastly.com||ok HTTP/2.0 2579 мс
+без|www.python.org|short|ok HTTP/2.0 1006 мс
+П2|github.githubassets.com||ok HTTP/2.0 3640 мс
+нарезка|pypi.org|short|ok HTTP/2.0 1201 мс
+без|www.python.org||ok HTTP/2.0 2074 мс
+нарезка|pypi.org||ok HTTP/2.0 1432 мс
+нарезка|files.pythonhosted.org|short|ok HTTP/2.0 763 мс
+подделки|pypi.org|short|ok HTTP/2.0 874 мс
+подделки|files.pythonhosted.org|short|ok HTTP/2.0 542 мс
+без|github.githubassets.com|short|ok HTTP/2.0 981 мс
+нарезка|files.pythonhosted.org||ok HTTP/2.0 1451 мс
+подделки|pypi.org||ok HTTP/2.0 1976 мс
+нарезка|www.fastly.com|short|ok HTTP/2.0 640 мс
+без|github.githubassets.com||ok HTTP/2.0 2136 мс
+подделки|files.pythonhosted.org||ok HTTP/2.0 1819 мс
+подделки|www.fastly.com|short|ok HTTP/2.0 746 мс
+нарезка|www.fastly.com||ok HTTP/2.0 2410 мс
+нарезка|www.python.org|short|ok HTTP/2.0 905 мс
+П2|pypi.org|short|ok HTTP/2.0 1113 мс
+подделки|www.fastly.com||ok HTTP/2.0 2629 мс
+подделки|www.python.org|short|ok HTTP/2.0 1401 мс
+П2|pypi.org||ok HTTP/2.0 3003 мс
+П2|files.pythonhosted.org||ok HTTP/2.0 2499 мс
+без|pypi.org|short|ok HTTP/2.0 1725 мс
+подделки|www.python.org||ok HTTP/2.0 2762 мс
+нарезка|www.python.org||ok HTTP/2.0 3323 мс
+без|files.pythonhosted.org|short|ok HTTP/2.0 1563 мс
+П2|files.pythonhosted.org|short|ok HTTP/2.0 2356 мс
+без|www.fastly.com|short|ok HTTP/2.0 1366 мс
+П2|www.fastly.com|short|ok HTTP/2.0 1902 мс
+П2|www.python.org|short|ok HTTP/2.0 1611 мс
+нарезка|github.githubassets.com|short|ok HTTP/2.0 2689 мс
+подделки|github.githubassets.com|short|ok HTTP/2.0 2606 мс
+без|files.pythonhosted.org||ok HTTP/2.0 2769 мс
+без|www.fastly.com||ok HTTP/2.0 2613 мс
+П2|www.fastly.com||ok HTTP/2.0 3077 мс
+без|pypi.org||ok HTTP/2.0 3403 мс
+без|www.python.org|short|ok HTTP/2.0 989 мс
+П2|www.python.org||ok HTTP/2.0 2820 мс
+без|www.python.org||ok HTTP/2.0 1957 мс
+нарезка|github.githubassets.com||ok HTTP/2.0 4186 мс
+П2|github.githubassets.com|short|ok HTTP/2.0 2180 мс
+подделки|github.githubassets.com||ok HTTP/2.0 4138 мс
+П2|github.githubassets.com||ok HTTP/2.0 3279 мс
+без|github.githubassets.com|short|ok HTTP/2.0 1533 мс
+без|github.githubassets.com||ok HTTP/2.0 2354 мс
+П2|pypi.org|short|ok HTTP/2.0 443 мс
+подделки|pypi.org|short|ok HTTP/2.0 534 мс
+нарезка|pypi.org|short|ok HTTP/2.0 546 мс
+П2|pypi.org||ok HTTP/2.0 1708 мс
+нарезка|files.pythonhosted.org|short|ok HTTP/2.0 537 мс
+нарезка|pypi.org||ok HTTP/2.0 1995 мс
+подделки|files.pythonhosted.org|short|ok HTTP/2.0 555 мс
+подделки|pypi.org||ok HTTP/2.0 1931 мс
+без|pypi.org|short|ok HTTP/2.0 640 мс
+П2|files.pythonhosted.org|short|ok HTTP/2.0 650 мс
+нарезка|files.pythonhosted.org||ok HTTP/2.0 1727 мс
+подделки|files.pythonhosted.org||ok HTTP/2.0 1880 мс
+П2|files.pythonhosted.org||ok HTTP/2.0 1742 мс
+без|pypi.org||ok HTTP/2.0 1945 мс
+нарезка|www.fastly.com|short|ok HTTP/2.0 688 мс
+подделки|www.fastly.com|short|ok HTTP/2.0 561 мс
+без|files.pythonhosted.org|short|ok HTTP/2.0 521 мс
+П2|www.fastly.com|short|ok HTTP/2.0 504 мс
+нарезка|www.python.org|short|ok HTTP/2.0 602 мс
+нарезка|www.fastly.com||ok HTTP/2.0 2398 мс
+подделки|www.python.org|short|ok HTTP/2.0 623 мс
+без|files.pythonhosted.org||ok HTTP/2.0 3197 мс
+без|www.fastly.com|short|ok HTTP/2.0 1350 мс
+П2|www.fastly.com||ok HTTP/2.0 2830 мс
+подделки|www.fastly.com||ok HTTP/2.0 3244 мс
+подделки|www.python.org||ok HTTP/2.0 2780 мс
+нарезка|www.python.org||ok HTTP/2.0 2675 мс
+без|www.fastly.com||ok HTTP/2.0 2533 мс
+П2|www.python.org||ok HTTP/2.0 2009 мс
+без|www.python.org|short|ok HTTP/2.0 1490 мс
+П2|www.python.org|short|ok HTTP/2.0 1988 мс
+подделки|github.githubassets.com|short|ok HTTP/2.0 2494 мс
+без|github.githubassets.com|short|ok HTTP/2.0 2131 мс
+П2|github.githubassets.com|short|ok HTTP/2.0 2266 мс
+нарезка|github.githubassets.com|short|ok HTTP/2.0 2495 мс
+без|www.python.org||ok HTTP/2.0 2549 мс
+без|github.githubassets.com||ok HTTP/2.0 3254 мс
+подделки|github.githubassets.com||ok HTTP/2.0 3838 мс
+нарезка|github.githubassets.com||ok HTTP/2.0 3913 мс
+П2|github.githubassets.com||ok HTTP/2.0 3549 мс
+без|pypi.org|short|ok HTTP/2.0 590 мс
+П2|pypi.org|short|ok HTTP/2.0 569 мс
+подделки|pypi.org|short|ok HTTP/2.0 563 мс
+нарезка|pypi.org|short|ok HTTP/2.0 554 мс
+без|pypi.org||ok HTTP/2.0 2011 мс
+подделки|pypi.org||ok HTTP/2.0 1951 мс
+П2|pypi.org||ok HTTP/2.0 1956 мс
+П2|files.pythonhosted.org|short|ok HTTP/2.0 584 мс
+нарезка|files.pythonhosted.org|short|ok HTTP/2.0 559 мс
+подделки|files.pythonhosted.org|short|ok HTTP/2.0 502 мс
+без|files.pythonhosted.org|short|ok HTTP/2.0 546 мс
+нарезка|pypi.org||ok HTTP/2.0 2116 мс
+без|files.pythonhosted.org||ok HTTP/2.0 1634 мс
+нарезка|files.pythonhosted.org||ok HTTP/2.0 1566 мс
+без|www.fastly.com|short|ok HTTP/2.0 508 мс
+П2|files.pythonhosted.org||ok HTTP/2.0 1651 мс
+подделки|www.fastly.com|short|ok HTTP/2.0 480 мс
+П2|www.fastly.com|short|ok HTTP/2.0 558 мс
+нарезка|www.fastly.com|short|ok HTTP/2.0 598 мс
+подделки|files.pythonhosted.org||ok HTTP/2.0 1880 мс
+без|www.fastly.com||ok HTTP/2.0 2149 мс
+без|www.python.org|short|ok HTTP/2.0 493 мс
+нарезка|www.python.org|short|ok HTTP/2.0 494 мс
+подделки|www.fastly.com||ok HTTP/2.0 2132 мс
+П2|www.python.org|short|ok HTTP/2.0 429 мс
+П2|www.fastly.com||ok HTTP/2.0 2467 мс
+нарезка|www.fastly.com||ok HTTP/2.0 2352 мс
+подделки|www.python.org|short|ok HTTP/2.0 487 мс
+без|www.python.org||ok HTTP/2.0 2046 мс
+нарезка|www.python.org||ok HTTP/2.0 2121 мс
+нарезка|github.githubassets.com|short|ok HTTP/2.0 1803 мс
+подделки|github.githubassets.com||ok HTTP/2.0 1756 мс
+без|github.githubassets.com|short|ok HTTP/2.0 2030 мс
+без|github.githubassets.com||ok HTTP/2.0 2678 мс
+нарезка|github.githubassets.com||ok HTTP/2.0 2327 мс
+П2|github.githubassets.com||ok HTTP/2.0 2398 мс
+подделки|github.githubassets.com|short|ok HTTP/2.0 2232 мс
+П2|github.githubassets.com|short|ok HTTP/2.0 2619 мс
+П2|www.python.org||ok HTTP/2.0 4033 мс
+подделки|www.python.org||ok HTTP/2.0 4004 мс
+нарезка|pypi.org|short|ok HTTP/2.0 544 мс
+нарезка|files.pythonhosted.org|short|ok HTTP/2.0 617 мс
+П2|pypi.org|short|ok HTTP/2.0 1527 мс
+нарезка|pypi.org||ok HTTP/2.0 2790 мс
+нарезка|files.pythonhosted.org||ok HTTP/2.0 2475 мс
+подделки|pypi.org||ok HTTP/2.0 2186 мс
+П2|pypi.org||ok HTTP/2.0 2149 мс
+П2|files.pythonhosted.org|short|ok HTTP/2.0 1423 мс
+подделки|files.pythonhosted.org|short|ok HTTP/2.0 1274 мс
+подделки|pypi.org|short|ok HTTP/2.0 1924 мс
+нарезка|www.fastly.com|short|ok HTTP/2.0 1583 мс
+нарезка|www.python.org|short|ok HTTP/2.0 1012 мс
+П2|www.fastly.com|short|ok HTTP/2.0 784 мс
+подделки|www.fastly.com|short|ok HTTP/2.0 915 мс
+П2|files.pythonhosted.org||ok HTTP/2.0 3494 мс
+нарезка|www.python.org||ok HTTP/2.0 3134 мс
+подделки|files.pythonhosted.org||ok HTTP/2.0 3576 мс
+подделки|www.fastly.com||ok HTTP/2.0 2962 мс
+П2|www.fastly.com||ok HTTP/2.0 3004 мс
+нарезка|github.githubassets.com|short|ok HTTP/2.0 1582 мс
+подделки|github.githubassets.com||СРЫВ старт 1307 мс 1:43544->185.199.108.215:443: read: connection reset by peer
+подделки|www.python.org|short|ok HTTP/2.0 2452 мс
+П2|www.python.org|short|ok HTTP/2.0 2567 мс
+нарезка|www.fastly.com||ok HTTP/2.0 5080 мс
+П2|www.python.org||ok HTTP/2.0 3125 мс
+подделки|www.python.org||ok HTTP/2.0 2929 мс
+П2|github.githubassets.com|short|СРЫВ старт 2149 мс 1:42548->185.199.108.215:443: read: connection reset by peer
+подделки|github.githubassets.com|short|СРЫВ старт 2213 мс 1:43548->185.199.108.215:443: read: connection reset by peer
+П2|github.githubassets.com||ok HTTP/2.0 4764 мс
+нарезка|github.githubassets.com||ok HTTP/2.0 6900 мс
+подделки|files.pythonhosted.org|short|ok HTTP/2.0 5502 мс
+подделки|pypi.org|short|ok HTTP/2.0 6383 мс
+подделки|pypi.org||СРЫВ старт 7000 мс ne exceeded (Client.Timeout exceeded while awaiting headers)
+подделки|www.python.org|short|ok HTTP/2.0 5880 мс
+подделки|www.fastly.com|short|ok HTTP/2.0 6205 мс
+подделки|files.pythonhosted.org||ok HTTP/2.0 6993 мс
+подделки|www.fastly.com||ok HTTP/2.0 6614 мс
+П2|pypi.org|short|ok HTTP/2.0 4931 мс
+П2|files.pythonhosted.org|short|ok HTTP/2.0 4569 мс
+подделки|www.python.org||ok HTTP/2.0 6973 мс
+подделки|github.githubassets.com||СРЫВ старт 7001 мс  (Client.Timeout or context cancellation while reading body)
+подделки|github.githubassets.com|short|ok HTTP/2.0 6373 мс
+П2|www.python.org|short|ok HTTP/2.0 3899 мс
+П2|files.pythonhosted.org||ok HTTP/2.0 6239 мс
+П2|www.fastly.com|short|ok HTTP/2.0 4734 мс
+П2|www.fastly.com||ok HTTP/2.0 5360 мс
+П2|pypi.org||СРЫВ старт 7003 мс ne exceeded (Client.Timeout exceeded while awaiting headers)
+П2|www.python.org||ok HTTP/2.0 4990 мс
+П2|github.githubassets.com|short|ok HTTP/2.0 5423 мс
+П2|github.githubassets.com||ok HTTP/2.0 5825 мс
+П2-nots|pypi.org|short|ok HTTP/2.0 587 мс
+без|pypi.org|short|ok HTTP/2.0 616 мс
+П2-midsld|pypi.org|short|ok HTTP/2.0 603 мс
+П2-подряд|pypi.org|short|ok HTTP/2.0 675 мс
+без|pypi.org||ok HTTP/2.0 1654 мс
+П2-midsld|pypi.org||ok HTTP/2.0 1699 мс
+П2-подряд|pypi.org||ok HTTP/2.0 1875 мс
+без|files.pythonhosted.org|short|ok HTTP/2.0 786 мс
+П2-nots|pypi.org||ok HTTP/2.0 2036 мс
+П2-midsld|files.pythonhosted.org|short|ok HTTP/2.0 692 мс
+П2-nots|files.pythonhosted.org|short|ok HTTP/2.0 802 мс
+П2-подряд|files.pythonhosted.org|short|ok HTTP/2.0 739 мс
+П2-midsld|www.fastly.com|short|ok HTTP/2.0 530 мс
+без|www.fastly.com|short|ok HTTP/2.0 510 мс
+П2-подряд|www.fastly.com|short|ok HTTP/2.0 591 мс
+без|files.pythonhosted.org||ok HTTP/2.0 2041 мс
+П2-подряд|files.pythonhosted.org||ok HTTP/2.0 2040 мс
+П2-nots|files.pythonhosted.org||ok HTTP/2.0 2135 мс
+П2-nots|www.fastly.com|short|ok HTTP/2.0 733 мс
+без|www.python.org|short|ok HTTP/2.0 578 мс
+П2-midsld|www.python.org|short|ok HTTP/2.0 519 мс
+без|www.fastly.com||ok HTTP/2.0 2131 мс
+П2-nots|www.fastly.com||ok HTTP/2.0 2164 мс
+П2-midsld|www.fastly.com||ok HTTP/2.0 2096 мс
+П2-подряд|www.fastly.com||ok HTTP/2.0 2280 мс
+П2-подряд|www.python.org|short|ok HTTP/2.0 617 мс
+П2-nots|www.python.org|short|ok HTTP/2.0 550 мс
+без|www.python.org||ok HTTP/2.0 1811 мс
+П2-подряд|www.python.org||ok HTTP/2.0 1948 мс
+П2-midsld|www.python.org||ok HTTP/2.0 1915 мс
+П2-nots|www.python.org||ok HTTP/2.0 2370 мс
+без|github.githubassets.com|short|ok HTTP/2.0 1768 мс
+П2-подряд|github.githubassets.com|short|ok HTTP/2.0 1751 мс
+П2-midsld|github.githubassets.com|short|ok HTTP/2.0 1861 мс
+П2-nots|github.githubassets.com|short|ok HTTP/2.0 1831 мс
+П2-midsld|github.githubassets.com||ok HTTP/2.0 2392 мс
+П2-midsld|files.pythonhosted.org||СРЫВ старт 5247 мс ://files.pythonhosted.org/": net/http: TLS handshake timeout
+П2-nots|github.githubassets.com||ok HTTP/2.0 2360 мс
+без|github.githubassets.com||ok HTTP/2.0 2612 мс
+П2-подряд|github.githubassets.com||ok HTTP/2.0 2545 мс
+П2-midsld|pypi.org|short|ok HTTP/2.0 580 мс
+П2-подряд|pypi.org|short|ok HTTP/2.0 534 мс
+без|pypi.org|short|ok HTTP/2.0 484 мс
+П2-nots|pypi.org|short|ok HTTP/2.0 604 мс
+П2-nots|pypi.org||ok HTTP/2.0 1454 мс
+П2-midsld|pypi.org||ok HTTP/2.0 1522 мс
+без|pypi.org||ok HTTP/2.0 1817 мс
+без|files.pythonhosted.org|short|ok HTTP/2.0 512 мс
+П2-подряд|pypi.org||ok HTTP/2.0 2041 мс
+без|www.fastly.com|short|ok HTTP/2.0 570 мс
+без|files.pythonhosted.org||ok HTTP/2.0 2087 мс
+без|www.fastly.com||ok HTTP/2.0 1697 мс
+без|www.python.org|short|ok HTTP/2.0 488 мс
+без|www.python.org||ok HTTP/2.0 1548 мс
+без|github.githubassets.com|short|ok HTTP/2.0 815 мс
+без|github.githubassets.com||ok HTTP/2.0 1671 мс
+П2-midsld|files.pythonhosted.org||СРЫВ старт 5215 мс ://files.pythonhosted.org/": net/http: TLS handshake timeout
+П2-подряд|files.pythonhosted.org||СРЫВ старт 5177 мс ://files.pythonhosted.org/": net/http: TLS handshake timeout
+П2-nots|files.pythonhosted.org||СРЫВ старт 5192 мс ://files.pythonhosted.org/": net/http: TLS handshake timeout
+П2-midsld|files.pythonhosted.org|short|СРЫВ старт 5145 мс ://files.pythonhosted.org/": net/http: TLS handshake timeout
+П2-подряд|files.pythonhosted.org|short|СРЫВ старт 5128 мс ://files.pythonhosted.org/": net/http: TLS handshake timeout
+П2-nots|files.pythonhosted.org|short|СРЫВ старт 5143 мс ://files.pythonhosted.org/": net/http: TLS handshake timeout
+П2-midsld|www.fastly.com||СРЫВ старт 5198 мс t "https://www.fastly.com/": net/http: TLS handshake timeout
+П2-nots|www.fastly.com||СРЫВ старт 5183 мс t "https://www.fastly.com/": net/http: TLS handshake timeout
+П2-midsld|www.fastly.com|short|СРЫВ старт 5180 мс t "https://www.fastly.com/": net/http: TLS handshake timeout
+П2-подряд|www.fastly.com||СРЫВ старт 5137 мс t "https://www.fastly.com/": net/http: TLS handshake timeout
+П2-подряд|www.fastly.com|short|СРЫВ старт 5186 мс t "https://www.fastly.com/": net/http: TLS handshake timeout
+без|pypi.org|short|ok HTTP/2.0 1358 мс
+П2-nots|www.fastly.com|short|СРЫВ старт 5190 мс t "https://www.fastly.com/": net/http: TLS handshake timeout
+П2-midsld|www.python.org||СРЫВ старт 5116 мс t "https://www.python.org/": net/http: TLS handshake timeout
+П2-подряд|www.python.org||СРЫВ старт 5123 мс t "https://www.python.org/": net/http: TLS handshake timeout
+без|files.pythonhosted.org|short|ok HTTP/2.0 1637 мс
+без|files.pythonhosted.org||ok HTTP/2.0 1814 мс
+П2-nots|www.python.org||СРЫВ старт 5130 мс t "https://www.python.org/": net/http: TLS handshake timeout
+без|pypi.org||ok HTTP/2.0 2304 мс
+П2-midsld|www.python.org|short|СРЫВ старт 5128 мс t "https://www.python.org/": net/http: TLS handshake timeout
+П2-nots|www.python.org|short|СРЫВ старт 5099 мс t "https://www.python.org/": net/http: TLS handshake timeout
+П2-подряд|www.python.org|short|СРЫВ старт 5153 мс t "https://www.python.org/": net/http: TLS handshake timeout
+без|www.python.org|short|ok HTTP/2.0 1744 мс
+без|www.fastly.com||ok HTTP/2.0 2219 мс
+без|www.fastly.com|short|ok HTTP/2.0 2011 мс
+без|www.python.org||ok HTTP/2.0 1943 мс
+П2-midsld|github.githubassets.com||СРЫВ старт 5148 мс //github.githubassets.com/": net/http: TLS handshake timeout
+П2-подряд|github.githubassets.com||СРЫВ старт 5189 мс //github.githubassets.com/": net/http: TLS handshake timeout
+П2-nots|github.githubassets.com||СРЫВ старт 5178 мс //github.githubassets.com/": net/http: TLS handshake timeout
+П2-midsld|github.githubassets.com|short|СРЫВ старт 5112 мс //github.githubassets.com/": net/http: TLS handshake timeout
+П2-nots|github.githubassets.com|short|СРЫВ старт 5123 мс //github.githubassets.com/": net/http: TLS handshake timeout
+П2-подряд|github.githubassets.com|short|СРЫВ старт 5171 мс //github.githubassets.com/": net/http: TLS handshake timeout
+без|github.githubassets.com|short|ok HTTP/2.0 2849 мс
+без|github.githubassets.com||ok HTTP/2.0 3104 мс
+П2-midsld|pypi.org|short|ok HTTP/2.0 970 мс
+П2-nots|pypi.org|short|ok HTTP/2.0 1110 мс
+П2-подряд|pypi.org|short|ok HTTP/2.0 767 мс
+П2-midsld|pypi.org||ok HTTP/2.0 2258 мс
+П2-nots|pypi.org||ok HTTP/2.0 2153 мс
+П2-подряд|pypi.org||ok HTTP/2.0 2272 мс
+без|pypi.org|short|ok HTTP/2.0 450 мс
+без|pypi.org||ok HTTP/2.0 1668 мс
+без|files.pythonhosted.org|short|ok HTTP/2.0 477 мс
+без|files.pythonhosted.org||ok HTTP/2.0 1491 мс
+без|www.fastly.com|short|ok HTTP/2.0 471 мс
+без|www.fastly.com||ok HTTP/2.0 1455 мс
+без|www.python.org|short|ok HTTP/2.0 472 мс
+П2-nots|files.pythonhosted.org||СРЫВ старт 5209 мс ://files.pythonhosted.org/": net/http: TLS handshake timeout
+П2-midsld|files.pythonhosted.org||СРЫВ старт 5230 мс ://files.pythonhosted.org/": net/http: TLS handshake timeout
+П2-midsld|files.pythonhosted.org|short|СРЫВ старт 5097 мс ://files.pythonhosted.org/": net/http: TLS handshake timeout
+П2-подряд|files.pythonhosted.org||СРЫВ старт 5228 мс ://files.pythonhosted.org/": net/http: TLS handshake timeout
+без|www.python.org||ok HTTP/2.0 1777 мс
+без|github.githubassets.com|short|ok HTTP/2.0 1594 мс
+без|github.githubassets.com||ok HTTP/2.0 1675 мс
+П2-подряд|files.pythonhosted.org|short|СРЫВ старт 5189 мс ://files.pythonhosted.org/": net/http: TLS handshake timeout
+П2-midsld|www.fastly.com||СРЫВ старт 5212 мс t "https://www.fastly.com/": net/http: TLS handshake timeout
+П2-nots|files.pythonhosted.org|short|СРЫВ старт 5247 мс ://files.pythonhosted.org/": net/http: TLS handshake timeout
+П2-подряд|www.fastly.com||СРЫВ старт 5157 мс t "https://www.fastly.com/": net/http: TLS handshake timeout
+П2-midsld|www.fastly.com|short|СРЫВ старт 5156 мс t "https://www.fastly.com/": net/http: TLS handshake timeout
+П2-nots|www.fastly.com||СРЫВ старт 5305 мс t "https://www.fastly.com/": net/http: TLS handshake timeout
+без|pypi.org|short|ok HTTP/2.0 435 мс
+П2-nots|www.fastly.com|short|СРЫВ старт 5183 мс t "https://www.fastly.com/": net/http: TLS handshake timeout
+П2-подряд|www.fastly.com|short|СРЫВ старт 5115 мс t "https://www.fastly.com/": net/http: TLS handshake timeout
+без|pypi.org||ok HTTP/2.0 760 мс
+без|files.pythonhosted.org|short|ok HTTP/2.0 397 мс
+без|files.pythonhosted.org||ok HTTP/2.0 689 мс
+П2-midsld|www.python.org||СРЫВ старт 5145 мс t "https://www.python.org/": net/http: TLS handshake timeout
+П2-подряд|www.python.org||СРЫВ старт 5121 мс t "https://www.python.org/": net/http: TLS handshake timeout
+без|www.fastly.com|short|ok HTTP/2.0 457 мс
+П2-nots|www.python.org||СРЫВ старт 5142 мс t "https://www.python.org/": net/http: TLS handshake timeout
+П2-midsld|www.python.org|short|СРЫВ старт 5094 мс t "https://www.python.org/": net/http: TLS handshake timeout
+без|www.python.org|short|ok HTTP/2.0 440 мс
+без|www.fastly.com||ok HTTP/2.0 949 мс
+П2-подряд|www.python.org|short|СРЫВ старт 5112 мс t "https://www.python.org/": net/http: TLS handshake timeout
+П2-nots|www.python.org|short|СРЫВ старт 5155 мс t "https://www.python.org/": net/http: TLS handshake timeout
+без|www.python.org||ok HTTP/2.0 888 мс
+П2-midsld|github.githubassets.com||СРЫВ старт 5170 мс //github.githubassets.com/": net/http: TLS handshake timeout
+П2-подряд|github.githubassets.com||СРЫВ старт 5156 мс //github.githubassets.com/": net/http: TLS handshake timeout
+П2-nots|github.githubassets.com||СРЫВ старт 5104 мс //github.githubassets.com/": net/http: TLS handshake timeout
+без|github.githubassets.com|short|ok HTTP/2.0 1063 мс
+П2-midsld|github.githubassets.com|short|СРЫВ старт 5124 мс //github.githubassets.com/": net/http: TLS handshake timeout
+П2-nots|github.githubassets.com|short|СРЫВ старт 5110 мс //github.githubassets.com/": net/http: TLS handshake timeout
+П2-подряд|github.githubassets.com|short|СРЫВ старт 5099 мс //github.githubassets.com/": net/http: TLS handshake timeout
+без|github.githubassets.com||ok HTTP/2.0 1871 мс
+П2-midsld|pypi.org|short|ok HTTP/2.0 624 мс
+П2-nots|pypi.org|short|ok HTTP/2.0 662 мс
+П2-подряд|pypi.org|short|ok HTTP/2.0 556 мс
+П2-midsld|files.pythonhosted.org|short|ok HTTP/2.0 511 мс
+П2-midsld|pypi.org||ok HTTP/2.0 2012 мс
+П2-nots|pypi.org||ok HTTP/2.0 1751 мс
+без|pypi.org|short|ok HTTP/2.0 700 мс
+П2-подряд|pypi.org||ok HTTP/2.0 1977 мс
+П2-nots|files.pythonhosted.org|short|ok HTTP/2.0 573 мс
+П2-подряд|files.pythonhosted.org|short|ok HTTP/2.0 648 мс
+П2-midsld|files.pythonhosted.org||ok HTTP/2.0 1871 мс
+П2-nots|files.pythonhosted.org||ok HTTP/2.0 1730 мс
+без|pypi.org||ok HTTP/2.0 2100 мс
+без|files.pythonhosted.org|short|ok HTTP/2.0 663 мс
+П2-подряд|files.pythonhosted.org||ok HTTP/2.0 1953 мс
+П2-midsld|www.fastly.com|short|ok HTTP/2.0 816 мс
+П2-nots|www.fastly.com|short|ok HTTP/2.0 745 мс
+П2-подряд|www.fastly.com|short|ok HTTP/2.0 733 мс
+без|files.pythonhosted.org||ok HTTP/2.0 1776 мс
+П2-midsld|www.fastly.com||ok HTTP/2.0 1829 мс
+П2-nots|www.fastly.com||ok HTTP/2.0 1928 мс
+П2-midsld|www.python.org|short|ok HTTP/2.0 545 мс
+без|www.fastly.com|short|ok HTTP/2.0 494 мс
+П2-подряд|www.fastly.com||ok HTTP/2.0 2033 мс
+без|www.fastly.com||ok HTTP/2.0 1804 мс
+П2-nots|www.python.org|short|ok HTTP/2.0 588 мс
+П2-midsld|www.python.org||ok HTTP/2.0 1803 мс
+П2-подряд|www.python.org|short|ok HTTP/2.0 523 мс
+П2-подряд|www.python.org||ok HTTP/2.0 1570 мс
+П2-nots|www.python.org||ok HTTP/2.0 1716 мс
+без|www.python.org|short|ok HTTP/2.0 499 мс
+П2-midsld|github.githubassets.com|short|ok HTTP/2.0 968 мс
+без|www.python.org||ok HTTP/2.0 1660 мс
+П2-подряд|github.githubassets.com|short|ok HTTP/2.0 1370 мс
+П2-nots|github.githubassets.com|short|ok HTTP/2.0 1619 мс
+без|github.githubassets.com|short|ok HTTP/2.0 1477 мс
+П2-midsld|github.githubassets.com||ok HTTP/2.0 2777 мс
+П2-подряд|github.githubassets.com||ok HTTP/2.0 2540 мс
+П2-nots|github.githubassets.com||ok HTTP/2.0 2596 мс
+без|github.githubassets.com||ok HTTP/2.0 2523 мс
+П2-midsld|pypi.org|short|ok HTTP/2.0 492 мс
+П2-nots|pypi.org|short|ok HTTP/2.0 703 мс
+П2-подряд|pypi.org|short|ok HTTP/2.0 569 мс
+П2-midsld|files.pythonhosted.org|short|ok HTTP/2.0 837 мс
+П2-midsld|pypi.org||ok HTTP/2.0 2199 мс
+П2-midsld|files.pythonhosted.org||ok HTTP/2.0 1922 мс
+П2-подряд|pypi.org||ok HTTP/2.0 2198 мс
+П2-nots|pypi.org||ok HTTP/2.0 2307 мс
+без|pypi.org|short|ok HTTP/2.0 1358 мс
+П2-nots|files.pythonhosted.org|short|ok HTTP/2.0 1020 мс
+П2-подряд|files.pythonhosted.org|short|ok HTTP/2.0 910 мс
+без|pypi.org||ok HTTP/2.0 2057 мс
+П2-midsld|www.fastly.com|short|ok HTTP/2.0 1095 мс
+без|files.pythonhosted.org|short|ok HTTP/2.0 708 мс
+П2-nots|www.fastly.com|short|ok HTTP/2.0 660 мс
+П2-подряд|files.pythonhosted.org||ok HTTP/2.0 2372 мс
+П2-nots|files.pythonhosted.org||ok HTTP/2.0 2727 мс
+без|files.pythonhosted.org||ok HTTP/2.0 2132 мс
+П2-midsld|www.fastly.com||ok HTTP/2.0 2507 мс
+П2-подряд|www.fastly.com|short|ok HTTP/2.0 680 мс
+П2-midsld|www.python.org|short|ok HTTP/2.0 672 мс
+без|www.fastly.com|short|ok HTTP/2.0 578 мс
+П2-nots|www.fastly.com||ok HTTP/2.0 1819 мс
+П2-подряд|www.fastly.com||ok HTTP/2.0 1759 мс
+П2-midsld|www.python.org||ok HTTP/2.0 1688 мс
+П2-подряд|www.python.org|short|ok HTTP/2.0 596 мс
+П2-nots|www.python.org|short|ok HTTP/2.0 737 мс
+без|www.fastly.com||ok HTTP/2.0 1924 мс
+без|www.python.org|short|ok HTTP/2.0 851 мс
+П2-nots|www.python.org||ok HTTP/2.0 2082 мс
+П2-подряд|www.python.org||ok HTTP/2.0 2062 мс
+П2-midsld|github.githubassets.com|short|ok HTTP/2.0 1384 мс
+без|www.python.org||ok HTTP/2.0 2153 мс
+П2-midsld|github.githubassets.com||ok HTTP/2.0 2661 мс
+П2-nots|github.githubassets.com|short|ok HTTP/2.0 1471 мс
+П2-подряд|github.githubassets.com|short|ok HTTP/2.0 1318 мс
+П2-nots|github.githubassets.com||ok HTTP/2.0 2334 мс
+П2-подряд|github.githubassets.com||ok HTTP/2.0 2443 мс
+без|github.githubassets.com|short|ok HTTP/2.0 1387 мс
+без|github.githubassets.com||ok HTTP/2.0 2082 мс
+П2-midsld|pypi.org|short|ok HTTP/2.0 767 мс
+П2-midsld|files.pythonhosted.org|short|ok HTTP/2.0 691 мс
+П2-nots|pypi.org|short|ok HTTP/2.0 642 мс
+П2-midsld|pypi.org||ok HTTP/2.0 2318 мс
+П2-подряд|pypi.org|short|ok HTTP/2.0 901 мс
+П2-midsld|files.pythonhosted.org||ok HTTP/2.0 2438 мс
+П2-nots|files.pythonhosted.org|short|ok HTTP/2.0 1006 мс
+П2-nots|pypi.org||ok HTTP/2.0 2224 мс
+без|pypi.org|short|ok HTTP/2.0 1035 мс
+П2-midsld|www.fastly.com|short|ok HTTP/2.0 1417 мс
+П2-midsld|www.fastly.com||ok HTTP/2.0 2022 мс
+П2-midsld|www.python.org|short|ok HTTP/2.0 470 мс
+П2-подряд|files.pythonhosted.org|short|ok HTTP/2.0 654 мс
+П2-подряд|pypi.org||ok HTTP/2.0 2278 мс
+П2-nots|files.pythonhosted.org||ok HTTP/2.0 2345 мс
+П2-nots|www.fastly.com|short|ok HTTP/2.0 695 мс
+без|pypi.org||ok HTTP/2.0 2465 мс
+П2-подряд|files.pythonhosted.org||ok HTTP/2.0 2255 мс
+П2-midsld|www.python.org||ok HTTP/2.0 2591 мс
+без|files.pythonhosted.org|short|ok HTTP/2.0 1281 мс
+П2-nots|www.fastly.com||ok HTTP/2.0 2329 мс
+П2-подряд|www.fastly.com|short|ok HTTP/2.0 1184 мс
+без|files.pythonhosted.org||ok HTTP/2.0 2325 мс
+П2-подряд|www.fastly.com||ok HTTP/2.0 2154 мс
+без|www.fastly.com|short|ok HTTP/2.0 779 мс
+П2-nots|www.python.org|short|ok HTTP/2.0 1081 мс
+П2-подряд|www.python.org|short|ok HTTP/2.0 1082 мс
+П2-midsld|github.githubassets.com|short|ok HTTP/2.0 1595 мс
+П2-midsld|github.githubassets.com||ok HTTP/2.0 4529 мс
+П2-подряд|www.python.org||ok HTTP/2.0 3709 мс
+П2-nots|www.python.org||ok HTTP/2.0 4208 мс
+без|www.python.org|short|ok HTTP/2.0 2255 мс
+без|www.python.org||ok HTTP/2.0 2731 мс
+без|www.fastly.com||ok HTTP/2.0 4453 мс
+П2-nots|github.githubassets.com||ok HTTP/2.0 3977 мс
+П2-подряд|github.githubassets.com||ok HTTP/2.0 4137 мс
+П2-подряд|github.githubassets.com|short|ok HTTP/2.0 3510 мс
+без|github.githubassets.com||ok HTTP/2.0 3079 мс
+без|github.githubassets.com|short|ok HTTP/2.0 2644 мс
+П2-nots|github.githubassets.com|short|ok HTTP/2.0 3831 мс
+П2-midsld|pypi.org|short|ok HTTP/2.0 797 мс
+П2-midsld|files.pythonhosted.org|short|ok HTTP/2.0 481 мс
+П2-midsld|pypi.org||ok HTTP/2.0 1844 мс
+П2-подряд|pypi.org|short|ok HTTP/2.0 597 мс
+без|pypi.org|short|ok HTTP/2.0 648 мс
+П2-nots|pypi.org|short|ok HTTP/2.0 558 мс
+П2-midsld|www.fastly.com|short|ok HTTP/2.0 501 мс
+П2-midsld|files.pythonhosted.org||ok HTTP/2.0 2994 мс
+П2-nots|pypi.org||ok HTTP/2.0 2332 мс
+П2-подряд|pypi.org||ok HTTP/2.0 2717 мс
+без|pypi.org||ok HTTP/2.0 2410 мс
+П2-nots|files.pythonhosted.org|short|ok HTTP/2.0 596 мс
+без|files.pythonhosted.org|short|ok HTTP/2.0 571 мс
+П2-midsld|www.python.org|short|ok HTTP/2.0 765 мс
+П2-подряд|files.pythonhosted.org|short|ok HTTP/2.0 801 мс
+П2-подряд|files.pythonhosted.org||ok HTTP/2.0 2382 мс
+П2-nots|files.pythonhosted.org||ok HTTP/2.0 2128 мс
+П2-midsld|www.fastly.com||ok HTTP/2.0 3411 мс
+без|files.pythonhosted.org||ok HTTP/2.0 2287 мс
+П2-midsld|www.python.org||ok HTTP/2.0 2291 мс
+без|www.fastly.com|short|ok HTTP/2.0 631 мс
+П2-подряд|www.fastly.com|short|ok HTTP/2.0 570 мс
+П2-nots|www.fastly.com|short|ok HTTP/2.0 617 мс
+П2-midsld|github.githubassets.com|short|ok HTTP/2.0 965 мс
+без|www.fastly.com||ok HTTP/2.0 1832 мс
+П2-nots|www.fastly.com||ok HTTP/2.0 3139 мс
+П2-подряд|www.fastly.com||ok HTTP/2.0 3530 мс
+без|www.python.org||ok HTTP/2.0 2455 мс
+П2-подряд|www.python.org||ok HTTP/2.0 2371 мс
+П2-nots|www.python.org||ok HTTP/2.0 2013 мс
+без|www.python.org|short|ok HTTP/2.0 2290 мс
+П2-nots|www.python.org|short|ok HTTP/2.0 1799 мс
+П2-подряд|www.python.org|short|ok HTTP/2.0 2805 мс
+П2-midsld|github.githubassets.com||ok HTTP/2.0 4370 мс
+без|github.githubassets.com|short|ok HTTP/2.0 2700 мс
+П2-nots|github.githubassets.com|short|ok HTTP/2.0 2602 мс
+П2-подряд|github.githubassets.com|short|ok HTTP/2.0 2768 мс
+П2-подряд|github.githubassets.com||ok HTTP/2.0 4196 мс
+без|github.githubassets.com||ok HTTP/2.0 4182 мс
+П2-nots|github.githubassets.com||ok HTTP/2.0 3935 мс
+П2-midsld|pypi.org|short|ok HTTP/2.0 942 мс
+П2-midsld|files.pythonhosted.org|short|ok HTTP/2.0 436 мс
+П2-midsld|files.pythonhosted.org||ok HTTP/2.0 2197 мс
+П2-midsld|pypi.org||ok HTTP/2.0 3426 мс
+без|pypi.org|short|ok HTTP/2.0 616 мс
+П2-midsld|www.fastly.com|short|ok HTTP/2.0 804 мс
+П2-подряд|pypi.org|short|ok HTTP/2.0 805 мс
+П2-nots|pypi.org|short|ok HTTP/2.0 825 мс
+П2-nots|pypi.org||ok HTTP/2.0 2570 мс
+П2-midsld|www.fastly.com||ok HTTP/2.0 2406 мс
+без|pypi.org||ok HTTP/2.0 2601 мс
+П2-midsld|www.python.org|short|ok HTTP/2.0 894 мс
+П2-подряд|pypi.org||ok HTTP/2.0 2811 мс
+без|files.pythonhosted.org|short|ok HTTP/2.0 740 мс
+П2-подряд|files.pythonhosted.org|short|ok HTTP/2.0 657 мс
+П2-nots|files.pythonhosted.org|short|ok HTTP/2.0 777 мс
+без|files.pythonhosted.org||ok HTTP/2.0 3386 мс
+без|www.fastly.com|short|ok HTTP/2.0 1718 мс
+П2-подряд|files.pythonhosted.org||ok HTTP/2.0 3646 мс
+без|www.fastly.com||ok HTTP/2.0 2648 мс
+П2-midsld|www.python.org||ok HTTP/2.0 3663 мс
+П2-nots|files.pythonhosted.org||ok HTTP/2.0 3831 мс
+П2-подряд|www.fastly.com||ok HTTP/2.0 2955 мс
+П2-nots|www.fastly.com||ok HTTP/2.0 2811 мс
+П2-подряд|www.fastly.com|short|ok HTTP/2.0 2335 мс
+без|www.python.org|short|ok HTTP/2.0 1428 мс
+П2-midsld|github.githubassets.com|short|ok HTTP/2.0 3471 мс
+П2-подряд|www.python.org|short|ok HTTP/2.0 1695 мс
+П2-nots|www.python.org|short|ok HTTP/2.0 1801 мс
+П2-подряд|www.python.org||ok HTTP/2.0 2963 мс
+П2-nots|www.python.org||ok HTTP/2.0 2824 мс
+без|www.python.org||ok HTTP/2.0 2995 мс
+П2-midsld|github.githubassets.com||СРЫВ старт 5037 мс ts.com/": dial tcp4 :43160->185.199.108.215:443: i/o timeout
+без|github.githubassets.com|short|ok HTTP/2.0 2024 мс
+П2-nots|github.githubassets.com|short|ok HTTP/2.0 2322 мс
+П2-nots|github.githubassets.com||ok HTTP/2.0 2884 мс
+без|github.githubassets.com||ok HTTP/2.0 2888 мс
+П2-nots|www.fastly.com|short|ok HTTP/2.0 5359 мс
+П2-midsld|pypi.org|short|ok HTTP/2.0 533 мс
+П2-midsld|pypi.org||ok HTTP/2.0 1726 мс
+П2-nots|pypi.org|short|ok HTTP/2.0 508 мс
+П2-подряд|github.githubassets.com||СРЫВ старт 5009 мс ts.com/": dial tcp4 :42160->185.199.108.215:443: i/o timeout
+П2-подряд|github.githubassets.com|short|СРЫВ старт 5021 мс ts.com/": dial tcp4 :42164->185.199.108.215:443: i/o timeout
+П2-midsld|github.githubassets.com||СРЫВ старт 3 мс p4 :43224->185.199.108.215:443: bind: address already in use
+П2-nots|pypi.org||ok HTTP/2.0 1874 мс
+П2-nots|files.pythonhosted.org|short|ok HTTP/2.0 481 мс
+П2-midsld|github.githubassets.com|short|СРЫВ старт 2 мс p4 :43228->185.199.108.215:443: bind: address already in use
+П2-подряд|files.pythonhosted.org||СРЫВ старт 1 мс  tcp4 :42200->167.82.4.223:443: bind: address already in use
+П2-подряд|www.fastly.com||СРЫВ старт 47 мс cp4 :42208->151.101.193.57:443: bind: address already in use
+П2-подряд|www.fastly.com|short|СРЫВ старт 1 мс cp4 :42212->151.101.193.57:443: bind: address already in use
+П2-midsld|files.pythonhosted.org||СРЫВ старт 5009 мс osted.org/": dial tcp4 :43200->167.82.4.223:443: i/o timeout
+П2-midsld|files.pythonhosted.org|short|СРЫВ старт 5005 мс osted.org/": dial tcp4 :43204->167.82.4.223:443: i/o timeout
+П2-midsld|www.fastly.com||СРЫВ старт 5006 мс tly.com/": dial tcp4 :43208->151.101.193.57:443: i/o timeout
+П2-подряд|www.python.org|short|СРЫВ старт 1 мс  tcp4 :42220->167.82.4.223:443: bind: address already in use
+П2-midsld|www.fastly.com|short|СРЫВ старт 5014 мс tly.com/": dial tcp4 :43212->151.101.193.57:443: i/o timeout
+П2-midsld|www.python.org||СРЫВ старт 5001 мс ython.org/": dial tcp4 :43216->167.82.4.223:443: i/o timeout
+П2-nots|files.pythonhosted.org||ok HTTP/2.0 4810 мс
+П2-nots|www.fastly.com|short|ok HTTP/2.0 3357 мс
+П2-подряд|pypi.org|short|ok HTTP/2.0 3212 мс
+П2-nots|www.python.org|short|ok HTTP/2.0 2542 мс
+П2-nots|www.fastly.com||ok HTTP/2.0 3940 мс
+П2-midsld|www.python.org|short|СРЫВ старт 5052 мс ython.org/": dial tcp4 :43220->167.82.4.223:443: i/o timeout
+П2-nots|www.python.org||ok HTTP/2.0 3532 мс
+П2-подряд|pypi.org||ok HTTP/2.0 4284 мс
+П2-nots|github.githubassets.com|short|ok HTTP/2.0 2383 мс
+П2-nots|github.githubassets.com||ok HTTP/2.0 3871 мс
+П2-подряд|files.pythonhosted.org|short|СРЫВ старт 5007 мс osted.org/": dial tcp4 :42204->167.82.4.223:443: i/o timeout
+П2-midsld|pypi.org|short|ok HTTP/2.0 702 мс
+П2-midsld|files.pythonhosted.org|short|ok HTTP/2.0 424 мс
+П2-midsld|pypi.org||ok HTTP/2.0 1785 мс
+П2-midsld|www.fastly.com|short|ok HTTP/2.0 488 мс
+П2-nots|pypi.org|short|ok HTTP/2.0 541 мс
+П2-подряд|www.python.org||СРЫВ старт 5017 мс ython.org/": dial tcp4 :42216->167.82.4.223:443: i/o timeout
+П2-подряд|github.githubassets.com||СРЫВ старт 5001 мс ts.com/": dial tcp4 :42224->185.199.108.215:443: i/o timeout
+П2-midsld|www.fastly.com||ok HTTP/2.0 1690 мс
+П2-nots|pypi.org||ok HTTP/2.0 1754 мс
+П2-подряд|github.githubassets.com|short|СРЫВ старт 5002 мс ts.com/": dial tcp4 :42228->185.199.108.215:443: i/o timeout
+П2-nots|files.pythonhosted.org|short|ok HTTP/2.0 613 мс
+П2-midsld|www.python.org|short|ok HTTP/2.0 752 мс
+П2-nots|files.pythonhosted.org||ok HTTP/2.0 2295 мс
+П2-midsld|www.python.org||ok HTTP/2.0 2368 мс
+П2-подряд|pypi.org|short|ok HTTP/2.0 489 мс
+П2-nots|www.fastly.com|short|ok HTTP/2.0 882 мс
+П2-nots|www.fastly.com||ok HTTP/2.0 1700 мс
+П2-midsld|github.githubassets.com|short|ok HTTP/2.0 1731 мс
+П2-midsld|files.pythonhosted.org||СРЫВ старт 5009 мс osted.org/": dial tcp4 :43264->167.82.4.223:443: i/o timeout
+П2-подряд|files.pythonhosted.org|short|ok HTTP/2.0 970 мс
+П2-nots|www.python.org|short|ok HTTP/2.0 1615 мс
+П2-midsld|github.githubassets.com||ok HTTP/2.0 2724 мс
+П2-подряд|files.pythonhosted.org||ok HTTP/2.0 2041 мс
+П2-подряд|pypi.org||ok HTTP/2.0 2607 мс
+П2-nots|www.python.org||ok HTTP/2.0 2475 мс
+П2-подряд|www.fastly.com|short|ok HTTP/2.0 870 мс
+П2-nots|github.githubassets.com|short|ok HTTP/2.0 1640 мс
+П2-подряд|www.python.org|short|ok HTTP/2.0 639 мс
+П2-nots|github.githubassets.com||ok HTTP/2.0 3009 мс
+П2-подряд|www.fastly.com||ok HTTP/2.0 2780 мс
+П2-подряд|www.python.org||ok HTTP/2.0 2022 мс
+П2-подряд|github.githubassets.com|short|ok HTTP/2.0 2031 мс
+П2-подряд|github.githubassets.com||ok HTTP/2.0 2160 мс
+# КОНЕЦ
