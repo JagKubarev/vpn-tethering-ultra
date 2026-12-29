@@ -61,3 +61,6 @@ V.update({"one8":P+t8("www.onetrust.com")+MD,"4pda8":P+t8("4pda.to")+MD})
 for n in ("ya.ru","www.google.com","dzen.ru","mail.ru","ozon.ru","www.sferum.ru","www.hetzner.com","rutracker.org","habr.com"): V["n="+n]=P+g("tls_max",n)+f("stun_fake")+MD
 w("gs7","П1 max=4pda one8 4pda8"); w("gs8","П1 n=ya.ru n=dzen.ru n=ozon.ru n=www.google.com n=www.hetzner.com n=habr.com")
 w("gsg","П1 4pda П2")
+# строгий выход, вечер 29.12: имя для Google и третий приём с малым окном на закрытых по IP
+w("gsg","П3 П1 4pda П2"); w("s20","П3 П1 П3w1 П3w2 П3w40 П3req")
+w("s21","П3 П1 П3w1")
