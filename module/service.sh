@@ -2206,6 +2206,8 @@ DNS_ROUTE_CHANGED_TS=$(date +%s)
 
 cleanup_all_rules
 guard_left_v6
+# RST по имени для сайтов WARP (warp_sni_apply) от прошлого запуска: строгость выключили или сайты убрали — снять, сам он их уже не тронет
+{ [ "$WARP_ENABLE" = 1 ] && [ "$WARP_STRICT" -ge 1 ] && [ -n "$WARP_DOMAINS" ]; } 2>/dev/null || warp_sni_off
 clear_rules_file
 quic_block_down            # хвосты от убитого демона
 zapret_rules_off

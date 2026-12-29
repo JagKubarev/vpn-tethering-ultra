@@ -56,6 +56,10 @@ func TestRelayMovesToDirect(t *testing.T) {
 	if s := ask(other, 0x40); s != "" {
 		t.Fatalf("чужой порт с коротким заголовком прошёл: %q", s)
 	}
+	if s := ask(other, 0xc0); len(s) < 4 || s[:4] != "fox " {
+		t.Fatalf("переподключение usque до переноса: %q", s)
+	}
+	_ = ask(usque, 0xc0)
 	r.fake = []byte("FAKE")
 	if err := r.goDirect(); err != nil {
 		t.Fatal(err)
@@ -69,7 +73,31 @@ func TestRelayMovesToDirect(t *testing.T) {
 	if len(a) < 3 || a[:3] != "cf " {
 		t.Fatalf("после переноса: %q", a)
 	}
+	defer func(f func(uint16) bool) { ownPort = f }(ownPort)
+	ownPort = func(uint16) bool { return false }
+	if s := ask(other, 0xc0); s != "" {
+		t.Fatalf("чужой порт после переноса: %q", s)
+	}
+	if s := ask(usque, 0x40); len(s) < 3 || s[:3] != "cf " {
+		t.Fatalf("после чужого пакета: %q", s)
+	}
+	time.Sleep(120 * time.Millisecond)
+	ownPort = func(uint16) bool { return true }
 	if s := ask(other, 0xc0); len(s) < 3 || s[:3] != "cf " {
-		t.Fatalf("переподключение usque: %q", s)
+		t.Fatalf("переподключение usque после переноса: %q", s)
+	}
+}
+
+func TestPortOwner(t *testing.T) {
+	const tab = "  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode ref pointer drops\n" +
+		"   54: 00000000:B25C 00000000:0000 07 00000000:00000000 00:00000000 00000000  1000        0 368844084 2 0000000000000000 0\n" +
+		"   55: 00000000000000000000000000000000:983E 00000000000000000000000000000000:0000 07 00000000:00000000 00:00000000 00000000 10613        0 1 2 0 0\n"
+	for _, c := range []struct {
+		port        uint16
+		mine, other bool
+	}{{0xB25C, true, false}, {0x983E, false, true}, {1, false, false}} {
+		if m, o := portOwner(tab, c.port, 1000); m != c.mine || o != c.other {
+			t.Errorf("%x: %v %v", c.port, m, o)
+		}
 	}
 }

@@ -6,6 +6,8 @@ import (
 	"net/netip"
 	"os"
 	"os/signal"
+	"strconv"
+	"strings"
 	"sync/atomic"
 	"syscall"
 	"time"
@@ -94,9 +96,44 @@ func (r *udpRelay) back(c *net.UDPConn, check bool) {
 	}
 }
 
+// ownPort — порт UDP на этом телефоне открыт нашим uid (usque и ретранслятор — uid 1000). Не прочитать — «нет»
+var ownPort = func(port uint16) bool {
+	own := false
+	for _, f := range []string{"/proc/net/udp", "/proc/net/udp6"} {
+		b, _ := os.ReadFile(f)
+		mine, other := portOwner(string(b), port, os.Getuid())
+		if other {
+			return false
+		}
+		own = own || mine
+	}
+	return own
+}
+
+// portOwner ищет порт в таблице /proc/net/udp: 2-е поле — адрес:порт (hex), 8-е — uid
+func portOwner(table string, port uint16, uid int) (mine, other bool) {
+	for _, l := range strings.Split(table, "\n") {
+		f := strings.Fields(l)
+		if len(f) < 8 {
+			continue
+		}
+		_, h, ok := strings.Cut(f[1], ":")
+		if p, err := strconv.ParseUint(h, 16, 16); !ok || err != nil || uint16(p) != port {
+			continue
+		}
+		if f[7] == strconv.Itoa(uid) {
+			mine = true
+		} else {
+			other = true
+		}
+	}
+	return
+}
+
 func (r *udpRelay) serve() {
 	go r.back(r.via, false)
 	b := make([]byte, udpMax)
+	var asked time.Time // когда последний раз смотрели, чей порт
 	for {
 		n, from, err := r.in.ReadFromUDPAddrPort(b)
 		if err != nil {
@@ -107,9 +144,19 @@ func (r *udpRelay) serve() {
 			continue
 		}
 		if p := r.peer.Load(); p == nil || *p != from {
-			// другой порт — только новое соединение QUIC (длинный заголовок): usque переподключился
+			// другой порт — только новое соединение QUIC (длинный заголовок): usque переподключился. После перехода на прямой путь — ещё и
+			// только от нашего uid: чужое приложение таким пакетом обрывало туннель. Страна у нового соединения может быть другой — увидит демон
 			if n == 0 || b[0]&0x80 == 0 {
 				continue
+			}
+			if p != nil && r.direct.Load() != nil {
+				if time.Since(asked) < 100*time.Millisecond { // чужой поток пакетов не должен занимать процессор
+					continue
+				}
+				asked = time.Now()
+				if !ownPort(from.Port()) {
+					continue
+				}
 			}
 			a := from // копия здесь, чтобы адрес каждого пакета не уходил в кучу
 			r.peer.Store(&a)

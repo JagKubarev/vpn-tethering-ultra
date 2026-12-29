@@ -82,6 +82,8 @@ WARP_X4_TS=0             # когда из-за этого переподклю�
 WARP_X4_RETRY=120        # не помогло — повтор через 2 мин, дальше пауза растёт вдвое (до 30 мин), как у своего сервера
 WARP_X4_WAIT=120
 WARP_X4_NOTED=0          # «повторю» уже в журнале
+# другая сеть, настройки или кнопка «Переподключить»: пауза прошлой сессии к новой не относится
+warp_x4_reset() { WARP_X4_F=0; WARP_X4_TS=0; WARP_X4_WAIT=$WARP_X4_RETRY; WARP_X4_NOTED=0; }
 WARP_TG_D=0              # последняя проверка: 1 — DC2/DC4 молчат, DC1 отвечает (в журнал — только смена)
 WARP_SU_G=""             # su -g работает (проверка — мимо прокси AdGuard)
 # MASQUE (WARP_ENGINE=masque, 28.11): usque вместо amneziawg-go, интерфейс тот же warp0 — маршруты, группы, свой сервер
@@ -234,6 +236,7 @@ WARP_FX_NOTE=""            # последняя неудача — в журна
 WARP_FX_HUP=0              # сменилась сеть — соединение с сервером Mozilla заново
 WARP_FX_HOLD_TS=0
 WARP_FX_HOLD=""            # ошибка, которой повтор не поможет: подпись входа и сети (opera_fx_sig)
+WARP_FX_CODE=""            # её причина: region, quota, reauth …
 warp_fx_on() { [ "$WARP_VIA_FX" = 1 ] && [ -n "$WARP_CHAIN" ] && [ -n "$OPERA_FX_BIN" ] && [ -f "$WARP_DIR/$WARP_CHAIN.conf" ]; }
 warp_fx_pids() { _opera_pids "$OPERA_FX_BIN" "-socks 127.0.0.1:$WARP_FX_SOCKS "; }
 warp_fx_err() { sed -n 's/^[^ ]* \(ERROR\|NOCONN\|WARN\) //p' "$WARP_FX_LOG" 2>/dev/null | tail -n 1 | cut -c1-120; }
@@ -288,7 +291,7 @@ warp_fx_ready() {   # 0 — vtfox подключён; 1 — ждём или не
     case "$e" in
         # упал или не нашёл сеть — первый раз сразу, дальше раз в минуту
         ''|net:*) warp_fx_fail "${e:-завершился}" $([ -z "$WARP_FX_NOTE" ] && echo 5 || echo 60) ;;
-        *) WARP_FX_HOLD="$(opera_fx_sig)"; WARP_FX_HOLD_TS=$(( $(date +%s) + 1800 ))   # нужен человек: новый вход, другая сеть или 30 мин
+        *) WARP_FX_CODE="${e%%:*}"; WARP_FX_HOLD="$(opera_fx_sig)"; WARP_FX_HOLD_TS=$(( $(date +%s) + 1800 ))   # нужен человек: новый вход, другая сеть или 30 мин
            warp_fx_fail "${e#*: }" 5 ;;
     esac
     return 1
@@ -305,24 +308,44 @@ WARP_CT_TRIES=3
 WARP_CT_STEP=0             # 1 — открываем через Firefox VPN, 2 — перенесли, проверяем, 3 — работает; 0 — без страны
 WARP_CT_LOC=""             # страна, которую дал Cloudflare
 WARP_CT_N=0                # неудач подряд
+WARP_CT_NONET=0            # неудач без сети: в счёт не идут, но не больше 5 подряд — вдруг закрыты сами адреса проверки
 WARP_CT_SKIP=0             # до этого времени — обычный WARP
+WARP_CT_WL=0               # пауза началась при белых списках: сняты — пробуем страну сразу
 WARP_CT_NOTE=""            # почему страны нет — для WebUI
-WARP_CT_HELD=""            # отказ, который повтор не лечит (вход, страна): отметка входа в Mozilla на тот момент
+WARP_CT_HELD=""            # отказ, который повтор не лечит (вход, страны нет в списке): отметка входа в Mozilla на тот момент
 WARP_LOC=""                # страна по последней проверке (warp_probe)
 warp_ct_want() { [ -n "$WARP_COUNTRY" ] && [ "$WARP_ENGINE" = masque ] && [ "$WARP_MASQUE_H2" != 1 ] && [ -n "$USQUE_BIN" ] && [ -n "$OPERA_FX_BIN" ] && ! warp_fx_on; }
 warp_ct_on() { warp_ct_want && warp_mq_on && [ "$(date +%s)" -ge "$WARP_CT_SKIP" ]; }
-warp_ct_reset() { WARP_CT_N=0; WARP_CT_SKIP=0; WARP_CT_NOTE=""; WARP_CT_HELD=""; }
+warp_ct_reset() { WARP_CT_N=0; WARP_CT_NONET=0; WARP_CT_SKIP=0; WARP_CT_WL=0; WARP_CT_NOTE=""; WARP_CT_HELD=""; }
 warp_ct_ses() { echo "s$(stat -c %Y_%i "$OPERA_FX_DIR/session.json" 2>/dev/null)"; }
 warp_ct_pids() { _opera_pids "$WARP_MQ_DIR/vtfox" "relay "; }
 WARP_CT_PID=""             # ретранслятор
 warp_ct_fail() {   # причина — снять и попробовать ещё, а после WARP_CT_TRIES подряд — обычный WARP
-    WARP_CT_N=$((WARP_CT_N + 1)); WARP_CT_NOTE="$1"
+    WARP_CT_NOTE="$1"
+    # сети нет и напрямую (метро) — Firefox VPN не виноват: без этого три попытки сгорали впустую, и страны не было час.
+    # Белые списки — не этот случай: Mozilla в них закрыта, а WARP бывает открыт (весна 2026) — считаем и переходим на обычный
+    if [ -n "$WARP_FX_HOLD" ] || [ "$ZAPRET_WL" = 1 ] || warp_uplink; then WARP_CT_NONET=0
+    elif [ "$WARP_CT_NONET" -lt 5 ]; then
+        WARP_CT_NONET=$((WARP_CT_NONET + 1))
+        log "WARP: страна $WARP_COUNTRY — $1, но и напрямую — $(warp_nonet_note): попытку не считаю, повтор через $(warp_nonet_wait) с"
+        warp_fx_down; warp_down
+        WARP_RETRY_TS=$(( $(date +%s) + $(warp_nonet_wait) )); warp_set_state fail "$(warp_nonet_note)"
+        return 0
+    fi
+    WARP_CT_N=$((WARP_CT_N + 1))
     [ "$WARP_CT_STEP" = 2 ] && warp_mq_fake_next   # замолчал после перехода — следующее имя в подделке
     if [ -n "$WARP_FX_HOLD" ] || [ "$WARP_CT_N" -ge "$WARP_CT_TRIES" ]; then
         log "WARNING: WARP: страну $WARP_COUNTRY получить не вышло — $1; поднимаю обычный WARP"
-        WARP_CT_SKIP=$(( $(date +%s) + WARP_MQ_BACK ))
-        # дело во входе в Mozilla — повтор не поможет: до нового входа, настроек или кнопки «Переподключить»
-        [ -n "$WARP_FX_HOLD" ] && { WARP_CT_SKIP=2147483000; WARP_CT_HELD=$(warp_ct_ses); }
+        WARP_CT_SKIP=$(( $(date +%s) + WARP_MQ_BACK )); WARP_CT_HELD=""; WARP_CT_WL=0
+        [ -z "$WARP_FX_HOLD" ] && [ "$ZAPRET_WL" = 1 ] && WARP_CT_WL=1
+        # дело во входе в Mozilla — повтор не поможет: до нового входа, настроек или кнопки «Переподключить».
+        # Отказ этой сети (451) проходит сам: пауза обычная, другая сеть её снимает. Лимит трафика — месячный: раз в 6 ч и не при
+        # смене сети, иначе рабочий туннель рвался бы каждый час ради попытки, которая не выйдет
+        [ -n "$WARP_FX_HOLD" ] && case "$WARP_FX_CODE" in
+            region) ;;
+            quota) WARP_CT_SKIP=$(( $(date +%s) + 21600 )); WARP_CT_HELD=$(warp_ct_ses) ;;
+            *) WARP_CT_SKIP=2147483000; WARP_CT_HELD=$(warp_ct_ses) ;;
+        esac
         WARP_FX_HOLD=""; WARP_CT_N=0
     else
         log "WARP: страна $WARP_COUNTRY — $1; попытка $((WARP_CT_N + 1)) из $WARP_CT_TRIES"
@@ -1309,7 +1332,12 @@ warp_reconnect() {
     # MASQUE вместо AmneziaWG: «Подключить» у основного конфига — вернуться к AmneziaWG
     [ "$WARP_MQ_FB" = 1 ] && { WARP_BAD=""; warp_mq_ru_reset "кнопка в WebUI"; return 0; }
     log "WARP: $n — переподключаю (кнопка в WebUI)"
-    warp_ct_reset
+    warp_ct_reset; warp_x4_reset
+    # свой сервер через Firefox VPN — и vtfox заново: адрес сервера он получил при запуске, а имя могло переехать
+    if warp_fx_on; then
+        warp_down "переподключение"; warp_fx_down; WARP_RETRY_TS=0; warp_set_state off ""
+        return 0
+    fi
     warp_down "переподключение"
     warp_set_state off ""
     net_identity_reconcile
@@ -1356,6 +1384,7 @@ warp_reconcile() {
         return 0
     fi
     now=$(date +%s)
+    [ "$WARP_CT_WL" = 1 ] && [ "$ZAPRET_WL" != 1 ] && { WARP_CT_WL=0; WARP_CT_SKIP=0; }
     case "$WARP_STATE" in
         off|fail)
             if [ "$WARP_STATE" = fail ] && [ "$now" -lt "$WARP_RETRY_TS" ]; then
@@ -1391,6 +1420,7 @@ warp_reconcile() {
                     return 0
                 elif warp_fx_on; then
                     [ "$WARP_NOTE" = "не поднялся" ] || log "WARP: $WARP_CHAIN через Firefox VPN не поднялся — повтор каждые 30 с"
+                    warp_fx_down   # у сервера мог смениться адрес: имя разрешается при запуске vtfox
                     warp_set_state fail "не поднялся"
                     WARP_BAD=""; WARP_RETRY_TS=$((now + 30))
                     return 0
@@ -2101,7 +2131,7 @@ warp_vpn_lost() {
 CHAIN_WARP_SNI="VPN_WARP_SNI"
 CHAIN_WARP_SNO="VPN_WARP_SNO"      # OUTPUT: то же + RST приложениям (owner в цепочку под FORWARD ядро не пускает)
 WARP_SNI_BIT=0x00100000
-WARP_DOM_LEARN=""       # адреса, узнанные по имени; до перезапуска демона, не больше 64
+WARP_DOM_LEARN=""       # адреса, узнанные по имени; до перезапуска демона или смены списка сайтов, не больше 64
 WARP_SNI_ON=0
 warp_sni_off() {
     local c _n

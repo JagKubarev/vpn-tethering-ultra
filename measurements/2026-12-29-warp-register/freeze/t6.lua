@@ -86,4 +86,18 @@ local _, q = long("p1", N, true); for k = 1, 3 do q(1900, true) end; _, n = open
 T = T + 1000; open("r", N, P); local _, z = long("r", N, true); z(1900, true); z(1900, true); z(1931); z(1931, true); chk("FR: повторы разных пакетов", z(1931, true), false); chk("FR: приём тот же", select(2, open("r", N, P)), 3)
 T = T + 1000; open("u", N, P); local _, y = long("u", N, false); for k = 1, 3 do ok = y(1900, true) end; chk("FR: без ответа не трогает", ok, false)
 local _, v = long("u", N, true); v(4003); v(4003, true); chk("FR: предел 4 КБ со 2-го повтора", v(4003, true), true); chk("FR: приём прежний", select(2, open("u", N, P)), 3)
+-- 29.12, позже: приёмы без подделки длины, кроме первого
+local two = {[2] = true}
+T = T + 1000; open("s", N, two); local n5, w = long("s", N, true); chk("F2: сайт на приёме", n5, 2)
+w(9000); w(9000, true); chk("F2: 2-й повтор", w(9000, true), false); chk("F2: 3-й — сброс", w(9000, true), true); chk("F2: второго сброса нет", w(9000, true), false)
+_, n = open("s", N, ALL); chk("F2: дальше приём", n, 3)
+T = T + 1000; open("s1", N, ALL); local n6, w1 = long("s1", N, true); chk("F1: приём", n6, 1); for k = 1, 4 do ok = w1(9000, true) end; chk("F1: первый не трогает", ok, false)
+T = T + 1000; open("s2", N, two); local _, w2 = long("s2", N, false); for k = 1, 4 do ok = w2(9000, true) end; chk("F2: без ответа не трогает", ok, false)
+T = T + 1000; open("s3", N, two); local c3, p3 = mk("s3", N); p3(true); p3(false); fail = true; c3.p = 900; p3(true); fail = false
+local r3 = rst; c3.arg.freeze = "3"; c3.p = 900; c3.re = true; for k = 1, 4 do vt_long_reset(nil, c3) end; chk("F2: circular уже сменил — без сброса", rst - r3, 0)
+T = T + 1000; open("s4", N, two); local _, w4 = long("s4", N, true); T = T + 40; w4(500); w4(500, true); chk("F2: простой, 2 повтора — не трогает", w4(500, true), false)
+-- службы: свой срок (ttl=3600) — закрытый по IP DoH остаётся на приёме 3 час, а не 5 мин
+local mk0 = mk; mk = function(...) local c, p = mk0(...); c.arg.key = "svc"; c.arg.ttl = "3600"; return c, p end
+T = T + 1000; open("doh", CF, P); T = T + 3000; ok, n = open("doh", CF, P); chk("ttl: через 50 мин с первого раза", ok, 1); chk("ttl: приём", n, 3)
+T = T + 700; _, n = open("doh", CF, ALL); chk("ttl: через час снова с", n, 1); mk = mk0
 print(bad == 0 and "ВСЁ ВЕРНО" or "ОШИБОК "..bad)

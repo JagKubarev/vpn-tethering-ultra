@@ -218,8 +218,11 @@ func (t *tokens) renewLocked(ctx context.Context) (string, int, error) {
 	return raw, g, nil
 }
 
+// после включения VPN пропуск могут выдать не сразу
+var activatePause = 2 * time.Second
+
 func (t *tokens) fetch(ctx context.Context) (string, error) {
-	activated := false
+	activated, again := false, 3 // again — сколько ещё раз спросить пропуск после включения
 	for try := 0; ; try++ {
 		if t.access == "" || time.Now().After(t.accessEnd) {
 			if err := t.authorize(ctx); err != nil {
@@ -243,7 +246,7 @@ func (t *tokens) fetch(ctx context.Context) (string, error) {
 				}
 			case 403:
 				// новый аккаунт: VPN в нём ещё не включён. Firefox включает его этим же запросом, когда человек нажимает кнопку VPN;
-				// у нас человек уже вошёл ради VPN. Один раз, без повторов
+				// у нас человек уже вошёл ради VPN. Включаем один раз, пропуск спрашиваем сразу и ещё трижды с паузой
 				if !activated {
 					activated = true
 					e := t.call(ctx, "POST", guardian+"/api/v1/fpn/activate", nil, "Bearer "+t.access, nil)
@@ -260,6 +263,16 @@ func (t *tokens) fetch(ctx context.Context) (string, error) {
 					case ae.status == 429 || ae.status >= 500:
 						return "", e
 					}
+					// отказ: VPN мог только что включить второй vtfox (прокси и «свой сервер») — спрашиваем столько же, сколько он
+				}
+				if again > 0 {
+					again--
+					select {
+					case <-ctx.Done():
+						return "", ctx.Err()
+					case <-time.After(activatePause):
+					}
+					continue
 				}
 				return "", &fatalError{"noaccess", "VPN в этом аккаунте не включён, и сам не включился: включите его один раз в Firefox на ПК"}
 			case 451:

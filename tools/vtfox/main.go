@@ -113,6 +113,9 @@ func cmdRun(root, socks, country, udp string) int {
 	debug.SetGCPercent(50) // память телефона дороже процессора
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
 	defer cancel()
+	// HUP от демона: сменилась сеть, прежнее соединение с сервером мертво. Ловим с начала: до READY он убивал процесс посреди подключения
+	hup := make(chan os.Signal, 1)
+	signal.Notify(hup, syscall.SIGHUP)
 	fatal := func(err error) int {
 		var fe *fatalError
 		switch {
@@ -170,9 +173,6 @@ func cmdRun(root, socks, country, udp string) int {
 	stopped := make(chan error, 1)
 	go func() { stopped <- tok.keep(ctx) }()
 	go tun.watch(ctx)
-	// HUP от демона: сменилась сеть, прежнее соединение с сервером мертво
-	hup := make(chan os.Signal, 1)
-	signal.Notify(hup, syscall.SIGHUP)
 	go func() {
 		for range hup {
 			for _, s := range tun.all() {
@@ -188,6 +188,10 @@ func cmdRun(root, socks, country, udp string) int {
 					return
 				}
 				time.Sleep(100 * time.Millisecond)
+				continue
+			}
+			if udp != "" { // нужен только UDP, порт — знак готовности: без пароля через него ходило бы любое приложение
+				c.Close()
 				continue
 			}
 			go serve(ctx, tun, c)

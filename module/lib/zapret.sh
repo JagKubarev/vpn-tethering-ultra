@@ -952,15 +952,19 @@ zapret2_args() {
     local rot vm="--lua-desync=fake:blob=vt_v6_max:repeats=2:tcp_ts=-10000" vs="--lua-desync=fake:blob=vt_v6_stun:repeats=2:tcp_ts=-10000"
     local vd="--lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1" v6r
     case "$base" in *zapret-auto.lua*) ;; *) base="$base --lua-init=@$L/zapret-auto.lua" ;; esac
-    rot="--in-range=-s34228 --out-range=-s34228 --payload=all --lua-desync=circular:key=vtsvc:failure_detector=vt_alt_failure:fails=1:time=300:retrans=2:reset --in-range=x --out-range=-s34228 --payload=tls_client_hello"
+    local rr="--in-range=-s34228 --out-range=-s34228 --payload=all" rc="fails=1:time=300:retrans=2:reset --in-range=x --out-range=-s34228 --payload=tls_client_hello" v6t
+    rot="$rr --lua-desync=circular:key=vtsvc:failure_detector=vt_alt_failure:$rc"
     # Первым 27.12 вместо «STUN, TLS» — приём 1 из vt_soft_crck_v6_long: подделка длины, STUN (метка и плохой seq), нарезка. 13 служебных
     # адресов: Дом.ру 77 из 78 с первого раза против 27 из 52, YOTA и МТС — все; долгие соединения (паузы 10 с, 6 КБ отправки) 360 из 360.
     # Копию с плохим seq не убирать: без неё Дом.ру держит предел 4 КБ на соединение, и DoH глохнет на третьем запросе (2026-12-27-universal-hello)
     # 28.12: на строгом выходе YOTA (AS31133) тот приём не открывает ничего — первым теперь «HTTP, потом TLS», как в v6_long; vl остался у закрытого по IP
     local vl="--lua-desync=vt_long_hello:blob=vt_v6_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2" vh="--lua-desync=fake:blob=vt_v6_http"
-    v6r="$rot $vh:tcp_ts=-10000:strategy=1 $vh:tcp_seq=-10000:strategy=1 --lua-desync=fake:blob=vt_v6_max:tcp_ts=-10000:strategy=1 --lua-desync=fake:blob=vt_v6_max:tcp_seq=-10000:strategy=1 $vd:strategy=1 $vm:strategy=2 $vs:strategy=2 $vd:strategy=2"
+    v6t="$vh:tcp_ts=-10000:strategy=1 $vh:tcp_seq=-10000:strategy=1 --lua-desync=fake:blob=vt_v6_max:tcp_ts=-10000:strategy=1 --lua-desync=fake:blob=vt_v6_max:tcp_seq=-10000:strategy=1 $vd:strategy=1 $vm:strategy=2 $vs:strategy=2 $vd:strategy=2"
+    v6r="$rot $v6t"
     # все три приёма v6_long: третьим — «длина + разрез», для закрытого по IP (DoH и регистрация WARP). vt_long_reset — предел 4 КБ отправки
-    dd="--out-range=-s34228 --payload=all --lua-desync=vt_long_reset $v6r $vl:strategy=3 --lua-desync=multisplit:pos=midsld:strategy=3"
+    # vt_hint и freeze (29.12) — как в v6_long, но снова с первого — через час, а не 5 мин (каждый такой возврат — два отказа DNS), а заглохший после ответа приём меняется. Без них служба
+    # оставалась на третьем до перезапуска обхода, а Cloudflare на строгом выходе YOTA он глушит (4 из 18)
+    dd="--out-range=-s34228 --payload=all --lua-desync=vt_long_reset:key=vtsvc:freeze=3 $rr --lua-desync=vt_hint:key=vtsvc:ttl=3600 --lua-desync=circular:key=vtsvc:failure_detector=vt_hint_failure:$rc $v6t $vl:strategy=3 --lua-desync=multisplit:pos=midsld:strategy=3"
     if [ "$DNS_VIA_ZAPRET" = "1" ]; then
         dt=$(zapret_doh_targets)
         dn=${dt%%"|"*}; dt=${dt#*"|"}; di=${dt%%"|"*}; dt=${dt#*"|"}; dpp=${dt%%"|"*}; dx=${dt#*"|"}
@@ -1191,7 +1195,7 @@ net_identity_reconcile() {
     [ "$k" = "$NET_KEY" ] && return 0
     # другая точка с тем же адресом и шлюзом (handle_change её не видит) — WARP
     # проверить сразу, как при смене сети в loop.sh
-    [ -n "$k" ] && [ -n "$NET_KEY" ] && { WARP_CHECK_TS=0; WARP_NETCHG=1; WARP_BAD=""; WARP_EP_FULL=0; WARP_RETRY_TS=0; WARP_FX_HUP=1; OPERA_NETCHG=1; }
+    [ -n "$k" ] && [ -n "$NET_KEY" ] && { WARP_CHECK_TS=0; WARP_NETCHG=1; WARP_BAD=""; WARP_EP_FULL=0; WARP_RETRY_TS=0; WARP_FX_HUP=1; OPERA_NETCHG=1; warp_x4_reset; }
     # и MASQUE на российской площадке — вердикт прошлой сети (WARP_MQ_RU, lib/warp.sh); ключ не узнан — не сеть сменилась
     [ -n "$k" ] && [ -n "$NET_KEY" ] && warp_mq_ru_reset "сменилась сеть"
     NET_KEY="$k"

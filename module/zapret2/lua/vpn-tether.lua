@@ -198,6 +198,7 @@ end
 --   всё это на 5 мин, потом снова с первого: у третьего предел отправки 4 КБ, оставлять на нём открытые сайты нельзя.
 -- В штраф с первого раза 17 сайтов из 28 против 1 (measurements/2026-12-28-cf-penalty)
 -- Ставить перед circular, с его key, in/out-range и payload=all; circular — с failure_detector=vt_hint_failure и fails=1
+-- ttl — свой срок для выручившего приёма (службы): DoH, закрытый по IP, терял бы два соединения каждые 5 мин
 local VT_HINT_TTL = 300
 local vt_hint_st = {}   -- key -> {last={n,t}, net={сеть={n,t,c,h}}}: приём, срок, сколько сайтов, какие
 local function vt_hint_state(desync)
@@ -239,7 +240,7 @@ function vt_hint(ctx, desync)
 		local hrec, host = automate_host_record(desync)
 		if not hrec or not hrec.vt_tried or crec.vt_n ~= hrec.nstrategy then return end
 		hrec.vt_tried = nil
-		hrec.vt_exp = now + VT_HINT_TTL   -- и у первого приёма: иначе сеть снова увела бы сайт на приём, который его не открыл
+		hrec.vt_exp = now + (tonumber(desync.arg.ttl) or VT_HINT_TTL)   -- и у первого приёма: иначе сеть снова увела бы сайт на приём, который его не открыл
 		if crec.vt_n == 1 then return end
 		st.last = {n = crec.vt_n, t = now + VT_HINT_TTL}
 		local net = vt_hint_net(desync)
@@ -326,6 +327,8 @@ end
 -- на строгом выходе YOTA, HTTP/2 и Chrome. circular уже засчитал успех и оставлял сайт на ней. Ответ был, а клиент N раз повторил один и
 -- тот же пакет — сброс, сайт идёт на другой приём и не считается выручившим (vt_hint). Закрытые по IP так не глохнут
 -- (measurements/2026-12-29-warp-register)
+-- То же у приёмов без подделки длины, кроме первого (29.12): «HTTP, потом TLS» на строгом выходе глохнет так же, а после 4 КБ ответа circular
+-- уже не смотрит. У первого — нет: туда попадают все сайты, и обычный обрыв связи на пару секунд рвал бы живые соединения
 local function vt_long_leave(desync, crec)
 	local hrec, host = automate_host_record(desync)
 	local cur = hrec and hrec.nstrategy
@@ -341,9 +344,14 @@ local function vt_long_leave(desync, crec)
 end
 function vt_long_reset(ctx, desync)
 	local st = desync.dis.tcp and desync.outgoing and desync.track and desync.track.lua_state
-	if not st or not st.vt_long then return end
+	if not st or st.vt_rst then return end
 	local n, pos = #desync.dis.payload, pos_get(desync, 's') - 1
 	if n == 0 then return end
+	if not st.vt_long then
+		if not desync.arg.freeze or not is_retransmission(desync) then return end
+		local c = automate_conn_record(desync)
+		if not c.vt_ok or (c.vt_n or 1) < 2 or c.failure then return end
+	end
 	if not is_retransmission(desync) then
 		local now = os.time()
 		if now - (st.vt_long_t or now) >= 25 then st.vt_long_i = pos; st.vt_long_n = 0 end
@@ -357,6 +365,8 @@ function vt_long_reset(ctx, desync)
 	end
 	if fr and (st.vt_fr_n or 0) >= fr then
 		vt_long_leave(desync, crec)
+	elseif not st.vt_long then
+		return
 	else
 		if pos ~= st.vt_long_i and (pos > st.vt_long or pos + n <= st.vt_long) then return end
 		st.vt_long_n = (st.vt_long_n or 0) + 1
@@ -367,7 +377,7 @@ function vt_long_reset(ctx, desync)
 	dis_reverse(dis)
 	dis.tcp.th_flags = TH_RST
 	dis.tcp.options = nil
-	DLOG("vt_long_reset: "..pos.."+"..n.." > "..st.vt_long..", RST")
+	DLOG("vt_long_reset: "..pos.."+"..n.." > "..(st.vt_long or "-")..", RST")
 	rawsend_dissect(dis, {ifout = desync.ifin})
-	st.vt_long = nil
+	st.vt_rst = true
 end

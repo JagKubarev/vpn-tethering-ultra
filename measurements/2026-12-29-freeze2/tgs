@@ -1,0 +1,13 @@
+api.cloudflareclient.com 172.66.3.170 /v0a4471/client_config
+api.devices.cloudflare.com 162.159.138.105 /v0a4471/client_config
+cloudflare-dns.com 104.16.248.249 /dns-query?dns=AAABAAABAAAAAAAAA3d3dwdleGFtcGxlA2NvbQAAAQAB
+dns.google 8.8.8.8 /dns-query?dns=AAABAAABAAAAAAAAA3d3dwdleGFtcGxlA2NvbQAAAQAB
+dns.zapret.moe 188.114.97.1 /dns-query?dns=AAABAAABAAAAAAAAA3d3dwdleGFtcGxlA2NvbQAAAQAB
+dns.quad9.net 149.112.112.112 /dns-query?dns=AAABAAABAAAAAAAAA3d3dwdleGFtcGxlA2NvbQAAAQAB
+dns.adguard-dns.com 94.140.14.14 /dns-query?dns=AAABAAABAAAAAAAAA3d3dwdleGFtcGxlA2NvbQAAAQAB
+accounts.firefox.com 151.101.1.91 /
+api.accounts.firefox.com 151.101.193.91 /
+oauth.accounts.firefox.com 151.101.1.91 /
+profile.accounts.firefox.com 151.101.129.91 /
+vpn.mozilla.org 151.101.1.91 /
+firefox.settings.services.mozilla.com 151.101.193.91 /
