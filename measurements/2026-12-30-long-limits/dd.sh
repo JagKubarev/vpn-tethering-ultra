@@ -19,7 +19,9 @@ B="--lua-init=@$Z/lua/zapret-lib.lua --lua-init=@$Z/lua/zapret-antidpi.lua --lua
 P=$(cat port 2>/dev/null || echo 0); NT=$(wc -l < $TG); ST=$((NT*2))
 # hN — заголовки на N байт, строками по 2000: сервер отвечает, только прочитав все
 hdr() { [ -s $R0/h$1 ] || { i=0; n=$1; while [ $n -gt 0 ]; do c=2000; [ $n -lt 2000 ] && c=$n; echo "X-P$i: $(head -c $c /dev/zero | tr "\0" b)"; n=$((n-c)); i=$((i+1)); done > $R0/h$1; chmod 644 $R0/h$1; }; }
-g() { ip=$5; [ "$ip" = cf ] && ip=104.$((16+RANDOM%4)).$((RANDOM%250)).$((1+RANDOM%250)); u="${7:+--curves $7}"; [ $3 = up ] && u="$u -X POST -H Expect: --data-binary @$R0/up"; case $3 in h[0-9]*) hdr ${3#h}; u="$u -H @$R0/$3";; esac
+# pN — короткий запрос, тишина N с, в том же соединении запрос с заголовком 6000 Б; итог: код и новых соединений у каждого
+gp() { hdr 6000; s=${3#p}; x=$($M/bin/vtgid-$S 3999 -c "$C -s -k --http1.1 --no-keepalive -m 6 --rate $((3600/s))/h --local-port $2-$(($2+1)) --resolve $4:443:$5 -o /dev/null -w '%{http_code}/%{num_connects} ' https://$4/ --next -s -k --http1.1 --no-keepalive -m 6 --local-port $2-$(($2+1)) --resolve $4:443:$5 -H @$R0/h6000 -o /dev/null -w '%{http_code}/%{num_connects}' https://$4/" </dev/null); echo "$1 $3 $4 $5 $x" >> $Q; }
+g() { case $3 in p*) gp "$@"; return;; esac; ip=$5; [ "$ip" = cf ] && ip=104.$((16+RANDOM%4)).$((RANDOM%250)).$((1+RANDOM%250)); u="${7:+--curves $7}"; [ $3 = up ] && u="$u -X POST -H Expect: --data-binary @$R0/up"; case $3 in h[0-9]*) hdr ${3#h}; u="$u -H @$R0/$3";; esac
  x=$($M/bin/vtgid-$S 3999 -c "$C -s -k --http1.1 -m ${TM:-5} --local-port $2-$(($2+1)) --resolve $4:$6:$ip $u -o /dev/null -w '%{http_code} %{time_connect} %{time_appconnect} %{time_total} dl=%{size_download} rq=%{size_request}' https://$4:$6/" </dev/null); echo "$1 $3${7:+/$7} $([ $6 = 443 ] || echo $6:)$4 $ip $x" >> $Q; }
 lane() { l=$1; n=$2; k=0; while [ $k -lt $N ]; do p=$((41000+l*1000+(P+k*ST)%960)); c=""; while read v h ip pt cv; do g $n $p $v $h $ip ${pt:-443} $cv & c="$c $!"; p=$((p+2)); sleep ${GAP:-0.1}; done < $TG; wait $c; k=$((k+1)); done; }
 echo "# $(date +%T) $($M/bin/vtgid-$S 3998 -c "$C -s -m 6 'http://ip-api.com/line/?fields=as'")" >> $Q

@@ -1,0 +1,4 @@
+П3|--payload=tls_client_hello --lua-desync=vt_long_hello:blob=tls_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld
+hello|--payload=tls_client_hello --lua-desync=vt_long_hello:blob=tls_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld --payload=all --lua-desync=vt_renew:thr=1000:tcp_ts=-10000:fool=fool_nots:repeats=2
+synhello|--payload=tls_client_hello --lua-desync=vt_long_hello:blob=tls_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld --payload=all --lua-desync=vt_renew:fl=syn:thr=1000:tcp_ts=-10000:fool=fool_nots:repeats=2
+rstsynh|--payload=tls_client_hello --lua-desync=vt_long_hello:blob=tls_max:len=4000:tcp_ts=-10000:fool=fool_nots:repeats=2 --lua-desync=multisplit:pos=midsld --payload=all --lua-desync=vt_renew:fl=rst_syn:fttl=12:thr=1000:tcp_ts=-10000:fool=fool_nots:repeats=2
