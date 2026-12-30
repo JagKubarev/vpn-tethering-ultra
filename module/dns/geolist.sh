@@ -227,7 +227,7 @@ spread() {
         rm -f "$d"/s.*
         # уже спрошен Google (real): те же адреса — не прокси; сети Cloudflare и частные — тоже
         ask "$u" "$d/need" | awk -v rf="$d/real" '
-            BEGIN { while ((getline l < rf) > 0) { split(l, a, " "); r[a[2]] = 1 } }
+            BEGIN { while ((getline l < rf) > 0) { split(l, w, " "); r[w[2]] = 1 } }
             { split($2, p, "."); a = p[1] + 0; b = p[2] + 0; c = p[3] + 0 }
             ($2 in r) || a == 0 || a == 10 || a == 127 || (a == 192 && b == 168) || (a == 172 && b >= 16 && b < 32) || a >= 224 { next }
             (a == 104 && b >= 16 && b < 28) || (a == 172 && b >= 64 && b < 72) || (a == 162 && (b == 158 || b == 159)) { next }
