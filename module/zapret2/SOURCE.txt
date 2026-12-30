@@ -25,6 +25,7 @@ sha256 android-arm   56194e618ddbb9b83dd5faf63b9f1645d39a4799f0ec922d0d48a5c5b82
 20.12.2026 blobs/quic_initial_ya_ru.bin и quic_initial_ozon_ru.bin — свои (VPN Tether): quic_initial_www_google_com.bin с
 другим именем в ClientHello (Initial расшифрован, имя заменено, зашифрован заново; размер тот же, 1200 байт). Подделки
 перед QUIC MASQUE (функция vt_mq_fake в lua/vpn-tether.lua).
+30.12.2026 так же — quic_initial_2gis_ru.bin и quic_initial_www_libreview_io.bin (tools/i1gen.py gen, DCID и ключи новые).
 
 24.12.2026 bin/nfqws2-arm64 и bin/nfqws2-arm — своя сборка zapret2 v1.0.9 с правкой nfq2/conntrack.c (ClientHello длиннее пакета с данными 0-RTT следом);
 патч и сборка — tools/nfqws2-build в репозитории:

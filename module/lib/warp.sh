@@ -124,7 +124,8 @@ WARP_MQ_VIA=""                       # как поднят сейчас: «UDP 4
 # Cloudflare (без -s), на сети, где чужие имена не возят (28.11 с apteka.ru — «Connected» без трафика); обхода у него нет
 # (RETURN по адресу в lib/zapret.sh) — где имя Cloudflare режут, он не поможет, там и так работают чужие. Ру-имена — на случай,
 # если начнут резать зарубежные: 20.12 ya.ru, ozon.ru, mail.ru 4/4 (18–26 Мбит/с); vk.ru, gosuslugi.ru, 5ka.ru, sberbank.ru — 0/4
-WARP_MQ_H2SNIS="www.apple.com www.microsoft.com www.google.com ya.ru ozon.ru mail.ru cf"
+# 30.12 YOTA: 2gis.ru, www.libreview.io — TLS 6/6 на 443 и 1701 (measurements/2026-12-30-whitelist-names)
+WARP_MQ_H2SNIS="www.apple.com www.microsoft.com www.google.com ya.ru ozon.ru mail.ru 2gis.ru www.libreview.io cf"
 WARP_MQ_H2SNI_FILE="/data/adb/vpn_tether_mq_h2sni"
 # MASQUE поднялся на российской площадке (WARP_RU_COLOS): на этой сети — AmneziaWG. 06.12 DOM.ru: MASQUE на всех адресах
 # (162.159.198/199.x) и способах — DME, AmneziaWG с тем же входом — HEL (Cloudflare уводит его выход из России); MASQUE,
@@ -521,7 +522,8 @@ WARP_I1_RUN=""           # свежий I1 этого подъёма тунне�
 # есть, трафика нет» — тот же конфиг заново со следующим именем (поверх WARP_I1, по кругу с самой настройкой). Пробуемое —
 # в памяти (WARP_I1_TRY); в файл — только то, с которым туннель поднялся (ревью: неудачное оставалось бы на все конфиги
 # Cloudflare вместо их I1). Сменили WARP_I1 в WebUI — записанное не действует, пока откат снова не понадобится
-WARP_I1_ALTS="ya.ru www.google.com ozon.ru"
+# 30.12 YOTA (measurements/2026-12-30-whitelist-names): 2gis.ru и www.libreview.io фильтру знакомы, потолка по UDP нет
+WARP_I1_ALTS="ya.ru www.google.com ozon.ru 2gis.ru www.libreview.io"
 WARP_I1_ALT_FILE="/data/adb/vpn_tether_warp_i1"   # «WARP_I1:запасное имя»; пусто после «:» — сама настройка
 WARP_I1_ALT_N=0; WARP_I1_TRY=""                   # шагов отката подряд (до подъёма); имя этого шага, пусто — настройка
 WARP_I1_ALT_CONF=""                               # «конфиг|сеть» прошлого подъёма: другой — откат с начала

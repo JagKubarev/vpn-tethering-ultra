@@ -1,0 +1,31 @@
+14:07:52|UDP|vt_mq_q0|35.4|warp_mq_via=UDP 1701|warp_colo=HEL|в файле vt_mq_q0|код 200
+14:08:06|UDP|vt_mq_q1|8.6|warp_mq_via=UDP 1701|warp_colo=HEL|в файле vt_mq_q1|код 200
+14:08:19|UDP|vt_mq_q2|5.6|warp_mq_via=UDP 1701|warp_colo=HEL|в файле vt_mq_q2|код 200
+14:08:32|UDP|vt_mq_q3|21.1|warp_mq_via=UDP 1701|warp_colo=HEL|в файле vt_mq_q3|код 200
+14:08:45|UDP|vt_mq_q4|17.1|warp_mq_via=UDP 1701|warp_colo=HEL|в файле vt_mq_q4|код 200
+14:09:01|TCP|www.apple.com|10.4|warp_mq_via=TCP 1701|warp_colo=HEL|в файле www.apple.com|код 200
+14:09:14|TCP|www.google.com|11.3|warp_mq_via=TCP 1701|warp_colo=HEL|в файле www.google.com|код 200
+14:09:26|TCP|ya.ru|40.1|warp_mq_via=TCP 1701|warp_colo=HEL|в файле ya.ru|код 200
+14:09:40|TCP|ozon.ru|15.2|warp_mq_via=TCP 1701|warp_colo=HEL|в файле ozon.ru|код 200
+14:09:53|TCP|mail.ru|8.8|warp_mq_via=TCP 1701|warp_colo=HEL|в файле mail.ru|код 200
+14:10:05|TCP|2gis.ru|27.4|warp_mq_via=TCP 1701|warp_colo=HEL|в файле 2gis.ru|код 200
+14:10:18|TCP|www.libreview.io|4.2|warp_mq_via=TCP 1701|warp_colo=HEL|в файле www.libreview.io|код 200
+14:10:34|UDP|vt_mq_q4|19.4|warp_mq_via=UDP 1701|warp_colo=HEL|в файле vt_mq_q4|код 200
+14:10:47|UDP|vt_mq_q3|20.7|warp_mq_via=UDP 1701|warp_colo=HEL|в файле vt_mq_q3|код 200
+14:10:59|UDP|vt_mq_q2|33.4|warp_mq_via=UDP 1701|warp_colo=HEL|в файле vt_mq_q2|код 200
+14:11:15|UDP|vt_mq_q1|22.8|warp_mq_via=UDP 1701|warp_colo=HEL|в файле vt_mq_q1|код 200
+14:11:27|UDP|vt_mq_q0|19.0|warp_mq_via=UDP 1701|warp_colo=HEL|в файле vt_mq_q0|код 200
+14:11:40|TCP|www.libreview.io|10.4|warp_mq_via=TCP 1701|warp_colo=HEL|в файле www.libreview.io|код 200
+14:11:53|TCP|2gis.ru|6.4|warp_mq_via=TCP 1701|warp_colo=HEL|в файле 2gis.ru|код 200
+14:12:06|TCP|mail.ru|16.5|warp_mq_via=TCP 1701|warp_colo=HEL|в файле mail.ru|код 200
+14:12:20|TCP|ozon.ru|16.0|warp_mq_via=TCP 1701|warp_colo=HEL|в файле ozon.ru|код 200
+14:12:33|TCP|ya.ru|25.1|warp_mq_via=TCP 1701|warp_colo=HEL|в файле ya.ru|код 200
+14:12:47|TCP|www.google.com|29.2|warp_mq_via=TCP 1701|warp_colo=HEL|в файле www.google.com|код 200
+14:13:01|TCP|www.apple.com|29.1|warp_mq_via=TCP 1701|warp_colo=HEL|в файле www.apple.com|код 200
+WARP_ENGINE=masque
+WARP_MASQUE_PORT=1701
+WARP_COUNTRY="DE"
+warp=up
+warp_colo=MUC
+warp_mq_via=UDP 8443
+vt_mq_q0

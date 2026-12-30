@@ -868,7 +868,7 @@ ZAPRET_FX_NET="23.235.42.0/24"   # серверы Firefox VPN, все в одн�
 ZAPRET_MQ_NET="162.159.198.0/23"   # адреса QUIC MASQUE: 198.1, .2, 199.1, .2 (WARP_MQ_ALT_Q)
 ZAPRET_MQ_BIT=0x00200000          # connmark: сервер MASQUE по HTTP/2 уже ответил (ядра без connbytes); в метке ПАКЕТА этот бит — WARP_SKIP_MARK
 # подделки перед QUIC MASQUE по очереди отката (warp_mq_fake_next): блоб:файл:имя («|» в ${x%%|*} mksh понимает как «или»); выбранный — в ZAPRET_MQ_FAKE_FILE
-ZAPRET_MQ_FAKES="vt_mq_q0:quic_initial_www_google_com.bin:www.google.com vt_mq_q1:quic_initial_ya_ru.bin:ya.ru vt_mq_q2:quic_initial_ozon_ru.bin:ozon.ru"
+ZAPRET_MQ_FAKES="vt_mq_q0:quic_initial_www_google_com.bin:www.google.com vt_mq_q1:quic_initial_ya_ru.bin:ya.ru vt_mq_q2:quic_initial_ozon_ru.bin:ozon.ru vt_mq_q3:quic_initial_2gis_ru.bin:2gis.ru vt_mq_q4:quic_initial_www_libreview_io.bin:www.libreview.io"
 ZAPRET_MQ_FAKE_FILE="/data/adb/vpn_tether_mq_fake"
 zapret2_args() {
     local L="$ZAPRET2_DIR/lua" B="$ZAPRET2_DIR/blobs" S="$ZAPRET2_DIR/lists" ex="" us="" f base custom udp quic tcp syn tcpt extra ipset P=""
