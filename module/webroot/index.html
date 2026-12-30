@@ -3598,21 +3598,20 @@ function renderOpera(s) {
   if (!e) return;
   const m = operaState(s);
   $('#operaDot').className = 'dot' + (m[0] ? ' ' + m[0] : '');
-  // на плитке — коротко; порт, площадка и сервер — в «Страна и протокол», целиком — на Главной в «Подробнее»
+  // протокол и порт — на виду: по ним понятно, что режут (остался только 1701); площадка и сервер — в «Страна и протокол»
   const up = s.opera === 'on' && m[0] === 'green', a = (s.opera_endpoint || '').replace(/:\d+$/, '');
-  e.textContent = up ? 'Работает' : m[1];
+  e.textContent = m[1];
   $('#operaSub').textContent = up ? noColo(operaWhere(s))
     : m[1] === 'Выключен' ? 'Запасной выход. ' + (FX_SESS === 'yes' ? 'Вход в Mozilla выполнен.' : 'Нужен бесплатный аккаунт Mozilla.')
     : FX_SESS === 'no' ? [m[2], 'Нужен вход в аккаунт Mozilla, бесплатный'].filter(Boolean).join('. ') : m[2];
-  $('#operaTech').textContent = up ? 'Сейчас: ' + [m[1].replace(/^Работает( · )?/, ''), s.opera_colo && 'площадка ' + s.opera_colo, a && 'сервер ' + a].filter(Boolean).join(', ') : '';
+  $('#operaTech').textContent = up && (s.opera_colo || a) ? 'Сейчас: ' + [s.opera_colo && 'площадка ' + s.opera_colo, a && 'сервер ' + a].filter(Boolean).join(', ') : '';
 }
 const noColo = (t) => t.replace(/ \([A-Z]{3}\)/g, '');   // «Мюнхен, Германия (MUC)» — без кода площадки
 function renderWarpState(w) {
   const up = ST.warp === 'up';
-  $('#warpDot').className = 'dot ' + w.d; $('#warpTitle').textContent = up ? 'Работает' : w.t;
+  $('#warpDot').className = 'dot ' + w.d; $('#warpTitle').textContent = w.t;
   $('#warpSub').textContent = up ? noColo(w.s) : w.s || (w.t === 'Выключен' ? 'Бесплатный туннель Cloudflare.' : '');
-  const tech = up ? [w.t.replace(/^Работает( · )?/, ''), ST.warp_colo && 'площадка ' + ST.warp_colo].filter(Boolean).join(', ') : '';
-  $('#warpTech').textContent = tech && 'Сейчас: ' + tech;
+  $('#warpTech').textContent = up && ST.warp_colo ? 'Сейчас: площадка ' + ST.warp_colo : '';
 }
 // как в WG Tunnel: трафик туннеля и давность рукопожатия. В конфигах
 // PersistentKeepalive 25 — рукопожатие само раз в ~2 мин; старше 210 с
