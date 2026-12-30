@@ -1,0 +1,7 @@
+П1|--payload=tls_client_hello --lua-desync=fake:blob=tls_max:tcp_ts=-10000:fool=fool_nots --lua-desync=fake:blob=tls_max:tcp_seq=-10000 --lua-desync=fake:blob=stun_fake:tcp_ts=-10000:fool=fool_nots --lua-desync=fake:blob=stun_fake:tcp_seq=-10000  --lua-desync=multidisorder:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1
+gts_fds|--payload=tls_client_hello --lua-desync=fake:blob=tls_google:repeats=6:tcp_ts=-600000 --lua-desync=fakedsplit:pattern=0x00:repeats=6:tcp_ts=-600000
+max_fds|--payload=tls_client_hello --lua-desync=fake:blob=tls_max:repeats=6:tcp_ts=-600000 --lua-desync=fakedsplit:pattern=0x00:repeats=6:tcp_ts=-600000
+cut4_oz|--payload=tls_client_hello --lua-desync=multisplit:pos=1,host+2,midsld+2,endsld-2:seqovl=4:tcp_ts_up --lua-desync=fake:blob=tls_clienthello:tcp_md5:tcp_seq=10000:tls_mod=rnd,dupsid,sni=ozon.ru:repeats=3
+spl7|--payload=tls_client_hello --lua-desync=multisplit:pos=1,host+2,sld+2,sld+5,sniext+1,sniext+2,endhost-2:seqovl=1
+sochi3|--payload=tls_client_hello --lua-desync=fake:blob=sochi:repeats=5:tcp_ts=-600000:tcp_ts_up --lua-desync=fake:blob=stun_fake:repeats=5:tcp_ts=-600000:tcp_ts_up --lua-desync=fake:blob=tls_google:repeats=7:tcp_ts=-600000:tcp_ts_up
+ya4|--payload=tls_client_hello --lua-desync=hostfakesplit:repeats=4:tcp_ts=-600000:tcp_md5:host=ya.ru
