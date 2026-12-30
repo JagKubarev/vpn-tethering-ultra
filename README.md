@@ -36,7 +36,8 @@
 
 **VPN на телефоне не защищает раздачу.** Android пускает устройства точки доступа мимо VPN: на телефоне сайт открывается,
 а на ноутбуке, который сидит через этот телефон, — нет, и настоящий адрес виден всем. Модуль заводит раздачу в VPN телефона,
-а если VPN отвалился, останавливает её, а не выпускает напрямую.
+а пока VPN переподключается или сбоит, мимо него она не идёт. Отключился VPN совсем — раздача перейдёт на «напрямую» или, если включить
+«Пауза раздачи без VPN», будет ждать его.
 
 **Держать VPN включённым постоянно неудобно.** Банки и Госуслуги ругаются, российские сайты открываются через заграницу и тормозят.
 При этом большую часть закрытых сайтов оператор узнаёт только по имени в начале соединения. Такие сайты модуль открывает без
@@ -48,7 +49,7 @@ VPN: сбивает распознавание, а сами данные иду�
 
 | Что мешает | Чем помогает модуль |
 |---|---|
-| Раздача идёт мимо VPN | Раздача через VPN телефона, kill-switch при обрыве |
+| Раздача идёт мимо VPN | Раздача через VPN телефона, kill-switch при сбое, по желанию — пауза без VPN |
 | Сайт закрыт по имени (DPI) | Обход на nfqws2, своя стратегия для каждой сети |
 | Сайт или приложение закрыты по адресу | Встроенный WARP, без отдельного VPN-приложения; запасной — Firefox VPN |
 | Сервис не пускает из вашей страны | Гео-DoH для нужных имён, страна выхода WARP, свой сервер внутри WARP |
@@ -81,6 +82,7 @@ VPN: сбивает распознавание, а сами данные иду�
   оператора. Переключение — кнопкой Action или в WebUI; после перезагрузки включён режим VPN.
 - **Kill-switch.** Правила VPN не встали или их снесла система — трафик клиентов отбрасывается. Сторож ставит правила обратно, аппаратное ускорение
   раздачи, через которое пакеты обходят VPN, отключено. При смене режима и перезапуске модуля раздача ждёт, пока правила встанут.
+  Без самого VPN раздача по умолчанию через несколько секунд идёт напрямую; «Пауза раздачи без VPN» держит её закрытой.
 - **Скрытие раздачи.** Всё уходит с TTL 64, как у самого телефона. Отдельный модуль для TTL не нужен.
 
 ### Сайты без VPN
@@ -414,7 +416,7 @@ address. Keeping a VPN on all the time is no better: banks object and local site
 so the module opens them directly, without a tunnel, and keeps built-in exits (WARP, Firefox VPN, your own server) for those blocked by address.
 
 It provides a fail-closed **kill-switch** with a rule watchdog and removes hardware/BPF tethering
-offload that could leak traffic past the VPN; **encrypted DNS** via dnsproxy (DoH) for tethered
+offload that could leak traffic past the VPN (if the VPN itself is off, sharing goes direct by default; a strict mode keeps it paused); **encrypted DNS** via dnsproxy (DoH) for tethered
 clients and the phone itself, with health checks, an ordered fallback chain and EU-located answers
 for Meta domains (ECS), geo-unblocking DoH for AI services; **DPI circumvention** with zapret2's
 `nfqws2` for traffic outside the VPN — 74 strategies with its own

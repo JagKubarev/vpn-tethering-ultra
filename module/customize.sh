@@ -113,8 +113,8 @@ if [ ! -f "$CONF" ]; then
 
 # --- Свой DNS (dnsproxy) -------------------------------------
 # 1 = включено: при раздаче НАПРЯМУЮ и на самом телефоне без
-#     VPN DNS идёт через dns.zapret.moe по зашифрованному DoH
-#     (открывает ChatGPT, Gemini, Claude и т.п.).
+#     VPN DNS идёт по зашифрованному DoH: обычные сайты — через
+#     dns.google, ChatGPT, Gemini, Claude и т.п. — через гео-DoH.
 # 0 = выключено полностью: DNS как в старых версиях модуля.
 #     Ставь 0, если dnsproxy чем-то мешает.
 DNSPROXY_ENABLE=1
@@ -134,7 +134,7 @@ DNSPROXY_ENABLE=1
 # Для трафика мимо VPN. Удобнее настраивать в WebUI модуля.
 #ZAPRET_ENABLE=1
 #ZAPRET_MODE=all
-#ZAPRET2_STRATEGY=vt_soft_crck
+#ZAPRET2_STRATEGY=vt_soft_crck_v6_long
 
 # --- Защита -------------------------------------------------
 # Выбран режим VPN, а VPN не подключён:
