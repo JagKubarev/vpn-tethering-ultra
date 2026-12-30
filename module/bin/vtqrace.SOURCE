@@ -1,2 +1,5 @@
 vtqrace — свой код VPN Tethering Ultra (GPL-3.0, см. LICENSE модуля).
 Исходник и сборка — в репозитории: tools/vtqrace/vtqrace.c и qprobe.h, tools/vtqrace/build.sh (NDK r28, статически, android21).
+Гонка QUIC к видеосерверам YouTube (YT_QRACE): первый запрос уходит с нескольких портов, остаётся ответивший.
+sha256 vtqrace-arm64 83b411114d0c294bbbef1883a8306d59f40ff7dee0bc992f78468b706c73b0ac
+sha256 vtqrace-arm 88cbf39afbd1e01089cd0273e5f91098820238baf56de34cca3c2d6b2cfb80c3

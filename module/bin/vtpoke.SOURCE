@@ -1,2 +1,5 @@
 vtpoke — свой код VPN Tethering Ultra (GPL-3.0, см. LICENSE модуля).
 Исходник и сборка — в репозитории: tools/vtpoke/vtpoke.c, tools/vtpoke/build.sh (NDK r28, статически, android21).
+Пустой TCP ACK в притихшие соединения YouTube.
+sha256 vtpoke-arm64 45372c98dababacc106ae0a8caf522f0fc1c1bac1319dc067a688fac7ab94d3b
+sha256 vtpoke-arm add9c99da75b63a5985b6ef1133bca92af6e9258751ccab06ac6f9a9f9dd9d68

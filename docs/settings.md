@@ -541,7 +541,7 @@ ClientHello до первых байт ответа, дальше обычное
   - `post-fs-data.sh` — ранний этап загрузки (`noprovisioning`);
   - `zapret/` — `scan.sh` (подбор, сторож, сайты), `netid.sh`, списки доменов,
     сети Google, файлы подделок ClientHello/QUIC;
-  - `bin/` — `nfqws`, `dnsproxy`, `conntrack` под arm64/armv7.
+  - `bin/` — программы под arm64/armv7: `nfqws2`, `dnsproxy`, `conntrack`, WARP, Firefox VPN и свои; что делает каждая — [binaries.md](binaries.md).
 - `third_party/conntrack/` — исходники статического `conntrack` (GPL), в модуль не входят.
 - `tools/` — вспомогательные скрипты разработки (сканер блокировок, замеры, отладка);
   в модуль не входят.

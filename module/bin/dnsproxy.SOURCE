@@ -1,2 +1,4 @@
 dnsproxy v0.87.1 — https://github.com/AdguardTeam/dnsproxy (Apache-2.0, см. dnsproxy.LICENSE)
 sha256 (tar.gz из релиза): arm64 d4243c1095fc9149037de910c6a2a6a528ae87351d392298d8d96e34c6f5e0ac, arm7 bf62c92309d2ac8eba62ff3ae31149287214a7e9fbd4d3e8686ef286131b4f62
+sha256 dnsproxy-arm64 2ce65a76458973d8e8183b4ea5cef6b9022a45820b2c6537902c9804570c3476
+sha256 dnsproxy-arm f1dc639be8fbc32cb0fd43c5f96f8bd3c2068fafb1c79ca84e33c3528f063d42

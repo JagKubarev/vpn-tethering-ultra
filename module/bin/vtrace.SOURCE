@@ -1,2 +1,5 @@
 vtrace — свой код VPN Tethering Ultra (GPL-3.0, см. LICENSE модуля).
 Исходник и сборка — в репозитории: tools/vtrace/vtrace.c, tools/vtrace/build.sh (NDK r28, статически, android21).
+Гонка TCP к видеосерверам YouTube (YT_RACE, YT_RACE_TETHER; по умолчанию выключена).
+sha256 vtrace-arm64 dbfab15d35151265d19fa0f85eb186b6d18a9ba93ed6a2bccc78f33208b0d66d
+sha256 vtrace-arm 4d154b22ed6128cbb8ac8258172ebdc2da753d774695326fe51d7f8b03626943

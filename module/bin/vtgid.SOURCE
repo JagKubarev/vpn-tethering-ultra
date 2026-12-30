@@ -1,3 +1,6 @@
 vtgid — свой код VPN Tethering Ultra (GPL-3.0, см. LICENSE модуля).
 Исходник и сборка — в репозитории: tools/vtgid/vtgid.c, tools/vtgid/build.sh (NDK r28, статически, android21).
 28.11: вторая форма — vtgid GID UID G1[,G2…] -c КОМАНДА (uid и дополнительные группы; usque для MASQUE).
+Запуск команды с нужной группой (и uid): по ним правила узнают процессы модуля.
+sha256 vtgid-arm64 f6adea5419014ffc6de0cb2907c638b9df93f6a571eba340951a5061448263f2
+sha256 vtgid-arm b3b84c58b05ee46be35788f583c54b068a441c728b4bfb1305a82d5af931e3e6
